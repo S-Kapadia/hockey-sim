@@ -1,0 +1,283 @@
+{
+  "broadcastStartTimeUTC": "2023-06-29T02:00:00Z",
+  "draftYear": 2023,
+  "draftYears": [
+    1979,
+    1980,
+    1981,
+    1982,
+    1983,
+    1984,
+    1985,
+    1986,
+    1987,
+    1988,
+    1989,
+    1990,
+    1991,
+    1992,
+    1993,
+    1994,
+    1995,
+    1996,
+    1997,
+    1998,
+    1999,
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "selectableRounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "state": "over",
+  "picks": [
+    {
+      "round": 1,
+      "pickInRound": 1,
+      "overallPick": 1,
+      "teamId": 16,
+      "teamAbbrev": "CHI",
+      "teamName": {
+        "default": "Chicago Blackhawks",
+        "fr": "Blackhawks de Chicago"
+      },
+      "teamCommonName": {
+        "default": "Blackhawks"
+      },
+      "teamPlaceNameWithPreposition": {
+        "default": "Chicago",
+        "fr": "de Chicago"
+      },
+      "displayAbbrev": {
+        "default": "CHI"
+      },
+      "teamLogoLight": "https://assets.nhle.com/logos/nhl/svg/CHI_19981999-20242025_light.svg",
+      "teamLogoDark": "https://assets.nhle.com/logos/nhl/svg/CHI_19981999-20242025_dark.svg",
+      "teamPickHistory": "CHI",
+      "firstName": {
+        "default": "Connor"
+      },
+      "lastName": {
+        "default": "Bedard"
+      },
+      "positionCode": "C",
+      "countryCode": "CAN",
+      "height": 70,
+      "weight": 185,
+      "amateurLeague": "WHL",
+      "amateurClubName": "Regina"
+    },
+    {
+      "round": 1,
+      "pickInRound": 2,
+      "overallPick": 2,
+      "teamId": 24,
+      "teamAbbrev": "ANA",
+      "teamName": {
+        "default": "Anaheim Ducks",
+        "fr": "Ducks d'Anaheim"
+      },
+      "teamCommonName": {
+        "default": "Ducks"
+      },
+      "teamPlaceNameWithPreposition": {
+        "default": "Anaheim",
+        "fr": "d'Anaheim"
+      },
+      "displayAbbrev": {
+        "default": "ANA"
+      },
+      "teamLogoLight": "https://assets.nhle.com/logos/nhl/svg/ANA_20132014-20232024_light.svg",
+      "teamLogoDark": "https://assets.nhle.com/logos/nhl/svg/ANA_20132014-20232024_dark.svg",
+      "teamPickHistory": "ANA",
+      "firstName": {
+        "default": "Leo"
+      },
+      "lastName": {
+        "default": "Carlsson"
+      },
+      "positionCode": "C",
+      "countryCode": "SWE",
+      "height": 74,
+      "weight": 194,
+      "amateurLeague": "SWEDEN",
+      "amateurClubName": "Orebro"
+    },
+    {
+      "round": 1,
+      "pickInRound": 3,
+      "overallPick": 3,
+      "teamId": 29,
+      "teamAbbrev": "CBJ",
+      "teamName": {
+        "default": "Columbus Blue Jackets",
+        "fr": "Blue Jackets de Columbus"
+      },
+      "teamCommonName": {
+        "default": "Blue Jackets"
+      },
+      "teamPlaceNameWithPreposition": {
+        "default": "Columbus",
+        "fr": "de Columbus"
+      },
+      "displayAbbrev": {
+        "default": "CBJ"
+      },
+      "teamLogoLight": "https://assets.nhle.com/logos/nhl/svg/CBJ_light.svg",
+      "teamLogoDark": "https://assets.nhle.com/logos/nhl/svg/CBJ_dark.svg",
+      "teamPickHistory": "CBJ",
+      "firstName": {
+        "default": "Adam"
+      },
+      "lastName": {
+        "default": "Fantilli"
+      },
+      "positionCode": "C",
+      "countryCode": "CAN",
+      "height": 74,
+      "weight": 195,
+      "amateurLeague": "BIG10",
+      "amateurClubName": "Michigan"
+    },
+    {
+      "round": 1,
+      "pickInRound": 4,
+      "overallPick": 4,
+      "teamId": 28,
+      "teamAbbrev": "SJS",
+      "teamName": {
+        "default": "San Jose Sharks",
+        "fr": "Sharks de San Jose"
+      },
+      "teamCommonName": {
+        "default": "Sharks"
+      },
+      "teamPlaceNameWithPreposition": {
+        "default": "San Jose",
+        "fr": "de San Jose"
+      },
+      "displayAbbrev": {
+        "default": "SJS"
+      },
+      "teamLogoLight": "https://assets.nhle.com/logos/nhl/svg/SJS_20082009-20232024_light.svg",
+      "teamLogoDark": "https://assets.nhle.com/logos/nhl/svg/SJS_20082009-20232024_dark.svg",
+      "teamPickHistory": "SJS",
+      "firstName": {
+        "default": "Will"
+      },
+      "lastName": {
+        "default": "Smith"
+      },
+      "positionCode": "C",
+      "countryCode": "USA",
+      "height": 72,
+      "weight": 180,
+      "amateurLeague": "NTDP",
+      "amateurClubName": "USA U-18"
+    },
+    {
+      "round": 1,
+      "pickInRound": 5,
+      "overallPick": 5,
+      "teamId": 8,
+      "teamAbbrev": "MTL",
+      "teamName": {
+        "default": "Montréal Canadiens",
+        "fr": "Canadiens de Montréal"
+      },
+      "teamCommonName": {
+        "default": "Canadiens"
+      },
+      "teamPlaceNameWithPreposition": {
+        "default": "Montréal",
+        "fr": "de Montréal"
+      },
+      "displayAbbrev": {
+        "default": "MTL"
+      },
+      "teamLogoLight": "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg",
+      "teamLogoDark": "https://assets.nhle.com/logos/nhl/svg/MTL_dark.svg",
+      "teamPickHistory": "MTL",
+      "firstName": {
+        "default": "David"
+      },
+      "lastName": {
+        "default": "Reinbacher"
+      },
+      "positionCode": "D",
+      "countryCode": "AUT",
+      "height": 74,
+      "weight": 194,
+      "amateurLeague": "SWISS",
+      "amateurClubName": "Kloten"
+    },
+    {
+      "round": 7,
+      "pickInRound": 10,
+      "overallPick": 202,
+      "teamId": 19,
+      "teamAbbrev": "STL",
+      "teamName": {
+        "default": "St. Louis Blues",
+        "fr": "Blues de St. Louis"
+      },
+      "teamCommonName": {
+        "default": "Blues"
+      },
+      "teamPlaceNameWithPreposition": {
+        "default": "St. Louis",
+        "fr": "de St. Louis"
+      },
+      "displayAbbrev": {
+        "default": "STL"
+      },
+      "teamLogoLight": "https://assets.nhle.com/logos/nhl/svg/STL_20082009-20242025_light.svg",
+      "teamLogoDark": "https://assets.nhle.com/logos/nhl/svg/STL_20082009-20242025_dark.svg",
+      "teamPickHistory": "STL",
+      "firstName": {
+        "default": "Nikita"
+      },
+      "lastName": {
+        "default": "Susuyev"
+      },
+      "positionCode": "RW",
+      "countryCode": "RUS",
+      "height": 72,
+      "weight": 172,
+      "amateurLeague": "RUSSIA-JR.",
+      "amateurClubName": "Spartak Jr."
+    }
+  ],
+  "_sample_note": "picks trimmed to first 5 overall + one 7th-round pick; full draft has ~224 picks"
+}

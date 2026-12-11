@@ -1,0 +1,677 @@
+{
+  "previousSeason": 20222023,
+  "currentSeason": 20232024,
+  "nextSeason": 20242025,
+  "clubTimezone": "America/Toronto",
+  "clubUTCOffset": "-04:00",
+  "games": [
+    {
+      "id": 2023010007,
+      "season": 20232024,
+      "gameType": 1,
+      "gameDate": "2023-09-24",
+      "venue": {
+        "default": "Canadian Tire Centre",
+        "fr": "Centre Canadian Tire"
+      },
+      "neutralSite": false,
+      "startTimeUTC": "2023-09-24T18:00:00Z",
+      "easternUTCOffset": "-04:00",
+      "venueUTCOffset": "-04:00",
+      "venueTimezone": "US/Eastern",
+      "gameState": "FINAL",
+      "gameScheduleState": "OK",
+      "tvBroadcasts": [
+        {
+          "id": 284,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "SN1",
+          "sequenceNumber": 113
+        }
+      ],
+      "awayTeam": {
+        "id": 10,
+        "commonName": {
+          "default": "Maple Leafs"
+        },
+        "placeName": {
+          "default": "Toronto"
+        },
+        "placeNameWithPreposition": {
+          "default": "Toronto",
+          "fr": "de Toronto"
+        },
+        "abbrev": "TOR",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/TOR_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg",
+        "awaySplitSquad": false,
+        "score": 2
+      },
+      "homeTeam": {
+        "id": 9,
+        "commonName": {
+          "default": "Senators",
+          "fr": "Sénateurs"
+        },
+        "placeName": {
+          "default": "Ottawa"
+        },
+        "placeNameWithPreposition": {
+          "default": "Ottawa",
+          "fr": "d'Ottawa"
+        },
+        "abbrev": "OTT",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/OTT_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/OTT_dark.svg",
+        "homeSplitSquad": false,
+        "hotelLink": "https://www.brookstreethotel.com/promotions/ctc?utm_source=#x3D;sens&utm_medium=banner&utm_content=calendar",
+        "hotelDesc": "STAY AT BROOKSTREET HOTEL AND SPA",
+        "score": 3
+      },
+      "periodDescriptor": {
+        "number": 3,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "gameOutcome": {
+        "lastPeriodType": "REG"
+      },
+      "winningGoalie": {
+        "playerId": 8476341,
+        "firstInitial": {
+          "default": "A."
+        },
+        "lastName": {
+          "default": "Forsberg"
+        }
+      },
+      "winningGoalScorer": {
+        "playerId": 8482116,
+        "firstInitial": {
+          "default": "T."
+        },
+        "lastName": {
+          "default": "Stützle"
+        }
+      },
+      "gameCenterLink": "/gamecenter/tor-vs-ott/2023/09/24/2023010007"
+    },
+    {
+      "id": 2023010019,
+      "season": 20232024,
+      "gameType": 1,
+      "gameDate": "2023-09-25",
+      "venue": {
+        "default": "Scotiabank Arena"
+      },
+      "neutralSite": false,
+      "startTimeUTC": "2023-09-25T23:00:00Z",
+      "easternUTCOffset": "-04:00",
+      "venueUTCOffset": "-04:00",
+      "venueTimezone": "America/Toronto",
+      "gameState": "FINAL",
+      "gameScheduleState": "OK",
+      "tvBroadcasts": [
+        {
+          "id": 324,
+          "market": "N",
+          "countryCode": "US",
+          "network": "NHLN",
+          "sequenceNumber": 35
+        },
+        {
+          "id": 282,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "SN",
+          "sequenceNumber": 107
+        }
+      ],
+      "awayTeam": {
+        "id": 9,
+        "commonName": {
+          "default": "Senators",
+          "fr": "Sénateurs"
+        },
+        "placeName": {
+          "default": "Ottawa"
+        },
+        "placeNameWithPreposition": {
+          "default": "Ottawa",
+          "fr": "d'Ottawa"
+        },
+        "abbrev": "OTT",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/OTT_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/OTT_dark.svg",
+        "awaySplitSquad": false,
+        "score": 4
+      },
+      "homeTeam": {
+        "id": 10,
+        "commonName": {
+          "default": "Maple Leafs"
+        },
+        "placeName": {
+          "default": "Toronto"
+        },
+        "placeNameWithPreposition": {
+          "default": "Toronto",
+          "fr": "de Toronto"
+        },
+        "abbrev": "TOR",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/TOR_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg",
+        "homeSplitSquad": false,
+        "score": 3
+      },
+      "periodDescriptor": {
+        "number": 4,
+        "periodType": "OT",
+        "maxRegulationPeriods": 3
+      },
+      "gameOutcome": {
+        "lastPeriodType": "OT"
+      },
+      "winningGoalie": {
+        "playerId": 8481544,
+        "firstInitial": {
+          "default": "M."
+        },
+        "lastName": {
+          "default": "Sogaard",
+          "fi": "Søgaard",
+          "sv": "Søgaard"
+        }
+      },
+      "winningGoalScorer": {
+        "playerId": 8479345,
+        "firstInitial": {
+          "default": "J."
+        },
+        "lastName": {
+          "default": "Chychrun"
+        }
+      },
+      "gameCenterLink": "/gamecenter/ott-vs-tor/2023/09/25/2023010019"
+    },
+    {
+      "id": 2023020005,
+      "season": 20232024,
+      "gameType": 2,
+      "gameDate": "2023-10-11",
+      "venue": {
+        "default": "Scotiabank Arena"
+      },
+      "neutralSite": false,
+      "startTimeUTC": "2023-10-11T23:00:00Z",
+      "easternUTCOffset": "-04:00",
+      "venueUTCOffset": "-04:00",
+      "venueTimezone": "America/Toronto",
+      "gameState": "OFF",
+      "gameScheduleState": "OK",
+      "tvBroadcasts": [
+        {
+          "id": 282,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "SN",
+          "sequenceNumber": 107
+        },
+        {
+          "id": 281,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "TVAS",
+          "sequenceNumber": 120
+        }
+      ],
+      "awayTeam": {
+        "id": 8,
+        "commonName": {
+          "default": "Canadiens"
+        },
+        "placeName": {
+          "default": "Montréal"
+        },
+        "placeNameWithPreposition": {
+          "default": "Montréal",
+          "fr": "de Montréal"
+        },
+        "abbrev": "MTL",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/MTL_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/MTL_dark.svg",
+        "awaySplitSquad": false,
+        "score": 5
+      },
+      "homeTeam": {
+        "id": 10,
+        "commonName": {
+          "default": "Maple Leafs"
+        },
+        "placeName": {
+          "default": "Toronto"
+        },
+        "placeNameWithPreposition": {
+          "default": "Toronto",
+          "fr": "de Toronto"
+        },
+        "abbrev": "TOR",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/TOR_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg",
+        "homeSplitSquad": false,
+        "score": 6
+      },
+      "periodDescriptor": {
+        "number": 5,
+        "periodType": "SO",
+        "maxRegulationPeriods": 3
+      },
+      "gameOutcome": {
+        "lastPeriodType": "SO"
+      },
+      "winningGoalie": {
+        "playerId": 8478492,
+        "firstInitial": {
+          "default": "I."
+        },
+        "lastName": {
+          "default": "Samsonov"
+        }
+      },
+      "threeMinRecap": "/video/recap-canadiens-at-maple-leafs-10-11-23-6338874553112",
+      "gameCenterLink": "/gamecenter/mtl-vs-tor/2023/10/11/2023020005"
+    },
+    {
+      "id": 2023020026,
+      "season": 20232024,
+      "gameType": 2,
+      "gameDate": "2023-10-14",
+      "venue": {
+        "default": "Scotiabank Arena"
+      },
+      "neutralSite": false,
+      "startTimeUTC": "2023-10-14T23:00:00Z",
+      "easternUTCOffset": "-04:00",
+      "venueUTCOffset": "-04:00",
+      "venueTimezone": "America/Toronto",
+      "gameState": "OFF",
+      "gameScheduleState": "OK",
+      "tvBroadcasts": [
+        {
+          "id": 282,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "SN",
+          "sequenceNumber": 21
+        },
+        {
+          "id": 4,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "CBC",
+          "sequenceNumber": 101
+        },
+        {
+          "id": 361,
+          "market": "A",
+          "countryCode": "US",
+          "network": "BSN",
+          "sequenceNumber": 417
+        },
+        {
+          "id": 363,
+          "market": "A",
+          "countryCode": "US",
+          "network": "BSWI",
+          "sequenceNumber": 425
+        }
+      ],
+      "awayTeam": {
+        "id": 30,
+        "commonName": {
+          "default": "Wild"
+        },
+        "placeName": {
+          "default": "Minnesota"
+        },
+        "placeNameWithPreposition": {
+          "default": "Minnesota",
+          "fr": "du Minnesota"
+        },
+        "abbrev": "MIN",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/MIN_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/MIN_dark.svg",
+        "awaySplitSquad": false,
+        "score": 4
+      },
+      "homeTeam": {
+        "id": 10,
+        "commonName": {
+          "default": "Maple Leafs"
+        },
+        "placeName": {
+          "default": "Toronto"
+        },
+        "placeNameWithPreposition": {
+          "default": "Toronto",
+          "fr": "de Toronto"
+        },
+        "abbrev": "TOR",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/TOR_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg",
+        "homeSplitSquad": false,
+        "score": 7
+      },
+      "periodDescriptor": {
+        "number": 3,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "gameOutcome": {
+        "lastPeriodType": "REG"
+      },
+      "winningGoalie": {
+        "playerId": 8478492,
+        "firstInitial": {
+          "default": "I."
+        },
+        "lastName": {
+          "default": "Samsonov"
+        }
+      },
+      "winningGoalScorer": {
+        "playerId": 8475714,
+        "firstInitial": {
+          "default": "C."
+        },
+        "lastName": {
+          "default": "Jarnkrok",
+          "cs": "Järnkrok",
+          "fi": "Järnkrok",
+          "sk": "Järnkrok"
+        }
+      },
+      "threeMinRecap": "/video/recap-wild-at-maple-leafs-10-14-23-6339167008112",
+      "gameCenterLink": "/gamecenter/min-vs-tor/2023/10/14/2023020026"
+    },
+    {
+      "id": 2023030121,
+      "season": 20232024,
+      "gameType": 3,
+      "gameDate": "2024-04-20",
+      "venue": {
+        "default": "TD Garden"
+      },
+      "neutralSite": false,
+      "startTimeUTC": "2024-04-21T00:00:00Z",
+      "easternUTCOffset": "-04:00",
+      "venueUTCOffset": "-04:00",
+      "venueTimezone": "US/Eastern",
+      "gameState": "OFF",
+      "gameScheduleState": "OK",
+      "tvBroadcasts": [
+        {
+          "id": 403,
+          "market": "N",
+          "countryCode": "US",
+          "network": "TBS",
+          "sequenceNumber": 13
+        },
+        {
+          "id": 501,
+          "market": "N",
+          "countryCode": "US",
+          "network": "truTV",
+          "sequenceNumber": 14
+        },
+        {
+          "id": 519,
+          "market": "N",
+          "countryCode": "US",
+          "network": "MAX",
+          "sequenceNumber": 18
+        },
+        {
+          "id": 4,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "CBC",
+          "sequenceNumber": 101
+        },
+        {
+          "id": 282,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "SN",
+          "sequenceNumber": 107
+        },
+        {
+          "id": 281,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "TVAS",
+          "sequenceNumber": 120
+        },
+        {
+          "id": 31,
+          "market": "H",
+          "countryCode": "US",
+          "network": "NESN",
+          "sequenceNumber": 418
+        }
+      ],
+      "awayTeam": {
+        "id": 10,
+        "commonName": {
+          "default": "Maple Leafs"
+        },
+        "placeName": {
+          "default": "Toronto"
+        },
+        "placeNameWithPreposition": {
+          "default": "Toronto",
+          "fr": "de Toronto"
+        },
+        "abbrev": "TOR",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/TOR_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg",
+        "awaySplitSquad": false,
+        "score": 1
+      },
+      "homeTeam": {
+        "id": 6,
+        "commonName": {
+          "default": "Bruins"
+        },
+        "placeName": {
+          "default": "Boston"
+        },
+        "placeNameWithPreposition": {
+          "default": "Boston",
+          "fr": "de Boston"
+        },
+        "abbrev": "BOS",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/BOS_20232024_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/BOS_20232024_dark.svg",
+        "homeSplitSquad": false,
+        "score": 5
+      },
+      "periodDescriptor": {
+        "number": 3,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "gameOutcome": {
+        "lastPeriodType": "REG"
+      },
+      "winningGoalie": {
+        "playerId": 8480280,
+        "firstInitial": {
+          "default": "J."
+        },
+        "lastName": {
+          "default": "Swayman"
+        }
+      },
+      "winningGoalScorer": {
+        "playerId": 8478443,
+        "firstInitial": {
+          "default": "B."
+        },
+        "lastName": {
+          "default": "Carlo"
+        }
+      },
+      "seriesStatus": {
+        "round": 1,
+        "seriesAbbrev": "R1",
+        "seriesTitle": "1st Round",
+        "seriesLetter": "B",
+        "neededToWin": 4,
+        "topSeedTeamAbbrev": "BOS",
+        "topSeedWins": 1,
+        "bottomSeedTeamAbbrev": "TOR",
+        "bottomSeedWins": 0,
+        "gameNumberOfSeries": 1
+      },
+      "seriesUrl": "/schedule/playoff-series/2024/series-b/bruins-vs-mapleleafs",
+      "threeMinRecap": "/video/recap-leafs-at-bruins-4-20-24-6351339941112",
+      "condensedGame": "/video/condensed-game-leafs-at-bruins-4-20-24-6351341531112",
+      "gameCenterLink": "/gamecenter/tor-vs-bos/2024/04/20/2023030121"
+    },
+    {
+      "id": 2023030122,
+      "season": 20232024,
+      "gameType": 3,
+      "gameDate": "2024-04-22",
+      "venue": {
+        "default": "TD Garden"
+      },
+      "neutralSite": false,
+      "startTimeUTC": "2024-04-22T23:00:00Z",
+      "easternUTCOffset": "-04:00",
+      "venueUTCOffset": "-04:00",
+      "venueTimezone": "US/Eastern",
+      "gameState": "OFF",
+      "gameScheduleState": "OK",
+      "tvBroadcasts": [
+        {
+          "id": 309,
+          "market": "N",
+          "countryCode": "US",
+          "network": "ESPN",
+          "sequenceNumber": 10
+        },
+        {
+          "id": 4,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "CBC",
+          "sequenceNumber": 101
+        },
+        {
+          "id": 282,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "SN",
+          "sequenceNumber": 107
+        },
+        {
+          "id": 281,
+          "market": "N",
+          "countryCode": "CA",
+          "network": "TVAS",
+          "sequenceNumber": 120
+        },
+        {
+          "id": 31,
+          "market": "H",
+          "countryCode": "US",
+          "network": "NESN",
+          "sequenceNumber": 418
+        }
+      ],
+      "awayTeam": {
+        "id": 10,
+        "commonName": {
+          "default": "Maple Leafs"
+        },
+        "placeName": {
+          "default": "Toronto"
+        },
+        "placeNameWithPreposition": {
+          "default": "Toronto",
+          "fr": "de Toronto"
+        },
+        "abbrev": "TOR",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/TOR_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/TOR_dark.svg",
+        "awaySplitSquad": false,
+        "score": 3
+      },
+      "homeTeam": {
+        "id": 6,
+        "commonName": {
+          "default": "Bruins"
+        },
+        "placeName": {
+          "default": "Boston"
+        },
+        "placeNameWithPreposition": {
+          "default": "Boston",
+          "fr": "de Boston"
+        },
+        "abbrev": "BOS",
+        "logo": "https://assets.nhle.com/logos/nhl/svg/BOS_20232024_light.svg",
+        "darkLogo": "https://assets.nhle.com/logos/nhl/svg/BOS_20232024_dark.svg",
+        "homeSplitSquad": false,
+        "score": 2
+      },
+      "periodDescriptor": {
+        "number": 3,
+        "periodType": "REG",
+        "maxRegulationPeriods": 3
+      },
+      "gameOutcome": {
+        "lastPeriodType": "REG"
+      },
+      "winningGoalie": {
+        "playerId": 8478492,
+        "firstInitial": {
+          "default": "I."
+        },
+        "lastName": {
+          "default": "Samsonov"
+        }
+      },
+      "winningGoalScorer": {
+        "playerId": 8479318,
+        "firstInitial": {
+          "default": "A."
+        },
+        "lastName": {
+          "default": "Matthews"
+        }
+      },
+      "seriesStatus": {
+        "round": 1,
+        "seriesAbbrev": "R1",
+        "seriesTitle": "1st Round",
+        "seriesLetter": "B",
+        "neededToWin": 4,
+        "topSeedTeamAbbrev": "BOS",
+        "topSeedWins": 1,
+        "bottomSeedTeamAbbrev": "TOR",
+        "bottomSeedWins": 1,
+        "gameNumberOfSeries": 2
+      },
+      "seriesUrl": "/schedule/playoff-series/2024/series-b/bruins-vs-mapleleafs",
+      "threeMinRecap": "/video/recap-leafs-at-bruins-4-22-24-6351440276112",
+      "threeMinRecapFr": "/fr/video/recap-leafs-at-bruins-4-22-24-6351440955112",
+      "condensedGame": "/video/condensed-game-leafs-at-bruins-4-22-24-6351438218112",
+      "gameCenterLink": "/gamecenter/tor-vs-bos/2024/04/22/2023030122"
+    }
+  ],
+  "_sample_note": "trimmed to 2 games per gameType (1=preseason,2=regular,3=playoffs) from TOR 2023-24; full season has 91+ games"
+}
