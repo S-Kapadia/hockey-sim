@@ -1,6 +1,9 @@
 # Data cache and generated artifacts
 data/
 
+# Personal, machine-specific Claude notes (CLAUDE.md is committed; this is not)
+CLAUDE.local.md
+
 # League save files
 *.sqlite
 *.sqlite3
