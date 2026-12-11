@@ -4,6 +4,9 @@ data/
 # Personal, machine-specific Claude notes (CLAUDE.md is committed; this is not)
 CLAUDE.local.md
 
+# Build progress tracker (local-only, not committed)
+docs/PROGRESS.md
+
 # League save files
 *.sqlite
 *.sqlite3

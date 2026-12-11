@@ -32,3 +32,5 @@ source without that source's endpoints verified and approved first.
   before continuing.
 - Ask before changing scope — new sources, new seasons, different libraries, etc.
 - Commit in small steps with clear, specific messages as work progresses.
+- At the end of each work session, update `docs/PROGRESS.md` (status, current focus,
+  decisions, issues).
