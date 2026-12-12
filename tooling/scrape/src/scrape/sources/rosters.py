@@ -1,8 +1,15 @@
-"""Rosters, built the way PROGRESS.md decided: from game `rosterSpots` (who
-actually dressed), not from `/v1/roster/{TEAM}/{SEASON}` -- that endpoint
-silently returns empty arrays for some team-seasons (e.g. Arizona's final
-2023-24 season; see ENDPOINTS.md). `/v1/roster` is still fetched and cached
-for whatever bio value it has, but it's never the only source of a roster.
+"""Rosters, built the way PROGRESS.md decided: for *completed* seasons, from
+game `rosterSpots` (who actually dressed), not from `/v1/roster/{TEAM}/{SEASON}`
+-- that endpoint silently returns empty arrays for some team-seasons (e.g.
+Arizona's final 2023-24 season; see ENDPOINTS.md). `/v1/roster` is still
+fetched and cached for whatever bio value it has, but it's never the only
+source of a completed-season roster.
+
+For the *current* (in-progress) season, this is inverted: we want the roster
+as it stands right now -- traded/sent-down players removed, injured players
+still included -- not a reconstruction from however many games happen to
+have been played so far. So the current season uses `/v1/roster` directly
+(roster_from_endpoint) and never touches game data at all.
 """
 from __future__ import annotations
 
@@ -88,6 +95,25 @@ def build_team_season_roster(
             continue
         roster.update(dressed_players_from_rosterspots(pbp, team_id))
     return roster
+
+
+def roster_from_endpoint(roster_endpoint: dict) -> dict[int, dict]:
+    """Convert a raw /v1/roster/{TEAM}/{SEASON} response into the same
+    {playerId: {...}} shape as dressed_players_from_rosterspots. Used for the
+    *current* season only, where we want the roster as it stands right now
+    (trades/send-downs already reflected, injured players still included) --
+    not a reconstruction from however many games have been played so far."""
+    out: dict[int, dict] = {}
+    for group in ("forwards", "defensemen", "goalies"):
+        for p in roster_endpoint.get(group, []):
+            out[p["id"]] = {
+                "playerId": p["id"],
+                "firstName": p["firstName"]["default"],
+                "lastName": p["lastName"]["default"],
+                "positionCode": p["positionCode"],
+                "sweaterNumber": p.get("sweaterNumber"),
+            }
+    return out
 
 
 def union_with_roster_endpoint(dressed: dict[int, dict], roster_endpoint: dict | None) -> set[int]:

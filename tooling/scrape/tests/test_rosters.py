@@ -1,6 +1,7 @@
 from scrape.sources.rosters import (
     build_team_season_roster,
     dressed_players_from_rosterspots,
+    roster_from_endpoint,
     team_id_for_game,
     union_with_roster_endpoint,
 )
@@ -67,3 +68,21 @@ def test_union_with_roster_endpoint_handles_empty_endpoint():
     dressed = {1: {"playerId": 1}}
     assert union_with_roster_endpoint(dressed, None) == {1}
     assert union_with_roster_endpoint(dressed, {"forwards": [], "defensemen": [], "goalies": []}) == {1}
+
+
+def test_roster_from_endpoint_uses_real_sample():
+    """Current-season rosters come from /v1/roster directly (no game data) --
+    verify the conversion against the real, committed roster response."""
+    data = load_sample("nhl_web", "roster_TOR_20232024.json")
+    roster = roster_from_endpoint(data)
+    assert len(roster) == sum(len(data[g]) for g in ("forwards", "defensemen", "goalies"))
+    first_forward = data["forwards"][0]
+    converted = roster[first_forward["id"]]
+    assert converted["playerId"] == first_forward["id"]
+    assert converted["firstName"] == first_forward["firstName"]["default"]
+    assert converted["lastName"] == first_forward["lastName"]["default"]
+    assert converted["positionCode"] == first_forward["positionCode"]
+
+
+def test_roster_from_endpoint_handles_empty_groups():
+    assert roster_from_endpoint({"forwards": [], "defensemen": [], "goalies": []}) == {}

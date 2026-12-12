@@ -23,6 +23,7 @@ from .cache import Cache
 from .config import (
     ALL_SEASONS,
     AWARD_YEARS,
+    CURRENT_SEASON,
     CURRENT_TEAMS,
     DEFAULT_DATA_ROOT,
     DRAFT_YEARS,
@@ -159,11 +160,25 @@ def rosters(
     data_root: str = DATA_ROOT_OPT,
     refresh: bool = REFRESH_OPT,
 ) -> None:
-    """Build rosters for every team-season from game rosterSpots; /v1/roster
-    is fetched/cached too but only ever used for bio enrichment downstream."""
+    """Completed seasons: build the roster from game rosterSpots (who actually
+    dressed); /v1/roster is fetched/cached too but only for bio enrichment.
+    Current season (CURRENT_SEASON): use /v1/roster directly instead -- the
+    roster as it stands now (trades/send-downs reflected, injured players
+    included), not a reconstruction from games played so far. No game data
+    is touched for the current season."""
     ctx = Ctx(data_root, refresh)
     for s in _seasons(season, all):
         teams = team_abbrevs_for_season(s)
+        if s == CURRENT_SEASON:
+            for team in tqdm(teams, desc=f"{s} rosters (current, /v1/roster only)"):
+                roster_ep = rosters_src.fetch_roster_endpoint(
+                    ctx.client, ctx.nhl_web, ctx.manifest, ctx.cache, team, s, ctx.refresh
+                )
+                current = rosters_src.roster_from_endpoint(roster_ep) if roster_ep else {}
+                rosters_src.write_derived_roster(ctx.cache, team, s, current)
+            typer.echo(f"{s}: current rosters fetched for {len(teams)} teams (no game data touched)")
+            continue
+
         games_map = schedule_src.discover_season_games(ctx.client, ctx.nhl_web, ctx.manifest, ctx.cache, s, False)
         for team in tqdm(teams, desc=f"{s} rosters"):
             rosters_src.fetch_roster_endpoint(ctx.client, ctx.nhl_web, ctx.manifest, ctx.cache, team, s, ctx.refresh)
