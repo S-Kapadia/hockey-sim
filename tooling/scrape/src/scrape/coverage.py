@@ -30,7 +30,7 @@ class ItemCounts:
     total: int = 0
 
     def __str__(self) -> str:
-        mark = "✓" if self.total > 0 and self.ok == self.total else "…"
+        mark = "OK" if self.total > 0 and self.ok == self.total else ".."
         return f"{self.ok}/{self.total} {mark}"
 
 

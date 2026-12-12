@@ -25,11 +25,17 @@ def fetch_and_cache(
     kind: str,
     season: str = "",
     force_refresh: bool = False,
+    transport=None,
 ) -> bytes | None:
     """Returns the raw (decompressed) response body, or None if the resource
     is missing (404) or the fetch failed after retries. Either outcome is
     recorded in the manifest so `scrape coverage`/`scrape retry-failed` can see it.
+
+    `transport`, if given, replaces the default httpx-based `http_fetch` --
+    used for hosts whose WAF fingerprints the TLS/HTTP client stack itself
+    (see http.fetch_via_curl).
     """
+    fetch_fn = transport or http_fetch
     if not force_refresh:
         cached = cache.read(path)
         if cached is not None:
@@ -37,7 +43,7 @@ def fetch_and_cache(
 
     limiter.acquire()
     try:
-        resp = http_fetch(client, url)
+        resp = fetch_fn(client, url)
     except httpx.HTTPStatusError as exc:
         status = exc.response.status_code
         manifest.upsert(

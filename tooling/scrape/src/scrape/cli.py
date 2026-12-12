@@ -4,11 +4,19 @@ docs/PROGRESS.md for the decisions this implementation follows.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Optional
 
 import typer
 from tqdm import tqdm
+
+# Windows consoles often default stdout/stderr to cp1252, which can't encode
+# some real NHL data (e.g. accented player names like "Stuetzle"/"Stützle").
+# Force UTF-8 so a print never crashes a long-running scrape.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 from . import coverage as coverage_mod
 from .cache import Cache
@@ -24,7 +32,7 @@ from .config import (
     team_abbrevs_for_season,
 )
 from .fetcher import fetch_and_cache
-from .http import make_client
+from .http import fetch_via_curl, make_client
 from .manifest import Manifest
 from .ratelimit import RateLimiter
 from .sources import awards as awards_src
@@ -307,10 +315,12 @@ def retry_failed(data_root: str = DATA_ROOT_OPT) -> None:
     typer.echo(f"retrying {len(failed)} failed fetches")
     for row in tqdm(failed):
         limiter = limiter_by_source.get(row["source"], ctx.nhl_web)
+        transport = fetch_via_curl if row["source"] == "hockey_reference" else None
         fetch_and_cache(
             ctx.client, limiter, ctx.manifest, ctx.cache,
             url=row["url"], path=Path(row["path"]), source=row["source"],
             kind=row["kind"], season=row.get("season", ""), force_refresh=False,
+            transport=transport,
         )
 
 
