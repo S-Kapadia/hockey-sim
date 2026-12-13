@@ -8,7 +8,7 @@ import json
 from dataclasses import dataclass
 
 from .cache import Cache
-from .config import hr_award_year, moneypuck_year, nhl_season_id, team_abbrevs_for_season
+from .config import CURRENT_SEASON, hr_award_year, moneypuck_year, nhl_season_id, team_abbrevs_for_season
 from .manifest import Manifest
 from .sources import awards, games, moneypuck, players, rosters, schedule, shifts
 
@@ -47,20 +47,26 @@ def season_coverage(season: str, manifest: Manifest, cache: Cache) -> dict:
             for g in data.get("games", []):
                 discovered[g["id"]] = g
 
-    game_ids = [gid for gid, g in discovered.items() if g.get("gameType") in (2, 3)]
-    reg_count = sum(1 for g in discovered.values() if g.get("gameType") == 2)
-    playoff_count = sum(1 for g in discovered.values() if g.get("gameType") == 3)
+    # CURRENT_SEASON is in progress -- scope is rosters/prospects/players
+    # only, games/pbp/boxscore/shifts are never fetched for it (see
+    # cli.rosters() docstring), so don't report on them either.
+    reg_count = playoff_count = None
+    pbp = boxscore = shift = None
+    if season != CURRENT_SEASON:
+        game_ids = [gid for gid, g in discovered.items() if g.get("gameType") in (2, 3)]
+        reg_count = sum(1 for g in discovered.values() if g.get("gameType") == 2)
+        playoff_count = sum(1 for g in discovered.values() if g.get("gameType") == 3)
 
-    pbp = ItemCounts(total=len(game_ids))
-    boxscore = ItemCounts(total=len(game_ids))
-    shift = ItemCounts(total=len(game_ids))
-    for gid in game_ids:
-        if _status(manifest, games.pbp_url(gid)) == "ok":
-            pbp.ok += 1
-        if _status(manifest, games.boxscore_url(gid)) == "ok":
-            boxscore.ok += 1
-        if _status(manifest, shifts.shiftchart_url(gid)) == "ok":
-            shift.ok += 1
+        pbp = ItemCounts(total=len(game_ids))
+        boxscore = ItemCounts(total=len(game_ids))
+        shift = ItemCounts(total=len(game_ids))
+        for gid in game_ids:
+            if _status(manifest, games.pbp_url(gid)) == "ok":
+                pbp.ok += 1
+            if _status(manifest, games.boxscore_url(gid)) == "ok":
+                boxscore.ok += 1
+            if _status(manifest, shifts.shiftchart_url(gid)) == "ok":
+                shift.ok += 1
 
     roster_counts = ItemCounts(total=len(teams))
     discovered_players: set[int] = set()
@@ -112,10 +118,13 @@ def season_coverage(season: str, manifest: Manifest, cache: Cache) -> dict:
 def render_season_coverage(report: dict) -> str:
     lines = [f"Season {report['season']}:"]
     lines.append(f"  schedule:  {report['schedule']} teams")
-    lines.append(f"  games:     {report['games_regular']} regular, {report['games_playoffs']} playoffs discovered")
-    lines.append(f"  pbp:       {report['pbp']}")
-    lines.append(f"  boxscore:  {report['boxscore']}")
-    lines.append(f"  shifts:    {report['shifts']}")
+    if report["pbp"] is None:
+        lines.append("  games/pbp/boxscore/shifts: out of scope for the current season (rosters/prospects/players only)")
+    else:
+        lines.append(f"  games:     {report['games_regular']} regular, {report['games_playoffs']} playoffs discovered")
+        lines.append(f"  pbp:       {report['pbp']}")
+        lines.append(f"  boxscore:  {report['boxscore']}")
+        lines.append(f"  shifts:    {report['shifts']}")
     lines.append(f"  rosters:   {report['rosters']} teams (derived from rosterSpots)")
     lines.append(f"  players:   {report['players']} (landing pages, of players discovered via rosters)")
     lines.append("  moneypuck:")

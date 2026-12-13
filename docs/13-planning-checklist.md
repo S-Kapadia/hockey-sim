@@ -207,7 +207,7 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 - [x] [E] D1 scraper built and full scrape complete (2026-12-12): all 7 completed seasons (2019-20 to 2025-26) + 2026-27 rosters/prospects/players at 100% coverage
 - [ ] [D] Contracts data source (decide at build time; model in % of cap, recent signings weighted) -> D2
 - [x] [D] No offer sheets (06)
-- [ ] [E] Reality DB schema, params versioning -> D2
+- [ ] [E] Reality DB schema, params versioning -> D2 (clean-table schema + DuckDB views built 2026-12-13 under `tooling/reality/`, D2a/D2b; params versioning for fitted/tuned outputs still open, comes with D2c)
 - [ ] [P] Calibration metrics, tolerances, tuned parameters -> D3
 
 ## 12. App

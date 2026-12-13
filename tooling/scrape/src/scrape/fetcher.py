@@ -10,8 +10,11 @@ import httpx
 
 from .cache import Cache
 from .http import fetch as http_fetch
+from .logging_setup import logger
 from .manifest import Manifest, ManifestRow, now_iso
 from .ratelimit import RateLimiter
+
+_request_count = 0
 
 
 def fetch_and_cache(
@@ -41,11 +44,17 @@ def fetch_and_cache(
         if cached is not None:
             return cached
 
+    global _request_count
+
     limiter.acquire()
+    _request_count += 1
+    if _request_count % 100 == 0:
+        logger.info(f"progress: {_request_count} network requests so far (last: {source}/{kind} {url})")
     try:
         resp = fetch_fn(client, url)
     except httpx.HTTPStatusError as exc:
         status = exc.response.status_code
+        logger.warning(f"{status} {source}/{kind} {url}: {exc}")
         manifest.upsert(
             ManifestRow(
                 url=url, source=source, kind=kind, season=season,
@@ -55,6 +64,7 @@ def fetch_and_cache(
         )
         return None
     except httpx.TransportError as exc:
+        logger.warning(f"transport error {source}/{kind} {url}: {exc}")
         manifest.upsert(
             ManifestRow(
                 url=url, source=source, kind=kind, season=season,
@@ -62,6 +72,12 @@ def fetch_and_cache(
             )
         )
         return None
+    except Exception:
+        # Anything else (parse bug, encoding error, etc.) isn't a recognized
+        # fetch failure -- log the full traceback before it propagates and
+        # (likely) kills the run, so a silent stop still leaves evidence.
+        logger.exception(f"unexpected error fetching {source}/{kind} {url}")
+        raise
 
     content = resp.content
     size = cache.write(path, content)

@@ -34,6 +34,7 @@ from .config import (
 )
 from .fetcher import fetch_and_cache
 from .http import fetch_via_curl, make_client
+from .logging_setup import setup_logging
 from .manifest import Manifest
 from .ratelimit import RateLimiter
 from .sources import awards as awards_src
@@ -60,6 +61,7 @@ class Ctx:
         self.cache = Cache(Path(data_root))
         self.manifest = Manifest(Path(data_root) / "manifest.csv")
         self.client = make_client()
+        setup_logging(Path(data_root).parent / "logs")
         # Rate limits per ENDPOINTS.md / CLAUDE.md: NHL APIs ~1-2 req/s,
         # Hockey-Reference <=15/min, MoneyPuck just a handful of downloads.
         self.nhl_web = RateLimiter(1.5)
@@ -296,7 +298,10 @@ def run_all(data_root: str = DATA_ROOT_OPT, refresh: bool = REFRESH_OPT) -> None
     moneypuck(data_root=data_root, refresh=refresh)
     for s in ALL_SEASONS:
         schedule(season=s, all=False, data_root=data_root, refresh=refresh)
-        games(season=s, all=False, kinds="pbp,boxscore,shifts", data_root=data_root, refresh=refresh)
+        # CURRENT_SEASON is in progress -- scope is rosters/prospects/players
+        # only, never games/pbp/boxscore/shifts (see rosters() docstring).
+        if s != CURRENT_SEASON:
+            games(season=s, all=False, kinds="pbp,boxscore,shifts", data_root=data_root, refresh=refresh)
         rosters(season=s, all=False, data_root=data_root, refresh=refresh)
     drafts(data_root=data_root, refresh=refresh)
     prospects(data_root=data_root, refresh=refresh)
