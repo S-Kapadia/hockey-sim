@@ -1,0 +1,102 @@
+# 11 Data and Calibration
+
+Fully fictional league, but every distribution comes from real data. Writes: Reality DB, fitted model parameters. Read by: 02 to 10.
+
+## Sources
+| Source | Use | Notes |
+|---|---|---|
+| NHL API (api-web.nhle.com) | Bios, nationality, height, weight, birth dates, game and season stats | Unofficial but open JSON |
+| Hockey-Reference | Historical stats, award voting tables, draft history | No API. Scrape slowly (about 20 requests/min limit), cache everything |
+| MoneyPuck | Shot-level data, xG | Bulk CSV downloads |
+| PuckPedia / CapWages | Contracts | For the contract value model |
+| EliteProspects | Junior and European leagues | Paid API; NHL API player pages likely cover enough for NHLe instead |
+
+## Data window
+- **2019-20 onward** (through the latest completed season, plus the current season once complete).
+- All base rates are per 60 or per game, so shortened COVID seasons still count.
+- Exceptions:
+  - **Home ice**: exclude 2020-21 (no fans) and the 2020 bubble playoffs.
+  - **Season-total targets** (how many 50-goal scorers, 100-point players): normalize to a full season pace (per 84 games) so short seasons don't skew counts.
+  - **Schedule shape**: use only full-length seasons.
+- Optional: weight recent seasons slightly more, since scoring has trended up.
+
+## Scraping plan
+
+### Sources and what each provides
+| Source | Access | Provides | Notes |
+|---|---|---|---|
+| MoneyPuck | Bulk CSV downloads | Shot data (xG, rush and rebound flags), game-level skater, goalie and line data, player bios | Free for non-commercial use, credit MoneyPuck. Shot files exclude blocked shots |
+| NHL Web API (api-web.nhle.com) | Undocumented JSON, no key | Schedules, play-by-play, box scores, rosters, player pages (career season totals incl. junior, AHL and European leagues), draft | Poll politely |
+| NHL Stats API (api.nhle.com/stats/rest) | Undocumented JSON | Shift charts, stat tables | Shift charts give shift starts and ends |
+| Hockey-Reference | Web pages only | Award voting tables, historical summaries | Max 20 requests per minute or blocked for up to a day; small targeted pull only |
+| Contracts | To decide | AAV, term, signing age and stats | PuckPedia and CapWages have their own terms; check before scraping, or build a smaller dataset another way |
+
+### Phases
+1. **Bulk downloads** (minutes): MoneyPuck shots, game-level data and bios for 2019-20 onward.
+2. **Per-game NHL API pull** (one-time, a few hours at a polite rate): play-by-play, box score and shift chart for every regular season and playoff game since 2019-20. About 10k games x 3 endpoints.
+3. **Player pages**: every player in the window. Career season totals by league feed NHLe, aging curves, demographics and draft outcomes.
+4. **Hockey-Reference**: award voting tables for the window (a few dozen pages, well under the rate limit).
+5. **Contracts**: source to be decided.
+
+### Caching and pipeline
+- Every raw response saved to disk (compressed JSON or CSV) keyed by URL. Never re-fetched. Resumable after interruption.
+- Raw files -> normalized staging tables (Parquet) -> Reality DB (DuckDB) -> derived target tables (base rates, spreads) -> versioned params files.
+- Each stage is a re-runnable script, so changing a derivation never requires re-scraping.
+
+### Known gaps (authored or tuned instead of measured)
+- **Shot placement on the net** (glove high, five hole): not in public data. Zone tendencies are authored, then tuned.
+- **One-timers**: not a tracked shot type. Inferred from pass-then-shot sequences or authored.
+- **Injuries**: no clean public injury dataset. Estimated from games missed, or authored.
+- **Hits, giveaways, takeaways**: arena scorer bias; use league averages only.
+- **Blocked shots**: not in MoneyPuck shot files; taken from NHL API play-by-play.
+
+## Reality DB
+DuckDB or Parquet. Raw tables plus derived target tables.
+
+## Enabler projects
+Each is standalone and outputs parameters the engine loads.
+
+| Project | Output | Used by |
+|---|---|---|
+| Archetype discovery | GMM over per-60 profiles: archetype means, covariances, frequencies | 02 |
+| Demographics | Nationality, height, weight, birth month, name and birthplace tables | 02, 05 |
+| Aging curves | Delta method by position and archetype | 04 |
+| Injury distributions | Types, durations, hazard by age and position | 04 |
+| NHLe | League translation factors | 05 |
+| Draft value curve | P(regular), P(star), expected games by pick | 05, 09 |
+| Contract value model | AAV and term from production, age, position | 06 |
+| Award voter model | Feature weights per award, fitted to real voting | 10 |
+
+## Calibration philosophy: loose, so eras can form
+- **Tight at the start**: a league starting from modern-NHL conditions (talent
+  pool, rules, roster templates) reproduces modern-NHL outcomes in its opening
+  seasons.
+- **Loose over time**: the league is then free to drift into its own eras,
+  driven by its talent pool, coaching trends (08) and roster building — not
+  pinned to modern-NHL numbers forever.
+- **Targets are ranges, not exact values**, with wide guardrails that only catch
+  genuinely broken behavior (e.g. goals per team per game roughly 2.5 to 3.8),
+  not nudge the sim toward a single "correct" number every season.
+- **The long-run pull back toward modern NHL is gentle** — enough that the
+  league can't run away into absurdity, loose enough that multi-season eras can
+  actually form and resolve.
+- Eras are produced by talent cohorts, coaching trends (08), and roster
+  building choices, not by the calibration harness itself.
+
+## Calibration harness
+1. Sim N seasons from a fresh league.
+2. Compare against Reality DB targets.
+3. Auto-tune parameters (Optuna).
+4. Run as a regression test after engine changes, so no change pushes stats away from the NHL.
+
+### Metrics
+- Goals, shots, sh%, sv% per game and spreads
+- PP %, PP goal share, EN goals, OT and SO rates
+- Points by position and archetype, scoring leader distribution
+- Goalie sv% spread, season-to-season goalie correlation
+- Aging and development patterns
+- Draft outcome rates by pick
+- Contract AAV distribution and cap usage
+- Injury games lost per team
+- Trade volume per season
+- Retirement age distribution

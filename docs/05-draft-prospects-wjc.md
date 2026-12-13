@@ -1,0 +1,74 @@
+# 05 Draft, Prospects and World Juniors
+
+Reads: player model (02), development (04), draft value curve and NHLe (11). Writes: Player (prospects), DraftPick, ProspectPoolEntry, InternationalTournament, Honour.
+
+## Real-world reference
+- Draft age: almost always 18, some overage picks at 19 or 20.
+- Average NHL debut: about 21 to 22.
+- Elite first-rounders: 18 to 19. Junior: 21 to 22 (junior until 20, then AHL). NCAA: 21 to 23. Europe: 20 to 24. Goalies: 23 to 25.
+- On our OVR scale: typical first-rounders at 18 are about 45 to 55. Elite top picks are about 68 to 78 and skip the pool.
+
+## Draft class generation
+- New class each year, large enough for 7 rounds x 32 plus undrafted.
+- Mostly 18-year-olds, some overage 19 and 20.
+- Each prospect gets a development league (JR, NCAA, EUR), current ratings, hidden group ceilings from fat-tailed distributions, bloom timing and work ethic.
+
+## Projected potential
+- Every young player has a visible **Projected Potential**: the league's consensus estimate of his future OVR. True ceilings stay hidden.
+- Built from current ability, age, league stats and ceilings, plus noise. Noise is larger for EUR prospects (less visibility) and shrinks as the player ages and plays.
+- Updated every season from observed performance and development, so a prospect's stock rises and falls.
+- Teams draft from the consensus projection plus small noise, adjusted for positional and coach-style need. No GM-specific biases.
+- The projection **at draft time is stored**, so history can label players: bust (peak far below draft projection) or steal (peak far above). Shown on the draft history page.
+- **Projection converges with age**: projected potential = a blend of current ability and the estimated ceiling, with the ceiling's weight shrinking each year. Each season the ceiling estimate is updated from how fast the player actually developed vs expectation. By about 25 to 26 the projection is mostly current ability. A 25-year-old former first overall pick who never developed sees his projection, and trade value, fall toward what he is now. Draft pedigree fades; a small late-bloomer chance remains.
+
+## Boom and bust
+Steals and busts emerge from several sources, not one bust roll:
+1. **Overestimated**: draft projection too high, true ceilings never that good.
+2. **Early bloomer**: dominant at 18 from early maturity, then flattens (Yakupov).
+3. **Low work ethic**: talent without growth.
+4. **Mismanaged**: rushed into an overmatched role or buried, development stalls (Shane Wright-style slow start). Can recover later with real minutes if ceilings are real.
+5. **Injuries**: serious early injury, never the same.
+
+Steals: underestimated (often EUR), late bloomers, high work ethic.
+- First round: higher mean ceilings, tighter spread.
+- Later rounds: low mean, wide spread, more late bloomers (Aho, Kaprizov).
+- Calibrated against real P(NHL regular) and P(star) by pick, including the share of stars drafted outside round 1.
+
+## Draft order
+- Non-playoff teams go through the lottery (current NHL rules, verify).
+- Playoff teams ordered by results.
+- Teams pick by projected potential plus a small positional and coach-style need adjustment (09).
+
+## Prospect pool
+- Drafted players enter their team's pool, unless they skip it.
+- **Elite picks can skip the pool**: if a draftee already fits a real NHL role (see level fit in 04), he goes straight to the NHL.
+- **Two callup windows per season**:
+  1. **Preseason**: the main decision.
+  2. **January**: runs right **after** the mid-season rating tick (04), so decisions use the updated ratings. A second chance for prospects who tore up their league or teams hit by injuries.
+- Prospects stay in their development league all season unless called up in a window. No callups outside the windows, including for injuries (09).
+- **Max seasons in pool**: 4 for skaters (all paths), 6 for goalies (config values). At expiry: call up or release to FA.
+- **Callups are permanent.** No sending down. Callups count against the cap and roster limit.
+- **Pool hard limit: 30 prospects per team.** Over the limit, the team must release prospects (they enter FA) or trade them.
+- **Contract limit (to test in calibration)**: NHL-style 50-contract limit per team. NHL roster + AHL-stage pool players count; JR, NCAA and EUR pool players do not (they would be unsigned in real life).
+- Pool players develop at their league's rate (with level fit) and produce stat lines via inverse NHLe.
+- **AHL step**: junior pool players move to the AHL development league at age 20 (mirrors the real rule that junior players can't join the AHL before 20). NCAA and EUR players can move to the AHL when they leave school or their club.
+- Undrafted players enter FA. Late bloomers can be signed later.
+
+### Callup rule (until user GM exists)
+Call up (or skip the pool at the draft) if any:
+- He would get **real minutes** in his projected role, not scratches.
+- He is **dominating** his current league and stagnating.
+- His pool time is expiring and he is above replacement level.
+
+Rebuilding teams call up earlier because they will give minutes. Contenders wait.
+
+## World Juniors
+- Annual.
+- Eligibility: under 23 and fewer than 25 career NHL games (custom rule, real tournament is U20).
+- National rosters: best available by position. Countries without enough players get generated replacement-level fillers. They become real undrafted players with a plausible draft year and continue to exist (00).
+- Format: group stage + knockout.
+- Effects: strong performances raise projected potential and add a small development feedback bonus.
+- Honours: gold medal, tournament MVP, tournament all-star team.
+
+## Prospect awards
+Best prospect per development league each season (JR, NCAA, EUR, AHL).
