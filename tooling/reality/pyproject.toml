@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "reality"
+version = "0.1.0"
+description = "Turns hockey-sim's raw scraped data into clean Parquet tables + a DuckDB Reality DB (11-data-and-calibration.md)"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.0",
+    "pyarrow>=16",
+    "typer>=0.12",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+reality = "reality.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reality"]
