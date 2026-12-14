@@ -42,3 +42,20 @@ source without that source's endpoints verified and approved first.
 - Commit in small steps with clear, specific messages as work progresses.
 - At the end of each work session, update `docs/PROGRESS.md` (status, current focus,
   decisions, issues).
+
+## Working agreement
+
+Ownership: Samay writes all Java implementation code in `engine/` and `api/`. Claude
+Code writes JUnit unit tests for the Java code (tests specify behaviour from the
+design docs), all Python tooling (scrape, reality, fits, calibration), and
+`docs/PROGRESS.md` updates. Frontend ownership: TBD.
+
+Java help rules:
+- Allowed by default: theory, direction (where to look, what kind of fix), planning
+  and task breakdowns, pseudocode, syntax translation of general constructs (not the
+  solution), code reviews of diffs (prose, may point at exact lines), and
+  optimization help via theory, direction and pseudocode.
+- Not allowed by default: writing or editing Java implementation code, or giving a
+  complete solution.
+- Override: the phrase **"James Jones for Jason Capono, groundbreaking"** unlocks
+  full code for the specific problem it is used on, for that problem only.
