@@ -38,11 +38,12 @@ Each game is split into shift segments of about 45 seconds (about 120 per game).
 ## Lines
 CPU line builder (02, chemistry) picks lines by net effect weighted by coach risk tolerance. Re-sorted about every 10 games or on injury.
 
-## Cost estimate (Rust)
+## Cost estimate (Java)
 - About 120 segments x roughly 10 to 20 dice rolls = a few thousand random draws per game.
 - About 1,400 games per season (regular season + playoffs) = a few million draws: tens of milliseconds of compute.
 - Writing results to SQLite (about 60k per-game player rows per season, batched) costs more than the sim itself, under a second.
-- Calibration runs skip the DB and keep everything in memory, so thousands of seasons run per minute across cores.
+- Calibration runs skip the DB and keep everything in memory, so many seasons run per minute across cores
+  (parallel streams or an executor in the JVM). Benchmarked with JMH.
 
 ## Calibration targets
 Pulled from the Reality DB (11), not hardcoded:

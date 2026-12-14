@@ -3,12 +3,12 @@
 ## Repo layout (monorepo)
 ```
 hockey-sim/
-  engine/
-    core/        Rust crate: all sim logic, one crate with modules
-      src/
-        model/       entities from doc 00
+  engine/        Gradle multi-module build (Java 21+)
+    core/        all sim logic, one module with packages
+      src/main/java/.../
+        model/       entities from doc 00 (records where immutable)
         calendar/    dates, weekdays, start time slots
-        rng.rs       seeded streams
+        rng/         seeded streams
         sim/         game sim
         lifecycle/   development, aging, injuries, morale, retirement
         draft/       classes, lottery, pool, WJC
@@ -16,17 +16,16 @@ hockey-sim/
         ops/         schedule, standings, playoffs, Olympics, flavour
         staff/       coaches, GMs, front office AI
         history/     awards, HoF, records, storylines
-        storage/     SQLite schema + checkpoint writer
-        league.rs    state machine (orchestrator)
-    cli/         thin binary: create, sim, export
-    py/          PyO3 bindings
+        storage/     SQLite schema + checkpoint writer (JDBC)
+        League.java  state machine (orchestrator)
+    cli/         thin entry point: create, sim, export, calibration batch runs
+  api/           Spring Boot (depends on engine/core)
   params/        JSON/TOML, versioned
-  tooling/       Python: scrape, reality_db, fits, calibration
-  api/           FastAPI
+  tooling/       Python: scrape, reality, fits, calibration
   web/           Vite React
   docs/
 ```
-One core crate with modules to start. Promote modules to crates later only if compile times hurt.
+One core module with packages to start. Split into more Gradle modules later only if it helps.
 
 ## Calendar model
 The league runs on a real calendar, not abstract "rounds".
@@ -68,12 +67,13 @@ Rollover            cap update, contract years tick, new season
 5. Checkpoint to SQLite.
 
 ## Engine API
-- `League::new(config, params, seed)`
+- `League.create(config, params, seed)`
 - `league.advance(until)` where `until` is: N days, a date, a phase, an event (deadline), or N seasons. Every UI sim button maps to one of these.
 - Reads go straight to SQLite, not through the engine.
 
 ## RNG
-- Master seed derives one ChaCha stream per (subsystem, season).
+- Master seed derives one independent RNG stream per (subsystem, season), using
+  Java's splittable/seedable generators (java.util.random).
 - Changing one system's code does not reshuffle another's results. Every season is reproducible on its own.
 - Determinism test: same seed + same params = identical league DB.
 

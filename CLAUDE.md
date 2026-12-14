@@ -4,6 +4,11 @@ A sim-only hockey league game (ZenGM Hockey-style) calibrated against real NHL d
 play out seasons, trades, drafts, and careers using model parameters fit from real
 play-by-play, shot, and roster data rather than hand-tuned ratings.
 
+Stack: Java 21 engine + Spring Boot API (single JVM process, serves the built
+frontend), Vite + React + TypeScript frontend, Python for scraping, the Reality DB,
+fits and calibration. Switched from an earlier Rust/FastAPI design for hireability
+(see doc 01).
+
 Design docs live in `docs/`. Doc 15 is the build roadmap, doc 13 is the planning
 checklist. Read the relevant doc(s) before starting work on a given phase.
 
@@ -17,7 +22,10 @@ source without that source's endpoints verified and approved first.
 ## Conventions
 
 - Python 3.11+, in a venv, dependencies declared in `pyproject.toml`. Keep dependencies
-  minimal.
+  minimal. Used for `tooling/` (scrape, reality, fits, calibration) only.
+- Java 21+, Gradle multi-module build, for the engine (`engine/`) and API (`api/`,
+  Spring Boot). Modern Java features (records, sealed interfaces, switch pattern
+  matching) are expected, not just Java-as-C++.
 - Tests never hit the network — use the fixtures in `tooling/scrape/samples/`.
 - `data/` is gitignored and must never be committed. It's the scraper's cache/output,
   not source.

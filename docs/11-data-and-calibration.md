@@ -84,7 +84,8 @@ Each is standalone and outputs parameters the engine loads.
   building choices, not by the calibration harness itself.
 
 ## Calibration harness
-1. Sim N seasons from a fresh league.
+1. Optuna (Python) proposes parameters, writes a params JSON, and calls the Java
+   engine CLI, which sims N seasons in memory (in parallel) and returns metrics JSON.
 2. Compare against Reality DB targets.
 3. Auto-tune parameters (Optuna).
 4. Run as a regression test after engine changes, so no change pushes stats away from the NHL.

@@ -2,25 +2,32 @@
 
 ## Architecture
 ```
-Frontend: Vite + React + TypeScript (static build, served by FastAPI)
+Frontend: Vite + React + TypeScript (static build, served by Spring Boot)
         |  HTTP (localhost)
-FastAPI  -- recaps (LangChain), future GM Trade Wars hook
-        |  in-process call (PyO3, no network)
-Rust engine crate  -- all sim systems, deterministic RNG
+Spring Boot API  -- recaps (LangChain4j or Spring AI), future GM Trade Wars hook
+        |  direct method calls (same JVM)
+Java engine library  -- all sim systems, deterministic RNG
         |
-League DB: SQLite (one file per league)
+League DB: SQLite (one file per league, via JDBC)
 
-Python tooling (same bindings):
-  Reality DB (DuckDB) scraping, enabler fits, calibration harness (Optuna)
+Python tooling (separate, file-based):
+  scraping, Reality DB (DuckDB), enabler fits -> params/fitted/
+  calibration harness (Optuna) -> runs the engine CLI: params JSON in, metrics JSON out
         |
   params/ (versioned JSON/TOML loaded by the engine)
 ```
 
-- **Engine (Rust)**: modules for generator, sim, lifecycle, draft, contracts, ops, coaches, frontoffice, history. Owns the phase state machine. Crates: rand + rand_chacha, rand_distr, serde, rusqlite, rayon.
-- **Bindings**: PyO3 + maturin. The engine releases the GIL during long sims.
-- **API**: FastAPI, the only service. Also serves the built frontend, so the app is one local process.
+- **Engine (Java 21+)**: Gradle module with packages for generator, sim, lifecycle,
+  draft, contracts, ops, coaches, frontoffice, history. Owns the phase state machine.
+  Libraries: Jackson (JSON), a TOML parser, sqlite-jdbc, JUnit 5, JMH (benchmarks).
+  Modern Java features: records, sealed interfaces, switch pattern matching.
+- **Engine CLI**: a small Java entry point for create, sim, export, and batch
+  calibration runs called by Python.
+- **API**: Spring Boot, the only service. Calls the engine in the same JVM and serves
+  the built frontend, so the app is one local process. Long sims run on a background
+  executor.
 - **Frontend**: Vite + React + TypeScript. Suggested libraries: TanStack Table (sortable stat tables), TanStack Query (API data), a chart library (Recharts or visx), Tailwind.
-- **Python tooling**: scraping (httpx, BeautifulSoup), Reality DB (DuckDB, pandas/polars), fits (scikit-learn, statsmodels, scipy), calibration (Optuna, rayon-parallel seasons), recaps (LangChain, LangSmith).
+- **Python tooling**: scraping (httpx, BeautifulSoup), Reality DB (DuckDB, pandas/polars), fits (scikit-learn, statsmodels, scipy), calibration (Optuna, calling the Java engine CLI; seasons run in parallel inside the JVM), recaps (LangChain, LangSmith).
 - **CLI**: create league, sim N days/seasons, run calibration.
 
 ## Visual design
@@ -30,15 +37,15 @@ Hockey GM style: dense sortable tables, team colour accents, dark mode. Function
 Local only. If hosting ever happens, it needs a server with a persistent disk (VPS or Fly.io style), not serverless (Vercel can't run the engine or keep SQLite files).
 
 ## Engine principles
-- World state lives in memory (Rust structs) while simming. SQLite is persistence and the query layer for the UI.
+- World state lives in memory (Java objects) while simming. SQLite is persistence and the query layer for the UI.
 - Checkpoint writes at end of day or phase, as bulk inserts in one transaction.
 - Formulas are data-driven: weights and curves live in params files so tuning needs no recompile.
-- One seeded ChaCha RNG stream per subsystem. Same seed = same league.
+- One seeded RNG stream per subsystem (Java splittable generators). Same seed = same league.
 
 ## Databases
 | DB | Tech | Role |
 |---|---|---|
-| League DB | SQLite, one file per league | Save file: current state + all history. Read by FastAPI, written by the engine |
+| League DB | SQLite, one file per league | Save file: current state + all history. Read by the Spring Boot API, written by the engine |
 | Reality DB | DuckDB + Parquet | Dev-time only. Real NHL data for fitting and calibration targets. Never shipped with a league |
 | Params | Files (JSON/TOML), versioned in git | Fitted and tuned values the engine loads |
 
@@ -71,6 +78,6 @@ Sim day, week, to the trade deadline, to the end of the regular season, to the e
 **People**: birth year; death year and age at death once deceased.
 
 ## Performance targets
-- Full season in well under a second in the Rust engine.
+- Full season in well under a second in the Java engine.
 - 50 seasons in seconds to a minute (template recaps).
 - Calibration: many seasons in parallel across cores.

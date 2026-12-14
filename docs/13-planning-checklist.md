@@ -27,10 +27,11 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 ---
 
 ## 0. Foundations and engineering
-- [x] [E] Architecture: Rust engine (PyO3) + FastAPI + Vite React, local only (12, 14)
+- [x] [E] Architecture: Java 21 engine + Spring Boot API + Vite React, Python for
+      data/fits/calibration, local only (12, 14). Switched from Rust for hireability
 - [x] [E] Databases: SQLite per league, DuckDB Reality DB, params files (12)
-- [x] [E] Repo layout: monorepo, one core Rust crate with modules (14)
-- [x] [E] RNG: one ChaCha stream per (subsystem, season) (14)
+- [x] [E] Repo layout: monorepo, Gradle multi-module Java engine (14)
+- [x] [E] RNG: one seeded stream per (subsystem, season), Java splittable generators (14)
 - [x] [E] Time model: real calendar with weekdays and start slots, no time zones (14)
 - [x] [E] Phase state machine and daily loop (14)
 - [x] [E] Batching: all games on a date in one batch (14)
@@ -212,7 +213,7 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 
 ## 12. App
 - [x] [D] Pages and sim controls (12)
-- [x] [E] FastAPI serves the built frontend, one local process (12)
+- [x] [E] Spring Boot serves the built frontend, one local process (12)
 - [x] [D] Visual design: Hockey GM style, dark mode (12)
 - [ ] [P] Exact stat tables, charts, filters -> A2
 - [ ] [E] API endpoints, long-sim UX, multi-league UI -> A1, A2

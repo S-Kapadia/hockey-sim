@@ -46,8 +46,11 @@ Player generation, game sim (scoring summary output), development and aging, inj
 User GM actions, scouting fog, expansion, holdouts, rule changes, real players, waivers (releases go straight to FA), offer sheets.
 
 ## Stack
-- **Engine**: Rust crate, exposed to Python with PyO3.
-- **API**: FastAPI (single service, calls the engine in-process, serves the frontend).
+- **Engine**: Java 21+ library (Gradle module).
+- **API**: Spring Boot (single service, calls the engine in the same JVM, serves the frontend).
+- Chosen over Rust for hireability: a Java + Spring Boot backend, React + TypeScript
+  frontend and Python data/ML pipeline matches common SWE roles, and the interesting
+  engineering (sim engine, state machine, trade AI) lives in Java.
 - **Frontend**: Vite + React + TypeScript.
 - **Storage**: SQLite per league (save file), DuckDB Reality DB (dev only), params as versioned files.
 - **Tooling**: Python for scraping, fitting, calibration (Optuna) and recaps (LangChain).

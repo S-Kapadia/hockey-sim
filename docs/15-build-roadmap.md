@@ -21,7 +21,7 @@ Principles:
 ## Engine track
 | Phase | Build | Milestone |
 |---|---|---|
-| E0 Skeleton | Repo, params loader and validation, RNG streams, calendar, SQLite storage, CLI stub, determinism test | `create league` writes an empty valid save |
+| E0 Skeleton | Gradle multi-module Java project, params loader and validation, RNG streams, calendar, SQLite storage (JDBC), CLI stub, determinism test, CI (GitHub Actions running tests) | `create league` writes an empty valid save |
 | E1 Players and real rosters | Player model, archetype shapes, composites, OVR, generator with real demographics; slot-matching from real 2026-27 rosters and prospect pools, parody names, real alignment, seeded rivalries | The real-template league, inspectable |
 | E2 Game sim | Shift-segment sim, lines builder, goalies, all per-game stats, three stars, in-game injuries, real base rates | Sim one game; game inspector shows the segment log |
 | E3 Season | Schedule generator, standings (L10), playoffs, daily loop, IR and emergency signings, season stats | Full season in under a second; season health report; first calibration (D3) |
@@ -36,7 +36,7 @@ Multi-season milestones use long runs (20, 50, 100 seasons) as **stability tests
 ## App track
 | Phase | Build | When |
 |---|---|---|
-| A1 Thin viewer | FastAPI + minimal pages: standings, game summary, player page | After E3 |
+| A1 Thin viewer | Spring Boot API + minimal pages: standings, game summary, player page | After E3 |
 | A2 Full app | All pages, sim controls, Hockey GM style, dark mode | Alongside E4 to E7 |
 | A3 Extras | LLM recaps, dev tab inspectors, quality of competition, performance polish | After E7 |
 
