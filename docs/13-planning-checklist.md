@@ -105,9 +105,9 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 - [x] [D] Quality of competition: include if easy at build time, else later (03)
 - [ ] [P] GAR/WAR formula -> E2
 - [ ] [P] Line ratings to shot rate function -> E2
-- [ ] [P] Danger tiers and base goal rates -> D2c
+- [x] [P] Danger tiers and base goal rates -> D2c (fit 2026-12-14, `params/fitted/base_rates.json` + `docs/reports/d2c-base-rates.md`)
 - [ ] [P] Shooter and goalie adjustment form -> E2, tuned in D3
-- [ ] [P] TOI by line, pair, PP and PK units -> D2c
+- [x] [P] TOI by line, pair, PP and PK units -> D2c (fit 2026-12-14, split by state; PP/PK via exact interval overlap)
 - [ ] [P] Penalty model -> E2, tuned in D3
 - [ ] [P] Score effects, home ice, empty net timing -> E2, tuned in D3
 - [ ] [P] On-ice players per goal (plus/minus) -> E2
@@ -207,7 +207,7 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 - [x] [E] D1 scraper built and full scrape complete (2026-12-12): all 7 completed seasons (2019-20 to 2025-26) + 2026-27 rosters/prospects/players at 100% coverage
 - [ ] [D] Contracts data source (decide at build time; model in % of cap, recent signings weighted) -> D2
 - [x] [D] No offer sheets (06)
-- [ ] [E] Reality DB schema, params versioning -> D2 (clean-table schema + DuckDB views built 2026-12-13 under `tooling/reality/`, D2a/D2b; params versioning for fitted/tuned outputs still open, comes with D2c)
+- [ ] [E] Reality DB schema, params versioning -> D2 (clean-table schema + DuckDB views built 2026-12-13 under `tooling/reality/`, D2a/D2b; first fitted params file (`params/fitted/base_rates.json`) written 2026-12-14 by `tooling/fits/`, D2c base rates -- a real versioning scheme for fitted/tuned outputs is still open)
 - [ ] [P] Calibration metrics, tolerances, tuned parameters -> D3
 
 ## 12. App

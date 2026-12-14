@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fits"
+version = "0.1.0"
+description = "D2c: fits clean Reality DB tables (tooling/reality) into base-rate params (11-data-and-calibration.md, 03b-sim-math.md)"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+fits = "fits.base_rates:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fits"]
