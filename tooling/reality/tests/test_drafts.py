@@ -9,9 +9,11 @@ def test_build_draft_picks_links_via_draft_details_year_and_overall_pick(raw_roo
     write_gz_json(draft_path(2016, raw_root), {
         "picks": [
             {"round": 1, "pickInRound": 7, "overallPick": 7, "teamId": 53, "teamAbbrev": "ARI",
-             "firstName": "Clayton", "lastName": "Keller", "positionCode": "C", "countryCode": "USA"},
+             "firstName": {"default": "Clayton"}, "lastName": {"default": "Keller"},
+             "positionCode": "C", "countryCode": "USA"},
             {"round": 1, "pickInRound": 1, "overallPick": 1, "teamId": 22, "teamAbbrev": "EDM",
-             "firstName": "Auston", "lastName": "Nobody", "positionCode": "C", "countryCode": "CAN"},
+             "firstName": {"default": "Auston"}, "lastName": {"default": "Nobody"},
+             "positionCode": "C", "countryCode": "CAN"},
         ]
     })
     # Only one of the two picks has a matching player landing page.
@@ -25,9 +27,11 @@ def test_build_draft_picks_links_via_draft_details_year_and_overall_pick(raw_roo
 
     out = clean_root / "draft_picks" / "data.parquet"
     rows = duckdb.connect().execute(
-        f"SELECT overall_pick, player_id FROM read_parquet('{out.as_posix()}') ORDER BY overall_pick"
+        f"SELECT overall_pick, player_id, first_name, last_name FROM read_parquet('{out.as_posix()}') ORDER BY overall_pick"
     ).fetchall()
-    assert rows == [(1, None), (7, 8479343)]
+    # firstName/lastName are localized {"default": "..."} dicts on the real
+    # endpoint (confirmed live) -- must come out as plain strings, not dicts.
+    assert rows == [(1, None, "Auston", "Nobody"), (7, 8479343, "Clayton", "Keller")]
 
 
 def test_build_draft_picks_requires_matching_year_not_just_overall_pick(raw_root, clean_root):

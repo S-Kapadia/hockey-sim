@@ -12,7 +12,7 @@ import duckdb
 PARTITIONED_TABLES = [
     "games", "events", "shifts", "player_game_stats", "goalie_game_stats", "rosters",
     "moneypuck_shots", "moneypuck_gamelevel_skaters", "moneypuck_gamelevel_goalies",
-    "moneypuck_gamelevel_lines",
+    "moneypuck_gamelevel_lines", "moneypuck_seasonsummary_skaters", "moneypuck_seasonsummary_goalies",
 ]
 FLAT_TABLES = ["players", "draft_picks", "award_votes"]
 

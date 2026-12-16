@@ -23,7 +23,7 @@ from .build.boxscore import build_boxscores
 from .build.drafts import build_draft_picks
 from .build.events import build_events
 from .build.games import build_games
-from .build.moneypuck import build_moneypuck_gamelevel, build_moneypuck_shots
+from .build.moneypuck import build_moneypuck_gamelevel, build_moneypuck_seasonsummary, build_moneypuck_shots
 from .build.players import build_players
 from .build.rosters import build_rosters
 from .build.shifts import build_shifts
@@ -70,6 +70,8 @@ def build(raw_root: str = RAW_ROOT_OPT, clean_root: str = CLEAN_ROOT_OPT) -> Non
     build_moneypuck_shots(raw, clean, config.ALL_SEASONS)
     typer.echo("-- moneypuck_gamelevel_{skaters,goalies,lines} --")
     build_moneypuck_gamelevel(raw, clean, config.ALL_SEASONS)
+    typer.echo("-- moneypuck_seasonsummary_{skaters,goalies} (regular season) --")
+    build_moneypuck_seasonsummary(raw, clean, config.ALL_SEASONS)
     typer.echo("build: done")
 
 

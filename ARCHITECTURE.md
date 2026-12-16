@@ -43,7 +43,7 @@ phase D3.
 
 ## Build ownership and extension seams
 
-Claude Code builds all of the above modularly, phase by phase per the roadmap
+All of the above is built modularly, phase by phase, with each phase self-contained and tested before the next begins. Future features (for example a PvP mode) plug into the extension seams described in docs/14.
 (doc 15), with a review checkpoint after each phase. Module boundaries follow the
 engine package layout above; cross-module access goes through small interfaces —
 notably the extension seams defined in doc 14 (`TeamController`, a trade

@@ -1,0 +1,6726 @@
+{
+  "generated_at": "2026-12-16T02:41:34.784166+00:00",
+  "seasons": [
+    "2019-20",
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+  ],
+  "scope": "players rostered in a completed season (2019-20 to 2025-26); 2026-27 excluded",
+  "n_distinct_players": 1926,
+  "nationality_share": {
+    "USA": {
+      "central": 0.29055,
+      "range": [
+        0.27043,
+        0.30593
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "BGR": {
+      "central": 0.00095,
+      "range": [
+        0.00087,
+        0.00101
+      ],
+      "n": 6347,
+      "n_seasons": 6,
+      "n_seasons_total": 6
+    },
+    "NLD": {
+      "central": 0.00095,
+      "range": [
+        0.00087,
+        0.00101
+      ],
+      "n": 6347,
+      "n_seasons": 6,
+      "n_seasons_total": 6
+    },
+    "FRA": {
+      "central": 0.00283,
+      "range": [
+        0.00096,
+        0.00404
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "CZE": {
+      "central": 0.0332,
+      "range": [
+        0.02822,
+        0.038
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "SWE": {
+      "central": 0.09811,
+      "range": [
+        0.09257,
+        0.10898
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "RUS": {
+      "central": 0.05601,
+      "range": [
+        0.04918,
+        0.06679
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "KAZ": {
+      "central": 0.00094,
+      "range": [
+        0.00087,
+        0.00101
+      ],
+      "n": 4257,
+      "n_seasons": 4,
+      "n_seasons_total": 4
+    },
+    "CHE": {
+      "central": 0.01174,
+      "range": [
+        0.01054,
+        0.01413
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "BEL": {
+      "central": 0.00087,
+      "range": [
+        0.00087,
+        0.00087
+      ],
+      "n": 1150,
+      "n_seasons": 1,
+      "n_seasons_total": 1
+    },
+    "DNK": {
+      "central": 0.00661,
+      "range": [
+        0.00556,
+        0.00908
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "AUS": {
+      "central": 0.00093,
+      "range": [
+        0.00087,
+        0.00096
+      ],
+      "n": 5382,
+      "n_seasons": 5,
+      "n_seasons_total": 5
+    },
+    "GBR": {
+      "central": 0.00148,
+      "range": [
+        0.00094,
+        0.00261
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "UZB": {
+      "central": 0.00093,
+      "range": [
+        0.00087,
+        0.00096
+      ],
+      "n": 6419,
+      "n_seasons": 6,
+      "n_seasons_total": 6
+    },
+    "BLR": {
+      "central": 0.00467,
+      "range": [
+        0.00193,
+        0.00765
+      ],
+      "n": 6419,
+      "n_seasons": 6,
+      "n_seasons_total": 6
+    },
+    "AUT": {
+      "central": 0.00283,
+      "range": [
+        0.00192,
+        0.00404
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "FIN": {
+      "central": 0.05115,
+      "range": [
+        0.04693,
+        0.05593
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "DEU": {
+      "central": 0.00837,
+      "range": [
+        0.00765,
+        0.00927
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "NOR": {
+      "central": 0.00162,
+      "range": [
+        0.00087,
+        0.00376
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "SVN": {
+      "central": 0.00094,
+      "range": [
+        0.00087,
+        0.00101
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "CAN": {
+      "central": 0.41066,
+      "range": [
+        0.39962,
+        0.42044
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "EST": {
+      "central": 0.00094,
+      "range": [
+        0.00087,
+        0.00101
+      ],
+      "n": 3178,
+      "n_seasons": 3,
+      "n_seasons_total": 3
+    },
+    "LVA": {
+      "central": 0.00526,
+      "range": [
+        0.00463,
+        0.00659
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "SVK": {
+      "central": 0.00945,
+      "range": [
+        0.00765,
+        0.0111
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "ITA": {
+      "central": 0.00148,
+      "range": [
+        0.00096,
+        0.00202
+      ],
+      "n": 2028,
+      "n_seasons": 2,
+      "n_seasons_total": 2
+    },
+    "UKR": {
+      "central": 0.00099,
+      "range": [
+        0.00096,
+        0.00101
+      ],
+      "n": 2028,
+      "n_seasons": 2,
+      "n_seasons_total": 2
+    },
+    "ZAF": {
+      "central": 0.00094,
+      "range": [
+        0.00094,
+        0.00094
+      ],
+      "n": 1063,
+      "n_seasons": 1,
+      "n_seasons_total": 1
+    },
+    "POL": {
+      "central": 0.00096,
+      "range": [
+        0.00096,
+        0.00096
+      ],
+      "n": 1044,
+      "n_seasons": 1,
+      "n_seasons_total": 1
+    }
+  },
+  "height_weight_by_position": {
+    "height_cm_mean": {
+      "L": {
+        "central": 185.28327,
+        "range": [
+          185.02395,
+          185.72727
+        ],
+        "n": 1225,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "R": {
+        "central": 185.06455,
+        "range": [
+          184.84722,
+          185.26619
+        ],
+        "n": 1007,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "C": {
+        "central": 185.19253,
+        "range": [
+          184.87973,
+          185.46823
+        ],
+        "n": 2062,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "D": {
+        "central": 187.62052,
+        "range": [
+          187.00631,
+          188.05846
+        ],
+        "n": 2261,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "G": {
+        "central": 189.74503,
+        "range": [
+          189.325,
+          190.36885
+        ],
+        "n": 855,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      }
+    },
+    "weight_kg_mean": {
+      "R": {
+        "central": 90.63456,
+        "range": [
+          90.27083,
+          91.03053
+        ],
+        "n": 1007,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "L": {
+        "central": 90.99347,
+        "range": [
+          90.4881,
+          91.31928
+        ],
+        "n": 1225,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "C": {
+        "central": 89.56838,
+        "range": [
+          89.2921,
+          89.74403
+        ],
+        "n": 2062,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "D": {
+        "central": 92.57541,
+        "range": [
+          92.02035,
+          93.01587
+        ],
+        "n": 2261,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "G": {
+        "central": 91.49825,
+        "range": [
+          91.01587,
+          92.57426
+        ],
+        "n": 855,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      }
+    }
+  },
+  "birth_month_distribution": {
+    "11": {
+      "central": 0.06248,
+      "range": [
+        0.05652,
+        0.06801
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "8": {
+      "central": 0.06559,
+      "range": [
+        0.06119,
+        0.0704
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "10": {
+      "central": 0.07422,
+      "range": [
+        0.06883,
+        0.07907
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "5": {
+      "central": 0.10472,
+      "range": [
+        0.10066,
+        0.11283
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "9": {
+      "central": 0.06491,
+      "range": [
+        0.05882,
+        0.07075
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "3": {
+      "central": 0.10256,
+      "range": [
+        0.0945,
+        0.10724
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "6": {
+      "central": 0.07895,
+      "range": [
+        0.07361,
+        0.08609
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "1": {
+      "central": 0.10378,
+      "range": [
+        0.08779,
+        0.11663
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "7": {
+      "central": 0.09393,
+      "range": [
+        0.08561,
+        0.10192
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "12": {
+      "central": 0.06208,
+      "range": [
+        0.05833,
+        0.06458
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "2": {
+      "central": 0.10202,
+      "range": [
+        0.09643,
+        0.10803
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "4": {
+      "central": 0.08475,
+      "range": [
+        0.07553,
+        0.09183
+      ],
+      "n": 7410,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    }
+  },
+  "handedness_by_position": {
+    "skater_shoots_left_share_by_position": {
+      "R": {
+        "central": 0.33069,
+        "range": [
+          0.29032,
+          0.36424
+        ],
+        "n": 1007,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "L": {
+        "central": 0.89878,
+        "range": [
+          0.88554,
+          0.91667
+        ],
+        "n": 1225,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "C": {
+        "central": 0.64355,
+        "range": [
+          0.6314,
+          0.66555
+        ],
+        "n": 2062,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "D": {
+        "central": 0.58584,
+        "range": [
+          0.5679,
+          0.59937
+        ],
+        "n": 2260,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      }
+    },
+    "goalie_catches_right_share": {
+      "all": {
+        "central": 0.06082,
+        "range": [
+          0.04098,
+          0.07563
+        ],
+        "n": 855,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      }
+    }
+  },
+  "handedness_by_nationality_pooled": {
+    "RUS": {
+      "shoots_left_share": 0.7981,
+      "n": 104
+    },
+    "FIN": {
+      "shoots_left_share": 0.7561,
+      "n": 82
+    },
+    "SWE": {
+      "shoots_left_share": 0.7118,
+      "n": 170
+    },
+    "CZE": {
+      "shoots_left_share": 0.6545,
+      "n": 55
+    },
+    "USA": {
+      "shoots_left_share": 0.5117,
+      "n": 469
+    },
+    "CAN": {
+      "shoots_left_share": 0.5968,
+      "n": 682
+    }
+  },
+  "names_and_birthplaces_by_country": {
+    "USA": {
+      "n_players": 528,
+      "first_names": [
+        {
+          "name": "Ryan",
+          "count": 14
+        },
+        {
+          "name": "Alex",
+          "count": 13
+        },
+        {
+          "name": "Nick",
+          "count": 13
+        },
+        {
+          "name": "Jack",
+          "count": 12
+        },
+        {
+          "name": "Kyle",
+          "count": 10
+        },
+        {
+          "name": "Matt",
+          "count": 9
+        },
+        {
+          "name": "Justin",
+          "count": 8
+        },
+        {
+          "name": "Jake",
+          "count": 8
+        },
+        {
+          "name": "John",
+          "count": 8
+        },
+        {
+          "name": "Cole",
+          "count": 8
+        },
+        {
+          "name": "Adam",
+          "count": 6
+        },
+        {
+          "name": "Brandon",
+          "count": 6
+        },
+        {
+          "name": "Hunter",
+          "count": 6
+        },
+        {
+          "name": "Brian",
+          "count": 6
+        },
+        {
+          "name": "Sam",
+          "count": 5
+        },
+        {
+          "name": "Michael",
+          "count": 5
+        },
+        {
+          "name": "Kevin",
+          "count": 5
+        },
+        {
+          "name": "Connor",
+          "count": 5
+        },
+        {
+          "name": "Tyler",
+          "count": 5
+        },
+        {
+          "name": "Max",
+          "count": 5
+        },
+        {
+          "name": "Zach",
+          "count": 5
+        },
+        {
+          "name": "Drew",
+          "count": 5
+        },
+        {
+          "name": "Trevor",
+          "count": 5
+        },
+        {
+          "name": "Josh",
+          "count": 5
+        },
+        {
+          "name": "Luke",
+          "count": 5
+        },
+        {
+          "name": "Cam",
+          "count": 5
+        },
+        {
+          "name": "Jordan",
+          "count": 4
+        },
+        {
+          "name": "David",
+          "count": 4
+        },
+        {
+          "name": "Anthony",
+          "count": 4
+        },
+        {
+          "name": "Jimmy",
+          "count": 4
+        },
+        {
+          "name": "Scott",
+          "count": 4
+        },
+        {
+          "name": "Sean",
+          "count": 4
+        },
+        {
+          "name": "Patrick",
+          "count": 4
+        },
+        {
+          "name": "Dylan",
+          "count": 4
+        },
+        {
+          "name": "Marc",
+          "count": 4
+        },
+        {
+          "name": "Nate",
+          "count": 4
+        },
+        {
+          "name": "Mason",
+          "count": 3
+        },
+        {
+          "name": "Steven",
+          "count": 3
+        },
+        {
+          "name": "Austin",
+          "count": 3
+        },
+        {
+          "name": "Mike",
+          "count": 3
+        },
+        {
+          "name": "Casey",
+          "count": 3
+        },
+        {
+          "name": "Jon",
+          "count": 3
+        },
+        {
+          "name": "Joseph",
+          "count": 3
+        },
+        {
+          "name": "Keith",
+          "count": 3
+        },
+        {
+          "name": "Noah",
+          "count": 3
+        },
+        {
+          "name": "Tim",
+          "count": 3
+        },
+        {
+          "name": "Jacob",
+          "count": 3
+        },
+        {
+          "name": "Chris",
+          "count": 3
+        },
+        {
+          "name": "Matthew",
+          "count": 3
+        },
+        {
+          "name": "Jackson",
+          "count": 3
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Johnson",
+          "count": 7
+        },
+        {
+          "name": "Smith",
+          "count": 6
+        },
+        {
+          "name": "Moore",
+          "count": 4
+        },
+        {
+          "name": "Miller",
+          "count": 4
+        },
+        {
+          "name": "Jones",
+          "count": 4
+        },
+        {
+          "name": "Hutson",
+          "count": 3
+        },
+        {
+          "name": "Hughes",
+          "count": 3
+        },
+        {
+          "name": "Anderson",
+          "count": 3
+        },
+        {
+          "name": "Ryan",
+          "count": 3
+        },
+        {
+          "name": "Brown",
+          "count": 3
+        },
+        {
+          "name": "Foote",
+          "count": 2
+        },
+        {
+          "name": "Howard",
+          "count": 2
+        },
+        {
+          "name": "Thompson",
+          "count": 2
+        },
+        {
+          "name": "Tkachuk",
+          "count": 2
+        },
+        {
+          "name": "Megna",
+          "count": 2
+        },
+        {
+          "name": "Slavin",
+          "count": 2
+        },
+        {
+          "name": "Leonard",
+          "count": 2
+        },
+        {
+          "name": "Kessel",
+          "count": 2
+        },
+        {
+          "name": "McIntyre",
+          "count": 2
+        },
+        {
+          "name": "Cates",
+          "count": 2
+        },
+        {
+          "name": "Gibson",
+          "count": 2
+        },
+        {
+          "name": "Robertson",
+          "count": 2
+        },
+        {
+          "name": "Lindgren",
+          "count": 2
+        },
+        {
+          "name": "Sherwood",
+          "count": 2
+        },
+        {
+          "name": "van Riemsdyk",
+          "count": 2
+        },
+        {
+          "name": "Foligno",
+          "count": 2
+        },
+        {
+          "name": "O'Connor",
+          "count": 2
+        },
+        {
+          "name": "Hayes",
+          "count": 2
+        },
+        {
+          "name": "Lizotte",
+          "count": 2
+        },
+        {
+          "name": "Cooley",
+          "count": 2
+        },
+        {
+          "name": "Shore",
+          "count": 2
+        },
+        {
+          "name": "Robinson",
+          "count": 2
+        },
+        {
+          "name": "Lohrei",
+          "count": 1
+        },
+        {
+          "name": "Colangelo",
+          "count": 1
+        },
+        {
+          "name": "McCarron",
+          "count": 1
+        },
+        {
+          "name": "Hutton",
+          "count": 1
+        },
+        {
+          "name": "Rooney",
+          "count": 1
+        },
+        {
+          "name": "MacEachern",
+          "count": 1
+        },
+        {
+          "name": "Gilbert",
+          "count": 1
+        },
+        {
+          "name": "Clifton",
+          "count": 1
+        },
+        {
+          "name": "Copley",
+          "count": 1
+        },
+        {
+          "name": "Demko",
+          "count": 1
+        },
+        {
+          "name": "McDonough",
+          "count": 1
+        },
+        {
+          "name": "Pitlick",
+          "count": 1
+        },
+        {
+          "name": "Oesterle",
+          "count": 1
+        },
+        {
+          "name": "Lee",
+          "count": 1
+        },
+        {
+          "name": "Santini",
+          "count": 1
+        },
+        {
+          "name": "Motte",
+          "count": 1
+        },
+        {
+          "name": "Pacioretty",
+          "count": 1
+        },
+        {
+          "name": "Keller",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Boston",
+          "state_province": "Massachusetts",
+          "count": 11
+        },
+        {
+          "city": "St. Louis",
+          "state_province": "Missouri",
+          "count": 9
+        },
+        {
+          "city": "Buffalo",
+          "state_province": "New York",
+          "count": 8
+        },
+        {
+          "city": "Denver",
+          "state_province": "Colorado",
+          "count": 8
+        },
+        {
+          "city": "Minneapolis",
+          "state_province": "Minnesota",
+          "count": 7
+        },
+        {
+          "city": "Pittsburgh",
+          "state_province": "Pennsylvania",
+          "count": 7
+        },
+        {
+          "city": "Burnsville",
+          "state_province": "Minnesota",
+          "count": 6
+        },
+        {
+          "city": "Syracuse",
+          "state_province": "New York",
+          "count": 6
+        },
+        {
+          "city": "Chicago",
+          "state_province": "Illinois",
+          "count": 6
+        },
+        {
+          "city": "Ann Arbor",
+          "state_province": "Michigan",
+          "count": 5
+        },
+        {
+          "city": "Columbus",
+          "state_province": "Ohio",
+          "count": 5
+        },
+        {
+          "city": "St. Paul",
+          "state_province": "Minnesota",
+          "count": 5
+        },
+        {
+          "city": "Detroit",
+          "state_province": "Michigan",
+          "count": 5
+        },
+        {
+          "city": "Eden Prairie",
+          "state_province": "Minnesota",
+          "count": 5
+        },
+        {
+          "city": "Lakeville",
+          "state_province": "Minnesota",
+          "count": 5
+        },
+        {
+          "city": "San Diego",
+          "state_province": "California",
+          "count": 4
+        },
+        {
+          "city": "Phoenix",
+          "state_province": "Arizona",
+          "count": 4
+        },
+        {
+          "city": "Scottsdale",
+          "state_province": "Arizona",
+          "count": 4
+        },
+        {
+          "city": "Raleigh",
+          "state_province": "North Carolina",
+          "count": 4
+        },
+        {
+          "city": "Grand Forks",
+          "state_province": "North Dakota",
+          "count": 4
+        },
+        {
+          "city": "Madison",
+          "state_province": "Wisconsin",
+          "count": 4
+        },
+        {
+          "city": "Bloomfield Hills",
+          "state_province": "Michigan",
+          "count": 3
+        },
+        {
+          "city": "Orlando",
+          "state_province": "Florida",
+          "count": 3
+        },
+        {
+          "city": "Edina",
+          "state_province": "Minnesota",
+          "count": 3
+        },
+        {
+          "city": "Minnetonka",
+          "state_province": "Minnesota",
+          "count": 3
+        },
+        {
+          "city": "Anchorage",
+          "state_province": "Alaska",
+          "count": 3
+        },
+        {
+          "city": "Elk River",
+          "state_province": "Minnesota",
+          "count": 3
+        },
+        {
+          "city": "Stillwater",
+          "state_province": "Minnesota",
+          "count": 3
+        },
+        {
+          "city": "Plano",
+          "state_province": "Texas",
+          "count": 3
+        },
+        {
+          "city": "Duluth",
+          "state_province": "Minnesota",
+          "count": 3
+        },
+        {
+          "city": "Spokane",
+          "state_province": "Washington",
+          "count": 3
+        },
+        {
+          "city": "Coral Springs",
+          "state_province": "Florida",
+          "count": 3
+        },
+        {
+          "city": "Orland Park",
+          "state_province": "Illinois",
+          "count": 3
+        },
+        {
+          "city": "Holland",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Grosse Pointe",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Carmel",
+          "state_province": "Indiana",
+          "count": 2
+        },
+        {
+          "city": "Milton",
+          "state_province": "Massachusetts",
+          "count": 2
+        },
+        {
+          "city": "Chesterfield",
+          "state_province": "Missouri",
+          "count": 2
+        },
+        {
+          "city": "Grand Rapids",
+          "state_province": "Minnesota",
+          "count": 2
+        },
+        {
+          "city": "Smithtown",
+          "state_province": "New York",
+          "count": 2
+        },
+        {
+          "city": "Brighton",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Pembroke Pines",
+          "state_province": "Florida",
+          "count": 2
+        },
+        {
+          "city": "Saint Paul",
+          "state_province": "Minnesota",
+          "count": 2
+        },
+        {
+          "city": "Eau Claire",
+          "state_province": "Wisconsin",
+          "count": 2
+        },
+        {
+          "city": "Roseville",
+          "state_province": "Minnesota",
+          "count": 2
+        },
+        {
+          "city": "Fairport",
+          "state_province": "New York",
+          "count": 2
+        },
+        {
+          "city": "Maple Grove",
+          "state_province": "Minnesota",
+          "count": 2
+        },
+        {
+          "city": "Arlington",
+          "state_province": "Texas",
+          "count": 2
+        },
+        {
+          "city": "Portland",
+          "state_province": "Oregon",
+          "count": 2
+        },
+        {
+          "city": "Biddeford",
+          "state_province": "Maine",
+          "count": 2
+        },
+        {
+          "city": "Salt Lake City",
+          "state_province": "Utah",
+          "count": 2
+        },
+        {
+          "city": "Hingham",
+          "state_province": "Massachusetts",
+          "count": 2
+        },
+        {
+          "city": "Newport Beach",
+          "state_province": "California",
+          "count": 2
+        },
+        {
+          "city": "Farmington Hills",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Los Angeles",
+          "state_province": "California",
+          "count": 2
+        },
+        {
+          "city": "Darien",
+          "state_province": "Connecticut",
+          "count": 2
+        },
+        {
+          "city": "Washington",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Houston",
+          "state_province": "Texas",
+          "count": 2
+        },
+        {
+          "city": "Wyandotte",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Grand Rapids",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Shelby Township",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Brooklyn",
+          "state_province": "New York",
+          "count": 2
+        },
+        {
+          "city": "Greenwich",
+          "state_province": "Connecticut",
+          "count": 2
+        },
+        {
+          "city": "Middletown",
+          "state_province": "New Jersey",
+          "count": 2
+        },
+        {
+          "city": "Chatham",
+          "state_province": "New Jersey",
+          "count": 2
+        },
+        {
+          "city": "Oxford",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Delano",
+          "state_province": "Minnesota",
+          "count": 2
+        },
+        {
+          "city": "St. Cloud",
+          "state_province": "Minnesota",
+          "count": 2
+        },
+        {
+          "city": "Rochester Hills",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Anaheim",
+          "state_province": "California",
+          "count": 2
+        },
+        {
+          "city": "Braintree",
+          "state_province": "Massachusetts",
+          "count": 2
+        },
+        {
+          "city": "Omaha",
+          "state_province": "Nebraska",
+          "count": 2
+        },
+        {
+          "city": "Milford",
+          "state_province": "Massachusetts",
+          "count": 2
+        },
+        {
+          "city": "Cleveland",
+          "state_province": "Ohio",
+          "count": 2
+        },
+        {
+          "city": "Hancock",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Rochester",
+          "state_province": "Michigan",
+          "count": 2
+        },
+        {
+          "city": "Fargo",
+          "state_province": "North Dakota",
+          "count": 2
+        },
+        {
+          "city": "Bellmawr",
+          "state_province": "New Jersey",
+          "count": 2
+        },
+        {
+          "city": "Baton Rouge",
+          "state_province": "Louisiana",
+          "count": 1
+        },
+        {
+          "city": "Stoneham",
+          "state_province": "Massachusetts",
+          "count": 1
+        },
+        {
+          "city": "Canton",
+          "state_province": "Massachusetts",
+          "count": 1
+        },
+        {
+          "city": "Matawan",
+          "state_province": "New Jersey",
+          "count": 1
+        },
+        {
+          "city": "North Pole",
+          "state_province": "Alaska",
+          "count": 1
+        },
+        {
+          "city": "Dearborn Heights",
+          "state_province": "Michigan",
+          "count": 1
+        },
+        {
+          "city": "Bronxville",
+          "state_province": "New York",
+          "count": 1
+        },
+        {
+          "city": "St. Clair",
+          "state_province": "Michigan",
+          "count": 1
+        },
+        {
+          "city": "New Canaan",
+          "state_province": "Connecticut",
+          "count": 1
+        },
+        {
+          "city": "Alton",
+          "state_province": "Illinois",
+          "count": 1
+        },
+        {
+          "city": "Tonka Bay",
+          "state_province": "Minnesota",
+          "count": 1
+        },
+        {
+          "city": "Pinckney",
+          "state_province": "Michigan",
+          "count": 1
+        },
+        {
+          "city": "Hudson",
+          "state_province": "Wisconsin",
+          "count": 1
+        },
+        {
+          "city": "Bridgewater",
+          "state_province": "New Jersey",
+          "count": 1
+        },
+        {
+          "city": "Young America",
+          "state_province": "Minnesota",
+          "count": 1
+        },
+        {
+          "city": "West Bloomfield",
+          "state_province": "Michigan",
+          "count": 1
+        },
+        {
+          "city": "Mounds View",
+          "state_province": "Minnesota",
+          "count": 1
+        },
+        {
+          "city": "Saugus",
+          "state_province": "Massachusetts",
+          "count": 1
+        },
+        {
+          "city": "Queens",
+          "state_province": "New York",
+          "count": 1
+        },
+        {
+          "city": "South St. Paul",
+          "state_province": "Minnesota",
+          "count": 1
+        },
+        {
+          "city": "Parma",
+          "state_province": "Ohio",
+          "count": 1
+        },
+        {
+          "city": "Excelsior",
+          "state_province": "Minnesota",
+          "count": 1
+        }
+      ]
+    },
+    "CAN": {
+      "n_players": 773,
+      "first_names": [
+        {
+          "name": "Ryan",
+          "count": 17
+        },
+        {
+          "name": "Michael",
+          "count": 17
+        },
+        {
+          "name": "Matt",
+          "count": 13
+        },
+        {
+          "name": "Jake",
+          "count": 12
+        },
+        {
+          "name": "Tyler",
+          "count": 11
+        },
+        {
+          "name": "Dylan",
+          "count": 11
+        },
+        {
+          "name": "Nick",
+          "count": 10
+        },
+        {
+          "name": "Brandon",
+          "count": 10
+        },
+        {
+          "name": "Alex",
+          "count": 10
+        },
+        {
+          "name": "Matthew",
+          "count": 9
+        },
+        {
+          "name": "Justin",
+          "count": 9
+        },
+        {
+          "name": "Mark",
+          "count": 9
+        },
+        {
+          "name": "Connor",
+          "count": 9
+        },
+        {
+          "name": "Ben",
+          "count": 8
+        },
+        {
+          "name": "Jordan",
+          "count": 7
+        },
+        {
+          "name": "Josh",
+          "count": 7
+        },
+        {
+          "name": "Zach",
+          "count": 7
+        },
+        {
+          "name": "Logan",
+          "count": 7
+        },
+        {
+          "name": "Brett",
+          "count": 7
+        },
+        {
+          "name": "Samuel",
+          "count": 7
+        },
+        {
+          "name": "Jacob",
+          "count": 7
+        },
+        {
+          "name": "Tyson",
+          "count": 6
+        },
+        {
+          "name": "Taylor",
+          "count": 6
+        },
+        {
+          "name": "Brayden",
+          "count": 6
+        },
+        {
+          "name": "Andrew",
+          "count": 6
+        },
+        {
+          "name": "Jonathan",
+          "count": 6
+        },
+        {
+          "name": "Sam",
+          "count": 6
+        },
+        {
+          "name": "Owen",
+          "count": 6
+        },
+        {
+          "name": "Nicolas",
+          "count": 6
+        },
+        {
+          "name": "Kevin",
+          "count": 5
+        },
+        {
+          "name": "Gabriel",
+          "count": 5
+        },
+        {
+          "name": "Colton",
+          "count": 5
+        },
+        {
+          "name": "Anthony",
+          "count": 5
+        },
+        {
+          "name": "William",
+          "count": 5
+        },
+        {
+          "name": "Nathan",
+          "count": 5
+        },
+        {
+          "name": "Zack",
+          "count": 5
+        },
+        {
+          "name": "Travis",
+          "count": 5
+        },
+        {
+          "name": "Brendan",
+          "count": 5
+        },
+        {
+          "name": "Carter",
+          "count": 5
+        },
+        {
+          "name": "Mike",
+          "count": 5
+        },
+        {
+          "name": "Scott",
+          "count": 5
+        },
+        {
+          "name": "Adam",
+          "count": 5
+        },
+        {
+          "name": "Jack",
+          "count": 5
+        },
+        {
+          "name": "Joel",
+          "count": 4
+        },
+        {
+          "name": "Chris",
+          "count": 4
+        },
+        {
+          "name": "Cameron",
+          "count": 4
+        },
+        {
+          "name": "Cole",
+          "count": 4
+        },
+        {
+          "name": "Kyle",
+          "count": 4
+        },
+        {
+          "name": "Alexander",
+          "count": 4
+        },
+        {
+          "name": "James",
+          "count": 4
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Smith",
+          "count": 8
+        },
+        {
+          "name": "Murray",
+          "count": 4
+        },
+        {
+          "name": "Staal",
+          "count": 3
+        },
+        {
+          "name": "Gauthier",
+          "count": 3
+        },
+        {
+          "name": "Martin",
+          "count": 3
+        },
+        {
+          "name": "Hunt",
+          "count": 3
+        },
+        {
+          "name": "Fleury",
+          "count": 3
+        },
+        {
+          "name": "Shaw",
+          "count": 3
+        },
+        {
+          "name": "Wilson",
+          "count": 3
+        },
+        {
+          "name": "Thompson",
+          "count": 3
+        },
+        {
+          "name": "Thomas",
+          "count": 3
+        },
+        {
+          "name": "Ritchie",
+          "count": 3
+        },
+        {
+          "name": "Perreault",
+          "count": 3
+        },
+        {
+          "name": "Foudy",
+          "count": 2
+        },
+        {
+          "name": "Carrier",
+          "count": 2
+        },
+        {
+          "name": "Pearson",
+          "count": 2
+        },
+        {
+          "name": "Brown",
+          "count": 2
+        },
+        {
+          "name": "Suzuki",
+          "count": 2
+        },
+        {
+          "name": "Benn",
+          "count": 2
+        },
+        {
+          "name": "McLeod",
+          "count": 2
+        },
+        {
+          "name": "Evans",
+          "count": 2
+        },
+        {
+          "name": "Gaunce",
+          "count": 2
+        },
+        {
+          "name": "Davidson",
+          "count": 2
+        },
+        {
+          "name": "Barron",
+          "count": 2
+        },
+        {
+          "name": "Roy",
+          "count": 2
+        },
+        {
+          "name": "Richard",
+          "count": 2
+        },
+        {
+          "name": "Hutton",
+          "count": 2
+        },
+        {
+          "name": "Cormier",
+          "count": 2
+        },
+        {
+          "name": "Benning",
+          "count": 2
+        },
+        {
+          "name": "Carrick",
+          "count": 2
+        },
+        {
+          "name": "Middleton",
+          "count": 2
+        },
+        {
+          "name": "Ellis",
+          "count": 2
+        },
+        {
+          "name": "Jones",
+          "count": 2
+        },
+        {
+          "name": "Gaucher",
+          "count": 2
+        },
+        {
+          "name": "Philp",
+          "count": 2
+        },
+        {
+          "name": "Joseph",
+          "count": 2
+        },
+        {
+          "name": "Johnston",
+          "count": 2
+        },
+        {
+          "name": "Bolduc",
+          "count": 2
+        },
+        {
+          "name": "Dach",
+          "count": 2
+        },
+        {
+          "name": "Schaefer",
+          "count": 2
+        },
+        {
+          "name": "Hirose",
+          "count": 2
+        },
+        {
+          "name": "Guhle",
+          "count": 2
+        },
+        {
+          "name": "Raddysh",
+          "count": 2
+        },
+        {
+          "name": "Strome",
+          "count": 2
+        },
+        {
+          "name": "Subban",
+          "count": 2
+        },
+        {
+          "name": "Bourque",
+          "count": 2
+        },
+        {
+          "name": "Johnson",
+          "count": 2
+        },
+        {
+          "name": "Tanev",
+          "count": 2
+        },
+        {
+          "name": "Benson",
+          "count": 2
+        },
+        {
+          "name": "Schenn",
+          "count": 2
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Calgary",
+          "state_province": "Alberta",
+          "count": 43
+        },
+        {
+          "city": "Toronto",
+          "state_province": "Ontario",
+          "count": 41
+        },
+        {
+          "city": "Edmonton",
+          "state_province": "Alberta",
+          "count": 32
+        },
+        {
+          "city": "Winnipeg",
+          "state_province": "Manitoba",
+          "count": 25
+        },
+        {
+          "city": "Ottawa",
+          "state_province": "Ontario",
+          "count": 19
+        },
+        {
+          "city": "London",
+          "state_province": "Ontario",
+          "count": 18
+        },
+        {
+          "city": "Montr\u00e9al",
+          "state_province": "Quebec",
+          "count": 17
+        },
+        {
+          "city": "Mississauga",
+          "state_province": "Ontario",
+          "count": 16
+        },
+        {
+          "city": "Saskatoon",
+          "state_province": "Saskatchewan",
+          "count": 15
+        },
+        {
+          "city": "Regina",
+          "state_province": "Saskatchewan",
+          "count": 12
+        },
+        {
+          "city": "Oakville",
+          "state_province": "Ontario",
+          "count": 11
+        },
+        {
+          "city": "Laval",
+          "state_province": "Quebec",
+          "count": 11
+        },
+        {
+          "city": "Hamilton",
+          "state_province": "Ontario",
+          "count": 10
+        },
+        {
+          "city": "Halifax",
+          "state_province": "Nova Scotia",
+          "count": 10
+        },
+        {
+          "city": "St. Albert",
+          "state_province": "Alberta",
+          "count": 10
+        },
+        {
+          "city": "Vancouver",
+          "state_province": "British Columbia",
+          "count": 10
+        },
+        {
+          "city": "Quebec City",
+          "state_province": "Quebec",
+          "count": 9
+        },
+        {
+          "city": "Kitchener",
+          "state_province": "Ontario",
+          "count": 9
+        },
+        {
+          "city": "Brandon",
+          "state_province": "Manitoba",
+          "count": 9
+        },
+        {
+          "city": "Thunder Bay",
+          "state_province": "Ontario",
+          "count": 8
+        },
+        {
+          "city": "Markham",
+          "state_province": "Ontario",
+          "count": 8
+        },
+        {
+          "city": "Surrey",
+          "state_province": "British Columbia",
+          "count": 7
+        },
+        {
+          "city": "Windsor",
+          "state_province": "Ontario",
+          "count": 7
+        },
+        {
+          "city": "Kingston",
+          "state_province": "Ontario",
+          "count": 6
+        },
+        {
+          "city": "Barrie",
+          "state_province": "Ontario",
+          "count": 6
+        },
+        {
+          "city": "Victoria",
+          "state_province": "British Columbia",
+          "count": 6
+        },
+        {
+          "city": "Burlington",
+          "state_province": "Ontario",
+          "count": 6
+        },
+        {
+          "city": "Richmond Hill",
+          "state_province": "Ontario",
+          "count": 6
+        },
+        {
+          "city": "North Vancouver",
+          "state_province": "British Columbia",
+          "count": 6
+        },
+        {
+          "city": "Peterborough",
+          "state_province": "Ontario",
+          "count": 6
+        },
+        {
+          "city": "Scarborough",
+          "state_province": "Ontario",
+          "count": 5
+        },
+        {
+          "city": "Coquitlam",
+          "state_province": "British Columbia",
+          "count": 5
+        },
+        {
+          "city": "Whitby",
+          "state_province": "Ontario",
+          "count": 5
+        },
+        {
+          "city": "Longueuil",
+          "state_province": "Quebec",
+          "count": 5
+        },
+        {
+          "city": "Newmarket",
+          "state_province": "Ontario",
+          "count": 5
+        },
+        {
+          "city": "Sherwood Park",
+          "state_province": "Alberta",
+          "count": 5
+        },
+        {
+          "city": "New Westminster",
+          "state_province": "British Columbia",
+          "count": 5
+        },
+        {
+          "city": "Guelph",
+          "state_province": "Ontario",
+          "count": 4
+        },
+        {
+          "city": "Sherbrooke",
+          "state_province": "Quebec",
+          "count": 4
+        },
+        {
+          "city": "Repentigny",
+          "state_province": "Quebec",
+          "count": 4
+        },
+        {
+          "city": "Sudbury",
+          "state_province": "Ontario",
+          "count": 4
+        },
+        {
+          "city": "Pickering",
+          "state_province": "Ontario",
+          "count": 4
+        },
+        {
+          "city": "Belleville",
+          "state_province": "Ontario",
+          "count": 4
+        },
+        {
+          "city": "Woodbridge",
+          "state_province": "Ontario",
+          "count": 4
+        },
+        {
+          "city": "Ajax",
+          "state_province": "Ontario",
+          "count": 4
+        },
+        {
+          "city": "Brampton",
+          "state_province": "Ontario",
+          "count": 4
+        },
+        {
+          "city": "Richmond",
+          "state_province": "British Columbia",
+          "count": 4
+        },
+        {
+          "city": "Keswick",
+          "state_province": "Ontario",
+          "count": 3
+        },
+        {
+          "city": "Bowmanville",
+          "state_province": "Ontario",
+          "count": 3
+        },
+        {
+          "city": "LaSalle",
+          "state_province": "Quebec",
+          "count": 3
+        },
+        {
+          "city": "Georgetown",
+          "state_province": "Ontario",
+          "count": 3
+        },
+        {
+          "city": "Gatineau",
+          "state_province": "Quebec",
+          "count": 3
+        },
+        {
+          "city": "Estevan",
+          "state_province": "Saskatchewan",
+          "count": 3
+        },
+        {
+          "city": "Victoriaville",
+          "state_province": "Quebec",
+          "count": 3
+        },
+        {
+          "city": "Grande Prairie",
+          "state_province": "Alberta",
+          "count": 3
+        },
+        {
+          "city": "Langley",
+          "state_province": "British Columbia",
+          "count": 3
+        },
+        {
+          "city": "Rimouski",
+          "state_province": "Quebec",
+          "count": 3
+        },
+        {
+          "city": "Stouffville",
+          "state_province": "Ontario",
+          "count": 3
+        },
+        {
+          "city": "Waterloo",
+          "state_province": "Ontario",
+          "count": 3
+        },
+        {
+          "city": "Charlottetown",
+          "state_province": "Prince Edward Island",
+          "count": 3
+        },
+        {
+          "city": "Sault Ste. Marie",
+          "state_province": "Ontario",
+          "count": 3
+        },
+        {
+          "city": "Aurora",
+          "state_province": "Ontario",
+          "count": 3
+        },
+        {
+          "city": "Canmore",
+          "state_province": "Alberta",
+          "count": 3
+        },
+        {
+          "city": "Lloydminster",
+          "state_province": "Alberta",
+          "count": 3
+        },
+        {
+          "city": "Abbotsford",
+          "state_province": "British Columbia",
+          "count": 3
+        },
+        {
+          "city": "Burnaby",
+          "state_province": "British Columbia",
+          "count": 3
+        },
+        {
+          "city": "Trois-Rivi\u00e8res",
+          "state_province": "Quebec",
+          "count": 3
+        },
+        {
+          "city": "Oshawa",
+          "state_province": "Ontario",
+          "count": 3
+        },
+        {
+          "city": "St. Catharines",
+          "state_province": "Ontario",
+          "count": 3
+        },
+        {
+          "city": "St. John's",
+          "state_province": "Newfoundland and Labrador",
+          "count": 3
+        },
+        {
+          "city": "Blainville",
+          "state_province": "Quebec",
+          "count": 2
+        },
+        {
+          "city": "Red Deer",
+          "state_province": "Alberta",
+          "count": 2
+        },
+        {
+          "city": "West Vancouver",
+          "state_province": "British Columbia",
+          "count": 2
+        },
+        {
+          "city": "Maple Ridge",
+          "state_province": "British Columbia",
+          "count": 2
+        },
+        {
+          "city": "Moncton",
+          "state_province": "New Brunswick",
+          "count": 2
+        },
+        {
+          "city": "Mission",
+          "state_province": "British Columbia",
+          "count": 2
+        },
+        {
+          "city": "Kelowna",
+          "state_province": "British Columbia",
+          "count": 2
+        },
+        {
+          "city": "Saint-Hyacinthe",
+          "state_province": "Quebec",
+          "count": 2
+        },
+        {
+          "city": "Cranbrook",
+          "state_province": "British Columbia",
+          "count": 2
+        },
+        {
+          "city": "Carlyle",
+          "state_province": "Saskatchewan",
+          "count": 2
+        },
+        {
+          "city": "Chambly",
+          "state_province": "Quebec",
+          "count": 2
+        },
+        {
+          "city": "Kamloops",
+          "state_province": "British Columbia",
+          "count": 2
+        },
+        {
+          "city": "Yorkton",
+          "state_province": "Saskatchewan",
+          "count": 2
+        },
+        {
+          "city": "Wainwright",
+          "state_province": "Alberta",
+          "count": 2
+        },
+        {
+          "city": "Pointe-Claire",
+          "state_province": "Quebec",
+          "count": 2
+        },
+        {
+          "city": "Strathroy",
+          "state_province": "Ontario",
+          "count": 2
+        },
+        {
+          "city": "Fort Saskatchewan",
+          "state_province": "Alberta",
+          "count": 2
+        },
+        {
+          "city": "Stoney Creek",
+          "state_province": "Ontario",
+          "count": 2
+        },
+        {
+          "city": "Brantford",
+          "state_province": "Ontario",
+          "count": 2
+        },
+        {
+          "city": "Niagara Falls",
+          "state_province": "Ontario",
+          "count": 2
+        },
+        {
+          "city": "Montmagny",
+          "state_province": "Quebec",
+          "count": 2
+        },
+        {
+          "city": "L'Ancienne-Lorette",
+          "state_province": "Quebec",
+          "count": 2
+        },
+        {
+          "city": "Caledon",
+          "state_province": "Ontario",
+          "count": 2
+        },
+        {
+          "city": "Drayton Valley",
+          "state_province": "Alberta",
+          "count": 2
+        },
+        {
+          "city": "Dollard-des-Ormeaux",
+          "state_province": "Quebec",
+          "count": 2
+        },
+        {
+          "city": "Lethbridge",
+          "state_province": "Alberta",
+          "count": 2
+        },
+        {
+          "city": "Cornwall",
+          "state_province": "Ontario",
+          "count": 2
+        },
+        {
+          "city": "Delta",
+          "state_province": "British Columbia",
+          "count": 2
+        },
+        {
+          "city": "Mimico",
+          "state_province": "Ontario",
+          "count": 2
+        },
+        {
+          "city": "Chateauguay",
+          "state_province": "Quebec",
+          "count": 2
+        }
+      ]
+    },
+    "SWE": {
+      "n_players": 199,
+      "first_names": [
+        {
+          "name": "Victor",
+          "count": 7
+        },
+        {
+          "name": "Adam",
+          "count": 7
+        },
+        {
+          "name": "Anton",
+          "count": 6
+        },
+        {
+          "name": "Carl",
+          "count": 6
+        },
+        {
+          "name": "Jesper",
+          "count": 6
+        },
+        {
+          "name": "Jacob",
+          "count": 5
+        },
+        {
+          "name": "Erik",
+          "count": 5
+        },
+        {
+          "name": "Oskar",
+          "count": 5
+        },
+        {
+          "name": "Marcus",
+          "count": 5
+        },
+        {
+          "name": "Gustav",
+          "count": 4
+        },
+        {
+          "name": "Elias",
+          "count": 4
+        },
+        {
+          "name": "Jonathan",
+          "count": 4
+        },
+        {
+          "name": "Rasmus",
+          "count": 4
+        },
+        {
+          "name": "Filip",
+          "count": 4
+        },
+        {
+          "name": "Linus",
+          "count": 4
+        },
+        {
+          "name": "Joel",
+          "count": 4
+        },
+        {
+          "name": "Fredrik",
+          "count": 4
+        },
+        {
+          "name": "William",
+          "count": 4
+        },
+        {
+          "name": "Olle",
+          "count": 3
+        },
+        {
+          "name": "Simon",
+          "count": 3
+        },
+        {
+          "name": "Andreas",
+          "count": 3
+        },
+        {
+          "name": "Emil",
+          "count": 3
+        },
+        {
+          "name": "Alexander",
+          "count": 3
+        },
+        {
+          "name": "Nils",
+          "count": 3
+        },
+        {
+          "name": "Calle",
+          "count": 3
+        },
+        {
+          "name": "Oliver",
+          "count": 3
+        },
+        {
+          "name": "Mattias",
+          "count": 3
+        },
+        {
+          "name": "Lucas",
+          "count": 3
+        },
+        {
+          "name": "Oscar",
+          "count": 3
+        },
+        {
+          "name": "Joakim",
+          "count": 2
+        },
+        {
+          "name": "Pontus",
+          "count": 2
+        },
+        {
+          "name": "Samuel",
+          "count": 2
+        },
+        {
+          "name": "Jonas",
+          "count": 2
+        },
+        {
+          "name": "Axel",
+          "count": 2
+        },
+        {
+          "name": "Magnus",
+          "count": 2
+        },
+        {
+          "name": "Arvid",
+          "count": 2
+        },
+        {
+          "name": "Isak",
+          "count": 2
+        },
+        {
+          "name": "Fabian",
+          "count": 2
+        },
+        {
+          "name": "Jakob",
+          "count": 2
+        },
+        {
+          "name": "Gabriel",
+          "count": 2
+        },
+        {
+          "name": "Viktor",
+          "count": 2
+        },
+        {
+          "name": "Christian",
+          "count": 2
+        },
+        {
+          "name": "Timothy",
+          "count": 1
+        },
+        {
+          "name": "Leo",
+          "count": 1
+        },
+        {
+          "name": "Helge",
+          "count": 1
+        },
+        {
+          "name": "Pierre",
+          "count": 1
+        },
+        {
+          "name": "Hampus",
+          "count": 1
+        },
+        {
+          "name": "Mathias",
+          "count": 1
+        },
+        {
+          "name": "Albert",
+          "count": 1
+        },
+        {
+          "name": "Jonatan",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Lindholm",
+          "count": 4
+        },
+        {
+          "name": "Karlsson",
+          "count": 4
+        },
+        {
+          "name": "Pettersson",
+          "count": 3
+        },
+        {
+          "name": "Carlsson",
+          "count": 3
+        },
+        {
+          "name": "Johansson",
+          "count": 3
+        },
+        {
+          "name": "Olofsson",
+          "count": 3
+        },
+        {
+          "name": "Larsson",
+          "count": 3
+        },
+        {
+          "name": "Forsberg",
+          "count": 2
+        },
+        {
+          "name": "Andersson",
+          "count": 2
+        },
+        {
+          "name": "Soderblom",
+          "count": 2
+        },
+        {
+          "name": "Rosen",
+          "count": 2
+        },
+        {
+          "name": "Eriksson Ek",
+          "count": 2
+        },
+        {
+          "name": "Gustafsson",
+          "count": 2
+        },
+        {
+          "name": "Sandin",
+          "count": 2
+        },
+        {
+          "name": "Boqvist",
+          "count": 2
+        },
+        {
+          "name": "Hogberg",
+          "count": 2
+        },
+        {
+          "name": "Eklund",
+          "count": 2
+        },
+        {
+          "name": "Moverare",
+          "count": 1
+        },
+        {
+          "name": "Liljegren",
+          "count": 1
+        },
+        {
+          "name": "Forsling",
+          "count": 1
+        },
+        {
+          "name": "Alsing",
+          "count": 1
+        },
+        {
+          "name": "Grans",
+          "count": 1
+        },
+        {
+          "name": "Holmstrom",
+          "count": 1
+        },
+        {
+          "name": "Dahlen",
+          "count": 1
+        },
+        {
+          "name": "Borgman",
+          "count": 1
+        },
+        {
+          "name": "Engvall",
+          "count": 1
+        },
+        {
+          "name": "Brome",
+          "count": 1
+        },
+        {
+          "name": "Asplund",
+          "count": 1
+        },
+        {
+          "name": "Kallgren",
+          "count": 1
+        },
+        {
+          "name": "Brattstrom",
+          "count": 1
+        },
+        {
+          "name": "Nygard",
+          "count": 1
+        },
+        {
+          "name": "Markstrom",
+          "count": 1
+        },
+        {
+          "name": "Heineman",
+          "count": 1
+        },
+        {
+          "name": "Berggren",
+          "count": 1
+        },
+        {
+          "name": "Backlund",
+          "count": 1
+        },
+        {
+          "name": "Holtz",
+          "count": 1
+        },
+        {
+          "name": "Hallander",
+          "count": 1
+        },
+        {
+          "name": "Heed",
+          "count": 1
+        },
+        {
+          "name": "Lundkvist",
+          "count": 1
+        },
+        {
+          "name": "Lindstein",
+          "count": 1
+        },
+        {
+          "name": "Jarnkrok",
+          "count": 1
+        },
+        {
+          "name": "Holmberg",
+          "count": 1
+        },
+        {
+          "name": "Steen",
+          "count": 1
+        },
+        {
+          "name": "Ullmark",
+          "count": 1
+        },
+        {
+          "name": "Bemstrom",
+          "count": 1
+        },
+        {
+          "name": "Stralman",
+          "count": 1
+        },
+        {
+          "name": "Gauthier",
+          "count": 1
+        },
+        {
+          "name": "Engstrom",
+          "count": 1
+        },
+        {
+          "name": "Davidsson",
+          "count": 1
+        },
+        {
+          "name": "Salomonsson",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Stockholm",
+          "state_province": null,
+          "count": 35
+        },
+        {
+          "city": "Karlstad",
+          "state_province": null,
+          "count": 12
+        },
+        {
+          "city": "Gothenburg",
+          "state_province": null,
+          "count": 12
+        },
+        {
+          "city": "Gavle",
+          "state_province": null,
+          "count": 11
+        },
+        {
+          "city": "Skelleftea",
+          "state_province": null,
+          "count": 7
+        },
+        {
+          "city": "Uppsala",
+          "state_province": null,
+          "count": 6
+        },
+        {
+          "city": "Umea",
+          "state_province": null,
+          "count": 5
+        },
+        {
+          "city": "Ljungby",
+          "state_province": null,
+          "count": 4
+        },
+        {
+          "city": "Vasteras",
+          "state_province": null,
+          "count": 4
+        },
+        {
+          "city": "Orebro",
+          "state_province": null,
+          "count": 4
+        },
+        {
+          "city": "Danderyd",
+          "state_province": null,
+          "count": 4
+        },
+        {
+          "city": "Ostersund",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Sundsvall",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Malmo",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "G\u00f6teborg",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Leksand",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Karlskrona",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Falun",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Ornskoldsvik",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Linkoping",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Helsingborg",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Landsbro",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Ostervala",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Gallivare",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Sodertalje",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Tingsryd",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Kramfors",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Boden",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Eksjo",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Lidkoping",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Kristianstad",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "H\u00e4rn\u00f6sand",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Tranas",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Orby",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Filipstad",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Pitea",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Smogen",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Lugnvik",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Nykoping",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Tibro",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Jarna",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Tyreso",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Vaxjo",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Lulea",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Osby",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Boras",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Bjorbo",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Vastervik",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Trangsund",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Olofstrom",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Jarfalla",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Avesta",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Skara",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Solna",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Tullinge",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Kage",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Marsta",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Upplands Vasby",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Landskrona",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Arvika",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Stenungsund",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Lycksele",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Sundbyberg",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Alvkarleby",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Ljunby",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Nynashamn",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Lau",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Kusmark",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Borlange",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Bocktr\u00e4sk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Oskarshamn",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Are",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Kungsbacka",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Mariestad",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Sollentuna",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Nassjo",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Halmstad",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Molnlycke",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Timra",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "DNK": {
+      "n_players": 12,
+      "first_names": [
+        {
+          "name": "Lars",
+          "count": 1
+        },
+        {
+          "name": "Mads",
+          "count": 1
+        },
+        {
+          "name": "Frans",
+          "count": 1
+        },
+        {
+          "name": "Alexander",
+          "count": 1
+        },
+        {
+          "name": "Mikkel",
+          "count": 1
+        },
+        {
+          "name": "Jonas",
+          "count": 1
+        },
+        {
+          "name": "Oliver",
+          "count": 1
+        },
+        {
+          "name": "Frederik",
+          "count": 1
+        },
+        {
+          "name": "Oscar",
+          "count": 1
+        },
+        {
+          "name": "Nikolaj",
+          "count": 1
+        },
+        {
+          "name": "Patrick",
+          "count": 1
+        },
+        {
+          "name": "Joachim",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Eller",
+          "count": 1
+        },
+        {
+          "name": "Sogaard",
+          "count": 1
+        },
+        {
+          "name": "Nielsen",
+          "count": 1
+        },
+        {
+          "name": "True",
+          "count": 1
+        },
+        {
+          "name": "Boedker",
+          "count": 1
+        },
+        {
+          "name": "Rondbjerg",
+          "count": 1
+        },
+        {
+          "name": "Bjorkstrand",
+          "count": 1
+        },
+        {
+          "name": "Andersen",
+          "count": 1
+        },
+        {
+          "name": "Fisker Molgaard",
+          "count": 1
+        },
+        {
+          "name": "Ehlers",
+          "count": 1
+        },
+        {
+          "name": "Russell",
+          "count": 1
+        },
+        {
+          "name": "Blichfeld",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Herning",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Aalborg",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Rodovre",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Copenhagen",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Brondby",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Horsholm",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Hj\u00f8rring",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Holte",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Frederikshavn",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "RUS": {
+      "n_players": 125,
+      "first_names": [
+        {
+          "name": "Nikita",
+          "count": 10
+        },
+        {
+          "name": "Alexander",
+          "count": 7
+        },
+        {
+          "name": "Ilya",
+          "count": 6
+        },
+        {
+          "name": "Ivan",
+          "count": 6
+        },
+        {
+          "name": "Mikhail",
+          "count": 5
+        },
+        {
+          "name": "Maxim",
+          "count": 5
+        },
+        {
+          "name": "Egor",
+          "count": 5
+        },
+        {
+          "name": "Andrei",
+          "count": 4
+        },
+        {
+          "name": "Kirill",
+          "count": 4
+        },
+        {
+          "name": "Daniil",
+          "count": 3
+        },
+        {
+          "name": "Vladislav",
+          "count": 3
+        },
+        {
+          "name": "Danil",
+          "count": 3
+        },
+        {
+          "name": "Dmitri",
+          "count": 3
+        },
+        {
+          "name": "Pavel",
+          "count": 3
+        },
+        {
+          "name": "Artemi",
+          "count": 2
+        },
+        {
+          "name": "Igor",
+          "count": 2
+        },
+        {
+          "name": "Artem",
+          "count": 2
+        },
+        {
+          "name": "Semyon",
+          "count": 2
+        },
+        {
+          "name": "Dmitry",
+          "count": 2
+        },
+        {
+          "name": "Vladimir",
+          "count": 2
+        },
+        {
+          "name": "Sergei",
+          "count": 2
+        },
+        {
+          "name": "Evgeny",
+          "count": 2
+        },
+        {
+          "name": "Matvei",
+          "count": 2
+        },
+        {
+          "name": "Georgii",
+          "count": 2
+        },
+        {
+          "name": "Nikolai",
+          "count": 2
+        },
+        {
+          "name": "Vasily",
+          "count": 2
+        },
+        {
+          "name": "Dmitrij",
+          "count": 1
+        },
+        {
+          "name": "Evgeni",
+          "count": 1
+        },
+        {
+          "name": "Aydar",
+          "count": 1
+        },
+        {
+          "name": "Vyacheslav",
+          "count": 1
+        },
+        {
+          "name": "Vitali",
+          "count": 1
+        },
+        {
+          "name": "Marat",
+          "count": 1
+        },
+        {
+          "name": "Shakir",
+          "count": 1
+        },
+        {
+          "name": "Valeri",
+          "count": 1
+        },
+        {
+          "name": "German",
+          "count": 1
+        },
+        {
+          "name": "Valentin",
+          "count": 1
+        },
+        {
+          "name": "Yakov",
+          "count": 1
+        },
+        {
+          "name": "Fedor",
+          "count": 1
+        },
+        {
+          "name": "Yan",
+          "count": 1
+        },
+        {
+          "name": "Stanislav",
+          "count": 1
+        },
+        {
+          "name": "Bogdan",
+          "count": 1
+        },
+        {
+          "name": "Klim",
+          "count": 1
+        },
+        {
+          "name": "Evgenii",
+          "count": 1
+        },
+        {
+          "name": "Vitaly",
+          "count": 1
+        },
+        {
+          "name": "Vadim",
+          "count": 1
+        },
+        {
+          "name": "Denis",
+          "count": 1
+        },
+        {
+          "name": "Alex",
+          "count": 1
+        },
+        {
+          "name": "Alexei",
+          "count": 1
+        },
+        {
+          "name": "Ruslan",
+          "count": 1
+        },
+        {
+          "name": "Arsenii",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Kuznetsov",
+          "count": 2
+        },
+        {
+          "name": "Svechnikov",
+          "count": 2
+        },
+        {
+          "name": "Romanov",
+          "count": 2
+        },
+        {
+          "name": "Panarin",
+          "count": 1
+        },
+        {
+          "name": "Kucherov",
+          "count": 1
+        },
+        {
+          "name": "But",
+          "count": 1
+        },
+        {
+          "name": "Yelesin",
+          "count": 1
+        },
+        {
+          "name": "Kamenev",
+          "count": 1
+        },
+        {
+          "name": "Samsonov",
+          "count": 1
+        },
+        {
+          "name": "Shesterkin",
+          "count": 1
+        },
+        {
+          "name": "Anisimov",
+          "count": 1
+        },
+        {
+          "name": "Zub",
+          "count": 1
+        },
+        {
+          "name": "Gushchin",
+          "count": 1
+        },
+        {
+          "name": "Vorobyev",
+          "count": 1
+        },
+        {
+          "name": "Der-Arguchintsev",
+          "count": 1
+        },
+        {
+          "name": "Jaskin",
+          "count": 1
+        },
+        {
+          "name": "Konovalov",
+          "count": 1
+        },
+        {
+          "name": "Sergachev",
+          "count": 1
+        },
+        {
+          "name": "Varlamov",
+          "count": 1
+        },
+        {
+          "name": "Orlov",
+          "count": 1
+        },
+        {
+          "name": "Malkin",
+          "count": 1
+        },
+        {
+          "name": "Suniev",
+          "count": 1
+        },
+        {
+          "name": "Buteyets",
+          "count": 1
+        },
+        {
+          "name": "Kravtsov",
+          "count": 1
+        },
+        {
+          "name": "Yurtaykin",
+          "count": 1
+        },
+        {
+          "name": "Demidov",
+          "count": 1
+        },
+        {
+          "name": "Tkachev",
+          "count": 1
+        },
+        {
+          "name": "Chernyshov",
+          "count": 1
+        },
+        {
+          "name": "Khusnutdinov",
+          "count": 1
+        },
+        {
+          "name": "Mukhamadullin",
+          "count": 1
+        },
+        {
+          "name": "Nichushkin",
+          "count": 1
+        },
+        {
+          "name": "Rubtsov",
+          "count": 1
+        },
+        {
+          "name": "Barabanov",
+          "count": 1
+        },
+        {
+          "name": "Mamin",
+          "count": 1
+        },
+        {
+          "name": "Bobrovsky",
+          "count": 1
+        },
+        {
+          "name": "Zykov",
+          "count": 1
+        },
+        {
+          "name": "Zhilkin",
+          "count": 1
+        },
+        {
+          "name": "Trenin",
+          "count": 1
+        },
+        {
+          "name": "Grigorenko",
+          "count": 1
+        },
+        {
+          "name": "Svechkov",
+          "count": 1
+        },
+        {
+          "name": "Shabanov",
+          "count": 1
+        },
+        {
+          "name": "Kovalchuk",
+          "count": 1
+        },
+        {
+          "name": "Berezhnoy",
+          "count": 1
+        },
+        {
+          "name": "Trineyev",
+          "count": 1
+        },
+        {
+          "name": "Kostin",
+          "count": 1
+        },
+        {
+          "name": "Tarasenko",
+          "count": 1
+        },
+        {
+          "name": "Samorukov",
+          "count": 1
+        },
+        {
+          "name": "Dadonov",
+          "count": 1
+        },
+        {
+          "name": "Miroshnichenko",
+          "count": 1
+        },
+        {
+          "name": "Abramov",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Moscow",
+          "state_province": null,
+          "count": 26
+        },
+        {
+          "city": "Chelyabinsk",
+          "state_province": null,
+          "count": 11
+        },
+        {
+          "city": "Yaroslavl",
+          "state_province": null,
+          "count": 10
+        },
+        {
+          "city": "Omsk",
+          "state_province": null,
+          "count": 6
+        },
+        {
+          "city": "Novokuznetsk",
+          "state_province": null,
+          "count": 5
+        },
+        {
+          "city": "St. Petersburg",
+          "state_province": null,
+          "count": 5
+        },
+        {
+          "city": "Yekaterinburg",
+          "state_province": null,
+          "count": 4
+        },
+        {
+          "city": "Magnitogorsk",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Ufa",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Kazan",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Penza",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Nizhny Tagil",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Khabarovsk",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Togliatti",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Tver",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Barnaul",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Novosibirsk",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Korkino",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Maykop",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Orsk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Nizhnekamsk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Samara",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Vladivostok",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Belovo",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Sergiyev Posad",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Chekhov",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Murmansk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Voronezh",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Volgograd",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Ussuriysk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Yuzhno-Sakhalinsk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Perm",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Lipetsk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Serov",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Kurgan",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Angarsk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Ryazan",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Orel",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Agryz",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Berdsk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Krasnoyarsk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Zhukovskiy",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Mezhdurechensk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Kemerovo",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Kostroma",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Prokopyevsk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Tyumen",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Yakutsk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Cherepovets",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Orenburg",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "BLR": {
+      "n_players": 11,
+      "first_names": [
+        {
+          "name": "Ilya",
+          "count": 2
+        },
+        {
+          "name": "Vladislav",
+          "count": 1
+        },
+        {
+          "name": "Aliaksei",
+          "count": 1
+        },
+        {
+          "name": "Aleksei",
+          "count": 1
+        },
+        {
+          "name": "Nikita",
+          "count": 1
+        },
+        {
+          "name": "Yegor",
+          "count": 1
+        },
+        {
+          "name": "Maksim",
+          "count": 1
+        },
+        {
+          "name": "Daniil",
+          "count": 1
+        },
+        {
+          "name": "Kirill",
+          "count": 1
+        },
+        {
+          "name": "Artyom",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Protas",
+          "count": 2
+        },
+        {
+          "name": "Kolyachonok",
+          "count": 1
+        },
+        {
+          "name": "Solovyov",
+          "count": 1
+        },
+        {
+          "name": "Kolosov",
+          "count": 1
+        },
+        {
+          "name": "Tolopilo",
+          "count": 1
+        },
+        {
+          "name": "Sharangovich",
+          "count": 1
+        },
+        {
+          "name": "Sushko",
+          "count": 1
+        },
+        {
+          "name": "Misyul",
+          "count": 1
+        },
+        {
+          "name": "Ustimenko",
+          "count": 1
+        },
+        {
+          "name": "Levshunov",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Minsk",
+          "state_province": null,
+          "count": 5
+        },
+        {
+          "city": "Vitebsk",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Mogilev",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Drahichyn",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Gomel",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Zhlobin",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "CHE": {
+      "n_players": 22,
+      "first_names": [
+        {
+          "name": "Jonas",
+          "count": 1
+        },
+        {
+          "name": "Kevin",
+          "count": 1
+        },
+        {
+          "name": "Roman",
+          "count": 1
+        },
+        {
+          "name": "Denis",
+          "count": 1
+        },
+        {
+          "name": "J.J.",
+          "count": 1
+        },
+        {
+          "name": "Calvin",
+          "count": 1
+        },
+        {
+          "name": "Timo",
+          "count": 1
+        },
+        {
+          "name": "Dean",
+          "count": 1
+        },
+        {
+          "name": "Akira",
+          "count": 1
+        },
+        {
+          "name": "Philipp",
+          "count": 1
+        },
+        {
+          "name": "Yannick",
+          "count": 1
+        },
+        {
+          "name": "Pius",
+          "count": 1
+        },
+        {
+          "name": "Gregory",
+          "count": 1
+        },
+        {
+          "name": "Mason",
+          "count": 1
+        },
+        {
+          "name": "Lian",
+          "count": 1
+        },
+        {
+          "name": "Gilles",
+          "count": 1
+        },
+        {
+          "name": "Nico",
+          "count": 1
+        },
+        {
+          "name": "Tim",
+          "count": 1
+        },
+        {
+          "name": "Gaetan",
+          "count": 1
+        },
+        {
+          "name": "Nino",
+          "count": 1
+        },
+        {
+          "name": "Sven",
+          "count": 1
+        },
+        {
+          "name": "Mirco",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Siegenthaler",
+          "count": 1
+        },
+        {
+          "name": "Fiala",
+          "count": 1
+        },
+        {
+          "name": "Josi",
+          "count": 1
+        },
+        {
+          "name": "Malgin",
+          "count": 1
+        },
+        {
+          "name": "Moser",
+          "count": 1
+        },
+        {
+          "name": "Thurkauf",
+          "count": 1
+        },
+        {
+          "name": "Meier",
+          "count": 1
+        },
+        {
+          "name": "Kukan",
+          "count": 1
+        },
+        {
+          "name": "Schmid",
+          "count": 1
+        },
+        {
+          "name": "Kurashev",
+          "count": 1
+        },
+        {
+          "name": "Weber",
+          "count": 1
+        },
+        {
+          "name": "Suter",
+          "count": 1
+        },
+        {
+          "name": "Hofmann",
+          "count": 1
+        },
+        {
+          "name": "McTavish",
+          "count": 1
+        },
+        {
+          "name": "Bichsel",
+          "count": 1
+        },
+        {
+          "name": "Senn",
+          "count": 1
+        },
+        {
+          "name": "Hischier",
+          "count": 1
+        },
+        {
+          "name": "Berni",
+          "count": 1
+        },
+        {
+          "name": "Haas",
+          "count": 1
+        },
+        {
+          "name": "Niederreiter",
+          "count": 1
+        },
+        {
+          "name": "Baertschi",
+          "count": 1
+        },
+        {
+          "name": "Mueller",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Zurich",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Bern",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Olten",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Biel",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "St. Gallen",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Zug",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Herisau",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Volketswil",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Munsingen",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Morges",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "B\u00fclach",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Naters",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Mannedorf",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Biel-Bienne",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Chur",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Winterthur",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "FIN": {
+      "n_players": 103,
+      "first_names": [
+        {
+          "name": "Mikko",
+          "count": 4
+        },
+        {
+          "name": "Ville",
+          "count": 4
+        },
+        {
+          "name": "Juuso",
+          "count": 3
+        },
+        {
+          "name": "Joel",
+          "count": 3
+        },
+        {
+          "name": "Markus",
+          "count": 3
+        },
+        {
+          "name": "Rasmus",
+          "count": 2
+        },
+        {
+          "name": "Jani",
+          "count": 2
+        },
+        {
+          "name": "Joona",
+          "count": 2
+        },
+        {
+          "name": "Kaapo",
+          "count": 2
+        },
+        {
+          "name": "Olli",
+          "count": 2
+        },
+        {
+          "name": "Eetu",
+          "count": 2
+        },
+        {
+          "name": "Aleksi",
+          "count": 2
+        },
+        {
+          "name": "Otto",
+          "count": 2
+        },
+        {
+          "name": "Anton",
+          "count": 2
+        },
+        {
+          "name": "Antti",
+          "count": 2
+        },
+        {
+          "name": "Mikael",
+          "count": 2
+        },
+        {
+          "name": "Arttu",
+          "count": 2
+        },
+        {
+          "name": "Joonas",
+          "count": 2
+        },
+        {
+          "name": "Sami",
+          "count": 2
+        },
+        {
+          "name": "Valtteri",
+          "count": 2
+        },
+        {
+          "name": "Sebastian",
+          "count": 1
+        },
+        {
+          "name": "Erik",
+          "count": 1
+        },
+        {
+          "name": "Konsta",
+          "count": 1
+        },
+        {
+          "name": "Nikke",
+          "count": 1
+        },
+        {
+          "name": "Lenni",
+          "count": 1
+        },
+        {
+          "name": "Ukko-Pekka",
+          "count": 1
+        },
+        {
+          "name": "Kristian",
+          "count": 1
+        },
+        {
+          "name": "Artturi",
+          "count": 1
+        },
+        {
+          "name": "Aleksander",
+          "count": 1
+        },
+        {
+          "name": "Janne",
+          "count": 1
+        },
+        {
+          "name": "Sampo",
+          "count": 1
+        },
+        {
+          "name": "Henri",
+          "count": 1
+        },
+        {
+          "name": "Justus",
+          "count": 1
+        },
+        {
+          "name": "Robin",
+          "count": 1
+        },
+        {
+          "name": "Kasperi",
+          "count": 1
+        },
+        {
+          "name": "Jere",
+          "count": 1
+        },
+        {
+          "name": "Roby",
+          "count": 1
+        },
+        {
+          "name": "Christopher",
+          "count": 1
+        },
+        {
+          "name": "Matias",
+          "count": 1
+        },
+        {
+          "name": "Teuvo",
+          "count": 1
+        },
+        {
+          "name": "Juuse",
+          "count": 1
+        },
+        {
+          "name": "Aleksanteri",
+          "count": 1
+        },
+        {
+          "name": "Ivan",
+          "count": 1
+        },
+        {
+          "name": "Henrik",
+          "count": 1
+        },
+        {
+          "name": "Kasimir",
+          "count": 1
+        },
+        {
+          "name": "Kevin",
+          "count": 1
+        },
+        {
+          "name": "Aku",
+          "count": 1
+        },
+        {
+          "name": "Urho",
+          "count": 1
+        },
+        {
+          "name": "Pekka",
+          "count": 1
+        },
+        {
+          "name": "Roope",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Granlund",
+          "count": 2
+        },
+        {
+          "name": "Aho",
+          "count": 1
+        },
+        {
+          "name": "Kupari",
+          "count": 1
+        },
+        {
+          "name": "Koskinen",
+          "count": 1
+        },
+        {
+          "name": "Hakanp\u00e4\u00e4",
+          "count": 1
+        },
+        {
+          "name": "Haula",
+          "count": 1
+        },
+        {
+          "name": "Helenius",
+          "count": 1
+        },
+        {
+          "name": "Kokko",
+          "count": 1
+        },
+        {
+          "name": "Luoto",
+          "count": 1
+        },
+        {
+          "name": "Hameenaho",
+          "count": 1
+        },
+        {
+          "name": "Luukkonen",
+          "count": 1
+        },
+        {
+          "name": "V\u00e4lim\u00e4ki",
+          "count": 1
+        },
+        {
+          "name": "Kakko",
+          "count": 1
+        },
+        {
+          "name": "Vesalainen",
+          "count": 1
+        },
+        {
+          "name": "Lehkonen",
+          "count": 1
+        },
+        {
+          "name": "Maatta",
+          "count": 1
+        },
+        {
+          "name": "Barkov",
+          "count": 1
+        },
+        {
+          "name": "Makiniemi",
+          "count": 1
+        },
+        {
+          "name": "Kuokkanen",
+          "count": 1
+        },
+        {
+          "name": "Ranta",
+          "count": 1
+        },
+        {
+          "name": "Heponiemi",
+          "count": 1
+        },
+        {
+          "name": "Leskinen",
+          "count": 1
+        },
+        {
+          "name": "Nyman",
+          "count": 1
+        },
+        {
+          "name": "Jokiharju",
+          "count": 1
+        },
+        {
+          "name": "Rantanen",
+          "count": 1
+        },
+        {
+          "name": "Annunen",
+          "count": 1
+        },
+        {
+          "name": "Kiviranta",
+          "count": 1
+        },
+        {
+          "name": "Salo",
+          "count": 1
+        },
+        {
+          "name": "Husso",
+          "count": 1
+        },
+        {
+          "name": "Juolevi",
+          "count": 1
+        },
+        {
+          "name": "Kapanen",
+          "count": 1
+        },
+        {
+          "name": "Innala",
+          "count": 1
+        },
+        {
+          "name": "Lehtonen",
+          "count": 1
+        },
+        {
+          "name": "Jarventie",
+          "count": 1
+        },
+        {
+          "name": "Gibson",
+          "count": 1
+        },
+        {
+          "name": "Maccelli",
+          "count": 1
+        },
+        {
+          "name": "Teravainen",
+          "count": 1
+        },
+        {
+          "name": "Armia",
+          "count": 1
+        },
+        {
+          "name": "Levtchi",
+          "count": 1
+        },
+        {
+          "name": "Saros",
+          "count": 1
+        },
+        {
+          "name": "Kaskimaki",
+          "count": 1
+        },
+        {
+          "name": "Fedotov",
+          "count": 1
+        },
+        {
+          "name": "Borgstrom",
+          "count": 1
+        },
+        {
+          "name": "Suomela",
+          "count": 1
+        },
+        {
+          "name": "Kaskisuo",
+          "count": 1
+        },
+        {
+          "name": "Nutivaara",
+          "count": 1
+        },
+        {
+          "name": "Koivunen",
+          "count": 1
+        },
+        {
+          "name": "Pyyhtia",
+          "count": 1
+        },
+        {
+          "name": "Ruotsalainen",
+          "count": 1
+        },
+        {
+          "name": "Kahkonen",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Oulu",
+          "state_province": null,
+          "count": 12
+        },
+        {
+          "city": "Helsinki",
+          "state_province": null,
+          "count": 10
+        },
+        {
+          "city": "Tampere",
+          "state_province": null,
+          "count": 8
+        },
+        {
+          "city": "Espoo",
+          "state_province": null,
+          "count": 8
+        },
+        {
+          "city": "Vantaa",
+          "state_province": null,
+          "count": 6
+        },
+        {
+          "city": "Turku",
+          "state_province": null,
+          "count": 6
+        },
+        {
+          "city": "Pori",
+          "state_province": null,
+          "count": 4
+        },
+        {
+          "city": "Jyv\u00e4skyl\u00e4",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Kuopio",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Lahti",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Rauma",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Ylojarvi",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Kempele",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Joensuu",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Raahe",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Nokia",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Kotka",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Kirkkonummi",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Kajaani",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Piikkio",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Oulunsalo",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Naantali",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Pieks\u00e4m\u00e4ki",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Valkeakoski",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Nousiainen",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Hauho",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Karkkila",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Varkaus",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Forssa",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Lappeenranta",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Jyvaskyla",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Uusikaarlepyy",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Toijala",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Noormarkku",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Kiiminki",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Siilinjarvi",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Haapavesi",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Savonlinna",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Honkajoki",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Aanekoski",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Hameenlinna",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Vihti",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Riihimaki",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Kemi",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "SVK": {
+      "n_players": 24,
+      "first_names": [
+        {
+          "name": "Martin",
+          "count": 3
+        },
+        {
+          "name": "Adam",
+          "count": 3
+        },
+        {
+          "name": "Tomas",
+          "count": 2
+        },
+        {
+          "name": "Samuel",
+          "count": 2
+        },
+        {
+          "name": "Zdeno",
+          "count": 1
+        },
+        {
+          "name": "Simon",
+          "count": 1
+        },
+        {
+          "name": "Pavol",
+          "count": 1
+        },
+        {
+          "name": "Juraj",
+          "count": 1
+        },
+        {
+          "name": "Mari\u00e1n",
+          "count": 1
+        },
+        {
+          "name": "Erik",
+          "count": 1
+        },
+        {
+          "name": "Milos",
+          "count": 1
+        },
+        {
+          "name": "Patrik",
+          "count": 1
+        },
+        {
+          "name": "Richard",
+          "count": 1
+        },
+        {
+          "name": "Jaroslav",
+          "count": 1
+        },
+        {
+          "name": "Dalibor",
+          "count": 1
+        },
+        {
+          "name": "Andrej",
+          "count": 1
+        },
+        {
+          "name": "Peter",
+          "count": 1
+        },
+        {
+          "name": "Christian",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Chara",
+          "count": 1
+        },
+        {
+          "name": "Nemec",
+          "count": 1
+        },
+        {
+          "name": "Regenda",
+          "count": 1
+        },
+        {
+          "name": "Slafkovsk\u00fd",
+          "count": 1
+        },
+        {
+          "name": "Studenic",
+          "count": 1
+        },
+        {
+          "name": "Tatar",
+          "count": 1
+        },
+        {
+          "name": "Cernak",
+          "count": 1
+        },
+        {
+          "name": "Kelemen",
+          "count": 1
+        },
+        {
+          "name": "Koch",
+          "count": 1
+        },
+        {
+          "name": "Pospisil",
+          "count": 1
+        },
+        {
+          "name": "Honzek",
+          "count": 1
+        },
+        {
+          "name": "Feh\u00e9rv\u00e1ry",
+          "count": 1
+        },
+        {
+          "name": "Panik",
+          "count": 1
+        },
+        {
+          "name": "Sykora",
+          "count": 1
+        },
+        {
+          "name": "Ruzicka",
+          "count": 1
+        },
+        {
+          "name": "Halak",
+          "count": 1
+        },
+        {
+          "name": "Jurco",
+          "count": 1
+        },
+        {
+          "name": "Dvorsky",
+          "count": 1
+        },
+        {
+          "name": "Sekera",
+          "count": 1
+        },
+        {
+          "name": "Cehlarik",
+          "count": 1
+        },
+        {
+          "name": "Jaros",
+          "count": 1
+        },
+        {
+          "name": "Huska",
+          "count": 1
+        },
+        {
+          "name": "Knazko",
+          "count": 1
+        },
+        {
+          "name": "Marincin",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Kosice",
+          "state_province": null,
+          "count": 5
+        },
+        {
+          "city": "Zvolen",
+          "state_province": null,
+          "count": 4
+        },
+        {
+          "city": "Trencin",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Bratislava",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Liptovsk\u00fd Mikul\u00e1\u0161",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Michalovce",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Skalica",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Ilava",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Malacky",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Martin",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Piestany",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Bojnice",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Zilina",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "DEU": {
+      "n_players": 17,
+      "first_names": [
+        {
+          "name": "Nico",
+          "count": 2
+        },
+        {
+          "name": "Tim",
+          "count": 1
+        },
+        {
+          "name": "JJ",
+          "count": 1
+        },
+        {
+          "name": "Danny",
+          "count": 1
+        },
+        {
+          "name": "Lukas",
+          "count": 1
+        },
+        {
+          "name": "Thomas",
+          "count": 1
+        },
+        {
+          "name": "Tobias",
+          "count": 1
+        },
+        {
+          "name": "Tom",
+          "count": 1
+        },
+        {
+          "name": "Nikita",
+          "count": 1
+        },
+        {
+          "name": "Lean",
+          "count": 1
+        },
+        {
+          "name": "Josh",
+          "count": 1
+        },
+        {
+          "name": "Philipp",
+          "count": 1
+        },
+        {
+          "name": "Marc",
+          "count": 1
+        },
+        {
+          "name": "Korbinian",
+          "count": 1
+        },
+        {
+          "name": "Leon",
+          "count": 1
+        },
+        {
+          "name": "Moritz",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "St\u00fctzle",
+          "count": 1
+        },
+        {
+          "name": "Peterka",
+          "count": 1
+        },
+        {
+          "name": "O'Regan",
+          "count": 1
+        },
+        {
+          "name": "Reichel",
+          "count": 1
+        },
+        {
+          "name": "Sturm",
+          "count": 1
+        },
+        {
+          "name": "Greiss",
+          "count": 1
+        },
+        {
+          "name": "Rieder",
+          "count": 1
+        },
+        {
+          "name": "Daws",
+          "count": 1
+        },
+        {
+          "name": "Kuhnhackl",
+          "count": 1
+        },
+        {
+          "name": "Alexandrov",
+          "count": 1
+        },
+        {
+          "name": "Bergmann",
+          "count": 1
+        },
+        {
+          "name": "Samanski",
+          "count": 1
+        },
+        {
+          "name": "Grubauer",
+          "count": 1
+        },
+        {
+          "name": "Michaelis",
+          "count": 1
+        },
+        {
+          "name": "Holzer",
+          "count": 1
+        },
+        {
+          "name": "Draisaitl",
+          "count": 1
+        },
+        {
+          "name": "Seider",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Munich",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Landshut",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Viersen",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Berlin",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "N\u00fcrnberg",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Augsburg",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Fussen",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Burgwedel",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Hemer",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Erding",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Rosenheim",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Mannheim",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Cologne",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Zell",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "CZE": {
+      "n_players": 68,
+      "first_names": [
+        {
+          "name": "Jakub",
+          "count": 7
+        },
+        {
+          "name": "David",
+          "count": 7
+        },
+        {
+          "name": "Filip",
+          "count": 5
+        },
+        {
+          "name": "Lukas",
+          "count": 4
+        },
+        {
+          "name": "Dominik",
+          "count": 3
+        },
+        {
+          "name": "Jiri",
+          "count": 3
+        },
+        {
+          "name": "Martin",
+          "count": 3
+        },
+        {
+          "name": "Ondrej",
+          "count": 3
+        },
+        {
+          "name": "Michal",
+          "count": 2
+        },
+        {
+          "name": "Tomas",
+          "count": 2
+        },
+        {
+          "name": "Jan",
+          "count": 2
+        },
+        {
+          "name": "Radim",
+          "count": 2
+        },
+        {
+          "name": "Adam",
+          "count": 2
+        },
+        {
+          "name": "Pavel",
+          "count": 2
+        },
+        {
+          "name": "Ivan",
+          "count": 1
+        },
+        {
+          "name": "Jaroslav",
+          "count": 1
+        },
+        {
+          "name": "Vitek",
+          "count": 1
+        },
+        {
+          "name": "Marek",
+          "count": 1
+        },
+        {
+          "name": "Kristian",
+          "count": 1
+        },
+        {
+          "name": "Andrej",
+          "count": 1
+        },
+        {
+          "name": "Mat\u011bj ",
+          "count": 1
+        },
+        {
+          "name": "Roman",
+          "count": 1
+        },
+        {
+          "name": "Libor",
+          "count": 1
+        },
+        {
+          "name": "Josef",
+          "count": 1
+        },
+        {
+          "name": "Radek",
+          "count": 1
+        },
+        {
+          "name": "Ales",
+          "count": 1
+        },
+        {
+          "name": "Michael",
+          "count": 1
+        },
+        {
+          "name": "Radko",
+          "count": 1
+        },
+        {
+          "name": "Petr",
+          "count": 1
+        },
+        {
+          "name": "Dan",
+          "count": 1
+        },
+        {
+          "name": "Karel",
+          "count": 1
+        },
+        {
+          "name": "Mikulas",
+          "count": 1
+        },
+        {
+          "name": "John",
+          "count": 1
+        },
+        {
+          "name": "Vladimir",
+          "count": 1
+        },
+        {
+          "name": "Stanislav",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Kase",
+          "count": 2
+        },
+        {
+          "name": "Voracek",
+          "count": 1
+        },
+        {
+          "name": "Chytil",
+          "count": 1
+        },
+        {
+          "name": "Tomasek",
+          "count": 1
+        },
+        {
+          "name": "Ivan",
+          "count": 1
+        },
+        {
+          "name": "Chmelar",
+          "count": 1
+        },
+        {
+          "name": "Postava",
+          "count": 1
+        },
+        {
+          "name": "Vanecek",
+          "count": 1
+        },
+        {
+          "name": "Galvas",
+          "count": 1
+        },
+        {
+          "name": "Kempny",
+          "count": 1
+        },
+        {
+          "name": "Alscher",
+          "count": 1
+        },
+        {
+          "name": "Kahun",
+          "count": 1
+        },
+        {
+          "name": "Dostal",
+          "count": 1
+        },
+        {
+          "name": "Pastrnak",
+          "count": 1
+        },
+        {
+          "name": "Hertl",
+          "count": 1
+        },
+        {
+          "name": "Jenik",
+          "count": 1
+        },
+        {
+          "name": "Sedlak",
+          "count": 1
+        },
+        {
+          "name": "Simon",
+          "count": 1
+        },
+        {
+          "name": "Reichel",
+          "count": 1
+        },
+        {
+          "name": "Zohorna",
+          "count": 1
+        },
+        {
+          "name": "Raska",
+          "count": 1
+        },
+        {
+          "name": "Kulich",
+          "count": 1
+        },
+        {
+          "name": "Kral",
+          "count": 1
+        },
+        {
+          "name": "Sustr",
+          "count": 1
+        },
+        {
+          "name": "Chlapik",
+          "count": 1
+        },
+        {
+          "name": "Zacha",
+          "count": 1
+        },
+        {
+          "name": "Bl\u00fcmel",
+          "count": 1
+        },
+        {
+          "name": "Polak",
+          "count": 1
+        },
+        {
+          "name": "Hajek",
+          "count": 1
+        },
+        {
+          "name": "Korenar",
+          "count": 1
+        },
+        {
+          "name": "Frk",
+          "count": 1
+        },
+        {
+          "name": "Faksa",
+          "count": 1
+        },
+        {
+          "name": "Stezka",
+          "count": 1
+        },
+        {
+          "name": "Skarek",
+          "count": 1
+        },
+        {
+          "name": "Kubalik",
+          "count": 1
+        },
+        {
+          "name": "Necas",
+          "count": 1
+        },
+        {
+          "name": "Frolik",
+          "count": 1
+        },
+        {
+          "name": "Klapka",
+          "count": 1
+        },
+        {
+          "name": "Rousek",
+          "count": 1
+        },
+        {
+          "name": "Kaut",
+          "count": 1
+        },
+        {
+          "name": "Gudas",
+          "count": 1
+        },
+        {
+          "name": "Vrana",
+          "count": 1
+        },
+        {
+          "name": "Radil",
+          "count": 1
+        },
+        {
+          "name": "Krejci",
+          "count": 1
+        },
+        {
+          "name": "Zboril",
+          "count": 1
+        },
+        {
+          "name": "Palat",
+          "count": 1
+        },
+        {
+          "name": "Mrazek",
+          "count": 1
+        },
+        {
+          "name": "Zadina",
+          "count": 1
+        },
+        {
+          "name": "Vladar",
+          "count": 1
+        },
+        {
+          "name": "Vejmelka",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Praha",
+          "state_province": null,
+          "count": 6
+        },
+        {
+          "city": "Prague",
+          "state_province": null,
+          "count": 6
+        },
+        {
+          "city": "Ostrava",
+          "state_province": null,
+          "count": 5
+        },
+        {
+          "city": "Brno",
+          "state_province": null,
+          "count": 4
+        },
+        {
+          "city": "Kadan",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Plzen",
+          "state_province": null,
+          "count": 3
+        },
+        {
+          "city": "Kladno",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "\u010cesk\u00e9 Bud\u011bjovice",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Frydek-Mistek",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Pelhrimov",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Liberec",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Jihlava",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Pardubice",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Trebic",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Kromeriz",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Nove Mesto nad Metuji",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Vala\u0161sk\u00e9 Mezi\u0159\u00ed\u010d\u00ed",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Havlickuv Brod",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Hodonin",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Slany",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Plana",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Havirov",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Nymburk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Most",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Havlickuv",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Blansko",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Tabor",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Smrcek",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Vitkov",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Nove Mesto na Morave",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Ostrov Nad Ohri",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Caslav",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Sternberk",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Klatovy",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Prerov",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Hradec Kralove",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Mlada Boleslav",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Pisek",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Chomutov",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "FRA": {
+      "n_players": 6,
+      "first_names": [
+        {
+          "name": "Pierre-Edouard",
+          "count": 1
+        },
+        {
+          "name": "Pierrick",
+          "count": 1
+        },
+        {
+          "name": "Xavier",
+          "count": 1
+        },
+        {
+          "name": "Antoine",
+          "count": 1
+        },
+        {
+          "name": "Alexandre",
+          "count": 1
+        },
+        {
+          "name": "Bo",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Bellemare",
+          "count": 1
+        },
+        {
+          "name": "Dube",
+          "count": 1
+        },
+        {
+          "name": "Ouellet",
+          "count": 1
+        },
+        {
+          "name": "Roussel",
+          "count": 1
+        },
+        {
+          "name": "Texier",
+          "count": 1
+        },
+        {
+          "name": "Groulx",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Le Blanc-Mesnil",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Lyon",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Bayonne",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Roubaix",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Saint-Martin-d'H\u00e8res",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Rouen",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "EST": {
+      "n_players": 1,
+      "first_names": [
+        {
+          "name": "Leo",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Komarov",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Narva",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "NOR": {
+      "n_players": 4,
+      "first_names": [
+        {
+          "name": "Michael",
+          "count": 1
+        },
+        {
+          "name": "Felix",
+          "count": 1
+        },
+        {
+          "name": "Emil",
+          "count": 1
+        },
+        {
+          "name": "Mats",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Brandsegg-Nyg\u00e5rd",
+          "count": 1
+        },
+        {
+          "name": "Unger S\u00f6rum",
+          "count": 1
+        },
+        {
+          "name": "Lilleberg",
+          "count": 1
+        },
+        {
+          "name": "Zuccarello",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Oslo",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Trondheim",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Sarpsborg",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "LVA": {
+      "n_players": 10,
+      "first_names": [
+        {
+          "name": "Rudolfs",
+          "count": 1
+        },
+        {
+          "name": "Zemgus",
+          "count": 1
+        },
+        {
+          "name": "Matiss",
+          "count": 1
+        },
+        {
+          "name": "Kristians",
+          "count": 1
+        },
+        {
+          "name": "Uvis",
+          "count": 1
+        },
+        {
+          "name": "Arturs",
+          "count": 1
+        },
+        {
+          "name": "Sandis",
+          "count": 1
+        },
+        {
+          "name": "Teddy",
+          "count": 1
+        },
+        {
+          "name": "Rodrigo",
+          "count": 1
+        },
+        {
+          "name": "Elvis",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Balcers",
+          "count": 1
+        },
+        {
+          "name": "Girgensons",
+          "count": 1
+        },
+        {
+          "name": "Kivlenieks",
+          "count": 1
+        },
+        {
+          "name": "Rubins",
+          "count": 1
+        },
+        {
+          "name": "Balinskis",
+          "count": 1
+        },
+        {
+          "name": "Silovs",
+          "count": 1
+        },
+        {
+          "name": "Vilmanis",
+          "count": 1
+        },
+        {
+          "name": "Blueger",
+          "count": 1
+        },
+        {
+          "name": "Abols",
+          "count": 1
+        },
+        {
+          "name": "Merzlikins",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Riga",
+          "state_province": null,
+          "count": 7
+        },
+        {
+          "city": "Liepaja",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Jurmala",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Ventspils",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "BGR": {
+      "n_players": 1,
+      "first_names": [
+        {
+          "name": "Alexandar",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Georgiev",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Ruse",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "AUT": {
+      "n_players": 7,
+      "first_names": [
+        {
+          "name": "Michael",
+          "count": 2
+        },
+        {
+          "name": "Marco",
+          "count": 2
+        },
+        {
+          "name": "Andre",
+          "count": 1
+        },
+        {
+          "name": "Marko",
+          "count": 1
+        },
+        {
+          "name": "David",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Grabner",
+          "count": 1
+        },
+        {
+          "name": "Rossi",
+          "count": 1
+        },
+        {
+          "name": "Raffl",
+          "count": 1
+        },
+        {
+          "name": "Burakovsky",
+          "count": 1
+        },
+        {
+          "name": "Dano",
+          "count": 1
+        },
+        {
+          "name": "Kasper",
+          "count": 1
+        },
+        {
+          "name": "Reinbacher",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Villach",
+          "state_province": null,
+          "count": 2
+        },
+        {
+          "city": "Feldkirch",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Klagenfurt",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Eisenstadt",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Innsbruck",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Hohenems",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "POL": {
+      "n_players": 1,
+      "first_names": [
+        {
+          "name": "Maksymilian",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Szuber",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Opole",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "GBR": {
+      "n_players": 4,
+      "first_names": [
+        {
+          "name": "Brendan",
+          "count": 1
+        },
+        {
+          "name": "Thomas",
+          "count": 1
+        },
+        {
+          "name": "Tristen",
+          "count": 1
+        },
+        {
+          "name": "Nathan",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Perlini",
+          "count": 1
+        },
+        {
+          "name": "Hodges",
+          "count": 1
+        },
+        {
+          "name": "Robins",
+          "count": 1
+        },
+        {
+          "name": "Walker",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Guildford",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Slough",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "London",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Cardiff",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "ITA": {
+      "n_players": 2,
+      "first_names": [
+        {
+          "name": "Thomas",
+          "count": 1
+        },
+        {
+          "name": "Luca",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Di Pauli",
+          "count": 1
+        },
+        {
+          "name": "Sbisa",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Caldaro",
+          "state_province": null,
+          "count": 1
+        },
+        {
+          "city": "Ozieri",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "AUS": {
+      "n_players": 1,
+      "first_names": [
+        {
+          "name": "Jordan",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Spence",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Manly",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "UZB": {
+      "n_players": 1,
+      "first_names": [
+        {
+          "name": "Arthur",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Kaliyev",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Tashkent",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "NLD": {
+      "n_players": 1,
+      "first_names": [
+        {
+          "name": "Daniel",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Sprong",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Amsterdam",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "UKR": {
+      "n_players": 1,
+      "first_names": [
+        {
+          "name": "Dmytro",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Timashov",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Kirovograd",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "SVN": {
+      "n_players": 1,
+      "first_names": [
+        {
+          "name": "Anze",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Kopitar",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Jesenice",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "BEL": {
+      "n_players": 1,
+      "first_names": [
+        {
+          "name": "Sean",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Day",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Leuven",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "KAZ": {
+      "n_players": 1,
+      "first_names": [
+        {
+          "name": "Anton",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Khudobin",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Ust-Kamenogorsk",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    },
+    "ZAF": {
+      "n_players": 1,
+      "first_names": [
+        {
+          "name": "Harrison",
+          "count": 1
+        }
+      ],
+      "last_names": [
+        {
+          "name": "Brunicke",
+          "count": 1
+        }
+      ],
+      "birthplaces": [
+        {
+          "city": "Johannesburg",
+          "state_province": null,
+          "count": 1
+        }
+      ]
+    }
+  }
+}

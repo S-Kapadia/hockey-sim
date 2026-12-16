@@ -1,0 +1,294 @@
+{
+  "generated_at": "2026-12-16T03:07:35.380070+00:00",
+  "standings_as_of": "2026-12-16T02:30:45Z",
+  "source": "data/raw/nhl_web/standings/now.json.gz (live /v1/standings/now pull)",
+  "doc_01_assumption": "32 teams, 2 conferences, 4 divisions (01-vision-and-scope.md)",
+  "checks": {
+    "n_teams": {
+      "actual": 32,
+      "expected": 32,
+      "ok": true
+    },
+    "n_conferences": {
+      "actual": 2,
+      "expected": 2,
+      "ok": true
+    },
+    "n_divisions": {
+      "actual": 4,
+      "expected": 4,
+      "ok": true
+    },
+    "divisions_evenly_split_2_per_conference": true,
+    "all_divisions_have_8_teams": true,
+    "all_pass": true
+  },
+  "teams": [
+    {
+      "team": "BOS",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Atlantic",
+      "division_abbrev": "A"
+    },
+    {
+      "team": "BUF",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Atlantic",
+      "division_abbrev": "A"
+    },
+    {
+      "team": "DET",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Atlantic",
+      "division_abbrev": "A"
+    },
+    {
+      "team": "FLA",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Atlantic",
+      "division_abbrev": "A"
+    },
+    {
+      "team": "MTL",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Atlantic",
+      "division_abbrev": "A"
+    },
+    {
+      "team": "OTT",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Atlantic",
+      "division_abbrev": "A"
+    },
+    {
+      "team": "TBL",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Atlantic",
+      "division_abbrev": "A"
+    },
+    {
+      "team": "TOR",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Atlantic",
+      "division_abbrev": "A"
+    },
+    {
+      "team": "CAR",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Metropolitan",
+      "division_abbrev": "M"
+    },
+    {
+      "team": "CBJ",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Metropolitan",
+      "division_abbrev": "M"
+    },
+    {
+      "team": "NJD",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Metropolitan",
+      "division_abbrev": "M"
+    },
+    {
+      "team": "NYI",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Metropolitan",
+      "division_abbrev": "M"
+    },
+    {
+      "team": "NYR",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Metropolitan",
+      "division_abbrev": "M"
+    },
+    {
+      "team": "PHI",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Metropolitan",
+      "division_abbrev": "M"
+    },
+    {
+      "team": "PIT",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Metropolitan",
+      "division_abbrev": "M"
+    },
+    {
+      "team": "WSH",
+      "conference": "Eastern",
+      "conference_abbrev": "E",
+      "division": "Metropolitan",
+      "division_abbrev": "M"
+    },
+    {
+      "team": "CHI",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Central",
+      "division_abbrev": "C"
+    },
+    {
+      "team": "COL",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Central",
+      "division_abbrev": "C"
+    },
+    {
+      "team": "DAL",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Central",
+      "division_abbrev": "C"
+    },
+    {
+      "team": "MIN",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Central",
+      "division_abbrev": "C"
+    },
+    {
+      "team": "NSH",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Central",
+      "division_abbrev": "C"
+    },
+    {
+      "team": "STL",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Central",
+      "division_abbrev": "C"
+    },
+    {
+      "team": "UTA",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Central",
+      "division_abbrev": "C"
+    },
+    {
+      "team": "WPG",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Central",
+      "division_abbrev": "C"
+    },
+    {
+      "team": "ANA",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Pacific",
+      "division_abbrev": "P"
+    },
+    {
+      "team": "CGY",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Pacific",
+      "division_abbrev": "P"
+    },
+    {
+      "team": "EDM",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Pacific",
+      "division_abbrev": "P"
+    },
+    {
+      "team": "LAK",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Pacific",
+      "division_abbrev": "P"
+    },
+    {
+      "team": "SEA",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Pacific",
+      "division_abbrev": "P"
+    },
+    {
+      "team": "SJS",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Pacific",
+      "division_abbrev": "P"
+    },
+    {
+      "team": "VAN",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Pacific",
+      "division_abbrev": "P"
+    },
+    {
+      "team": "VGK",
+      "conference": "Western",
+      "conference_abbrev": "W",
+      "division": "Pacific",
+      "division_abbrev": "P"
+    }
+  ],
+  "teams_by_division": {
+    "Atlantic": [
+      "BOS",
+      "BUF",
+      "DET",
+      "FLA",
+      "MTL",
+      "OTT",
+      "TBL",
+      "TOR"
+    ],
+    "Metropolitan": [
+      "CAR",
+      "CBJ",
+      "NJD",
+      "NYI",
+      "NYR",
+      "PHI",
+      "PIT",
+      "WSH"
+    ],
+    "Central": [
+      "CHI",
+      "COL",
+      "DAL",
+      "MIN",
+      "NSH",
+      "STL",
+      "UTA",
+      "WPG"
+    ],
+    "Pacific": [
+      "ANA",
+      "CGY",
+      "EDM",
+      "LAK",
+      "SEA",
+      "SJS",
+      "VAN",
+      "VGK"
+    ]
+  }
+}

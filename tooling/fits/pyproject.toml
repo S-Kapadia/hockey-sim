@@ -5,10 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "fits"
 version = "0.1.0"
-description = "D2c: fits clean Reality DB tables (tooling/reality) into base-rate params (11-data-and-calibration.md, 03b-sim-math.md)"
+description = "D2c/D2d: fits clean Reality DB tables (tooling/reality) into base-rate and player-model params (11-data-and-calibration.md, 03b-sim-math.md, 02/02a/05)"
 requires-python = ">=3.11"
 dependencies = [
     "duckdb>=1.0",
+    "numpy>=1.26",
+    "scikit-learn>=1.4",
 ]
 
 [project.optional-dependencies]
@@ -16,6 +18,11 @@ dev = ["pytest>=8.0"]
 
 [project.scripts]
 fits = "fits.base_rates:main"
+fits-demographics = "fits.demographics:main"
+fits-archetypes = "fits.archetypes:main"
+fits-roster-templates = "fits.roster_templates:main"
+fits-prospect-pools = "fits.prospect_pools:main"
+fits-alignment = "fits.alignment:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/fits"]
