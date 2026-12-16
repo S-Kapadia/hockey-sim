@@ -1,0 +1,7 @@
+num_teams = "thirty-two"
+regular_season_games = 84
+prospect_pool_hard_cap = 30
+combined_contract_limit = 50
+rfa_ufa_age_threshold = 27
+rfa_ufa_seasons_threshold = 7
+max_contract_aav_pct_of_cap = 0.20

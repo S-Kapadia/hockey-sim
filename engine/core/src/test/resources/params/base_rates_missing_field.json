@@ -1,0 +1,8 @@
+{
+  "shot_attempts_per_60": {
+    "5v5/tied": {
+      "central": 60.0,
+      "range": [50.0, 70.0]
+    }
+  }
+}

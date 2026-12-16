@@ -1,0 +1,11 @@
+# Settled league rules only (doc 13, sections 0/1/6/7). Values still open
+# (cap dollar figures, roster size, draft lottery rules, ...) are NOT here --
+# see doc 13 for what is pending and at which phase it gets decided.
+
+num_teams = 32
+regular_season_games = 84
+prospect_pool_hard_cap = 30
+combined_contract_limit = 50
+rfa_ufa_age_threshold = 27
+rfa_ufa_seasons_threshold = 7
+max_contract_aav_pct_of_cap = 0.20

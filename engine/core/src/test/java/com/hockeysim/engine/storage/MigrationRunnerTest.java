@@ -1,0 +1,63 @@
+package com.hockeysim.engine.storage;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.HashSet;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class MigrationRunnerTest {
+
+    @Test
+    void migratingAnEmptyDatabaseCreatesTheExpectedTables(@TempDir Path tempDir) throws SQLException {
+        Path dbFile = tempDir.resolve("empty.sqlite");
+
+        try (Connection connection = Database.open(dbFile)) {
+            new MigrationRunner().migrate(connection, Migrations.ALL);
+
+            assertTrue(tableExists(connection, "league"));
+            assertTrue(tableExists(connection, "calendar_state"));
+            assertTrue(tableExists(connection, "schema_migrations"));
+            assertEquals(Set.of(1), appliedVersions(connection));
+        }
+    }
+
+    @Test
+    void migratingTwiceIsIdempotent(@TempDir Path tempDir) throws SQLException {
+        Path dbFile = tempDir.resolve("twice.sqlite");
+
+        try (Connection connection = Database.open(dbFile)) {
+            MigrationRunner runner = new MigrationRunner();
+            runner.migrate(connection, Migrations.ALL);
+            runner.migrate(connection, Migrations.ALL);
+
+            assertEquals(Set.of(1), appliedVersions(connection));
+        }
+    }
+
+    private boolean tableExists(Connection connection, String name) throws SQLException {
+        try (Statement statement = connection.createStatement();
+                ResultSet resultSet = statement.executeQuery(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name='" + name + "'")) {
+            return resultSet.next();
+        }
+    }
+
+    private Set<Integer> appliedVersions(Connection connection) throws SQLException {
+        Set<Integer> versions = new HashSet<>();
+        try (Statement statement = connection.createStatement();
+                ResultSet resultSet = statement.executeQuery("SELECT version FROM schema_migrations")) {
+            while (resultSet.next()) {
+                versions.add(resultSet.getInt("version"));
+            }
+        }
+        return versions;
+    }
+}
