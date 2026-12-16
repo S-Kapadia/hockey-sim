@@ -26,6 +26,9 @@ venv/
 target/
 Cargo.lock
 
+# Java / Gradle
+.gradle/
+
 # Node (web/)
 node_modules/
 dist/
