@@ -52,7 +52,8 @@ alongside the existing Python tooling pytest matrix (scrape/reality/fits).
 - `storage` — `Database` (JDBC open), `Migration`/`Migrations`/`MigrationRunner`
   (versioned, transactional, idempotent), `LeagueRepository`/
   `SqliteLeagueRepository`, `CalendarStateRepository`/
-  `SqliteCalendarStateRepository`, `StorageException`.
+  `SqliteCalendarStateRepository`, `LeagueRecord`, `CalendarStateRecord`,
+  `StorageException`.
 - `event`, `params`, `seam` — three packages beyond doc 14's literal package list
   (`model`, `calendar`, `rng`, `storage`). They hold infrastructure for the
   extension seams doc 14 calls for, kept separate because they don't belong to any

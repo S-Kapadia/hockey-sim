@@ -21,6 +21,12 @@ import org.junit.jupiter.api.io.TempDir;
 
 class LeagueDeterminismTest {
 
+    /**
+     * Proves that identical inputs (seed, params, clock, advance calls) produce byte-identical SQLite output.
+     * This test does NOT yet exercise RNG consumption — in E0, nothing in League.advance draws from an RngStream
+     * (the calendar only walks dates/phases). True seed-determinism for stochastic outcomes will be proven
+     * in E1+ once a subsystem actually consumes from RngStreams and has a test for it.
+     */
     @Test
     void sameSeedAndParamsProduceByteIdenticalSaves(@TempDir Path tempDir) throws Exception {
         LeagueConfig config = new LeagueConfig("Test League", 42L, 2026, LocalDate.of(2026, 10, 1));
