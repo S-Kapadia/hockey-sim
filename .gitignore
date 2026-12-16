@@ -30,6 +30,7 @@ Cargo.lock
 node_modules/
 dist/
 build/
+!tooling/reality/src/reality/build/
 
 # Editors / OS
 .vscode/

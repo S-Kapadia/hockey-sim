@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T02:54:47.522230+00:00",
+  "generated_at": "2026-12-16T04:09:07.041854+00:00",
   "seasons_fit": [
     "2019-20",
     "2020-21",
@@ -11,6 +11,7 @@
   ],
   "current_season_applied": "2026-27",
   "method": "GaussianMixture(covariance_type='diag'), standardized per-60 features, cluster count = authored archetype count per group (02); cluster-to-archetype labels assigned by greedy cosine-similarity match against hand-built expected-sign vectors (judgment calls, see archetypes.py docstring) -- not a statistical proof.",
+  "enforcer_fight_rate_threshold": 0.1,
   "forwards": {
     "n_components": 11,
     "n_player_seasons_fit": 2923,
@@ -198,7 +199,8 @@
           "gv60": 1.599,
           "faceoff_pct": 0.488,
           "onice_against60": 67.293
-        }
+        },
+        "enforcer_gate_passed_share": 0.0043
       },
       {
         "cluster": 5,
@@ -425,7 +427,7 @@
     ],
     "real_dominant_archetype_share_by_position": {
       "C": {
-        "Enforcer": 0.1216,
+        "Grinder": 0.1605,
         "Elite Two-Way": 0.0861,
         "Cerebral Playmaker": 0.1592,
         "Dynamic Playmaker": 0.151,
@@ -433,9 +435,9 @@
         "Agitator": 0.0321,
         "Net-Front Grinder": 0.1093,
         "Power Forward": 0.0464,
-        "Grinder": 0.0396,
         "Speed Checker": 0.0997,
-        "Sniper": 0.0068
+        "Sniper": 0.0068,
+        "Enforcer": 0.0007
       },
       "W": {
         "Power Forward": 0.1172,
@@ -444,8 +446,7 @@
         "Matchup Forward": 0.0973,
         "Dynamic Playmaker": 0.1487,
         "Sniper": 0.0884,
-        "Enforcer": 0.037,
-        "Grinder": 0.0857,
+        "Grinder": 0.1227,
         "Agitator": 0.0493,
         "Net-Front Grinder": 0.0398,
         "Speed Checker": 0.0843
@@ -498,7 +499,7 @@
         "season": "2026-27",
         "dominant": "Matchup Forward",
         "dominant_weight": 0.8917,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.1083
       },
       "8480355": {
@@ -538,7 +539,7 @@
       },
       "8480813": {
         "season": "2025-26",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.7717,
         "secondary": "Grinder",
         "secondary_weight": 0.2283
@@ -589,7 +590,7 @@
         "season": "2026-27",
         "dominant": "Matchup Forward",
         "dominant_weight": 0.731,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.269
       },
       "8481528": {
@@ -636,7 +637,7 @@
       },
       "8478831": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.858,
         "secondary": "Grinder",
         "secondary_weight": 0.142
@@ -650,7 +651,7 @@
       },
       "8481477": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.7422,
         "secondary": "Grinder",
         "secondary_weight": 0.2578
@@ -685,7 +686,7 @@
       },
       "8475287": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.5018,
         "secondary": "Matchup Forward",
         "secondary_weight": 0.4982
@@ -708,7 +709,7 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.9678,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0322
       },
       "8478483": {
@@ -750,7 +751,7 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.9953,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0047
       },
       "8480220": {
@@ -762,21 +763,21 @@
       },
       "8483570": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9881,
         "secondary": "Grinder",
         "secondary_weight": 0.0119
       },
       "8476925": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9922,
         "secondary": "Agitator",
         "secondary_weight": 0.0078
       },
       "8480144": {
         "season": "2025-26",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9595,
         "secondary": "Matchup Forward",
         "secondary_weight": 0.0405
@@ -792,14 +793,14 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.8275,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.1725
       },
       "8481237": {
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 1.0,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0
       },
       "8477446": {
@@ -813,12 +814,12 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.9873,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0127
       },
       "8482751": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.94,
         "secondary": "Agitator",
         "secondary_weight": 0.06
@@ -839,7 +840,7 @@
       },
       "8478904": {
         "season": "2025-26",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9994,
         "secondary": "Grinder",
         "secondary_weight": 0.0006
@@ -853,7 +854,7 @@
       },
       "8477508": {
         "season": "2025-26",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9349,
         "secondary": "Agitator",
         "secondary_weight": 0.0651
@@ -869,7 +870,7 @@
         "season": "2026-27",
         "dominant": "Agitator",
         "dominant_weight": 0.8655,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.1345
       },
       "8478444": {
@@ -897,7 +898,7 @@
         "season": "2026-27",
         "dominant": "Matchup Forward",
         "dominant_weight": 0.8945,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.1055
       },
       "8483516": {
@@ -986,7 +987,7 @@
       },
       "8476897": {
         "season": "2025-26",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9997,
         "secondary": "Net-Front Grinder",
         "secondary_weight": 0.0003
@@ -1014,7 +1015,7 @@
       },
       "8476480": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.993,
         "secondary": "Grinder",
         "secondary_weight": 0.007
@@ -1149,7 +1150,7 @@
         "season": "2026-27",
         "dominant": "Net-Front Grinder",
         "dominant_weight": 0.8271,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.1729
       },
       "8477987": {
@@ -1205,14 +1206,14 @@
         "season": "2025-26",
         "dominant": "Matchup Forward",
         "dominant_weight": 0.6563,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.3437
       },
       "8482062": {
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.9947,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0053
       },
       "8480849": {
@@ -1317,7 +1318,7 @@
         "season": "2026-27",
         "dominant": "Agitator",
         "dominant_weight": 0.9569,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0431
       },
       "8477476": {
@@ -1345,7 +1346,7 @@
         "season": "2026-27",
         "dominant": "Agitator",
         "dominant_weight": 1.0,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0
       },
       "8476438": {
@@ -1364,7 +1365,7 @@
       },
       "8480980": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.5338,
         "secondary": "Matchup Forward",
         "secondary_weight": 0.4662
@@ -1385,7 +1386,7 @@
       },
       "8479351": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.6336,
         "secondary": "Grinder",
         "secondary_weight": 0.3664
@@ -1399,7 +1400,7 @@
       },
       "8479359": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.8565,
         "secondary": "Grinder",
         "secondary_weight": 0.1435
@@ -1476,7 +1477,7 @@
       },
       "8476822": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9992,
         "secondary": "Grinder",
         "secondary_weight": 0.0008
@@ -1497,7 +1498,7 @@
       },
       "8483690": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9988,
         "secondary": "Grinder",
         "secondary_weight": 0.0012
@@ -1567,7 +1568,7 @@
       },
       "8485512": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9987,
         "secondary": "Agitator",
         "secondary_weight": 0.0013
@@ -1709,7 +1710,7 @@
         "season": "2026-27",
         "dominant": "Matchup Forward",
         "dominant_weight": 0.8624,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.1376
       },
       "8476469": {
@@ -1735,7 +1736,7 @@
       },
       "8480835": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9228,
         "secondary": "Matchup Forward",
         "secondary_weight": 0.0772
@@ -1826,7 +1827,7 @@
       },
       "8477919": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9989,
         "secondary": "Agitator",
         "secondary_weight": 0.0011
@@ -1835,7 +1836,7 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.7627,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.2373
       },
       "8471214": {
@@ -1861,7 +1862,7 @@
       },
       "8482177": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9964,
         "secondary": "Matchup Forward",
         "secondary_weight": 0.0036
@@ -1952,7 +1953,7 @@
       },
       "8478133": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.999,
         "secondary": "Net-Front Grinder",
         "secondary_weight": 0.001
@@ -2003,7 +2004,7 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.9977,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0023
       },
       "8479661": {
@@ -2085,7 +2086,7 @@
       },
       "8481556": {
         "season": "2025-26",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9997,
         "secondary": "Grinder",
         "secondary_weight": 0.0003
@@ -2094,7 +2095,7 @@
         "season": "2026-27",
         "dominant": "Agitator",
         "dominant_weight": 0.7886,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.2114
       },
       "8480113": {
@@ -2176,7 +2177,7 @@
       },
       "8476872": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9257,
         "secondary": "Grinder",
         "secondary_weight": 0.0743
@@ -2239,7 +2240,7 @@
       },
       "8479316": {
         "season": "2025-26",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9634,
         "secondary": "Grinder",
         "secondary_weight": 0.0366
@@ -2568,7 +2569,7 @@
       },
       "8483513": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.896,
         "secondary": "Agitator",
         "secondary_weight": 0.104
@@ -2687,7 +2688,7 @@
       },
       "8476889": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9549,
         "secondary": "Grinder",
         "secondary_weight": 0.0451
@@ -2729,7 +2730,7 @@
       },
       "8477406": {
         "season": "2025-26",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9947,
         "secondary": "Grinder",
         "secondary_weight": 0.0053
@@ -2794,7 +2795,7 @@
         "season": "2025-26",
         "dominant": "Matchup Forward",
         "dominant_weight": 0.9248,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0752
       },
       "8481580": {
@@ -2813,14 +2814,14 @@
       },
       "8478046": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9197,
         "secondary": "Grinder",
         "secondary_weight": 0.0803
       },
       "8480840": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9847,
         "secondary": "Grinder",
         "secondary_weight": 0.0153
@@ -2878,7 +2879,7 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.9806,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0194
       },
       "8471675": {
@@ -2904,7 +2905,7 @@
       },
       "8476927": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9946,
         "secondary": "Matchup Forward",
         "secondary_weight": 0.0054
@@ -2927,7 +2928,7 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.8289,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.1711
       },
       "8485402": {
@@ -2939,7 +2940,7 @@
       },
       "8481481": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.852,
         "secondary": "Grinder",
         "secondary_weight": 0.148
@@ -2974,7 +2975,7 @@
       },
       "8477450": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9946,
         "secondary": "Grinder",
         "secondary_weight": 0.0054
@@ -2988,7 +2989,7 @@
       },
       "8478569": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9996,
         "secondary": "Grinder",
         "secondary_weight": 0.0004
@@ -3002,7 +3003,7 @@
       },
       "8482896": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9984,
         "secondary": "Grinder",
         "secondary_weight": 0.0016
@@ -3023,7 +3024,7 @@
       },
       "8483450": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9893,
         "secondary": "Grinder",
         "secondary_weight": 0.0107
@@ -3121,7 +3122,7 @@
       },
       "8475714": {
         "season": "2025-26",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 1.0,
         "secondary": "Grinder",
         "secondary_weight": 0.0
@@ -3144,7 +3145,7 @@
         "season": "2026-27",
         "dominant": "Matchup Forward",
         "dominant_weight": 0.5694,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.4306
       },
       "8479318": {
@@ -3226,7 +3227,7 @@
       },
       "8482172": {
         "season": "2025-26",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.6211,
         "secondary": "Matchup Forward",
         "secondary_weight": 0.3789
@@ -3247,7 +3248,7 @@
       },
       "8482859": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.7787,
         "secondary": "Grinder",
         "secondary_weight": 0.2213
@@ -3275,7 +3276,7 @@
       },
       "8480459": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9235,
         "secondary": "Agitator",
         "secondary_weight": 0.0765
@@ -3354,7 +3355,7 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.8042,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.1958
       },
       "8477478": {
@@ -3373,7 +3374,7 @@
       },
       "8484911": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9985,
         "secondary": "Matchup Forward",
         "secondary_weight": 0.0015
@@ -3424,7 +3425,7 @@
         "season": "2026-27",
         "dominant": "Speed Checker",
         "dominant_weight": 0.6378,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.3622
       },
       "8480801": {
@@ -3534,7 +3535,7 @@
       },
       "8484406": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9938,
         "secondary": "Grinder",
         "secondary_weight": 0.0062
@@ -3543,7 +3544,7 @@
         "season": "2026-27",
         "dominant": "Agitator",
         "dominant_weight": 0.6193,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.3807
       },
       "8482953": {
@@ -3571,7 +3572,7 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.9818,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0182
       },
       "8481534": {
@@ -3599,7 +3600,7 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 1.0,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0
       },
       "8482877": {
@@ -3625,7 +3626,7 @@
       },
       "8486161": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 1.0,
         "secondary": "Grinder",
         "secondary_weight": 0.0
@@ -3634,7 +3635,7 @@
         "season": "2026-27",
         "dominant": "Speed Checker",
         "dominant_weight": 0.9568,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0432
       },
       "8478173": {
@@ -3751,7 +3752,7 @@
       },
       "8480326": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9541,
         "secondary": "Grinder",
         "secondary_weight": 0.0459
@@ -3830,7 +3831,7 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.9679,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0321
       },
       "8482159": {
@@ -3877,7 +3878,7 @@
       },
       "8479941": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.5854,
         "secondary": "Grinder",
         "secondary_weight": 0.4146
@@ -3954,7 +3955,7 @@
       },
       "8483471": {
         "season": "2026-27",
-        "dominant": "Enforcer",
+        "dominant": "Grinder",
         "dominant_weight": 0.9723,
         "secondary": "Grinder",
         "secondary_weight": 0.0277
@@ -3977,14 +3978,14 @@
         "season": "2026-27",
         "dominant": "Matchup Forward",
         "dominant_weight": 0.9459,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0541
       },
       "8479368": {
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 1.0,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.0
       },
       "8479968": {
@@ -4061,7 +4062,7 @@
         "season": "2026-27",
         "dominant": "Grinder",
         "dominant_weight": 0.6595,
-        "secondary": "Enforcer",
+        "secondary": "Grinder",
         "secondary_weight": 0.3405
       },
       "8483695": {

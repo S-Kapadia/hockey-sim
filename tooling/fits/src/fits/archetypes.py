@@ -39,6 +39,56 @@ CURRENT_SEASON = config.CURRENT_SEASON
 
 RANDOM_STATE = 42
 
+# D2d review fix: Enforcer is reserved for players with a real fighting
+# record, not just "low-skill, physical, little offense" -- that broader
+# shape also matches ordinary 4th-line grinders, which is why the empirical
+# cluster first assigned "Enforcer" ran at ~8-12% share vs. 02's authored 1%.
+# Threshold picked from the real distribution (events/player_game_stats,
+# completed seasons): among skaters with >= FIGHT_RATE_MIN_GAMES games
+# played, the 90th percentile of fights/game is ~0.035 and the 97th-98th is
+# ~0.09-0.11 -- 0.10 (one fighting major roughly every 10 games) sits just
+# above that knee and, spot-checked by name, picks out recognizable real
+# fighters (Deslauriers, Olivier, MacDermid, Borowiecki, ...), not ordinary
+# bottom-six wingers.
+ENFORCER_FIGHT_RATE_THRESHOLD = 0.10
+FIGHT_RATE_MIN_GAMES = 20  # below this, a rate is mostly sample noise
+
+FIGHTING_RATE_SQL = f"""
+    WITH fights AS (
+        SELECT e.committed_by_player_id AS player_id, COUNT(*) AS n_fights
+        FROM events e JOIN games g ON g.game_id = e.game_id
+        WHERE e.type_desc_key = 'penalty' AND e.penalty_desc_key = 'fighting'
+          AND g.game_type = 2 AND g.season IN {SEASONS_SQL}
+        GROUP BY 1
+    ),
+    gp AS (
+        SELECT player_id, COUNT(DISTINCT game_id) AS games_played
+        FROM player_game_stats
+        WHERE position != 'G' AND season IN {SEASONS_SQL}
+        GROUP BY 1
+    )
+    SELECT gp.player_id, COALESCE(fights.n_fights, 0) AS n_fights, gp.games_played
+    FROM gp LEFT JOIN fights ON fights.player_id = gp.player_id
+    WHERE gp.games_played >= {FIGHT_RATE_MIN_GAMES}
+"""
+
+
+def fighting_rate_by_player(con) -> dict[str, float]:
+    rows = con.execute(FIGHTING_RATE_SQL).fetchall()
+    return {str(pid): n_fights / gp for pid, n_fights, gp in rows}
+
+
+def gate_enforcer_label(label: str, player_id: str, fight_rates: dict[str, float]) -> str:
+    """Only real fighters keep the Enforcer label; everyone else the cluster
+    would have called Enforcer folds into Grinder instead (per the D2d
+    review). A player with too little sample to trust a rate (missing from
+    `fight_rates` -- under FIGHT_RATE_MIN_GAMES games) defaults to Grinder,
+    not Enforcer, since there's no evidence either way."""
+    if label != "Enforcer":
+        return label
+    return "Enforcer" if fight_rates.get(player_id, 0.0) >= ENFORCER_FIGHT_RATE_THRESHOLD else "Grinder"
+
+
 # ---------------------------------------------------------------------------
 # Feature definitions
 # ---------------------------------------------------------------------------
@@ -262,10 +312,15 @@ def _apply_to_current(con, sql: str, fit: dict, season: str, min_games: int, min
 
 def run_group(con, group: str, sql: str, feature_names: list[str], n_meta: int, n_components: int,
               min_games: int, min_icetime: float, cur_min_games: int, cur_min_icetime: float,
-              signs: dict, neutral_label: str | None = None) -> dict:
+              signs: dict, neutral_label: str | None = None, fight_rates: dict[str, float] | None = None) -> dict:
     fit = _fit_group(con, sql, feature_names, n_meta, n_components, min_games, min_icetime)
     centroids_z = _cluster_centroids_z(fit, n_components)
     assignment = assign_clusters(centroids_z, feature_names, signs, neutral_label)
+    fight_rates = fight_rates or {}
+
+    def label_for(player_id: str, cluster_k: int) -> str:
+        return gate_enforcer_label(assignment[cluster_k]["label"], player_id, fight_rates)
+
     # Fallback pass on the most recent *completed* season first (full-sample
     # thresholds), then overlay the current season on top wherever a player
     # has enough 2026-27 games -- keeps a classification for players who
@@ -274,13 +329,17 @@ def run_group(con, group: str, sql: str, feature_names: list[str], n_meta: int, 
     current = _apply_to_current(con, sql, fit, CURRENT_SEASON, cur_min_games, cur_min_icetime, n_meta)
 
     # cluster summary: size, label, match score, centroid in both z-space and
-    # original units (for human sanity-checking against 02a's qualitative table)
+    # original units (for human sanity-checking against 02a's qualitative table).
+    # For the cluster the greedy match calls "Enforcer", also report what share
+    # of its own members actually clear the real fighting-rate gate -- the gap
+    # between this and 100% is exactly why the per-player shares below differ
+    # from this cluster's raw size (see gate_enforcer_label).
     cluster_summaries = []
     for k in range(n_components):
         mask = fit["dominant"] == k
         n = int(mask.sum())
         centroid_orig = fit["X"][mask].mean(axis=0).tolist() if n else [None] * len(feature_names)
-        cluster_summaries.append({
+        summary = {
             "cluster": k,
             "label": assignment[k]["label"],
             "match_score": assignment[k]["score"],
@@ -288,7 +347,12 @@ def run_group(con, group: str, sql: str, feature_names: list[str], n_meta: int, 
             "share_of_group": round(n / fit["n_rows"], 4) if fit["n_rows"] else None,
             "centroid_z": {f: round(float(z), 3) for f, z in zip(feature_names, centroids_z[k])},
             "centroid_original_units": {f: (round(v, 3) if v is not None else None) for f, v in zip(feature_names, centroid_orig)},
-        })
+        }
+        if assignment[k]["label"] == "Enforcer" and n:
+            members = [str(fit["meta"][i][0]) for i in range(fit["n_rows"]) if fit["dominant"][i] == k]
+            n_passing = sum(1 for pid in members if fight_rates.get(pid, 0.0) >= ENFORCER_FIGHT_RATE_THRESHOLD)
+            summary["enforcer_gate_passed_share"] = round(n_passing / n, 4)
+        cluster_summaries.append(summary)
 
     # real dominant-archetype share by position (only meaningful for forwards, C vs W)
     share_by_position: dict[str, dict[str, float]] = {}
@@ -299,7 +363,7 @@ def run_group(con, group: str, sql: str, feature_names: list[str], n_meta: int, 
                 continue
             counts: dict[str, int] = {}
             for i in idx:
-                label = assignment[fit["dominant"][i]]["label"]
+                label = label_for(str(fit["meta"][i][0]), fit["dominant"][i])
                 counts[label] = counts.get(label, 0) + 1
             share_by_position[pos_group] = {lbl: round(c / len(idx), 4) for lbl, c in counts.items()}
     elif group == "D":
@@ -329,9 +393,9 @@ def run_group(con, group: str, sql: str, feature_names: list[str], n_meta: int, 
             total = dom_w + sec_w or 1.0
             out[player_id] = {
                 "season": m[1],
-                "dominant": assignment[dom_k]["label"],
+                "dominant": label_for(player_id, dom_k),
                 "dominant_weight": round(dom_w / total, 4),
-                "secondary": assignment[sec_k]["label"],
+                "secondary": label_for(player_id, sec_k),
                 "secondary_weight": round(sec_w / total, 4),
             }
         return out
@@ -350,7 +414,11 @@ def run_group(con, group: str, sql: str, feature_names: list[str], n_meta: int, 
 
 
 def compute_all() -> dict:
-    con = open_con(["moneypuck_seasonsummary_skaters", "moneypuck_seasonsummary_goalies"])
+    con = open_con([
+        "moneypuck_seasonsummary_skaters", "moneypuck_seasonsummary_goalies",
+        "events", "games", "player_game_stats",
+    ])
+    fight_rates = fighting_rate_by_player(con)
     # hd_minus_ld needs ld computed first; do it as a post-step on the goalie SQL result
     # by adding the column directly in SQL instead (simpler than patching after fetch).
     goalie_sql = GOALIE_SQL.replace(
@@ -368,10 +436,11 @@ def compute_all() -> dict:
                   "cluster count = authored archetype count per group (02); cluster-to-archetype "
                   "labels assigned by greedy cosine-similarity match against hand-built expected-sign "
                   "vectors (judgment calls, see archetypes.py docstring) -- not a statistical proof.",
+        "enforcer_fight_rate_threshold": ENFORCER_FIGHT_RATE_THRESHOLD,
         "forwards": run_group(
             con, "F", FORWARD_SQL, FORWARD_FEATURES, 5, 11,
             FWD_MIN_GAMES, FWD_MIN_ICETIME, CURRENT_FWD_MIN_GAMES, CURRENT_FWD_MIN_ICETIME,
-            FORWARD_ARCHETYPE_SIGNS,
+            FORWARD_ARCHETYPE_SIGNS, fight_rates=fight_rates,
         ),
         "defense": run_group(
             con, "D", D_SQL, D_FEATURES, 5, 6,
@@ -396,27 +465,34 @@ def write_json(data: dict) -> None:
 
 
 AUTHORED_PCT = {
+    # Final v2-informed shares, 2026-12-16 (D2d review part A + v2 review):
+    # a partial move toward real data where v1 (per-60) and v2 (composition)
+    # clustering agreed, authored where they disagreed or style isn't
+    # observable (Speed Checker, Net-Front Grinder, Elite Two-Way, Two-Way D,
+    # all goalies). See docs/02's archetype tables and
+    # docs/reports/d2d-archetypes-v2.md.
     "forwards": {
-        "C": {"Dynamic Playmaker": 3, "Cerebral Playmaker": 12, "Sniper": 8, "Power Forward": 13,
-              "Elite Two-Way": 10, "Matchup Forward": 18, "Net-Front Grinder": 3, "Grinder": 17,
-              "Speed Checker": 10, "Agitator": 5, "Enforcer": 1},
-        "W": {"Dynamic Playmaker": 4, "Cerebral Playmaker": 6, "Sniper": 16, "Power Forward": 16,
-              "Elite Two-Way": 8, "Matchup Forward": 9, "Net-Front Grinder": 11, "Grinder": 12,
-              "Speed Checker": 11, "Agitator": 6, "Enforcer": 1},
+        "C": {"Dynamic Playmaker": 8, "Cerebral Playmaker": 16.5, "Sniper": 4, "Power Forward": 10,
+              "Elite Two-Way": 10, "Matchup Forward": 18, "Net-Front Grinder": 3, "Grinder": 15,
+              "Speed Checker": 10, "Agitator": 5, "Enforcer": 0.5},
+        "W": {"Dynamic Playmaker": 8, "Cerebral Playmaker": 10, "Sniper": 11, "Power Forward": 14,
+              "Elite Two-Way": 8, "Matchup Forward": 9, "Net-Front Grinder": 11, "Grinder": 12.5,
+              "Speed Checker": 11, "Agitator": 5, "Enforcer": 0.5},
     },
-    "defense": {"D": {"Offensive Rover": 4, "Puck-Mover": 20, "Point Shooter": 10, "Two-Way D": 24,
+    "defense": {"D": {"Offensive Rover": 8, "Puck-Mover": 20, "Point Shooter": 10, "Two-Way D": 20,
                       "Shutdown D": 22, "Physical Stay-at-Home": 20}},
     "goalies": {"G": {"Positional": 35, "Athletic": 20, "Hybrid": 45}},
 }
 
 
 def _cluster_table_lines(group_data: dict) -> list[str]:
-    lines = ["| Cluster | Label (best guess) | Match score | n player-seasons | Share of group |",
-             "|---|---|---|---|---|"]
+    lines = ["| Cluster | Label (best guess) | Match score | n player-seasons | Share of group | Real-fighter gate |",
+             "|---|---|---|---|---|---|"]
     for c in sorted(group_data["clusters"], key=lambda c: -c["n_player_seasons"]):
+        gate = f"{c['enforcer_gate_passed_share']:.1%} pass" if "enforcer_gate_passed_share" in c else "-"
         lines.append(
             f"| {c['cluster']} | {c['label']} | {c['match_score']:.3f} | "
-            f"{c['n_player_seasons']} | {c['share_of_group']:.3f} |"
+            f"{c['n_player_seasons']} | {c['share_of_group']:.3f} | {gate} |"
         )
     return lines
 
@@ -492,6 +568,14 @@ def write_report(data: dict) -> None:
         f"Fit on {data['forwards']['n_player_seasons_fit']} player-seasons "
         f"(>= {FWD_MIN_GAMES} GP, >= {FWD_MIN_ICETIME/60:.0f} min). "
         f"{data['forwards']['n_current_season_players_classified']} current-season players classified.",
+        "",
+        f"**Enforcer gate (D2d review fix):** the cluster the greedy match calls 'Enforcer' also matches",
+        "ordinary low-skill physical grinders -- real per-player fighting-major rates (events/",
+        "player_game_stats, completed seasons) now gate the label. A player only keeps 'Enforcer' "
+        f"(dominant or secondary) if his own fights/game is >= {data['enforcer_fight_rate_threshold']} "
+        f"(>= {FIGHT_RATE_MIN_GAMES} GP required to trust the rate at all); everyone else the cluster",
+        "would have called Enforcer is relabeled Grinder instead. The cluster table's 'Real-fighter gate'",
+        "column shows what share of each Enforcer-matched cluster's own members actually clear this bar.",
         "",
     ]
     lines += _cluster_table_lines(data["forwards"])

@@ -85,31 +85,34 @@ C and W draw from the same archetype definitions. Each position has its own dist
 
 | Archetype | Identity | C example | W example | C % | W % |
 |---|---|---|---|---|---|
-| Dynamic Playmaker | Speed and vision drive everything | McDavid, Jack Hughes | Kaprizov | 3 | 4 |
-| Cerebral Playmaker | Pass-first, wins with IQ not speed, ages well | Robert Thomas, Backstrom | Kucherov, Panarin, Marner | 12 | 6 |
-| Sniper | Elite shot, shoot-first | Matthews, Tage Thompson | Pastrnak, Caufield | 8 | 16 |
-| Power Forward | Skill plus physicality, wins battles | J.T. Miller, Sam Bennett | Matthew Tkachuk, Tom Wilson | 13 | 16 |
+| Dynamic Playmaker | Speed and vision drive everything | McDavid, Jack Hughes | Kaprizov | 8 | 8 |
+| Cerebral Playmaker | Pass-first, wins with IQ not speed, ages well | Robert Thomas, Backstrom | Kucherov, Panarin, Marner | 16.5 | 10 |
+| Sniper | Elite shot, shoot-first | Matthews, Tage Thompson | Pastrnak, Caufield | 4 | 11 |
+| Power Forward | Skill plus physicality, wins battles | J.T. Miller, Sam Bennett | Matthew Tkachuk, Tom Wilson | 10 | 14 |
 | Elite Two-Way | Real offense plus elite defense | Barkov, Bergeron, Kopitar | Mark Stone, Boldy | 10 | 8 |
 | Matchup Forward | Defense-first vs top lines, PK, key draws, modest offense | Danault, Lowry, Staal, Cirelli | Lehkonen types | 18 | 9 |
 | Net-Front Grinder | Tips, rebounds, dirty goals | Rare | Hyman | 3 | 11 |
-| Grinder | 4th line, forecheck, PK, little offense | Nic Dowd | Heavy 4th-line wingers | 17 | 12 |
+| Grinder | 4th line, forecheck, PK, little offense | Nic Dowd | Heavy 4th-line wingers | 15 | 12.5 |
 | Speed Checker | Fast forechecker, PK speed | Yanni Gourde | Fast PK wingers | 10 | 11 |
-| Agitator | Gets under skin, draws penalties, hits | Sam Bennett (blend) | Marchand (early career) | 5 | 6 |
-| Enforcer | Fights, protects teammates, very rare in the modern game | Very rare | Ryan Reaves (late career) | 1 | 1 |
+| Agitator | Gets under skin, draws penalties, hits | Sam Bennett (blend) | Marchand (early career) | 5 | 5 |
+| Enforcer | Fights, protects teammates, very rare in the modern game -- real data shows about 0%; the label requires real fighting majors, not just a physical/low-skill profile (11) | Very rare | Ryan Reaves (late career) | 0.5 | 0.5 |
 
 Blend examples: MacKinnon = Dynamic + Power + Sniper. Draisaitl = Sniper + Cerebral + Power. Prime Bergeron = Elite Two-Way, drifting toward Matchup with age.
 
 ### Defence
 | Archetype | Identity | Activation | Size | Usage | Examples | D % |
 |---|---|---|---|---|---|---|
-| Offensive Rover | Carries the puck, joins every rush | Very high | Small to average | Top pair, PP1 QB | Makar, Quinn Hughes | 4 |
+| Offensive Rover | Carries the puck, joins every rush | Very high | Small to average | Top pair, PP1 QB | Makar, Quinn Hughes | 8 |
 | Puck-Mover | Clean exits and first passes | Medium | Average | Top 4, PP2 | Morrissey, Devon Toews, Theodore | 20 |
 | Point Shooter | Bomb from the point, PP trigger man | Medium | Average to big | Top 4, PP1 shooter | Bouchard, Rasmus Andersson, prime Weber | 10 |
-| Two-Way D | Plays every situation | Medium | Average to big | Top pair, PP and PK | Hedman, Dahlin, Josi | 24 |
+| Two-Way D | Plays every situation | Medium | Average to big | Top pair, PP and PK | Hedman, Dahlin, Josi | 20 |
 | Shutdown D | Positional and stick defender, kills rushes | Low | Average to big | Top 4 vs top lines, PK1 | Slavin, Hampus Lindholm | 22 |
 | Physical Stay-at-Home | Hits, blocks, clears the crease | Very low | Big | 3rd pair, PK | Trouba, Chiarot, Tanev | 20 |
 
 D/F swing players (Burns) are handled by the very rare secondary position, not an archetype.
+
+Shares v2: partial move toward real data where v1 (per-60) and v2 (composition) clustering agreed;
+authored where they disagreed or style isn't observable. See docs/reports/d2d-archetypes-v2.md.
 
 ### Goalies
 | Archetype | Identity | Depth | Variance | Size | Examples | G % |

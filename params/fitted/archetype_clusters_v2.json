@@ -1,0 +1,776 @@
+{
+  "generated_at": "2026-12-16T04:09:10.495361+00:00",
+  "seasons_fit": [
+    "2019-20",
+    "2020-21",
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+  ],
+  "enforcer_fight_rate_threshold": 0.1,
+  "method": "v2: composition/ratio features (quality divided out), percentile-rank then z-scored; GaussianMixture(covariance_type='diag'); cluster count k chosen by BIC per group (swept, not fixed); cluster-to-archetype labels via the same greedy cosine-match-against-hand-built-sign-vector approach as v1, re-translated onto the new feature space. Goalies not re-clustered (style not observable in these stats per the review).",
+  "point_shot_distance_threshold_ft": 50,
+  "min_games": 30,
+  "min_icetime_sec": 18000,
+  "min_points": 5,
+  "forwards": {
+    "k_range_swept": [
+      4,
+      16
+    ],
+    "bic_curve": [
+      {
+        "k": 4,
+        "bic": 60171.7
+      },
+      {
+        "k": 5,
+        "bic": 59906.7
+      },
+      {
+        "k": 6,
+        "bic": 59832.3
+      },
+      {
+        "k": 7,
+        "bic": 59414.9
+      },
+      {
+        "k": 8,
+        "bic": 59319.6
+      },
+      {
+        "k": 9,
+        "bic": 59455.9
+      },
+      {
+        "k": 10,
+        "bic": 59171.8
+      },
+      {
+        "k": 11,
+        "bic": 59057.3
+      },
+      {
+        "k": 12,
+        "bic": 59160.0
+      },
+      {
+        "k": 13,
+        "bic": 58863.1
+      },
+      {
+        "k": 14,
+        "bic": 59101.4
+      },
+      {
+        "k": 15,
+        "bic": 58927.4
+      },
+      {
+        "k": 16,
+        "bic": 59150.8
+      }
+    ],
+    "chosen_k": 13,
+    "n_player_seasons_fit": 2878,
+    "clusters": [
+      {
+        "cluster": 0,
+        "label": "Matchup Forward",
+        "match_score": 0.8284,
+        "overflow": false,
+        "n_player_seasons": 115,
+        "share_of_group": 0.04,
+        "centroid_z": {
+          "goals_share": 0.261,
+          "a1_share": 1.26,
+          "shots_per_point": 0.844,
+          "hits60": 1.084,
+          "blocks60": 1.261,
+          "pk_share": 1.444,
+          "faceoff_share": 0.494,
+          "ozone_share": -1.421
+        },
+        "centroid_original_units": {
+          "goals_share": 0.4653,
+          "a1_share": 0.7754,
+          "shots_per_point": 5.2587,
+          "hits60": 9.1545,
+          "blocks60": 3.3106,
+          "pk_share": 0.1426,
+          "faceoff_share": 0.4732,
+          "ozone_share": 0.1697
+        }
+      },
+      {
+        "cluster": 1,
+        "label": "Net-Front Grinder",
+        "match_score": 0.6915,
+        "overflow": false,
+        "n_player_seasons": 186,
+        "share_of_group": 0.0646,
+        "centroid_z": {
+          "goals_share": 1.298,
+          "a1_share": -0.972,
+          "shots_per_point": 0.825,
+          "hits60": 0.579,
+          "blocks60": -0.036,
+          "pk_share": -0.383,
+          "faceoff_share": -0.117,
+          "ozone_share": -0.143
+        },
+        "centroid_original_units": {
+          "goals_share": 0.5877,
+          "a1_share": 0.4351,
+          "shots_per_point": 5.0637,
+          "hits60": 6.9021,
+          "blocks60": 1.9311,
+          "pk_share": 0.0281,
+          "faceoff_share": 0.4128,
+          "ozone_share": 0.331
+        }
+      },
+      {
+        "cluster": 2,
+        "label": "Dynamic Playmaker",
+        "match_score": 0.7477,
+        "overflow": true,
+        "n_player_seasons": 423,
+        "share_of_group": 0.147,
+        "centroid_z": {
+          "goals_share": 0.183,
+          "a1_share": 0.001,
+          "shots_per_point": -0.43,
+          "hits60": -0.353,
+          "blocks60": -0.37,
+          "pk_share": -0.537,
+          "faceoff_share": 0.154,
+          "ozone_share": 1.084
+        },
+        "centroid_original_units": {
+          "goals_share": 0.4481,
+          "a1_share": 0.5882,
+          "shots_per_point": 3.3826,
+          "hits60": 3.4134,
+          "blocks60": 1.648,
+          "pk_share": 0.0174,
+          "faceoff_share": 0.4479,
+          "ozone_share": 0.4454
+        }
+      },
+      {
+        "cluster": 3,
+        "label": "Agitator",
+        "match_score": 0.0855,
+        "overflow": false,
+        "n_player_seasons": 68,
+        "share_of_group": 0.0236,
+        "centroid_z": {
+          "goals_share": -1.509,
+          "a1_share": 0.304,
+          "shots_per_point": -0.006,
+          "hits60": 0.224,
+          "blocks60": 0.622,
+          "pk_share": 1.368,
+          "faceoff_share": 0.458,
+          "ozone_share": -1.405
+        },
+        "centroid_original_units": {
+          "goals_share": 0.2424,
+          "a1_share": 0.6313,
+          "shots_per_point": 3.8791,
+          "hits60": 5.6959,
+          "blocks60": 2.5729,
+          "pk_share": 0.1374,
+          "faceoff_share": 0.4749,
+          "ozone_share": 0.1767
+        }
+      },
+      {
+        "cluster": 4,
+        "label": "Grinder",
+        "match_score": 0.8263,
+        "overflow": false,
+        "n_player_seasons": 128,
+        "share_of_group": 0.0445,
+        "centroid_z": {
+          "goals_share": 0.404,
+          "a1_share": -0.99,
+          "shots_per_point": 0.678,
+          "hits60": 1.014,
+          "blocks60": 0.979,
+          "pk_share": 1.464,
+          "faceoff_share": 0.292,
+          "ozone_share": -1.494
+        },
+        "centroid_original_units": {
+          "goals_share": 0.4867,
+          "a1_share": 0.4319,
+          "shots_per_point": 5.0076,
+          "hits60": 9.072,
+          "blocks60": 2.9742,
+          "pk_share": 0.1446,
+          "faceoff_share": 0.4591,
+          "ozone_share": 0.1554
+        }
+      },
+      {
+        "cluster": 5,
+        "label": "Cerebral Playmaker",
+        "match_score": 0.804,
+        "overflow": false,
+        "n_player_seasons": 226,
+        "share_of_group": 0.0785,
+        "centroid_z": {
+          "goals_share": -0.98,
+          "a1_share": 0.02,
+          "shots_per_point": -1.44,
+          "hits60": -1.078,
+          "blocks60": -0.598,
+          "pk_share": -0.517,
+          "faceoff_share": 0.099,
+          "ozone_share": 1.026
+        },
+        "centroid_original_units": {
+          "goals_share": 0.3287,
+          "a1_share": 0.5903,
+          "shots_per_point": 2.3665,
+          "hits60": 1.8109,
+          "blocks60": 1.4851,
+          "pk_share": 0.0208,
+          "faceoff_share": 0.4416,
+          "ozone_share": 0.4427
+        }
+      },
+      {
+        "cluster": 6,
+        "label": "Elite Two-Way",
+        "match_score": 0.9008,
+        "overflow": false,
+        "n_player_seasons": 314,
+        "share_of_group": 0.1091,
+        "centroid_z": {
+          "goals_share": 0.005,
+          "a1_share": 0.077,
+          "shots_per_point": 0.093,
+          "hits60": -0.079,
+          "blocks60": 0.534,
+          "pk_share": 1.17,
+          "faceoff_share": 0.284,
+          "ozone_share": -0.962
+        },
+        "centroid_original_units": {
+          "goals_share": 0.4313,
+          "a1_share": 0.5986,
+          "shots_per_point": 4.0211,
+          "hits60": 4.2916,
+          "blocks60": 2.391,
+          "pk_share": 0.117,
+          "faceoff_share": 0.4615,
+          "ozone_share": 0.2439
+        }
+      },
+      {
+        "cluster": 7,
+        "label": "Enforcer",
+        "match_score": 0.5572,
+        "overflow": false,
+        "n_player_seasons": 240,
+        "share_of_group": 0.0834,
+        "centroid_z": {
+          "goals_share": -0.567,
+          "a1_share": -1.062,
+          "shots_per_point": 0.349,
+          "hits60": 0.21,
+          "blocks60": -0.114,
+          "pk_share": -0.375,
+          "faceoff_share": 0.019,
+          "ozone_share": -0.124
+        },
+        "centroid_original_units": {
+          "goals_share": 0.3687,
+          "a1_share": 0.4499,
+          "shots_per_point": 4.3012,
+          "hits60": 5.5428,
+          "blocks60": 1.8434,
+          "pk_share": 0.0275,
+          "faceoff_share": 0.4266,
+          "ozone_share": 0.3337
+        },
+        "enforcer_gate_passed_share": 0.0042
+      },
+      {
+        "cluster": 8,
+        "label": "Speed Checker",
+        "match_score": 0.6704,
+        "overflow": false,
+        "n_player_seasons": 210,
+        "share_of_group": 0.073,
+        "centroid_z": {
+          "goals_share": 0.041,
+          "a1_share": -0.006,
+          "shots_per_point": 0.787,
+          "hits60": 1.424,
+          "blocks60": 1.077,
+          "pk_share": 0.143,
+          "faceoff_share": -0.274,
+          "ozone_share": -1.01
+        },
+        "centroid_original_units": {
+          "goals_share": 0.4334,
+          "a1_share": 0.5821,
+          "shots_per_point": 5.1573,
+          "hits60": 12.9274,
+          "blocks60": 2.921,
+          "pk_share": 0.0527,
+          "faceoff_share": 0.3813,
+          "ozone_share": 0.2346
+        }
+      },
+      {
+        "cluster": 9,
+        "label": "Sniper",
+        "match_score": 0.7697,
+        "overflow": false,
+        "n_player_seasons": 161,
+        "share_of_group": 0.0559,
+        "centroid_z": {
+          "goals_share": 0.219,
+          "a1_share": -0.099,
+          "shots_per_point": 0.007,
+          "hits60": -0.051,
+          "blocks60": -0.581,
+          "pk_share": -1.458,
+          "faceoff_share": -1.201,
+          "ozone_share": 0.825
+        },
+        "centroid_original_units": {
+          "goals_share": 0.4544,
+          "a1_share": 0.5769,
+          "shots_per_point": 3.8853,
+          "hits60": 4.4553,
+          "blocks60": 1.5005,
+          "pk_share": 0.0003,
+          "faceoff_share": 0.2331,
+          "ozone_share": 0.4238
+        }
+      },
+      {
+        "cluster": 10,
+        "label": "Cerebral Playmaker",
+        "match_score": 0.4343,
+        "overflow": true,
+        "n_player_seasons": 307,
+        "share_of_group": 0.1067,
+        "centroid_z": {
+          "goals_share": -0.257,
+          "a1_share": -0.014,
+          "shots_per_point": -0.914,
+          "hits60": -0.584,
+          "blocks60": 0.107,
+          "pk_share": 0.607,
+          "faceoff_share": 0.433,
+          "ozone_share": -0.021
+        },
+        "centroid_original_units": {
+          "goals_share": 0.4006,
+          "a1_share": 0.5872,
+          "shots_per_point": 2.9082,
+          "hits60": 2.942,
+          "blocks60": 2.0247,
+          "pk_share": 0.0782,
+          "faceoff_share": 0.4685,
+          "ozone_share": 0.3454
+        }
+      },
+      {
+        "cluster": 11,
+        "label": "Dynamic Playmaker",
+        "match_score": 0.8816,
+        "overflow": false,
+        "n_player_seasons": 160,
+        "share_of_group": 0.0556,
+        "centroid_z": {
+          "goals_share": -0.012,
+          "a1_share": 0.114,
+          "shots_per_point": -0.392,
+          "hits60": -1.224,
+          "blocks60": -1.417,
+          "pk_share": -1.015,
+          "faceoff_share": -0.47,
+          "ozone_share": 1.291
+        },
+        "centroid_original_units": {
+          "goals_share": 0.4295,
+          "a1_share": 0.6011,
+          "shots_per_point": 3.4646,
+          "hits60": 1.5263,
+          "blocks60": 0.9401,
+          "pk_share": 0.0027,
+          "faceoff_share": 0.3514,
+          "ozone_share": 0.4703
+        }
+      },
+      {
+        "cluster": 12,
+        "label": "Power Forward",
+        "match_score": 0.2437,
+        "overflow": false,
+        "n_player_seasons": 340,
+        "share_of_group": 0.1181,
+        "centroid_z": {
+          "goals_share": 0.278,
+          "a1_share": 1.091,
+          "shots_per_point": 0.689,
+          "hits60": 0.219,
+          "blocks60": -0.275,
+          "pk_share": -0.376,
+          "faceoff_share": -0.27,
+          "ozone_share": -0.007
+        },
+        "centroid_original_units": {
+          "goals_share": 0.4648,
+          "a1_share": 0.7311,
+          "shots_per_point": 4.7228,
+          "hits60": 5.5264,
+          "blocks60": 1.7317,
+          "pk_share": 0.028,
+          "faceoff_share": 0.3917,
+          "ozone_share": 0.3433
+        }
+      }
+    ],
+    "real_dominant_archetype_share_by_position": {
+      "C": {
+        "Elite Two-Way": 0.1465,
+        "Dynamic Playmaker": 0.1681,
+        "Cerebral Playmaker": 0.2389,
+        "Agitator": 0.0389,
+        "Grinder": 0.1424,
+        "Matchup Forward": 0.0563,
+        "Power Forward": 0.0868,
+        "Speed Checker": 0.0569,
+        "Net-Front Grinder": 0.0493,
+        "Sniper": 0.016
+      },
+      "W": {
+        "Power Forward": 0.1495,
+        "Dynamic Playmaker": 0.2371,
+        "Net-Front Grinder": 0.08,
+        "Grinder": 0.1127,
+        "Sniper": 0.096,
+        "Cerebral Playmaker": 0.1314,
+        "Elite Two-Way": 0.0716,
+        "Speed Checker": 0.089,
+        "Matchup Forward": 0.0236,
+        "Agitator": 0.0083,
+        "Enforcer": 0.0007
+      }
+    }
+  },
+  "defense": {
+    "k_range_swept": [
+      3,
+      12
+    ],
+    "bic_curve": [
+      {
+        "k": 3,
+        "bic": 25779.0
+      },
+      {
+        "k": 4,
+        "bic": 25538.7
+      },
+      {
+        "k": 5,
+        "bic": 25509.5
+      },
+      {
+        "k": 6,
+        "bic": 25138.1
+      },
+      {
+        "k": 7,
+        "bic": 25549.5
+      },
+      {
+        "k": 8,
+        "bic": 25119.0
+      },
+      {
+        "k": 9,
+        "bic": 25536.4
+      },
+      {
+        "k": 10,
+        "bic": 25650.4
+      },
+      {
+        "k": 11,
+        "bic": 25265.6
+      },
+      {
+        "k": 12,
+        "bic": 25280.8
+      }
+    ],
+    "chosen_k": 8,
+    "n_player_seasons_fit": 1468,
+    "clusters": [
+      {
+        "cluster": 0,
+        "label": "Offensive Rover",
+        "match_score": 0.8532,
+        "overflow": false,
+        "n_player_seasons": 119,
+        "share_of_group": 0.0811,
+        "centroid_z": {
+          "goals_share": -0.057,
+          "a1_share": 0.098,
+          "shots_per_point": -0.723,
+          "hits60": -1.024,
+          "blocks60": -1.155,
+          "pk_share": -1.457,
+          "ozone_share": 1.518,
+          "pp_share": 1.361,
+          "point_shot_share": -0.258
+        },
+        "centroid_original_units": {
+          "goals_share": 0.2097,
+          "a1_share": 0.4747,
+          "shots_per_point": 3.5662,
+          "hits60": 1.7988,
+          "blocks60": 3.0527,
+          "pk_share": 0.0098,
+          "ozone_share": 0.4265,
+          "pp_share": 0.3468,
+          "point_shot_share": 0.5292
+        }
+      },
+      {
+        "cluster": 1,
+        "label": "Shutdown D",
+        "match_score": 0.2328,
+        "overflow": true,
+        "n_player_seasons": 371,
+        "share_of_group": 0.2527,
+        "centroid_z": {
+          "goals_share": 0.063,
+          "a1_share": -0.12,
+          "shots_per_point": 0.331,
+          "hits60": 0.302,
+          "blocks60": -0.018,
+          "pk_share": -0.318,
+          "ozone_share": -0.116,
+          "pp_share": -0.945,
+          "point_shot_share": 0.282
+        },
+        "centroid_original_units": {
+          "goals_share": 0.2215,
+          "a1_share": 0.4496,
+          "shots_per_point": 5.2402,
+          "hits60": 4.8151,
+          "blocks60": 4.3511,
+          "pk_share": 0.0656,
+          "ozone_share": 0.2545,
+          "pp_share": 0.0,
+          "point_shot_share": 0.5794
+        }
+      },
+      {
+        "cluster": 2,
+        "label": "Two-Way D",
+        "match_score": 0.4198,
+        "overflow": false,
+        "n_player_seasons": 57,
+        "share_of_group": 0.0388,
+        "centroid_z": {
+          "goals_share": 0.354,
+          "a1_share": 0.254,
+          "shots_per_point": 1.044,
+          "hits60": 0.8,
+          "blocks60": 0.562,
+          "pk_share": 0.384,
+          "ozone_share": -0.3,
+          "pp_share": 0.264,
+          "point_shot_share": -0.018
+        },
+        "centroid_original_units": {
+          "goals_share": 0.2594,
+          "a1_share": 0.4959,
+          "shots_per_point": 6.3285,
+          "hits60": 5.4152,
+          "blocks60": 5.024,
+          "pk_share": 0.0939,
+          "ozone_share": 0.2408,
+          "pp_share": 0.0866,
+          "point_shot_share": 0.5535
+        }
+      },
+      {
+        "cluster": 3,
+        "label": "Point Shooter",
+        "match_score": 0.2935,
+        "overflow": false,
+        "n_player_seasons": 165,
+        "share_of_group": 0.1124,
+        "centroid_z": {
+          "goals_share": 0.138,
+          "a1_share": 0.006,
+          "shots_per_point": -0.242,
+          "hits60": -0.441,
+          "blocks60": -0.164,
+          "pk_share": 0.479,
+          "ozone_share": 0.235,
+          "pp_share": 1.008,
+          "point_shot_share": -0.067
+        },
+        "centroid_original_units": {
+          "goals_share": 0.2265,
+          "a1_share": 0.4664,
+          "shots_per_point": 4.1098,
+          "hits60": 2.8977,
+          "blocks60": 4.2017,
+          "pk_share": 0.0975,
+          "ozone_share": 0.2783,
+          "pp_share": 0.2572,
+          "point_shot_share": 0.5461
+        }
+      },
+      {
+        "cluster": 4,
+        "label": "Puck-Mover",
+        "match_score": 0.6221,
+        "overflow": false,
+        "n_player_seasons": 108,
+        "share_of_group": 0.0736,
+        "centroid_z": {
+          "goals_share": 0.057,
+          "a1_share": 0.297,
+          "shots_per_point": -1.014,
+          "hits60": -0.937,
+          "blocks60": -0.504,
+          "pk_share": -0.42,
+          "ozone_share": 1.158,
+          "pp_share": 1.255,
+          "point_shot_share": -1.173
+        },
+        "centroid_original_units": {
+          "goals_share": 0.2172,
+          "a1_share": 0.5006,
+          "shots_per_point": 3.154,
+          "hits60": 1.9416,
+          "blocks60": 3.7584,
+          "pk_share": 0.0619,
+          "ozone_share": 0.3619,
+          "pp_share": 0.3134,
+          "point_shot_share": 0.4339
+        }
+      },
+      {
+        "cluster": 5,
+        "label": "Shutdown D",
+        "match_score": 0.7518,
+        "overflow": false,
+        "n_player_seasons": 344,
+        "share_of_group": 0.2343,
+        "centroid_z": {
+          "goals_share": -0.212,
+          "a1_share": -0.162,
+          "shots_per_point": 0.336,
+          "hits60": 0.549,
+          "blocks60": 0.742,
+          "pk_share": 1.106,
+          "ozone_share": -1.154,
+          "pp_share": -0.945,
+          "point_shot_share": 0.248
+        },
+        "centroid_original_units": {
+          "goals_share": 0.1939,
+          "a1_share": 0.4377,
+          "shots_per_point": 5.2114,
+          "hits60": 5.3053,
+          "blocks60": 5.2905,
+          "pk_share": 0.1223,
+          "ozone_share": 0.181,
+          "pp_share": 0.0,
+          "point_shot_share": 0.5782
+        }
+      },
+      {
+        "cluster": 6,
+        "label": "Physical Stay-at-Home",
+        "match_score": 0.5505,
+        "overflow": false,
+        "n_player_seasons": 98,
+        "share_of_group": 0.0668,
+        "centroid_z": {
+          "goals_share": -0.203,
+          "a1_share": -0.019,
+          "shots_per_point": -0.596,
+          "hits60": -0.353,
+          "blocks60": 0.336,
+          "pk_share": 0.565,
+          "ozone_share": -0.655,
+          "pp_share": 0.205,
+          "point_shot_share": -0.177
+        },
+        "centroid_original_units": {
+          "goals_share": 0.1961,
+          "a1_share": 0.4692,
+          "shots_per_point": 3.675,
+          "hits60": 3.0527,
+          "blocks60": 4.7257,
+          "pk_share": 0.1006,
+          "ozone_share": 0.2172,
+          "pp_share": 0.075,
+          "point_shot_share": 0.5347
+        }
+      },
+      {
+        "cluster": 7,
+        "label": "Offensive Rover",
+        "match_score": 0.7939,
+        "overflow": true,
+        "n_player_seasons": 206,
+        "share_of_group": 0.1403,
+        "centroid_z": {
+          "goals_share": 0.132,
+          "a1_share": 0.207,
+          "shots_per_point": -0.02,
+          "hits60": -0.08,
+          "blocks60": -0.458,
+          "pk_share": -0.971,
+          "ozone_share": 0.858,
+          "pp_share": 0.857,
+          "point_shot_share": -0.015
+        },
+        "centroid_original_units": {
+          "goals_share": 0.2295,
+          "a1_share": 0.4954,
+          "shots_per_point": 4.5569,
+          "hits60": 3.5446,
+          "blocks60": 3.8396,
+          "pk_share": 0.0362,
+          "ozone_share": 0.3295,
+          "pp_share": 0.2236,
+          "point_shot_share": 0.5496
+        }
+      }
+    ],
+    "real_dominant_archetype_share_by_position": {
+      "D": {
+        "Offensive Rover": 0.2214,
+        "Two-Way D": 0.0388,
+        "Point Shooter": 0.1124,
+        "Shutdown D": 0.4871,
+        "Puck-Mover": 0.0736,
+        "Physical Stay-at-Home": 0.0668
+      }
+    }
+  }
+}

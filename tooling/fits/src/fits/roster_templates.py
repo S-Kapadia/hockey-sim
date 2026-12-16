@@ -7,13 +7,18 @@ yet (11/13's open "[D] Contracts data source" item) -- this is reported as
 `null` with an explicit note, not guessed.
 
 **Quality tier proxy, not real OVR.** OVR itself is E2/D3 work (composite and
-OVR weights aren't fit yet). This computes a simple percentile rank within
-each player's position group from a production index (points/60 + on-ice
-Corsi% for skaters, GSAx/60 for goalies), using the most recent season with
-a real sample (2026-27 if the player already has >=5 GP this season, else
-2025-26). The percentile is then bucketed onto 02's tier *names* loosely by
-their approximate population share, purely so a human reviewer has a
-familiar label to sanity-check against -- it is not a fitted OVR model.
+OVR weights aren't fit yet). This computes a percentile rank within each
+player's position group from a composite index (production, on-ice Corsi%,
+on-ice xGA suppression, PK TOI share, and absolute 5v5 deployment -- see
+`SKATER_INDEX_WEIGHTS` and `build_quality_proxies` for the defensive-value
+fix this went through after D2d review), using whichever of {2026-27, last
+3 completed seasons} the player has the most games played in -- not simply
+the most recent season (an injury-shortened "most recent" season would
+otherwise outrank a fuller, more representative one from a year earlier;
+see the module's Tanev/Slavin validation case). The percentile is then
+bucketed onto 02's tier *names* loosely by their approximate population
+share, purely so a human reviewer has a familiar label to sanity-check
+against -- it is not a fitted OVR model.
 
 Run: python -m fits.roster_templates
 Writes params/fitted/roster_templates_2026-27.json and docs/reports/d2d-roster-templates.md.
@@ -41,33 +46,50 @@ GOALIE_TIER_CUTOFFS = [
     (40.0, "Quality backup"), (25.0, "Backup"), (10.0, "Fringe NHL / AHL starter"), (0.0, "AHL and junior depth"),
 ]
 
-SKATER_PRODUCTION_SQL = """
+# Candidate season = whichever of {current, last 3 completed} a player has
+# played the *most games in*, full stop -- not "prefer current season if it
+# clears some bar". An earlier version special-cased current season and hit
+# two failure modes on the same validation case: a small early-season sample
+# either got judged on too little data (Tanev's 16 games) or, when it *did*
+# clear an admission bar, still wasn't representative of the player's real
+# level (Slavin's quiet 31-game start scored worse than his peak 81-game
+# 2023-24). Picking by games_played alone sidesteps both: it naturally favors
+# whichever season is actually the fullest, complete sample, current or not.
+FALLBACK_SEASONS = config.SEASONS[-3:]
+_CANDIDATE_SEASONS = [CURRENT_SEASON] + FALLBACK_SEASONS
+_SEASON_PLACEHOLDERS = ", ".join("?" for _ in _CANDIDATE_SEASONS)
+
+SKATER_CANDIDATE_SQL = f"""
     WITH candidates AS (
-        SELECT playerId, season, position, games_played, icetime,
-            I_F_points, onIce_corsiPercentage,
-            CASE WHEN season = ? AND games_played >= 5 THEN 0
-                 WHEN season = ? THEN 1 ELSE 2 END AS priority,
+        SELECT playerId, season, position, team, games_played, icetime,
             ROW_NUMBER() OVER (
-                PARTITION BY playerId
-                ORDER BY (CASE WHEN season = ? AND games_played >= 5 THEN 0
-                               WHEN season = ? THEN 1 ELSE 2 END), games_played DESC
+                PARTITION BY playerId ORDER BY games_played DESC, season DESC
             ) AS rn
         FROM moneypuck_seasonsummary_skaters
-        WHERE situation = 'all' AND season IN (?, ?) AND games_played >= 3 AND position != 'G'
+        WHERE situation = 'all' AND season IN ({_SEASON_PLACEHOLDERS}) AND games_played >= 3 AND position != 'G'
     )
-    SELECT playerId, season, position, games_played, icetime, I_F_points, onIce_corsiPercentage
+    SELECT playerId, season, position, team, games_played, icetime
     FROM candidates WHERE rn = 1
 """
-GOALIE_PRODUCTION_SQL = """
+# Per chosen (playerId, season): the 'all', '5on5' and '4on5' rows, pivoted in
+# Python -- TOI share by situation (PK = 4on5 icetime / all icetime) and
+# suppression (on-ice xGA, measured at 5v5 to avoid special-teams distortion)
+# both need a specific situation's row, not the 'all' blend used for points.
+SKATER_SITUATION_SQL = """
+    SELECT c.playerId, c.season, c.position, c.team, c.games_played, c.icetime AS icetime_all,
+        s.situation, s.icetime AS sit_icetime, s.I_F_points, s.onIce_corsiPercentage, s.OnIce_A_xGoals
+    FROM ({candidate_sql}) c
+    JOIN moneypuck_seasonsummary_skaters s
+      ON s.playerId = c.playerId AND s.season = c.season AND s.situation IN ('all', '5on5', '4on5')
+""".format(candidate_sql=SKATER_CANDIDATE_SQL)
+GOALIE_PRODUCTION_SQL = f"""
     WITH candidates AS (
         SELECT playerId, season, games_played, icetime, xGoals, goals,
             ROW_NUMBER() OVER (
-                PARTITION BY playerId
-                ORDER BY (CASE WHEN season = ? AND games_played >= 3 THEN 0
-                               WHEN season = ? THEN 1 ELSE 2 END), games_played DESC
+                PARTITION BY playerId ORDER BY games_played DESC, season DESC
             ) AS rn
         FROM moneypuck_seasonsummary_goalies
-        WHERE situation = 'all' AND season IN (?, ?) AND games_played >= 2
+        WHERE situation = 'all' AND season IN ({_SEASON_PLACEHOLDERS}) AND games_played >= 2
     )
     SELECT playerId, season, games_played, icetime, xGoals, goals
     FROM candidates WHERE rn = 1
@@ -108,9 +130,30 @@ def _zscore(values: list[float]) -> list[float]:
 
 
 LOW_TIERS_SKATER = {"Fringe", "Tweener", "AHL and junior"}
+# "Top-line" is 02's tier whose stated typical role is "Top-6 forward / top-4
+# D" -- the validation bar the D2d review asked for ("top-4 D tiers").
+TOP4_OR_BETTER_TIERS = {"Top-line", "Star", "Elite", "Generational"}
 LOW_TIERS_GOALIE = {"Backup", "Fringe NHL / AHL starter", "AHL and junior depth"}
 HIGH_WORKLOAD_GP_FRACTION_SKATER = 55 / 84  # ~2/3 of a full season
 HIGH_WORKLOAD_GP_FRACTION_GOALIE = 30 / 82
+
+# Composite quality-index weights. D get much less weight on raw scoring
+# production and much more on PK trust + 5v5 deployment share + on-ice
+# suppression than forwards do -- this is what makes a shutdown D's real
+# defensive value count instead of being swamped by his (normal-for-a-D) low
+# point total. Forwards still carry suppression/PK/deployment at a combined
+# 60% weight, so a defensive-minded forward (heavy PK, tough 5v5 minutes,
+# good on-ice xGA) scores well even with modest points -- without needing to
+# read archetype labels (which this feeds into) to detect "defensive forward".
+SKATER_INDEX_WEIGHTS = {
+    "F": {"production": 0.30, "corsi": 0.10, "suppression": 0.20, "pk_share": 0.15, "deployment": 0.25},
+    "D": {"production": 0.10, "corsi": 0.05, "suppression": 0.30, "pk_share": 0.25, "deployment": 0.30},
+}
+# Suppression's own internal blend (absolute vs team-relative, see
+# build_quality_proxies) -- weighted toward absolute. Pure team-relative
+# punishes a great defender for having good teammates (Slavin vs. CAR's deep
+# D corps); it still contributes meaningfully, just not half the signal.
+SUPPRESSION_ABSOLUTE_WEIGHT = 0.7
 
 
 def _workload_threshold(rows: list[tuple], season_idx: int, games_idx: int, fraction: float) -> dict[str, float]:
@@ -127,41 +170,145 @@ def _workload_threshold(rows: list[tuple], season_idx: int, games_idx: int, frac
     return {season: gp * fraction for season, gp in max_gp.items()}
 
 
+def _pos_group(position: str) -> str:
+    return "D" if position == "D" else "F"
+
+
+def _pivot_skater_situations(rows: list[tuple]) -> dict[str, dict]:
+    """rows: (playerId, season, position, team, games_played, icetime_all,
+    situation, sit_icetime, points, corsi, onice_a_xgoals). One row per
+    (player, situation) -- pivots to one dict per player with whichever
+    situations were present (a player who never killed a penalty simply has
+    no '4on5' row, which means zero PK time, not missing data)."""
+    by_player: dict[str, dict] = {}
+    for pid, season, position, team, gp, ice_all, situation, sit_ice, points, corsi, onice_a_xg in rows:
+        key = str(pid)
+        p = by_player.setdefault(key, {
+            "season": season, "position": position, "team": team, "games_played": gp,
+            "icetime_all": ice_all, "points_all": 0.0, "pk_icetime": 0.0,
+            "icetime_5v5": 0.0, "corsi_5v5": None, "onice_xga60_5v5": None,
+            "corsi_all": None, "onice_xga60_all": None,
+        })
+        if situation == "all":
+            p["points_all"] = points or 0.0
+            p["corsi_all"] = corsi
+            p["onice_xga60_all"] = (onice_a_xg / sit_ice * 3600) if sit_ice else None
+        elif situation == "5on5":
+            p["icetime_5v5"] = sit_ice or 0.0
+            p["corsi_5v5"] = corsi
+            p["onice_xga60_5v5"] = (onice_a_xg / sit_ice * 3600) if sit_ice else None
+        elif situation == "4on5":
+            p["pk_icetime"] = sit_ice or 0.0
+    return by_player
+
+
 def build_quality_proxies(con) -> dict[str, dict]:
     """Returns {player_id: {"percentile", "tier_proxy", "production_season",
-    "games_played", "likely_undervalued_role_player"}}. The last flag catches
-    this proxy's main known bias: it's offense/possession-weighted (points/60
-    + Corsi% for skaters), so shutdown D, matchup centers and faceoff/PK
-    specialists who played heavy real minutes can still fall into the bottom
-    tiers -- a high games-played count despite a low tier is itself strong
-    evidence the player is a real NHL regular by role, not fringe talent."""
-    skater_rows = con.execute(
-        SKATER_PRODUCTION_SQL,
-        [CURRENT_SEASON, config.SEASONS[-1], CURRENT_SEASON, config.SEASONS[-1], CURRENT_SEASON, config.SEASONS[-1]],
-    ).fetchall()
-    skater_thresholds = _workload_threshold(skater_rows, 1, 3, HIGH_WORKLOAD_GP_FRACTION_SKATER)
+    "games_played", "likely_undervalued_role_player"}}.
+
+    Composite index per skater (SKATER_INDEX_WEIGHTS): production (points/60),
+    on-ice Corsi% at 5v5, on-ice xGA suppression (half league-wide absolute,
+    half relative to the player's own team+position-group teammates -- pure
+    team-relative washes out a great defender's signal when his teammates are
+    *also* good, see the suppression_vals comment below), PK TOI share, and
+    absolute 5v5 icetime (a stand-in for "top pair/top-6" deployment, since
+    moneypuck's season file has no explicit line/pair rank -- using an
+    absolute minutes figure rather than a share of the team's total avoids
+    diluting it by however many scratches/call-ups a team happens to carry).
+
+    Each component is converted to a 0-100 **percentile** (not a raw z-score)
+    before weighting, then the weighted average of those percentiles is
+    itself re-percentile-ranked into the final tier. Percentiles are bounded
+    by construction, unlike z-scores: an early version weighted raw z-scores
+    directly, and one player 2+ standard deviations above the mean on 5v5
+    deployment alone was enough to outrank every genuinely complete two-way
+    player in the pool and land a "Generational" label he plainly didn't
+    deserve (strong on defensive usage, but below-average production) -- see
+    d2d-roster-templates.md's Tanev investigation. Percentiles cap each
+    component's maximum possible contribution at `weight * 100`, so no single
+    axis can dominate the way an unbounded z-score could.
+
+    Goalies stay GSAx-based (quality, not shape -- no defensive-weighting
+    question applies the same way).
+
+    `likely_undervalued_role_player` is kept as a trust check, not a crutch:
+    with defensive value now priced in, it should rarely fire for legitimate
+    role players (see d2d-roster-templates.md for the before/after)."""
+    rows = con.execute(SKATER_SITUATION_SQL, _CANDIDATE_SEASONS).fetchall()
+    players = _pivot_skater_situations(rows)
+
+    # team+position-group context for suppression-relative-to-team -- keyed
+    # by (season, team, pos_group).
+    groups: dict[tuple, list[str]] = {}
+    for pid, p in players.items():
+        groups.setdefault((p["season"], p["team"], _pos_group(p["position"])), []).append(pid)
+
+    team_group_mean_xga: dict[tuple, float] = {}
+    for gkey, pids in groups.items():
+        vals = [players[pid]["onice_xga60_5v5"] if players[pid]["onice_xga60_5v5"] is not None
+                else players[pid]["onice_xga60_all"] for pid in pids]
+        vals = [v for v in vals if v is not None]
+        team_group_mean_xga[gkey] = sum(vals) / len(vals) if vals else 0.0
+
+    skater_thresholds = _workload_threshold(
+        [(pid, p["season"], p["games_played"]) for pid, p in players.items()], 1, 2, HIGH_WORKLOAD_GP_FRACTION_SKATER,
+    )
+
     out: dict[str, dict] = {}
-    for pos_group, positions in (("F", ("C", "L", "R")), ("D", ("D",))):
-        group_rows = [r for r in skater_rows if r[2] in positions]
-        if not group_rows:
+    for pos_group_label, positions in (("F", ("C", "L", "R")), ("D", ("D",))):
+        pos_pids = [pid for pid, p in players.items() if p["position"] in positions]
+        if not pos_pids:
             continue
-        points60 = [r[5] / r[4] * 3600 if r[4] else 0.0 for r in group_rows]
-        corsi = [r[6] if r[6] is not None else 0.0 for r in group_rows]
+        weights = SKATER_INDEX_WEIGHTS[pos_group_label]
+
+        points60, corsi_vals, own_xga_vals, team_rel_xga_vals, pk_share_vals, deployment_vals = [], [], [], [], [], []
+        for pid in pos_pids:
+            p = players[pid]
+            gkey = (p["season"], p["team"], pos_group_label)
+            points60.append(p["points_all"] / p["icetime_all"] * 3600 if p["icetime_all"] else 0.0)
+            corsi_vals.append(p["corsi_5v5"] if p["corsi_5v5"] is not None else (p["corsi_all"] or 0.0))
+            own_xga = p["onice_xga60_5v5"] if p["onice_xga60_5v5"] is not None else (p["onice_xga60_all"] or 0.0)
+            own_xga_vals.append(own_xga)
+            team_rel_xga_vals.append(team_group_mean_xga[gkey] - own_xga)  # positive = better than teammates
+            pk_share_vals.append(p["pk_icetime"] / p["icetime_all"] if p["icetime_all"] else 0.0)
+            # Absolute 5v5 icetime (not a share of the team's total) -- a true
+            # top-pair/top-6 player logs heavy 5v5 minutes regardless of how
+            # many extra scratches/call-ups a team happens to be carrying,
+            # which a share-of-roster metric would dilute.
+            deployment_vals.append(p["icetime_5v5"])
+
+        # Suppression blends two views: absolute (league-wide, rewards real
+        # defensive quality) and team-relative (controls for playing behind a
+        # leaky or a historically stacked team's defense) -- team-relative
+        # alone washes out a great defender's signal when his own teammates
+        # are *also* good (see d2d-roster-templates.md's Slavin/Tanev/McCabe
+        # investigation: pure team-relative scored them below average because
+        # they were being compared to each other). Both halves are their own
+        # percentile (bounded 0-100) before averaging.
+        suppression_pct = [
+            SUPPRESSION_ABSOLUTE_WEIGHT * a + (1 - SUPPRESSION_ABSOLUTE_WEIGHT) * b
+            for a, b in zip(_percentile_rank([-v for v in own_xga_vals]), _percentile_rank(team_rel_xga_vals))
+        ]
+        comp_pct = {
+            "production": _percentile_rank(points60), "corsi": _percentile_rank(corsi_vals),
+            "suppression": suppression_pct, "pk_share": _percentile_rank(pk_share_vals),
+            "deployment": _percentile_rank(deployment_vals),
+        }
         idx = [
-            (a + b) / 2.0
-            for a, b in zip(_zscore(points60), _zscore(corsi))
+            sum(weights[k] * comp_pct[k][i] for k in weights)
+            for i in range(len(pos_pids))
         ]
         pct = _percentile_rank(idx)
-        for r, p in zip(group_rows, pct):
-            tier = _tier_for_percentile(p, SKATER_TIER_CUTOFFS)
-            out[str(r[0])] = {
-                "percentile": p, "tier_proxy": tier, "production_season": r[1], "games_played": r[3],
-                "likely_undervalued_role_player": tier in LOW_TIERS_SKATER and r[3] >= skater_thresholds[r[1]],
+        for pid, p_val in zip(pos_pids, pct):
+            p = players[pid]
+            tier = _tier_for_percentile(p_val, SKATER_TIER_CUTOFFS)
+            out[pid] = {
+                "percentile": p_val, "tier_proxy": tier, "production_season": p["season"],
+                "games_played": p["games_played"],
+                "likely_undervalued_role_player": tier in LOW_TIERS_SKATER and p["games_played"] >= skater_thresholds[p["season"]],
             }
 
-    goalie_rows = con.execute(
-        GOALIE_PRODUCTION_SQL, [CURRENT_SEASON, config.SEASONS[-1], CURRENT_SEASON, config.SEASONS[-1]],
-    ).fetchall()
+    goalie_rows = con.execute(GOALIE_PRODUCTION_SQL, _CANDIDATE_SEASONS).fetchall()
     if goalie_rows:
         goalie_thresholds = _workload_threshold(goalie_rows, 1, 2, HIGH_WORKLOAD_GP_FRACTION_GOALIE)
         gsax60 = [(r[4] - r[5]) / r[3] * 3600 if r[3] else 0.0 for r in goalie_rows]
@@ -230,17 +377,47 @@ def compute_all() -> dict:
     for team in teams:
         teams[team].sort(key=lambda r: (r["position"] or "", -(r["quality_tier_proxy"]["percentile"] if r["quality_tier_proxy"] else -1)))
 
+    # D2d review's explicit validation targets: real shutdown/top-4 D who the
+    # old offense-only index wrongly buried in the bottom tiers.
+    validation_targets = ["Jaccob Slavin", "Chris Tanev", "Jake McCabe"]
+    validation_checks = []
+    for target in validation_targets:
+        found = None
+        for roster in teams.values():
+            for p in roster:
+                if p["name"] == target:
+                    found = p
+                    break
+            if found:
+                break
+        if not found:
+            validation_checks.append({"name": target, "found": False})
+            continue
+        q = found["quality_tier_proxy"]
+        validation_checks.append({
+            "name": target,
+            "found": True,
+            "tier_proxy": q["tier_proxy"] if q else None,
+            "percentile": q["percentile"] if q else None,
+            "likely_undervalued_role_player": q["likely_undervalued_role_player"] if q else None,
+            "top4_or_better": bool(q) and q["tier_proxy"] in TOP4_OR_BETTER_TIERS,
+        })
+
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "season": CURRENT_SEASON,
         "age_reference_date": AGE_REFERENCE_DATE.isoformat(),
         "cap_hit_proxy_note": "not available -- no contracts data source scraped yet (11/13 open item)",
-        "quality_tier_proxy_note": "percentile rank within position group from a simple production index "
-                                    "(points/60 + on-ice Corsi% for skaters, GSAx/60 for goalies); NOT a fitted OVR",
+        "quality_tier_proxy_note": "percentile rank within position group from a composite index -- "
+                                    "production, on-ice Corsi%, on-ice xGA suppression (blended absolute + "
+                                    "team-relative), PK TOI share, and absolute 5v5 icetime "
+                                    "(SKATER_INDEX_WEIGHTS, position-specific) for skaters; GSAx/60 for "
+                                    "goalies. NOT a fitted OVR",
         "n_teams": len(teams),
         "n_players_total": sum(len(v) for v in teams.values()),
         "n_players_missing_quality_proxy": n_no_quality,
         "n_players_missing_archetype_blend": n_no_archetype,
+        "validation_checks": validation_checks,
         "teams": teams,
     }
 
@@ -266,6 +443,27 @@ def write_report(data: dict) -> None:
         f"player with no prior NHL season): {data['n_players_missing_quality_proxy']}/{data['n_players_total']}.",
         f"Missing an archetype blend (too few 2026-27 games to classify, see archetypes.py's current-season "
         f"floor): {data['n_players_missing_archetype_blend']}/{data['n_players_total']}.",
+        "",
+        "## Validation: real shutdown/top-4 D (the D2d review's explicit check)",
+        "",
+        "| Player | Tier proxy | Percentile | Top-4-or-better? | Undervalued flag? |",
+        "|---|---|---|---|---|",
+    ]
+    all_pass = True
+    for v in data["validation_checks"]:
+        if not v["found"]:
+            lines.append(f"| {v['name']} | **not found on a 2026-27 roster** | - | - | - |")
+            all_pass = False
+            continue
+        ok = v["top4_or_better"] and not v["likely_undervalued_role_player"]
+        all_pass = all_pass and ok
+        lines.append(
+            f"| {v['name']} | {v['tier_proxy']} | {v['percentile']:.0f} pct | "
+            f"{'yes' if v['top4_or_better'] else '**NO**'} | {'no' if not v['likely_undervalued_role_player'] else '**YES (bad)**'} |"
+        )
+    lines.append("")
+    lines.append(f"**Overall: {'PASS' if all_pass else 'FAIL -- see above'}**")
+    lines += [
         "",
         "## Roster sizes by team",
         "",
@@ -300,16 +498,17 @@ def write_report(data: dict) -> None:
     ]
     lines += [
         "",
-        "## Known bias: offense-weighted proxy undervalues defensive/role specialists",
+        "## Remaining undervalued-role-player flags (post-fix)",
         "",
-        f"**Flag -- {len(flagged)} players** sit in a bottom quality-tier bucket despite playing roughly "
+        f"**{len(flagged)} players** still sit in a bottom quality-tier bucket despite playing roughly "
         f"the top 2/3 of games played (skaters) or top ~37% (goalies) among others in their own production",
-        "season (scaled for 2026-27's partial season) -- heavy real-NHL minutes despite a low tier is itself evidence the tier is wrong for these",
-        "players, not that they're fringe talent. The index (points/60 + Corsi% for skaters, GSAx/60",
-        "for goalies) is offense/possession-weighted and has no proxy for matchup/shutdown defensive",
-        "value, faceoffs, or PK specialization, so it systematically underrates those roles. Marked",
-        "`likely_undervalued_role_player: true` in the JSON -- do not slot-match purely on tier_proxy",
-        "for these players without a human look.",
+        "season. This count went *up* after the defensive-value fix below, for a reason worth being honest",
+        "about: the fallback rule now always picks each player's single fullest-games season (see",
+        "`SKATER_CANDIDATE_SQL`), so a high games-played number is no longer unusual -- it's closer to the",
+        "default. The flag is now a weaker signal than it was (it no longer reliably separates \"trusted",
+        "regular\" from \"just played a lot because the alternative were worse\" -- e.g. an 18-year-old",
+        "rookie on a thin team can trip it too) and should be read as \"worth a second look\", not a strong",
+        "claim. Marked `likely_undervalued_role_player: true` in the JSON.",
         "",
         "| Team | Player | Pos | Tier proxy | Games played |",
         "|---|---|---|---|---|",
@@ -341,6 +540,17 @@ def write_report(data: dict) -> None:
         "- The quality-tier proxy is explicitly **not** an OVR model (02/03's composite and OVR weights",
         "  are still open, tagged D3) -- treat the tier label as a rough sanity-check bucket, not a",
         "  value judgment to slot-match on directly without review.",
+        "- **Absolute 5v5 icetime is a proxy for \"top pair/top-6\" deployment, not a real line/pair",
+        "  rank** -- moneypuck's season-summary file has no shift-level line assignment (that lives in",
+        "  `reality`'s `shifts` table, used by D2c's base-rates fit, not joined in here).",
+        "- **The team-relative half of suppression is computed against teammates in the same",
+        "  team+position+season bucket**, which can be a small sample (a team might have only 4-6",
+        "  qualifying D) -- weighted at 30% of the suppression component precisely because it's noisier",
+        "  and can penalize a great defender for having good teammates (see the Slavin case).",
+        "- **Each player's representative season is chosen independently** (whichever of {2026-27, last 3",
+        "  completed} he played the most games in) -- the position-group comparison pool therefore mixes",
+        "  seasons, which assumes on-ice rates are reasonably stable across 2023-24 through 2026-27 rather",
+        "  than correcting for any league-wide era shift between them.",
         "- Full per-team, per-player detail (all 32 teams) is in the JSON; this report only prints one",
         "  team in full plus league-wide summaries.",
     ]

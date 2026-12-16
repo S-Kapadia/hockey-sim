@@ -1,91 +1,93 @@
 # D2d prospect pools report (2026-27)
 
-Generated 2026-12-16T03:03:28.188012+00:00. Season: 2026-27.
+Generated 2026-12-16T03:39:31.887342+00:00. Season: 2026-27.
 Draft years used: skaters 2022-2026, goalies 2021-2026.
-Target pool size per 05: roughly 15-30 (pool hard limit is 30; this is a sanity target, not the hard cap).
+Target pool size per 05: roughly 15-30 (hard limit is 30, now enforced -- see Validation below).
 
-Totals: 930 skater prospects, 142 goalie prospects across 32 teams.
-Source mix: 586 draft-pick only, 106 endpoint only, 380 found in both (the live `/v1/prospects` endpoint and a recent draft pick agree).
+Totals: 718 skater prospects, 121 goalie prospects across 32 teams.
+Source mix: 435 draft-pick only, 80 endpoint only, 324 found in both (the live `/v1/prospects` endpoint and a recent draft pick agree).
+
+## Validation: 30-prospect hard cap (the D2d review's explicit check)
+
+**0/32 teams over the 30-prospect hard cap.**
+**Overall: PASS**
+
+League-rule drops applied, totals across all 32 teams:
+
+| Rule | Dropped |
+|---|---|
+| Pool-window expired (4 seasons since draft for skaters, 6 for goalies) | 128 |
+| CHL rights lapsed (WHL/OHL/QMJHL, unsigned 2+ seasons after draft) | 72 |
+| Hard-cap overflow (kept top 30 by draft position) | 33 |
+
+(A pick matching more than one rule is counted once, under whichever rule is checked first --
+pool-window, then CHL, then hard cap.)
 
 ## Pool size per team
 
 | Team | Pool size | In target range? |
 |---|---|---|
-| ANA | 42 | **NO** |
-| BOS | 29 | yes |
-| BUF | 37 | **NO** |
-| CAR | 44 | **NO** |
-| CBJ | 30 | yes |
-| CGY | 34 | **NO** |
-| CHI | 33 | **NO** |
-| COL | 28 | yes |
-| DAL | 35 | **NO** |
-| DET | 36 | **NO** |
-| EDM | 25 | yes |
-| FLA | 31 | **NO** |
-| LAK | 34 | **NO** |
-| MIN | 27 | yes |
-| MTL | 43 | **NO** |
-| NJD | 37 | **NO** |
-| NSH | 40 | **NO** |
-| NYI | 26 | yes |
-| NYR | 37 | **NO** |
-| OTT | 38 | **NO** |
-| PHI | 28 | yes |
-| PIT | 33 | **NO** |
-| SEA | 41 | **NO** |
-| SJS | 36 | **NO** |
-| STL | 40 | **NO** |
-| TBL | 34 | **NO** |
-| TOR | 30 | yes |
-| UTA | 38 | **NO** |
-| VAN | 27 | yes |
-| VGK | 27 | yes |
-| WPG | 22 | yes |
-| WSH | 30 | yes |
+| ANA | 30 | yes |
+| BOS | 25 | yes |
+| BUF | 26 | yes |
+| CAR | 30 | yes |
+| CBJ | 22 | yes |
+| CGY | 26 | yes |
+| CHI | 25 | yes |
+| COL | 25 | yes |
+| DAL | 30 | yes |
+| DET | 28 | yes |
+| EDM | 21 | yes |
+| FLA | 29 | yes |
+| LAK | 26 | yes |
+| MIN | 22 | yes |
+| MTL | 30 | yes |
+| NJD | 30 | yes |
+| NSH | 30 | yes |
+| NYI | 22 | yes |
+| NYR | 30 | yes |
+| OTT | 30 | yes |
+| PHI | 23 | yes |
+| PIT | 29 | yes |
+| SEA | 30 | yes |
+| SJS | 24 | yes |
+| STL | 30 | yes |
+| TBL | 27 | yes |
+| TOR | 25 | yes |
+| UTA | 27 | yes |
+| VAN | 20 | yes |
+| VGK | 22 | yes |
+| WPG | 20 | yes |
+| WSH | 25 | yes |
 
 ## Teams outside the target range
 
-| Team | Pool size |
-|---|---|
-| FLA | 31 (above target) |
-| CHI | 33 (above target) |
-| PIT | 33 (above target) |
-| CGY | 34 (above target) |
-| LAK | 34 (above target) |
-| TBL | 34 (above target) |
-| DAL | 35 (above target) |
-| DET | 36 (above target) |
-| SJS | 36 (above target) |
-| BUF | 37 (above target) |
-| NJD | 37 (above target) |
-| NYR | 37 (above target) |
-| OTT | 38 (above target) |
-| UTA | 38 (above target) |
-| NSH | 40 (above target) |
-| STL | 40 (above target) |
-| SEA | 41 (above target) |
-| ANA | 42 (above target) |
-| MTL | 43 (above target) |
-| CAR | 44 (above target) |
+None -- every team landed in the 15-30 target range.
 
-**Finding: 20/32 teams run over the 15-30 target, 0 run under.**
-The draft-pick source has no signing-status signal -- `draft_picks` only knows a pick was made
-and (via the landing-page join) whether that player ever reached the NHL, not whether a team
-still actively considers a late-round pick from 4-5 years ago part of its system. A 5-year skater
-window times 7 rounds is, before any exclusion, already ~35 picks/team league-wide, which is why
-most teams land in the 30s-40s rather than 15-30: the real-world gap between "drafted and technically
-still has rights held" and "an active prospect a GM tracks" isn't something this data can see.
-Narrowing the draft-year window would shrink every pool uniformly rather than fix this -- a real fix
-needs a signal this data doesn't have (e.g. whether the player ever signed an ELC, or is still with
-an affiliated junior/college/AHL club), not a different cutoff year.
+**Finding: 0/32 teams still run over the 15-30 *sanity target* (distinct from the hard cap above, which every team now respects), 0 run under.**
+The pool-window and CHL-lapse rules removed a real chunk of the original over-count (see the drop
+table above), and the hard cap now clips whatever's left -- but clipping to exactly 30 by draft
+position isn't the same as a team's pool genuinely settling in the 15-30 *comfort* zone on its own.
+A team sitting at 30 here mostly reflects "still within the legal pool window, kept by the hard
+cap", not necessarily "this team's realistic, actively-tracked prospect count" -- that finer
+distinction still needs a signal this data doesn't have (e.g. whether a player ever signed an ELC).
 
 ## UTA specifically (the D2 known issue this replaces)
 
-UTA pool size: 38 (source mix: {'draft_pick': 38}). Built the same way as every other team here -- no special-case fallback file needed, since the live endpoint being empty for UTA just means the draft-pick source carries the whole pool, same mechanism as any other team whose endpoint result happens to be thin.
+UTA pool size: 27 (source mix: {'draft_pick': 27}). Built the same way as every other team here -- no special-case fallback file needed, since the live endpoint being empty for UTA just means the draft-pick source carries the whole pool, same mechanism as any other team whose endpoint result happens to be thin.
 
 ## Limitations
 
+- **The pool-window and CHL-lapse rules only ever apply to draft-pick-sourced entries** -- an
+  endpoint-only entry (no linked draft pick) has no `draft_year` or `amateur_league` to check
+  against, so it's immune to both and only removable by the hard-cap trim (where it sorts last,
+  having no draft position either).
+- **CHL-lapse uses `player_id IS NULL` as "unsigned"** -- same convention as everywhere else in
+  this codebase (never got an NHL landing page). A CHL pick who signed but whose landing page
+  wasn't captured for some other reason would be misread as lapsed; not expected to be common.
+- **Hard-cap trimming sorts purely by `draft_overall_pick`** -- it doesn't know which prospects a
+  real GM would actually protect (a league rule proxy, not a value judgment); a highly-regarded
+  late-round steal would be cut before a bust taken in an earlier round.
 - **Exclusion is "ever dressed for an NHL game (any season) or on the current 2026-27 roster"** --
   a player who dressed briefly years ago and never stuck won't reappear as a prospect even though
   he's out of the NHL now; this matches 05's "callups are permanent" rule (once up, never back in

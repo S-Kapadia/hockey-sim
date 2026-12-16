@@ -1,6 +1,6 @@
 import numpy as np
 
-from fits.archetypes import _drop_nan_rows, assign_clusters
+from fits.archetypes import ENFORCER_FIGHT_RATE_THRESHOLD, _drop_nan_rows, assign_clusters, gate_enforcer_label
 
 
 def test_assign_clusters_matches_each_cluster_to_its_closest_sign_vector():
@@ -38,3 +38,24 @@ def test_drop_nan_rows_removes_only_rows_with_a_nan():
     kept_meta, kept_X = _drop_nan_rows(meta, X)
     assert kept_meta == [("p1",), ("p3",)]
     assert kept_X.tolist() == [[1.0, 2.0], [3.0, 4.0]]
+
+
+def test_gate_enforcer_label_keeps_label_for_a_real_fighter():
+    rates = {"1": ENFORCER_FIGHT_RATE_THRESHOLD + 0.01}
+    assert gate_enforcer_label("Enforcer", "1", rates) == "Enforcer"
+
+
+def test_gate_enforcer_label_folds_non_fighters_into_grinder():
+    rates = {"1": ENFORCER_FIGHT_RATE_THRESHOLD - 0.01}
+    assert gate_enforcer_label("Enforcer", "1", rates) == "Grinder"
+
+
+def test_gate_enforcer_label_defaults_to_grinder_when_rate_unknown():
+    # Missing from the dict means under FIGHT_RATE_MIN_GAMES -- no evidence
+    # either way, so it must not default to keeping the Enforcer label.
+    assert gate_enforcer_label("Enforcer", "unknown_player", {}) == "Grinder"
+
+
+def test_gate_enforcer_label_passes_through_non_enforcer_labels_unchanged():
+    assert gate_enforcer_label("Grinder", "1", {}) == "Grinder"
+    assert gate_enforcer_label("Sniper", "1", {"1": 0.9}) == "Sniper"
