@@ -16,6 +16,7 @@ import com.hockeysim.engine.storage.Migrations;
 import com.hockeysim.engine.storage.MigrationRunner;
 import com.hockeysim.engine.storage.SqliteCalendarStateRepository;
 import com.hockeysim.engine.storage.SqliteLeagueRepository;
+import com.hockeysim.engine.storage.StorageException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Clock;
@@ -100,7 +101,12 @@ public final class League {
         try {
             new MigrationRunner().migrate(connection, Migrations.ALL);
         } catch (SQLException e) {
-            throw new IllegalStateException("failed to run migrations", e);
+            // Matches every repository in com.hockeysim.engine.storage, which
+            // wraps JDBC failures in this same unchecked type -- a caller
+            // handling storage failures from League should only ever need to
+            // catch one exception type, not StorageException here and a
+            // different one for migration.
+            throw new StorageException("failed to run migrations", e);
         }
     }
 
