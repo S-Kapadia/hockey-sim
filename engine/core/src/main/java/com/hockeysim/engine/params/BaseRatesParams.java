@@ -56,10 +56,20 @@ public record BaseRatesParams(
 
             if (rangeMissing) {
                 // Pooled estimate exists but D2c couldn't compute a
-                // season-by-season min/max band for it (e.g. empty_net/tied,
-                // empty_net/trailing: n_seasons is 0 in the fitted JSON even
-                // though the pooled n is large). Keep the point estimate,
-                // mark the range as absent rather than inventing one.
+                // season-by-season min/max band for it. Concretely, for
+                // empty_net/tied (n=14029) and empty_net/trailing (n=10670)
+                // -- the two states this currently applies to --
+                // tooling/fits/src/fits/base_rates.py's agg() only counts a
+                // season's rate toward the range if that season's OWN pooled
+                // ice time in the state clears min_den=3600 seconds (60
+                // minutes); the pooled central only needs the 7-season TOTAL
+                // to clear that bar. An empty net while the score is tied,
+                // or right as a trailing team pulls its goalie, is rare
+                // enough that no single season's ice time in either state
+                // reaches 60 minutes on its own (n_seasons=0 in the fitted
+                // JSON), even though all 7 seasons combined do. Keep the
+                // point estimate, mark the range as absent rather than
+                // inventing one.
                 missingRange.add(key);
                 entries.put(key, new RateEntry(central, Optional.empty(), n));
                 continue;
