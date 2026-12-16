@@ -31,15 +31,116 @@ Placeholder only (`tooling/calibration/.gitkeep`). Will run simmed seasons again
 Reality DB targets and feed Optuna-tuned parameters into `params/tuned/`, per doc 15
 phase D3.
 
+### `engine/core` + `engine/cli` — the engine skeleton (done, E0)
+Gradle multi-module Java 21 project (root + `core` + `cli`, Kotlin DSL, a version
+catalog). Compiles via `tasks.withType<JavaCompile> { options.release.set(21) }`
+rather than a Gradle Java toolchain — only JDK 24 is installed locally, and a
+toolchain request for 21 would need an actual JDK 21 (or network access to
+auto-provision one via the foojay resolver, which wasn't used). 41 JUnit tests
+across the core module, all passing; CI (`.github/workflows/ci.yml`) runs them
+alongside the existing Python tooling pytest matrix (scrape/reality/fits).
+
+`engine/core`'s `com.hockeysim.engine` packages:
+- `model` — `LeagueConfig` (per-league creation config: name, seed, start season,
+  start date).
+- `calendar` — `Phase` (a 12-phase state machine with fixed day-counts, except
+  `ROLLOVER`), `AdvanceTarget` (sealed: `Days`/`UntilDate`/`UntilPhase`/`Seasons`/
+  `UntilEvent`), `LeagueCalendar` (`start`/`resume` factories).
+- `rng` — `Subsystem` (enum) + `RngStreams`, one deterministic stream per
+  `(subsystem, season)`, derived from the master seed via a SplitMix64-style pure
+  function (`java.util.SplittableRandom`).
+- `storage` — `Database` (JDBC open), `Migration`/`Migrations`/`MigrationRunner`
+  (versioned, transactional, idempotent), `LeagueRepository`/
+  `SqliteLeagueRepository`, `CalendarStateRepository`/
+  `SqliteCalendarStateRepository`, `StorageException`.
+- `event`, `params`, `seam` — three packages beyond doc 14's literal package list
+  (`model`, `calendar`, `rng`, `storage`). They hold infrastructure for the
+  extension seams doc 14 calls for, kept separate because they don't belong to any
+  one domain package. Worth a specific review: is this the right home for them,
+  or should they be folded into the existing packages as the engine grows?
+  - `event` — `DomainEvent` (sealed: `DayAdvanced`, `PhaseChanged`), `EventBus`
+    interface, `InMemoryEventBus`.
+  - `params` — `ParamsException`, `ParamsVersion` (a version string plus a SHA-256
+    hash computed over params-relative file paths and content, NUL-separated so
+    no two distinct (path, content) pairs can collide), `LeagueRulesParams`
+    (authored TOML), `BaseRatesParams` (fitted JSON — note that 2 of 24 real
+    `shot_attempts_per_60` game states have a point estimate but no confidence
+    range, and 2 have neither, because the Python D2c fit genuinely couldn't
+    produce one for those rare states; not a bug, see
+    `docs/reports/d2c-base-rates.md`), `Params`, and `ParamsLoader` — the single
+    entry point (`ParamsLoader.load(Path paramsDir)`) the CLI calls exclusively;
+    nothing outside this package touches tomlj or Jackson directly.
+  - `seam` — see "Extension seams" below.
+
+`League` (root of the package) is the orchestrator, with two factories and one
+time-advance method:
+- `League.create(LeagueConfig, ParamsVersion, Connection, Clock)` — runs
+  migrations, builds a fresh `LeagueCalendar` from the config's start date,
+  derives `RngStreams` from the seed, writes the initial `league` and
+  `calendar_state` rows, and returns the new `League`. It takes a `Clock`
+  specifically so `created_at` is injectable and deterministic — the
+  byte-identical-save determinism test (`LeagueDeterminismTest`) fixes the clock
+  and seed, creates two saves, and asserts their SHA-256 hashes match.
+- `League.open(Connection)` — runs migrations, reads back the `league` and
+  `calendar_state` rows, and resumes the calendar and RNG streams from them. It
+  takes no `Clock`: nothing it does needs a notion of "now".
+- `league.advance(AdvanceTarget)` is the only way time moves. It delegates to
+  `LeagueCalendar.advance`, then re-persists `calendar_state`.
+
+End-to-end call flow for `create league --seed N --out file.sqlite`
+(`engine/cli`'s `Main` -> `CreateLeagueCommand`): load params via
+`ParamsLoader.load`, build a `LeagueConfig`, open a JDBC `Connection` to a new
+SQLite file via `Database.open`, call `League.create(...)`, which runs
+migrations and writes the first `league`/`calendar_state` rows. If anything
+after the connection opens throws, `CreateLeagueCommand` deletes the
+partially-written file rather than leave a broken save behind; it also refuses
+to run at all if the target file already exists. `InspectCommand` is the
+read-only counterpart: it refuses to touch a missing file, otherwise opens the
+save and prints the `league` and `calendar_state` rows via `League.open`'s
+underlying repositories.
+
+The calendar's `ROLLOVER` phase length is computed dynamically, not fixed like
+the other 11 phases. The 11 fixed-length phases' day-counts don't sum to exactly
+a calendar year, so a fixed `ROLLOVER` length would drift the start-of-season
+date a little further every season. Instead `LeagueCalendar` anchors `ROLLOVER`
+to end exactly on next season's start date (the same month/day the league was
+created on, recurring each year), computing its length as the day gap between
+the current date and that anchor. `League.open` reconstructs the anchor from the
+saved league's original `start_date`, so resuming a save doesn't lose it.
+
+One schema note: `calendar_state`'s date column is named `sim_date`, not
+`current_date` — `CURRENT_DATE` is a reserved SQLite keyword.
+
+### Extension seams (`com.hockeysim.engine.seam`, plus the `event`/`storage` packages)
+Per doc 14's "Extension seams" table, each interface built in E0 enables a
+specific future feature:
+- `TeamController` (`chooseLines`, `chooseCallups`, `respondToTrade`,
+  `chooseSignings`, `chooseDraftPick`, each over a `TeamView`) — enables a human
+  GM or PvP (two humans each controlling a team).
+- The trade proposal/outcome flow (`TradeProposal`, `AssetRef`, and the sealed
+  `TradeOutcome`: `Accepted`/`Rejected`/`Countered`) — enables human-to-human
+  trade negotiation instead of direct mutation.
+- `LeagueRepository`/`CalendarStateRepository` — enable swapping SQLite for a
+  hosted Postgres backend later without touching callers.
+- `EventBus` (`DomainEvent`: `DayAdvanced`, `PhaseChanged`) — enables a news
+  feed or websocket UI.
+- The RNG derivation function in `RngStreams` — a pure function of
+  `(masterSeed, subsystem, season)` with no shared state — enables fair replays
+  (same seed, same outcomes, independent of call order).
+
+`LineAssignment`, `CallupDecision`, `SigningDecision`, and `DraftPickDecision`
+are currently empty placeholder records — pure extension-point types with no
+implementation yet. There is no `TeamController` implementation (AI or human) in
+E0; that's later work.
+
 ## Planned modules
 
 | Module | Stack | Status | Notes |
 |---|---|---|---|
-| `engine/core` | Java 21, Gradle | Not started | Sim logic in packages: model, calendar, rng, sim, lifecycle, draft, contracts, ops, staff, history, storage (SQLite via JDBC), `League.java` orchestrator. See doc 14 |
-| `engine/cli` | Java 21 | Not started | Thin entry point: create/sim/export/calibration batch runs |
+| `engine/core` + `engine/cli` | Java 21, Gradle | Done, E0 | See above |
 | `api/` | Spring Boot | Not started | Depends on `engine/core`; single JVM process also serves the built frontend |
 | `web/` | Vite + React + TypeScript | Not started | Frontend |
-| `params/` | JSON/TOML | Partial | `authored/` (hand-written, not started), `fitted/` (from `tooling/fits/`, base rates landed), `tuned/` (from `tooling/calibration/`, not started) |
+| `params/` | JSON/TOML | Partial | `authored/league_rules.toml` landed (E0, 7 settled values), `fitted/` (from `tooling/fits/`, base rates landed), `tuned/` (from `tooling/calibration/`, not started — `params/tuned/.gitkeep` placeholder only) |
 
 ## Build ownership and extension seams
 
