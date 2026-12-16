@@ -27,6 +27,18 @@ hockey-sim/
 ```
 One core module with packages to start. Split into more Gradle modules later only if it helps.
 
+## Extension seams
+Cheap interfaces built from the start so future features (PvP, user GM, hosting) plug in without rewrites. Only these; no speculative frameworks.
+
+| Seam | Interface | Enables later |
+|---|---|---|
+| Team decisions | `TeamController` (lines, callups, trades, signings, draft picks). Default implementation: AI front office (09) | Human GM, PvP (two humans each control a team), LLM GMs from GM Trade Wars |
+| Trade proposals | Trades go through a proposal/accept/reject flow, not direct mutation | Human-to-human trade negotiation |
+| Persistence | Repository interfaces over storage. Default: SQLite via JDBC | A server database (Postgres) for hosted multiplayer |
+| Sim control | `league.advance(until)` as the only way time moves; events emitted per day | Turn-based PvP pacing, live UI updates, notifications |
+| Events | Engine emits domain events (game final, trade, injury, signing) | News feed, recaps, websocket updates for a multiplayer UI |
+| Determinism | Seeded RNG streams (below) | Replays and fair PvP (same seed, same outcomes) |
+
 ## Calendar model
 The league runs on a real calendar, not abstract "rounds".
 - Every game has a **date (with weekday) and a start time slot** (afternoon or evening). No time zones.

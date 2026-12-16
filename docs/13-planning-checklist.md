@@ -42,6 +42,9 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 - [ ] [E] Performance budget per season and per 50 seasons (targets in 12, to confirm) -> E0
 - [x] [E] Testing: unit, determinism, invariants, calibration regression, golden league, long-run drift, benchmark (14)
 - [x] [E] Debug tools: game, player, trade inspectors, calibration and season health reports; CLI first (14)
+- [x] [E] Build ownership: Claude Code builds the core modularly; Samay owns future
+      features; extension seams (TeamController, trade proposals, repositories,
+      events) (14, 16)
 
 ## 1. League setup (year 1)
 - [x] [D] Fictional players generated from real team templates (01)
