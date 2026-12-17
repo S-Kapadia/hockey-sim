@@ -1,6 +1,6 @@
 # hockey-sim
 
-A sim-only hockey league game (ZenGM Hockey-style) calibrated against real NHL data —
+A sim-only hockey league game calibrated against real NHL data —
 play out seasons, trades, drafts, and careers with model parameters fit from actual
 play-by-play, shot, and roster data rather than hand-tuned ratings.
 
