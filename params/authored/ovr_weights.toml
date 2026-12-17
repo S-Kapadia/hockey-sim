@@ -1,0 +1,52 @@
+# Position-weighted composite -> OVR (doc 02: "D weights suppression/transition
+# more, C weights possession more, wingers weight finishing/shot generation more").
+# Weights sum to 1.0 per position. All flagged uncertain -- D3 tunes these.
+
+[skater.C]
+transition = 0.14
+shot_generation = 0.12
+finishing = 0.12
+playmaking = 0.16
+shot_suppression = 0.14
+shot_blocking = 0.06
+physical = 0.08
+possession = 0.18
+
+[skater.LW]
+transition = 0.16
+shot_generation = 0.16
+finishing = 0.2
+playmaking = 0.14
+shot_suppression = 0.1
+shot_blocking = 0.06
+physical = 0.1
+possession = 0.08
+
+[skater.RW]
+transition = 0.16
+shot_generation = 0.16
+finishing = 0.2
+playmaking = 0.14
+shot_suppression = 0.1
+shot_blocking = 0.06
+physical = 0.1
+possession = 0.08
+
+[skater.D]
+transition = 0.14
+shot_generation = 0.08
+finishing = 0.06
+playmaking = 0.14
+shot_suppression = 0.24
+shot_blocking = 0.18
+physical = 0.14
+possession = 0.02
+
+[goalie.G]
+high_danger_saving = 0.4
+perimeter_saving = 0.25
+rebound_control = 0.15
+breakaway = 0.1
+puck_play = 0.03
+workload = 0.02
+composure = 0.05

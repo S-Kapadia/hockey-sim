@@ -1,0 +1,73 @@
+# Weights sum to 1.0 within each composite's rating list (doc 02 "built from").
+# All flagged uncertain -- D3 tunes these against calibration targets.
+
+[skater.transition]
+top_speed = 0.3
+acceleration = 0.3
+agility = 0.25
+stickhandling = 0.15
+
+[skater.shot_generation]
+offensive_awareness = 0.4
+puck_protection = 0.3
+release = 0.3
+
+[skater.finishing]
+wrist_shot_accuracy = 0.3
+release = 0.2
+slap_shot_power = 0.15
+slap_shot_accuracy = 0.15
+hand_eye = 0.2
+
+[skater.playmaking]
+passing_accuracy = 0.4
+vision = 0.45
+poise = 0.15
+
+[skater.shot_suppression]
+defensive_positioning = 0.4
+gap_control = 0.35
+stick_checking = 0.25
+
+[skater.shot_blocking]
+shot_blocking = 0.7
+strength = 0.3
+
+[skater.physical]
+strength = 0.4
+body_checking = 0.4
+balance = 0.2
+
+[skater.possession]
+faceoffs = 0.5
+puck_protection = 0.5
+
+[goalie.high_danger_saving]
+glove_high = 0.2
+glove_low = 0.2
+blocker_high = 0.2
+blocker_low = 0.2
+five_hole = 0.1
+lateral_movement = 0.05
+recovery = 0.05
+
+[goalie.perimeter_saving]
+angles = 0.45
+tracking = 0.45
+size_cm = 0.1
+
+[goalie.rebound_control]
+rebound_control = 1.0
+
+[goalie.breakaway]
+breakaways = 1.0
+
+[goalie.puck_play]
+puck_handling = 1.0
+
+[goalie.workload]
+stamina = 1.0
+
+[goalie.composure]
+poise = 0.6
+consistency_trait = 0.4

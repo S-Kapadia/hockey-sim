@@ -1,0 +1,225 @@
+# Open item 3/4: +++ .. --- -> +18 .. -18 additive delta on a 0-100 rating,
+# applied per rating GROUP (doc 02a), mapped onto doc 02's individual ratings
+# per the mapping documented in the plan's Open Items #4. Flagged for D3 tuning.
+#
+# peak_ratings (decision 21b): doc 02a's "Notes" column names 1-2 individual
+# ratings that peak beyond the group-level shape -- each gets a flat +6 on top
+# of its group delta. Empty array where the Notes column says "Balanced" /
+# "no holes" (Two-Way D, Hybrid goalie). Winger faceoffs (decision 21a) is
+# zeroed in code (RatingsGenerator, Task B7), not here -- the authored delta
+# below is the center's value.
+#
+# Goalie save-zone deltas are intentionally absent (decision 21c): 02a says
+# zone weaknesses are random per goalie, not archetype-driven. See
+# GoalieZoneWeaknessSampler (Task B7) for the random-zone mechanism instead.
+
+[forward.dynamic_playmaker]
+skate = 18
+puck = 18
+pass = 12
+shoot = 6
+off_sense = 12
+defend = -12
+physical = -12
+faceoffs = 0
+peak_ratings = ["top_speed", "acceleration"]
+
+[forward.cerebral_playmaker]
+skate = 0
+puck = 12
+pass = 18
+shoot = 0
+off_sense = 18
+defend = 0
+physical = -6
+faceoffs = 6
+peak_ratings = ["vision", "poise"]
+
+[forward.sniper]
+skate = 6
+puck = 6
+pass = -6
+shoot = 18
+off_sense = 12
+defend = -12
+physical = 0
+faceoffs = -6
+peak_ratings = ["release", "wrist_shot_accuracy"]
+
+[forward.power_forward]
+skate = 0
+puck = 6
+pass = 0
+shoot = 12
+off_sense = 6
+defend = 0
+physical = 18
+faceoffs = 0
+peak_ratings = ["strength", "puck_protection"]
+
+[forward.elite_two_way]
+skate = 6
+puck = 6
+pass = 6
+shoot = 6
+off_sense = 12
+defend = 18
+physical = 0
+faceoffs = 12
+peak_ratings = ["defensive_positioning"]
+
+[forward.matchup_forward]
+skate = 0
+puck = 0
+pass = -6
+shoot = -12
+off_sense = -6
+defend = 18
+physical = 6
+faceoffs = 18
+peak_ratings = ["gap_control", "stick_checking"]
+
+[forward.net_front_grinder]
+skate = -12
+puck = 12
+pass = -6
+shoot = 6
+off_sense = 0
+defend = -6
+physical = 18
+faceoffs = 0
+peak_ratings = ["hand_eye", "puck_protection"]
+
+[forward.grinder]
+skate = 0
+puck = -6
+pass = -12
+shoot = -12
+off_sense = -12
+defend = 6
+physical = 18
+faceoffs = 6
+peak_ratings = ["body_checking"]
+
+[forward.speed_checker]
+skate = 18
+puck = 0
+pass = -6
+shoot = -6
+off_sense = 0
+defend = 12
+physical = 6
+faceoffs = 0
+peak_ratings = ["top_speed", "stamina"]
+
+[forward.agitator]
+skate = 6
+puck = 0
+pass = 0
+shoot = 0
+off_sense = 0
+defend = 0
+physical = 12
+faceoffs = 0
+peak_ratings = ["body_checking"]
+
+[forward.enforcer]
+skate = -18
+puck = -18
+pass = -18
+shoot = -12
+off_sense = -18
+defend = -6
+physical = 18
+faceoffs = -6
+peak_ratings = ["fighting", "strength"]
+
+[defense.offensive_rover]
+skate = 18
+puck = 18
+pass = 12
+shoot = 6
+off_sense = 18
+defend = -12
+blocking = -12
+physical = -12
+peak_ratings = ["agility"]
+
+[defense.puck_mover]
+skate = 12
+puck = 6
+pass = 18
+shoot = 0
+off_sense = 6
+defend = 0
+blocking = -6
+physical = -6
+peak_ratings = ["vision", "gap_control"]
+
+[defense.point_shooter]
+skate = 0
+puck = 0
+pass = 6
+shoot = 18
+off_sense = 12
+defend = -6
+blocking = 6
+physical = 0
+peak_ratings = ["slap_shot_power", "slap_shot_accuracy"]
+
+[defense.two_way_d]
+skate = 6
+puck = 6
+pass = 6
+shoot = 6
+off_sense = 6
+defend = 12
+blocking = 6
+physical = 0
+peak_ratings = []
+
+[defense.shutdown_d]
+skate = 6
+puck = 0
+pass = 0
+shoot = -12
+off_sense = -6
+defend = 18
+blocking = 12
+physical = 6
+peak_ratings = ["gap_control", "stick_checking"]
+
+[defense.physical_stay_at_home]
+skate = -12
+puck = -12
+pass = -12
+shoot = -6
+off_sense = -18
+defend = 6
+blocking = 18
+physical = 18
+peak_ratings = ["strength", "body_checking"]
+
+[goalie.positional]
+positioning = 18
+movement = -12
+rebounds = 12
+puck = 0
+breakaway = -6
+peak_ratings = ["tracking"]
+
+[goalie.athletic]
+positioning = -12
+movement = 18
+rebounds = -6
+puck = 0
+breakaway = 12
+peak_ratings = ["recovery"]
+
+[goalie.hybrid]
+positioning = 6
+movement = 6
+rebounds = 6
+puck = 0
+breakaway = 0
+peak_ratings = []
