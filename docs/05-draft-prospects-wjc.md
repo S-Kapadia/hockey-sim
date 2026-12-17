@@ -6,7 +6,25 @@ Reads: player model (02), development (04), draft value curve and NHLe (11). Wri
 - Draft age: almost always 18, some overage picks at 19 or 20.
 - Average NHL debut: about 21 to 22.
 - Elite first-rounders: 18 to 19. Junior: 21 to 22 (junior until 20, then AHL). NCAA: 21 to 23. Europe: 20 to 24. Goalies: 23 to 25.
-- On our OVR scale: typical first-rounders at 18 are about 45 to 55. Elite top picks are about 68 to 78 and skip the pool.
+- On our OVR scale, by draft slot:
+
+| Draft slot | OVR at 18 | Projected potential | Typical NHL arrival |
+|---|---|---|---|
+| Generational top pick (rare) | 68 to 78, skips the pool | 92 to 99 | 18 |
+| Top 3 | 55 to 65 | 85 to 95 | 18 to 19 |
+| Rest of top 10 | 46 to 55 | 78 to 88 | 19 to 20 |
+| Late 1st | 40 to 48 | 70 to 80 | 20 to 22 |
+| Round 2 | 35 to 43 | 62 to 72 | 21 to 23 |
+| Rounds 3 to 5 | 30 to 38 | 55 to 66 | 22 to 24, most never |
+| Rounds 6 to 7 | 25 to 32 | 48 to 58 | 23 to 25, rare |
+
+Shape anchored on the 2019 class: round 1 mostly became NHL players with a few busts; round 2 about a third reached 200+ GP; rounds 3 to 7 mostly never played, with rare steals. The D2 draft value curve fit (several classes, about 2010 to 2018) replaces these as calibration targets, including the share of each round reaching 200 GP.
+
+Development pace is roughly the same for everyone (about 4 to 6 OVR a year from 18 to 22). Rounds differ by starting point and ceilings, not by separate rules.
+
+Projected potential in the table is the league's consensus estimate, not the true ceiling. True ceilings are hidden and drawn from fat-tailed distributions around it, wider in later rounds, so a round 5 pick projected at 60 can occasionally have a true ceiling of 85+ (franchise steals like Kucherov, Point, Kaprizov) and a top-3 pick can bust.
+
+Goalies start relatively lower and arrive later (23 to 25); goalie floor is 30.
 
 ## Draft class generation
 - New class each year, large enough for 7 rounds x 32 plus undrafted.

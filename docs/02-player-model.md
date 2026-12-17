@@ -39,7 +39,9 @@ thin one.
 | 55 to 64 | Depth | 3rd or 4th line / 3rd pair |
 | 50 to 54 | Fringe | Fringe NHL, frequent scratch |
 | 45 to 49 | Tweener | AHL call-up level |
-| Below 45 | AHL and junior | Development, depth free agents |
+| 25 to 44 | AHL and junior | Development, depth free agents |
+
+The skater scale floor is 25: nothing is generated below it, including raw 18-year-old late-round picks. Draft-age targets by slot are in 05.
 
 Calibration target: the count of skaters in each tier per season should look like
 the real NHL (a handful of 90+, about 30 to 40 stars, and so on). Rookies and
@@ -60,7 +62,9 @@ many starts he gets.
 | 64 to 71 | Quality backup | 25 to 30 starts, can carry a stretch |
 | 56 to 63 | Backup | Spot starts, back-to-backs |
 | 50 to 55 | Fringe NHL / AHL starter | Third goalie, emergency call-up |
-| Below 50 | AHL and junior depth | Development |
+| 30 to 49 | AHL and junior depth | Development |
+
+The goalie scale floor is 30.
 
 ### Goalie volatility vs sustained greatness
 - **Season results = true talent (OVR) + season noise.** Volatility from year to
@@ -167,7 +171,7 @@ Inspired by NHL 27's categories, adapted for a sim.
 | Physical | Strength, body checking, balance | Hits, forecheck, net-front play |
 | Possession | Faceoffs, puck protection | Faceoff %, possession share |
 
-## Goalie ratings (12)
+## Goalie ratings (14)
 | Group | Ratings |
 |---|---|
 | Positioning | Angles, Tracking (through traffic, screens) |
