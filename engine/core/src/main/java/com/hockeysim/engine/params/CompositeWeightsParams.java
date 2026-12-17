@@ -22,7 +22,16 @@ public record CompositeWeightsParams(Map<String, Map<String, Double>> weightsByC
                 throw new ParamsException("composite_weights: missing table '" + playerType + "'");
             }
             for (String compositeName : table.keySet()) {
-                TomlTable composite = table.getTable(compositeName);
+                TomlTable composite = null;
+                try {
+                    composite = table.getTable(compositeName);
+                } catch (org.tomlj.TomlInvalidTypeException e) {
+                    // getTable() throws if entry is not a table
+                }
+                if (composite == null) {
+                    throw new ParamsException(
+                        "composite_weights: '" + playerType + "." + compositeName + "' must be a table");
+                }
                 String key = playerType + "." + compositeName;
                 Map<String, Double> weights = new java.util.LinkedHashMap<>();
                 double sum = 0.0;

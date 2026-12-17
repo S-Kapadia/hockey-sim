@@ -24,4 +24,10 @@ class CompositeWeightsParamsTest {
         TomlParseResult toml = Toml.parse("[skater.transition]\ntop_speed = 0.5\n");
         assertThrows(ParamsException.class, () -> CompositeWeightsParams.fromToml(toml));
     }
+
+    @Test
+    void rejectsCompositeEntryThatIsNotATable() {
+        TomlParseResult toml = Toml.parse("[skater]\ntransition = 5\n");
+        assertThrows(ParamsException.class, () -> CompositeWeightsParams.fromToml(toml));
+    }
 }

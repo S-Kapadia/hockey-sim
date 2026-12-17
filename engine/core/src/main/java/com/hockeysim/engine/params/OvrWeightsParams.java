@@ -22,7 +22,16 @@ public record OvrWeightsParams(Map<String, Map<String, Double>> weightsByPositio
                 throw new ParamsException("ovr_weights: missing table '" + playerType + "'");
             }
             for (String positionName : table.keySet()) {
-                TomlTable composites = table.getTable(positionName);
+                TomlTable composites = null;
+                try {
+                    composites = table.getTable(positionName);
+                } catch (org.tomlj.TomlInvalidTypeException e) {
+                    // getTable() throws if entry is not a table
+                }
+                if (composites == null) {
+                    throw new ParamsException(
+                        "ovr_weights: '" + playerType + "." + positionName + "' must be a table");
+                }
                 String key = playerType + "." + positionName;
                 Map<String, Double> weights = new java.util.LinkedHashMap<>();
                 double sum = 0.0;

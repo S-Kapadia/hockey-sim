@@ -24,4 +24,10 @@ class OvrWeightsParamsTest {
         TomlParseResult toml = Toml.parse("[goalie.G]\nhigh_danger_saving = 0.9\n");
         assertThrows(ParamsException.class, () -> OvrWeightsParams.fromToml(toml));
     }
+
+    @Test
+    void rejectsPositionEntryThatIsNotATable() {
+        TomlParseResult toml = Toml.parse("[skater]\nD = 5\n");
+        assertThrows(ParamsException.class, () -> OvrWeightsParams.fromToml(toml));
+    }
 }
