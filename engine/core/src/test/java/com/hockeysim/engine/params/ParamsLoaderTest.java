@@ -29,4 +29,18 @@ class ParamsLoaderTest {
 
         assertEquals(first.version().sha256Hash(), second.version().sha256Hash());
     }
+
+    @Test
+    void loadsAllE1ParamsFiles() {
+        Path paramsDir = Path.of(System.getProperty("paramsDir"));
+
+        Params params = ParamsLoader.load(paramsDir);
+
+        assertEquals(32, params.rosterTemplates().teams().size());
+        assertEquals(32, params.prospectPools().teams().size());
+        assertEquals(32, params.conferenceDivisions().teams().size());
+        assertTrue(params.demographics().nationalityShare().containsKey("CAN"));
+        assertEquals(32, params.rivalries().rivalries().size());
+        assertEquals(6.0, params.sizeSpread().heightCmSd());
+    }
 }

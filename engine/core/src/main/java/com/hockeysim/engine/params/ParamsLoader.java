@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.tomlj.Toml;
 import org.tomlj.TomlParseResult;
 
@@ -15,15 +17,60 @@ public final class ParamsLoader {
     public static Params load(Path paramsDir) {
         Path leagueRulesFile = paramsDir.resolve("authored/league_rules.toml");
         Path baseRatesFile = paramsDir.resolve("fitted/base_rates.json");
+        Path archetypeShapesFile = paramsDir.resolve("authored/archetype_shapes.toml");
+        Path compositeWeightsFile = paramsDir.resolve("authored/composite_weights.toml");
+        Path ovrWeightsFile = paramsDir.resolve("authored/ovr_weights.toml");
+        Path traitsFile = paramsDir.resolve("authored/traits.toml");
+        Path jerseyNumbersFile = paramsDir.resolve("authored/jersey_numbers.toml");
+        Path rivalriesFile = paramsDir.resolve("authored/rivalries.toml");
+        Path draftValueProxyFile = paramsDir.resolve("authored/draft_value_proxy.toml");
+        Path faPoolFile = paramsDir.resolve("authored/fa_pool.toml");
+        Path sizeSpreadFile = paramsDir.resolve("authored/size_spread.toml");
+        Path archetypeSharesFile = paramsDir.resolve("authored/archetype_shares.toml");
+        Path tendencyTiltsFile = paramsDir.resolve("authored/tendency_tilts.toml");
+        Path draftAgeTargetsFile = paramsDir.resolve("authored/draft_age_targets.toml");
+        Path demographicsFile = paramsDir.resolve("fitted/demographics.json");
+        Path conferenceDivisionsFile = paramsDir.resolve("fitted/conference_divisions_2026-27.json");
+        Path rosterTemplatesFile = paramsDir.resolve("fitted/roster_templates_2026-27.json");
+        Path prospectPoolsFile = paramsDir.resolve("fitted/prospect_pools_2026-27.json");
         Path versionFile = paramsDir.resolve("VERSION");
 
         LeagueRulesParams leagueRules = LeagueRulesParams.fromToml(parseToml(leagueRulesFile));
         BaseRatesParams baseRates = BaseRatesParams.fromJson(parseJson(baseRatesFile));
-        String version = readVersion(versionFile);
-        ParamsVersion paramsVersion =
-            ParamsVersion.compute(version, paramsDir, List.of(leagueRulesFile, baseRatesFile));
+        ArchetypeShapesParams archetypeShapes = ArchetypeShapesParams.fromToml(parseToml(archetypeShapesFile));
+        CompositeWeightsParams compositeWeights = CompositeWeightsParams.fromToml(parseToml(compositeWeightsFile));
+        OvrWeightsParams ovrWeights = OvrWeightsParams.fromToml(parseToml(ovrWeightsFile));
+        TraitsParams traits = TraitsParams.fromToml(parseToml(traitsFile));
+        JerseyNumbersParams jerseyNumbers = JerseyNumbersParams.fromToml(parseToml(jerseyNumbersFile));
+        DraftValueProxyParams draftValueProxy = DraftValueProxyParams.fromToml(parseToml(draftValueProxyFile));
+        FaPoolParams faPool = FaPoolParams.fromToml(parseToml(faPoolFile));
+        SizeSpreadParams sizeSpread = SizeSpreadParams.fromToml(parseToml(sizeSpreadFile));
+        ArchetypeSharesParams archetypeShares = ArchetypeSharesParams.fromToml(parseToml(archetypeSharesFile));
+        TendencyTiltsParams tendencyTilts = TendencyTiltsParams.fromToml(parseToml(tendencyTiltsFile));
+        DraftAgeTargetsParams draftAgeTargets = DraftAgeTargetsParams.fromToml(parseToml(draftAgeTargetsFile));
+        DemographicsParams demographics = DemographicsParams.fromJson(parseJson(demographicsFile));
+        // conferenceDivisions loads before rivalries -- rivalries validates its
+        // team abbreviations against this file's 32 real abbreviations (decision 22).
+        ConferenceDivisionsParams conferenceDivisions =
+            ConferenceDivisionsParams.fromJson(parseJson(conferenceDivisionsFile));
+        Set<String> realAbbrevs = conferenceDivisions.teams().stream()
+            .map(ConferenceDivisionsParams.TeamAlignment::abbrev)
+            .collect(Collectors.toUnmodifiableSet());
+        RivalriesParams rivalries = RivalriesParams.fromToml(parseToml(rivalriesFile), realAbbrevs);
+        RosterTemplatesParams rosterTemplates = RosterTemplatesParams.fromJson(parseJson(rosterTemplatesFile));
+        ProspectPoolsParams prospectPools = ProspectPoolsParams.fromJson(parseJson(prospectPoolsFile));
 
-        return new Params(leagueRules, baseRates, paramsVersion);
+        String version = readVersion(versionFile);
+        ParamsVersion paramsVersion = ParamsVersion.compute(version, paramsDir, List.of(
+            leagueRulesFile, baseRatesFile, archetypeShapesFile, compositeWeightsFile, ovrWeightsFile,
+            traitsFile, jerseyNumbersFile, rivalriesFile, draftValueProxyFile, faPoolFile, sizeSpreadFile,
+            archetypeSharesFile, tendencyTiltsFile, draftAgeTargetsFile,
+            demographicsFile, conferenceDivisionsFile, rosterTemplatesFile, prospectPoolsFile));
+
+        return new Params(
+            leagueRules, baseRates, archetypeShapes, compositeWeights, ovrWeights, traits, jerseyNumbers,
+            rivalries, draftValueProxy, faPool, sizeSpread, archetypeShares, tendencyTilts, draftAgeTargets,
+            demographics, conferenceDivisions, rosterTemplates, prospectPools, paramsVersion);
     }
 
     private static TomlParseResult parseToml(Path file) {
