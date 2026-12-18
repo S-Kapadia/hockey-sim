@@ -19,12 +19,16 @@ public record SizeSpreadParams(double heightCmSd, double weightKgSd) {
             if (d != null) {
                 return d;
             }
-        } catch (org.tomlj.TomlInvalidTypeException e) {
+        } catch (RuntimeException e) {
             // getDouble() throws if entry is not a double
         }
-        Long l = toml.getLong(key);
-        if (l != null) {
-            return (double) l;
+        try {
+            Long l = toml.getLong(key);
+            if (l != null) {
+                return (double) l;
+            }
+        } catch (RuntimeException e) {
+            throw new ParamsException("size_spread: '" + key + "' must be a number (integer or decimal)", e);
         }
         return null;
     }

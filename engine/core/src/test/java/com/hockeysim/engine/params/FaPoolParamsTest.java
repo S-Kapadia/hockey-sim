@@ -31,4 +31,13 @@ class FaPoolParamsTest {
                 + "[goalie_tier_weight]\nquality_backup = 1.0\n");
         assertThrows(ParamsException.class, () -> FaPoolParams.fromToml(toml));
     }
+
+    @Test
+    void rejectsANonNumericSkaterTierWeight() {
+        TomlParseResult toml = Toml.parse(
+            "skater_count = 100\ngoalie_count = 20\nmin_age = 20\nmax_age = 35\n"
+                + "[skater_tier_weight]\nmiddle_six = \"invalid\"\n"
+                + "[goalie_tier_weight]\nquality_backup = 1.0\n");
+        assertThrows(ParamsException.class, () -> FaPoolParams.fromToml(toml));
+    }
 }

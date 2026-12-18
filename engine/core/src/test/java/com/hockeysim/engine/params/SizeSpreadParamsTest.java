@@ -24,4 +24,10 @@ class SizeSpreadParamsTest {
         TomlParseResult toml = Toml.parse("height_cm_sd = 0\nweight_kg_sd = 8.0\n");
         assertThrows(ParamsException.class, () -> SizeSpreadParams.fromToml(toml));
     }
+
+    @Test
+    void rejectsANonNumericHeightSd() {
+        TomlParseResult toml = Toml.parse("height_cm_sd = \"six\"\nweight_kg_sd = 8.0\n");
+        assertThrows(ParamsException.class, () -> SizeSpreadParams.fromToml(toml));
+    }
 }

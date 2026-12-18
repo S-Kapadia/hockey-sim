@@ -44,4 +44,10 @@ class TraitsParamsTest {
                 + "[[trait_rating_correlation]]\ntrait = \"not_a_trait\"\nrating = \"fighting\"\nrho = 0.2\n");
         assertThrows(ParamsException.class, () -> TraitsParams.fromToml(toml));
     }
+
+    @Test
+    void rejectsANonNumericMean() {
+        TomlParseResult toml = Toml.parse("[trait.clutch]\nmean = \"fifty\"\nsd = 6\n");
+        assertThrows(ParamsException.class, () -> TraitsParams.fromToml(toml));
+    }
 }

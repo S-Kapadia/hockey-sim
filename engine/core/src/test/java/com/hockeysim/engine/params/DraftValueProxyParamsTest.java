@@ -28,4 +28,10 @@ class DraftValueProxyParamsTest {
         TomlParseResult toml = Toml.parse("[tier.invalid]\nmin_round = 5\nmax_round = 2\nudfa_probability = 0.5\n");
         assertThrows(ParamsException.class, () -> DraftValueProxyParams.fromToml(toml));
     }
+
+    @Test
+    void rejectsANonNumericUdfaProbability() {
+        TomlParseResult toml = Toml.parse("[tier.invalid]\nmin_round = 1\nmax_round = 2\nudfa_probability = \"invalid\"\n");
+        assertThrows(ParamsException.class, () -> DraftValueProxyParams.fromToml(toml));
+    }
 }
