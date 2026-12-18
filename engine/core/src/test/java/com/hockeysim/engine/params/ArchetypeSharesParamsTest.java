@@ -25,4 +25,18 @@ class ArchetypeSharesParamsTest {
         TomlParseResult toml = Toml.parse("[C]\n\"Sniper\" = 50.0\n");
         assertThrows(ParamsException.class, () -> ArchetypeSharesParams.fromToml(toml));
     }
+
+    @Test
+    void rejectsWrongTypedPositionTable() {
+        TomlParseResult toml = Toml.parse("C = 42\nLW = {}\nRW = {}\nD = {}\nG = {}");
+        ParamsException ex = assertThrows(ParamsException.class, () -> ArchetypeSharesParams.fromToml(toml));
+        assertEquals("archetype_shares: 'C' has the wrong type", ex.getMessage());
+    }
+
+    @Test
+    void rejectsWrongTypedArchetypeShare() {
+        TomlParseResult toml = Toml.parse("[C]\n\"Sniper\" = \"not a number\"\n\"Other\" = 50.0");
+        ParamsException ex = assertThrows(ParamsException.class, () -> ArchetypeSharesParams.fromToml(toml));
+        assertEquals("archetype_shares: 'C.Sniper' must be in [0, 100]", ex.getMessage());
+    }
 }
