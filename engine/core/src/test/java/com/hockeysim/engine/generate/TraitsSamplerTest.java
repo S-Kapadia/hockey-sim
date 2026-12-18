@@ -75,7 +75,15 @@ class TraitsSamplerTest {
             sum += TraitsSampler.sample(Archetype.HYBRID, 70, null, 70, null, null, null, rng, params).temperament();
         }
         double mean = sum / n;
-        assertTrue(mean > 50.0, "with no fighting correlation applied, temperament should sit near its own mean (60), not skewed hot");
+        // A null fighting rating must be skipped entirely, leaving temperament at its
+        // own unconditioned mean (60, see [trait.temperament] in traits.toml). If a
+        // regression silently treated null as 0, the negative temperament/fighting rho
+        // (-0.25) would push the z-score sharply positive (since rz = (0-ovr)/15 is a
+        // large negative number and the correlation flips its sign), landing well above
+        // 60 -- so a tight tolerance around 60 actually discriminates correct behavior
+        // from that bug, unlike a loose "> 50" check.
+        assertTrue(Math.abs(mean - 60.0) < 3.0,
+            "with no fighting correlation applied, temperament should sit near its own mean (60), not skewed hot: was " + mean);
     }
 
     @Test
