@@ -51,4 +51,27 @@ class RngStreamsTest {
         assertEquals(firstValue, firstAgain.nextLong());
         assertEquals(secondValue, secondAgain.nextLong());
     }
+
+    @Test
+    void keyedStreamsWithDifferentDiscriminatorsProduceDifferentSequences() {
+        RngStreams streams = new RngStreams(42L);
+
+        var a = streams.stream(Subsystem.PLAYER_GENERATION, 2026, "team:ANA");
+        var b = streams.stream(Subsystem.PLAYER_GENERATION, 2026, "team:BOS");
+
+        assertNotEquals(a.nextLong(), b.nextLong());
+    }
+
+    @Test
+    void theSameDiscriminatorAlwaysProducesTheSameSequenceRegardlessOfCallOrder() {
+        RngStreams streams = new RngStreams(42L);
+
+        streams.stream(Subsystem.PLAYER_GENERATION, 2026, "team:ZZZ"); // unrelated prior call
+        var first = streams.stream(Subsystem.PLAYER_GENERATION, 2026, "team:ANA").nextLong();
+
+        RngStreams freshStreams = new RngStreams(42L);
+        var second = freshStreams.stream(Subsystem.PLAYER_GENERATION, 2026, "team:ANA").nextLong();
+
+        assertEquals(first, second);
+    }
 }

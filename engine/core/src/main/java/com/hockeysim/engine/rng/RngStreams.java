@@ -14,12 +14,21 @@ public final class RngStreams {
         return new SplittableRandom(deriveSeed(subsystem, season));
     }
 
+    public RandomGenerator stream(Subsystem subsystem, int season, String discriminator) {
+        return new SplittableRandom(deriveSeed(subsystem, season, discriminator));
+    }
+
     // Pure function of (masterSeed, subsystem, season) -- no shared state --
     // so the result never depends on what else has been requested, or in
     // what order.
     private long deriveSeed(Subsystem subsystem, int season) {
         long h = splitmix64(masterSeed ^ (subsystem.name().hashCode() * 0x9E3779B97F4A7C15L));
         return splitmix64(h ^ ((long) season * 0xBF58476D1CE4E5B9L));
+    }
+
+    private long deriveSeed(Subsystem subsystem, int season, String discriminator) {
+        long h = deriveSeed(subsystem, season);
+        return splitmix64(h ^ (discriminator.hashCode() * 0xD6E8FEB86659FD93L));
     }
 
     private static long splitmix64(long seed) {
