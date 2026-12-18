@@ -57,8 +57,11 @@ class CeilingsSamplerTest {
     void withProjectedPotentialKeepsEveryGroupCeilingRoughlyConsistentWithTheGivenPotential() {
         RandomGenerator rng = new java.util.SplittableRandom(53L);
         int currentOvr = 35;
+        int n = 100;
         SkaterRatings ratings = flatRatings(currentOvr);
-        for (int i = 0; i < 100; i++) {
+        long shootingSum = 0;
+        long skatingSum = 0;
+        for (int i = 0; i < n; i++) {
             var c = CeilingsSampler.forSkaterWithProjectedPotential(ratings, 19, currentOvr, 70, 6.0, rng);
             // Tolerance floor is currentOvr, not an arbitrary margin below the
             // projection: the contaminated-normal mixture's 10%-of-the-time
@@ -75,7 +78,27 @@ class CeilingsSamplerTest {
                 "group ceilings should track a given projectedPotentialOvr of 70 (within the fat-tail spread), "
                     + "never below currentOvr");
             assertTrue(c.projectedPotentialOvr() == 70); // the VISIBLE field is never perturbed by the hidden fat tail
+            shootingSum += c.shooting();
+            skatingSum += c.skating();
         }
+        // The per-draw floor above only guards the structural invariant (never
+        // below currentOvr) -- it's trivially satisfied even if every ceiling
+        // tracked some unrelated low value. Restore the "tracks the GIVEN
+        // projection" guarantee with a mean-over-many-draws check: with a
+        // tight spread of 6.0, the 90%-branch (sd=6.0) stays close to 70 and
+        // only the rare 10%-branch (sd=18.0) pulls it down, clamped at the
+        // currentOvr=35 floor. Even a pessimistic mix (e.g. ~90% near 70 and
+        // ~10% near the 35 floor) still averages well above 55, which is
+        // comfortably clear of currentOvr=35 and meaningfully distinguishes
+        // "tracks 70" from "tracks some unrelated low value."
+        double meanShooting = (double) shootingSum / n;
+        double meanSkating = (double) skatingSum / n;
+        assertTrue(meanShooting >= 55.0,
+            "mean shooting ceiling over " + n + " draws (" + meanShooting
+                + ") should track the given projectedPotentialOvr of 70, not just float near currentOvr");
+        assertTrue(meanSkating >= 55.0,
+            "mean skating ceiling over " + n + " draws (" + meanSkating
+                + ") should track the given projectedPotentialOvr of 70, not just float near currentOvr");
     }
 
     @Test
