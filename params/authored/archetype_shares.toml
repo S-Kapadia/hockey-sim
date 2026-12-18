@@ -1,0 +1,51 @@
+[C]
+"Dynamic Playmaker" = 8.0
+"Cerebral Playmaker" = 16.5
+"Sniper" = 4.0
+"Power Forward" = 10.0
+"Elite Two-Way" = 10.0
+"Matchup Forward" = 18.0
+"Net-Front Grinder" = 3.0
+"Grinder" = 15.0
+"Speed Checker" = 10.0
+"Agitator" = 5.0
+"Enforcer" = 0.5
+
+[LW]
+"Dynamic Playmaker" = 8.0
+"Cerebral Playmaker" = 10.0
+"Sniper" = 11.0
+"Power Forward" = 14.0
+"Elite Two-Way" = 8.0
+"Matchup Forward" = 9.0
+"Net-Front Grinder" = 11.0
+"Grinder" = 12.5
+"Speed Checker" = 11.0
+"Agitator" = 5.0
+"Enforcer" = 0.5
+
+[RW]
+"Dynamic Playmaker" = 8.0
+"Cerebral Playmaker" = 10.0
+"Sniper" = 11.0
+"Power Forward" = 14.0
+"Elite Two-Way" = 8.0
+"Matchup Forward" = 9.0
+"Net-Front Grinder" = 11.0
+"Grinder" = 12.5
+"Speed Checker" = 11.0
+"Agitator" = 5.0
+"Enforcer" = 0.5
+
+[D]
+"Offensive Rover" = 8.0
+"Puck-Mover" = 20.0
+"Point Shooter" = 10.0
+"Two-Way D" = 20.0
+"Shutdown D" = 22.0
+"Physical Stay-at-Home" = 20.0
+
+[G]
+"Positional" = 35.0
+"Athletic" = 20.0
+"Hybrid" = 45.0

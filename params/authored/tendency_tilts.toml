@@ -1,0 +1,59 @@
+[[tendency_tilt]]
+archetype = "Sniper"
+tendency = "shoot_vs_pass"
+delta = 0.2
+
+[[tendency_tilt]]
+archetype = "Point Shooter"
+tendency = "shoot_vs_pass"
+delta = 0.2
+
+[[tendency_tilt]]
+archetype = "Cerebral Playmaker"
+tendency = "shoot_vs_pass"
+delta = -0.2
+
+[[tendency_tilt]]
+archetype = "Puck-Mover"
+tendency = "shoot_vs_pass"
+delta = -0.2
+
+[[tendency_tilt]]
+archetype = "Offensive Rover"
+tendency = "activation"
+delta = 0.3
+
+[[tendency_tilt]]
+archetype = "Physical Stay-at-Home"
+tendency = "activation"
+delta = -0.3
+
+[[tendency_tilt]]
+archetype = "Matchup Forward"
+tendency = "physical_play"
+delta = 0.25
+
+[[tendency_tilt]]
+archetype = "Grinder"
+tendency = "physical_play"
+delta = 0.25
+
+[[tendency_tilt]]
+archetype = "Agitator"
+tendency = "physical_play"
+delta = 0.25
+
+[[tendency_tilt]]
+archetype = "Enforcer"
+tendency = "physical_play"
+delta = 0.25
+
+[[tendency_tilt]]
+archetype = "Physical Stay-at-Home"
+tendency = "physical_play"
+delta = 0.25
+
+[[tendency_tilt]]
+archetype = "Athletic"
+tendency = "depth"
+delta = 0.15
