@@ -58,6 +58,9 @@ public record DemographicsParams(
         while (countries.hasNext()) {
             String country = countries.next();
             JsonNode countryNode = namesRoot.get(country);
+            if (countryNode == null || countryNode.isNull() || !countryNode.isObject()) {
+                throw new ParamsException("demographics: country '" + country + "' missing or not an object");
+            }
             names.put(country, new CountryNames(
                 weightedNames(countryNode, "first_names"),
                 weightedNames(countryNode, "last_names"),
@@ -111,8 +114,16 @@ public record DemographicsParams(
     private static List<WeightedName> weightedNames(JsonNode countryNode, String field) {
         List<WeightedName> result = new ArrayList<>();
         for (JsonNode entry : require(countryNode, field)) {
-            String name = entry.get("name").asText();
-            int count = entry.get("count").asInt();
+            JsonNode nameNode = entry.get("name");
+            if (nameNode == null || !nameNode.isTextual()) {
+                throw new ParamsException("demographics: '" + field + "' entry missing 'name' string");
+            }
+            JsonNode countNode = entry.get("count");
+            if (countNode == null || !countNode.isIntegralNumber()) {
+                throw new ParamsException("demographics: '" + field + "' entry missing 'count' integer");
+            }
+            String name = nameNode.asText();
+            int count = countNode.asInt();
             if (count <= 0) {
                 throw new ParamsException("demographics: '" + field + "' entry '" + name + "' has non-positive count");
             }
@@ -127,8 +138,23 @@ public record DemographicsParams(
     private static List<Birthplace> birthplaces(JsonNode countryNode) {
         List<Birthplace> result = new ArrayList<>();
         for (JsonNode entry : require(countryNode, "birthplaces")) {
-            result.add(new Birthplace(
-                entry.get("city").asText(), entry.get("state_province").asText(), entry.get("count").asInt()));
+            JsonNode cityNode = entry.get("city");
+            if (cityNode == null || (!cityNode.isTextual() && !cityNode.isNull())) {
+                throw new ParamsException("demographics: birthplace entry missing or non-string 'city'");
+            }
+            String city = cityNode != null && !cityNode.isNull() ? cityNode.asText() : "";
+
+            JsonNode stateNode = entry.get("state_province");
+            if (stateNode == null || (!stateNode.isTextual() && !stateNode.isNull())) {
+                throw new ParamsException("demographics: birthplace entry missing or non-string 'state_province'");
+            }
+            String state = stateNode != null && !stateNode.isNull() ? stateNode.asText() : "";
+
+            JsonNode countNode = entry.get("count");
+            if (countNode == null || !countNode.isIntegralNumber()) {
+                throw new ParamsException("demographics: birthplace entry missing or non-integer 'count'");
+            }
+            result.add(new Birthplace(city, state, countNode.asInt()));
         }
         if (result.isEmpty()) {
             throw new ParamsException("demographics: 'birthplaces' is empty");
