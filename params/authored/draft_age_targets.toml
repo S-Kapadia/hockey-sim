@@ -1,0 +1,44 @@
+growth_per_year_min = 4
+growth_per_year_max = 6
+
+[generational]
+ovr_at_18_min = 68
+ovr_at_18_max = 78
+projected_potential_min = 92
+projected_potential_max = 99
+
+[top_3]
+ovr_at_18_min = 55
+ovr_at_18_max = 65
+projected_potential_min = 85
+projected_potential_max = 95
+
+[rest_of_top_10]
+ovr_at_18_min = 46
+ovr_at_18_max = 55
+projected_potential_min = 78
+projected_potential_max = 88
+
+[late_1st]
+ovr_at_18_min = 40
+ovr_at_18_max = 48
+projected_potential_min = 70
+projected_potential_max = 80
+
+[round_2]
+ovr_at_18_min = 35
+ovr_at_18_max = 43
+projected_potential_min = 62
+projected_potential_max = 72
+
+[rounds_3_to_5]
+ovr_at_18_min = 30
+ovr_at_18_max = 38
+projected_potential_min = 55
+projected_potential_max = 66
+
+[rounds_6_to_7]
+ovr_at_18_min = 25
+ovr_at_18_max = 32
+projected_potential_min = 48
+projected_potential_max = 58
