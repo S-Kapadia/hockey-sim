@@ -24,6 +24,9 @@ class LeagueRulesParamsTest {
         assertEquals(84, rules.regularSeasonGames());
         assertEquals(30, rules.prospectPoolHardCap());
         assertEquals(0.20, rules.maxContractAavPctOfCap());
+        assertEquals(14, rules.activeRosterForwards());
+        assertEquals(7, rules.activeRosterDefensemen());
+        assertEquals(2, rules.activeRosterGoalies());
     }
 
     @Test

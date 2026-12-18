@@ -9,7 +9,10 @@ public record LeagueRulesParams(
         int combinedContractLimit,
         int rfaUfaAgeThreshold,
         int rfaUfaSeasonsThreshold,
-        double maxContractAavPctOfCap) {
+        double maxContractAavPctOfCap,
+        int activeRosterForwards,
+        int activeRosterDefensemen,
+        int activeRosterGoalies) {
 
     public static LeagueRulesParams fromToml(TomlParseResult toml) {
         return new LeagueRulesParams(
@@ -19,7 +22,10 @@ public record LeagueRulesParams(
             requireInt(toml, "combined_contract_limit", 1, 100),
             requireInt(toml, "rfa_ufa_age_threshold", 18, 50),
             requireInt(toml, "rfa_ufa_seasons_threshold", 1, 20),
-            requireDouble(toml, "max_contract_aav_pct_of_cap", 0.0, 1.0));
+            requireDouble(toml, "max_contract_aav_pct_of_cap", 0.0, 1.0),
+            requireInt(toml, "active_roster_forwards", 1, 30),
+            requireInt(toml, "active_roster_defensemen", 1, 30),
+            requireInt(toml, "active_roster_goalies", 1, 10));
     }
 
     private static int requireInt(TomlParseResult toml, String key, int min, int max) {

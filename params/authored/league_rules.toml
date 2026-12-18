@@ -9,3 +9,6 @@ combined_contract_limit = 50
 rfa_ufa_age_threshold = 27
 rfa_ufa_seasons_threshold = 7
 max_contract_aav_pct_of_cap = 0.20
+active_roster_forwards = 14
+active_roster_defensemen = 7
+active_roster_goalies = 2
