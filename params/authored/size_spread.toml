@@ -1,0 +1,5 @@
+# Decision 20. SD in the same units as demographics.json's central values
+# (cm for height, kg for weight). Same SD for every position -- flagged as a
+# simplification, not a fitted value.
+height_cm_sd = 6.0
+weight_kg_sd = 8.0

@@ -1,0 +1,18 @@
+# Open item 10. A guess -- flagged.
+skater_count = 200
+goalie_count = 40
+min_age = 20
+max_age = 35
+
+[skater_tier_weight]
+middle_six = 0.05
+depth = 0.35
+fringe = 0.35
+tweener = 0.2
+ahl_and_junior = 0.05
+
+[goalie_tier_weight]
+quality_backup = 0.1
+backup = 0.4
+fringe_nhl_ahl_starter = 0.35
+ahl_and_junior_depth = 0.15

@@ -1,0 +1,187 @@
+# Open item 7. All distributions Normal(mean, sd) on a 0-100 scale unless noted,
+# clamped after sampling. Correlations are linear-blend (rho on z-scores) per
+# the plan. Flagged for D3 tuning.
+
+[trait.clutch]
+mean = 50
+sd = 6
+
+[trait.consistency]
+mean = 50
+sd = 15
+
+[trait.injury_prone]
+mean = 35
+sd = 18
+right_skewed = true
+
+[trait.leadership]
+mean = 50
+sd = 15
+
+[trait.work_ethic]
+mean = 50
+sd = 15
+
+[trait.temperament]
+mean = 60
+sd = 15
+
+[trait.adaptability]
+mean = 50
+sd = 15
+
+[trait.loyalty]
+mean = 50
+sd = 15
+
+[trait.greed]
+mean = 55
+sd = 15
+
+[trait.spotlight_comfort]
+mean = 50
+sd = 15
+
+[[correlation]]
+a = "leadership"
+b = "work_ethic"
+rho = 0.25
+
+[[correlation]]
+a = "greed"
+b = "loyalty"
+rho = -0.1
+
+[[correlation]]
+a = "leadership"
+b = "temperament"
+rho = 0.25
+# Corrected 2026-12-17: doc 02 says "leaders are calm" -- on our higher=calmer
+# scale that's leadership UP correlating with temperament UP, i.e. positive,
+# written directly (was -0.25 under the old lower=calmer assumption).
+
+[[correlation]]
+a = "consistency"
+b = "work_ethic"
+rho = 0.25
+
+# Decision 19 (corrected per 2026-12-17 review): trait-RATING correlations.
+# Temperament scale: higher = calmer (mean 60, see [trait.temperament] above).
+# doc 02's original table phrasing ("Temperament and Fighting rating:
+# positive") describes a hot=high scale; translated onto our higher=calmer
+# scale that correlation is NEGATIVE, written directly below -- no sign-flip
+# in code (TraitsSampler, Task B10, no longer negates anything). Hockey Sense
+# is 3 ratings (offensive_awareness, defensive_positioning, poise) -- doc 02
+# says "Adaptability and Hockey Sense ratings", so all 3 get their own entry
+# at the same rho.
+[[trait_rating_correlation]]
+trait = "temperament"
+rating = "fighting"
+rho = -0.25
+
+[[trait_rating_correlation]]
+trait = "consistency"
+rating = "poise"
+rho = 0.25
+
+[[trait_rating_correlation]]
+trait = "adaptability"
+rating = "offensive_awareness"
+rho = 0.2
+
+[[trait_rating_correlation]]
+trait = "adaptability"
+rating = "defensive_positioning"
+rho = 0.2
+
+[[trait_rating_correlation]]
+trait = "adaptability"
+rating = "poise"
+rho = 0.2
+
+[[trait_rating_correlation]]
+trait = "spotlight_comfort"
+rating = "poise"
+rho = 0.2
+
+# New (2026-12-17 review): trait-TENDENCY correlation. doc 02's "Temperament
+# and Physical Play tendency: positive" is on the hot=high original scale;
+# translated the same way as the fighting correlation above, this is NEGATIVE
+# on our higher=calmer scale. Tendencies are 0-1, not 0-100 -- TendenciesSampler
+# (Task B9) blends this the same way TraitsSampler blends trait_rating_correlation,
+# just against a tendency's 0-1 value instead of a 0-100 rating.
+[[trait_tendency_correlation]]
+trait = "temperament"
+tendency = "physical_play"
+rho = -0.25
+
+# Decision 19: archetype trait tilts (doc 02's "Archetype trait tilts" table).
+# Additive, applied after the Normal draw and correlation blend, before the
+# final clamp to [0,100]. "Slightly higher" = +5, "higher" = +10, "hot
+# temperament" = -10 (lower = hotter on this scale -- unaffected by the mean
+# change above, the tilt is relative either way).
+[[archetype_tilt]]
+archetype = "Agitator"
+trait = "temperament"
+delta = -10
+
+[[archetype_tilt]]
+archetype = "Enforcer"
+trait = "temperament"
+delta = -10
+
+[[archetype_tilt]]
+archetype = "Physical Stay-at-Home"
+trait = "temperament"
+delta = -10
+
+[[archetype_tilt]]
+archetype = "Matchup Forward"
+trait = "leadership"
+delta = 10
+
+[[archetype_tilt]]
+archetype = "Matchup Forward"
+trait = "work_ethic"
+delta = 10
+
+[[archetype_tilt]]
+archetype = "Grinder"
+trait = "leadership"
+delta = 10
+
+[[archetype_tilt]]
+archetype = "Grinder"
+trait = "work_ethic"
+delta = 10
+
+[[archetype_tilt]]
+archetype = "Shutdown D"
+trait = "leadership"
+delta = 10
+
+[[archetype_tilt]]
+archetype = "Shutdown D"
+trait = "work_ethic"
+delta = 10
+
+[[archetype_tilt]]
+archetype = "Elite Two-Way"
+trait = "adaptability"
+delta = 10
+
+[[archetype_tilt]]
+archetype = "Two-Way D"
+trait = "adaptability"
+delta = 10
+
+[[archetype_tilt]]
+archetype = "Dynamic Playmaker"
+trait = "greed"
+delta = 5
+
+[[archetype_tilt]]
+archetype = "Sniper"
+trait = "greed"
+delta = 5

@@ -1,0 +1,90 @@
+# Open item 9. Flavor-text only -- NOT the real draft value curve (doc 13,
+# open to D2/E5). Round ranges inclusive; udfa_probability applies before
+# the round roll.
+
+[tier.generational]
+min_round = 1
+max_round = 1
+udfa_probability = 0.0
+
+[tier.elite]
+min_round = 1
+max_round = 1
+udfa_probability = 0.0
+
+[tier.star]
+min_round = 1
+max_round = 1
+udfa_probability = 0.0
+
+[tier.top_line]
+min_round = 1
+max_round = 2
+udfa_probability = 0.0
+
+[tier.middle_six]
+min_round = 2
+max_round = 4
+udfa_probability = 0.05
+
+[tier.depth]
+min_round = 4
+max_round = 7
+udfa_probability = 0.15
+
+[tier.fringe]
+min_round = 4
+max_round = 7
+udfa_probability = 0.35
+
+[tier.tweener]
+min_round = 6
+max_round = 7
+udfa_probability = 0.6
+
+[tier.ahl_and_junior]
+min_round = 7
+max_round = 7
+udfa_probability = 0.7
+
+# Goalie tiers reuse the same round bands via a separate table so goalie and
+# skater tier names never collide.
+[goalie_tier.generational]
+min_round = 1
+max_round = 1
+udfa_probability = 0.0
+
+[goalie_tier.elite]
+min_round = 1
+max_round = 2
+udfa_probability = 0.0
+
+[goalie_tier.established_no_1]
+min_round = 2
+max_round = 4
+udfa_probability = 0.05
+
+[goalie_tier.tandem_average_starter]
+min_round = 3
+max_round = 6
+udfa_probability = 0.15
+
+[goalie_tier.quality_backup]
+min_round = 5
+max_round = 7
+udfa_probability = 0.35
+
+[goalie_tier.backup]
+min_round = 6
+max_round = 7
+udfa_probability = 0.5
+
+[goalie_tier.fringe_nhl_ahl_starter]
+min_round = 7
+max_round = 7
+udfa_probability = 0.65
+
+[goalie_tier.ahl_and_junior_depth]
+min_round = 7
+max_round = 7
+udfa_probability = 0.75

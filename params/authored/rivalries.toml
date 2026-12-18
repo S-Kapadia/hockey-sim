@@ -1,0 +1,194 @@
+# Open item 11. Strength on a 0-100 scale (this file defines the scale --
+# doc 07 gives no numbers). Moderate = 50 for every Year-1 seed.
+
+[[rivalry]]
+team_a = "CGY"
+team_b = "EDM"
+strength = 50
+label = "Battle of Alberta"
+
+[[rivalry]]
+team_a = "TOR"
+team_b = "OTT"
+strength = 50
+label = "Battle of Ontario"
+
+[[rivalry]]
+team_a = "PIT"
+team_b = "PHI"
+strength = 50
+label = "Battle of Pennsylvania"
+
+[[rivalry]]
+team_a = "NYR"
+team_b = "NYI"
+strength = 50
+label = "Battle of New York"
+
+[[rivalry]]
+team_a = "LAK"
+team_b = "SJS"
+strength = 50
+label = "Battle of California"
+
+[[rivalry]]
+team_a = "ANA"
+team_b = "LAK"
+strength = 50
+label = "Battle of California"
+
+[[rivalry]]
+team_a = "ANA"
+team_b = "SJS"
+strength = 50
+label = "Battle of California"
+
+[[rivalry]]
+team_a = "BOS"
+team_b = "MTL"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "BOS"
+team_b = "TOR"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "BOS"
+team_b = "CHI"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "BOS"
+team_b = "NYR"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "BOS"
+team_b = "DET"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "MTL"
+team_b = "TOR"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "MTL"
+team_b = "CHI"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "MTL"
+team_b = "NYR"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "MTL"
+team_b = "DET"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "TOR"
+team_b = "CHI"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "TOR"
+team_b = "NYR"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "TOR"
+team_b = "DET"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "CHI"
+team_b = "NYR"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "CHI"
+team_b = "DET"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "NYR"
+team_b = "DET"
+strength = 50
+label = "Original Six"
+
+[[rivalry]]
+team_a = "TBL"
+team_b = "FLA"
+strength = 50
+label = "Battle of Florida"
+
+[[rivalry]]
+team_a = "BUF"
+team_b = "TOR"
+strength = 50
+label = "Atlantic rivals"
+
+[[rivalry]]
+team_a = "WSH"
+team_b = "PIT"
+strength = 50
+label = "Metro rivals"
+
+[[rivalry]]
+team_a = "CAR"
+team_b = "WSH"
+strength = 50
+label = "Metro rivals"
+
+[[rivalry]]
+team_a = "NJD"
+team_b = "NYR"
+strength = 50
+label = "Metro rivals"
+
+[[rivalry]]
+team_a = "COL"
+team_b = "DAL"
+strength = 50
+label = "Central rivals"
+
+[[rivalry]]
+team_a = "MIN"
+team_b = "WPG"
+strength = 50
+label = "Central rivals"
+
+[[rivalry]]
+team_a = "STL"
+team_b = "CHI"
+strength = 50
+label = "Central rivals"
+
+[[rivalry]]
+team_a = "VGK"
+team_b = "SJS"
+strength = 50
+label = "Pacific rivals"
+
+[[rivalry]]
+team_a = "CGY"
+team_b = "VAN"
+strength = 50
+label = "Pacific rivals"
