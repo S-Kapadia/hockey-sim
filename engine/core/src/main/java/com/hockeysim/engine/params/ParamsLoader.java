@@ -23,6 +23,7 @@ public final class ParamsLoader {
         Path traitsFile = paramsDir.resolve("authored/traits.toml");
         Path jerseyNumbersFile = paramsDir.resolve("authored/jersey_numbers.toml");
         Path rivalriesFile = paramsDir.resolve("authored/rivalries.toml");
+        Path parodyNamesFile = paramsDir.resolve("authored/parody_names.toml");
         Path draftValueProxyFile = paramsDir.resolve("authored/draft_value_proxy.toml");
         Path faPoolFile = paramsDir.resolve("authored/fa_pool.toml");
         Path sizeSpreadFile = paramsDir.resolve("authored/size_spread.toml");
@@ -57,6 +58,9 @@ public final class ParamsLoader {
             .map(ConferenceDivisionsParams.TeamAlignment::abbrev)
             .collect(Collectors.toUnmodifiableSet());
         RivalriesParams rivalries = RivalriesParams.fromToml(parseToml(rivalriesFile), realAbbrevs);
+        // parodyNames loads after conferenceDivisions too -- validated against the
+        // same realAbbrevs set, same reasoning as rivalries (decision 22).
+        ParodyNamesParams parodyNames = ParodyNamesParams.fromToml(parseToml(parodyNamesFile), realAbbrevs);
         RosterTemplatesParams rosterTemplates = RosterTemplatesParams.fromJson(parseJson(rosterTemplatesFile));
         ProspectPoolsParams prospectPools = ProspectPoolsParams.fromJson(parseJson(prospectPoolsFile));
 
@@ -65,12 +69,12 @@ public final class ParamsLoader {
             leagueRulesFile, baseRatesFile, archetypeShapesFile, compositeWeightsFile, ovrWeightsFile,
             traitsFile, jerseyNumbersFile, rivalriesFile, draftValueProxyFile, faPoolFile, sizeSpreadFile,
             archetypeSharesFile, tendencyTiltsFile, draftAgeTargetsFile,
-            demographicsFile, conferenceDivisionsFile, rosterTemplatesFile, prospectPoolsFile));
+            demographicsFile, conferenceDivisionsFile, parodyNamesFile, rosterTemplatesFile, prospectPoolsFile));
 
         return new Params(
             leagueRules, baseRates, archetypeShapes, compositeWeights, ovrWeights, traits, jerseyNumbers,
             rivalries, draftValueProxy, faPool, sizeSpread, archetypeShares, tendencyTilts, draftAgeTargets,
-            demographics, conferenceDivisions, rosterTemplates, prospectPools, paramsVersion);
+            demographics, conferenceDivisions, parodyNames, rosterTemplates, prospectPools, paramsVersion);
     }
 
     private static TomlParseResult parseToml(Path file) {

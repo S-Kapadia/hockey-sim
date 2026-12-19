@@ -17,6 +17,7 @@ public record Params(
         DraftAgeTargetsParams draftAgeTargets,
         DemographicsParams demographics,
         ConferenceDivisionsParams conferenceDivisions,
+        ParodyNamesParams parodyNames,
         RosterTemplatesParams rosterTemplates,
         ProspectPoolsParams prospectPools,
         ParamsVersion version) {}

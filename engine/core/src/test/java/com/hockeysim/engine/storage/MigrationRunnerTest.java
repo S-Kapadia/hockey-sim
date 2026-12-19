@@ -25,7 +25,10 @@ class MigrationRunnerTest {
             assertTrue(tableExists(connection, "league"));
             assertTrue(tableExists(connection, "calendar_state"));
             assertTrue(tableExists(connection, "schema_migrations"));
-            assertEquals(Set.of(1), appliedVersions(connection));
+            assertTrue(tableExists(connection, "teams"));
+            assertTrue(tableExists(connection, "players"));
+            assertTrue(tableExists(connection, "rivalries"));
+            assertEquals(Set.of(1, 2, 3, 4), appliedVersions(connection));
         }
     }
 
@@ -38,7 +41,7 @@ class MigrationRunnerTest {
             runner.migrate(connection, Migrations.ALL);
             runner.migrate(connection, Migrations.ALL);
 
-            assertEquals(Set.of(1), appliedVersions(connection));
+            assertEquals(Set.of(1, 2, 3, 4), appliedVersions(connection));
         }
     }
 
