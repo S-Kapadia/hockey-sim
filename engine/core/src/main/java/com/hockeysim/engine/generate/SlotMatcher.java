@@ -16,7 +16,7 @@ public final class SlotMatcher {
         Position position = Position.normalize(slot.position());
         boolean isGoalie = position == Position.G;
 
-        int targetOvr = jitteredTargetOvr(slot.tierProxy(), isGoalie, rng);
+        int targetOvr = jitteredTargetOvr(slot.tierProxy(), slot.tierRankPercentile(), isGoalie, rng);
         ArchetypeBlend forcedBlend = slot.archetypeDominant() == null
             ? null
             : new ArchetypeBlend(
@@ -71,31 +71,57 @@ public final class SlotMatcher {
     // sensible default instead of NPEing on SkaterTier/GoalieTier.fromProxyLabel.
     private static final String DEFAULT_SKATER_TIER_LABEL = "Tweener";
     private static final String DEFAULT_GOALIE_TIER_LABEL = "Quality backup";
+    // A slot with no tier_rank_percentile (older roster_templates.json
+    // without the field, or a genuinely tierless fallback) lands at the
+    // middle of its tier -- same spot the old midpoint-based scheme always
+    // used, so this stays a safe default rather than a behavior change.
+    private static final double DEFAULT_TIER_RANK_PERCENTILE = 50.0;
+    // "about ±2" (2026-12-19 D2 review, replacing the old midpoint ±4
+    // scheme): a small nudge around the rank-interpolated target, not a
+    // tier-spanning jitter.
+    private static final int JITTER_ABS_MAX = 2;
 
-    private static int jitteredTargetOvr(String tierProxyLabel, boolean isGoalie, RandomGenerator rng) {
+    private static int jitteredTargetOvr(
+            String tierProxyLabel, Double tierRankPercentile, boolean isGoalie, RandomGenerator rng) {
         String effectiveLabel = tierProxyLabel != null
             ? tierProxyLabel
             : (isGoalie ? DEFAULT_GOALIE_TIER_LABEL : DEFAULT_SKATER_TIER_LABEL);
+        double rankPct = (tierRankPercentile != null ? tierRankPercentile : DEFAULT_TIER_RANK_PERCENTILE) / 100.0;
 
-        int baseline;
-        int adjacentLow;
-        int adjacentHigh;
+        int tierMin;
+        int tierMax;
+        boolean isGenerationalSlot;
+        int generationalFloor;
+        int scaleFloor;
         if (isGoalie) {
             GoalieTier tier = GoalieTier.fromProxyLabel(effectiveLabel);
-            GoalieTier[] values = GoalieTier.values();
-            int idx = java.util.Arrays.asList(values).indexOf(tier);
-            adjacentLow = values[Math.min(values.length - 1, idx + 1)].minOvr(); // enum order is high->low
-            adjacentHigh = values[Math.max(0, idx - 1)].maxOvr();
-            baseline = (tier.minOvr() + tier.maxOvr()) / 2;
+            tierMin = tier.minOvr();
+            tierMax = tier.maxOvr();
+            isGenerationalSlot = tier == GoalieTier.GENERATIONAL;
+            generationalFloor = GoalieTier.GENERATIONAL.minOvr();
+            scaleFloor = GoalieTier.AHL_AND_JUNIOR_DEPTH.minOvr();
         } else {
             SkaterTier tier = SkaterTier.fromProxyLabel(effectiveLabel);
-            SkaterTier[] values = SkaterTier.values();
-            int idx = java.util.Arrays.asList(values).indexOf(tier);
-            adjacentLow = values[Math.min(values.length - 1, idx + 1)].minOvr();
-            adjacentHigh = values[Math.max(0, idx - 1)].maxOvr();
-            baseline = (tier.minOvr() + tier.maxOvr()) / 2;
+            tierMin = tier.minOvr();
+            tierMax = tier.maxOvr();
+            isGenerationalSlot = tier == SkaterTier.GENERATIONAL;
+            generationalFloor = SkaterTier.GENERATIONAL.minOvr();
+            scaleFloor = SkaterTier.AHL_AND_JUNIOR.minOvr();
         }
-        int jitter = (int) Math.round(Math.max(-8, Math.min(8, rng.nextGaussian() * 4)));
-        return Math.max(adjacentLow, Math.min(adjacentHigh, baseline + jitter));
+
+        // Rank within tier: the best player in the tier (rankPct=1.0) sits at
+        // its top, the last (rankPct=0.0) at its bottom (doc 02).
+        double interpolated = tierMin + rankPct * (tierMax - tierMin);
+        int jitter = (int) Math.round(Math.max(-JITTER_ABS_MAX, Math.min(JITTER_ABS_MAX, rng.nextGaussian())));
+        int target = (int) Math.round(interpolated) + jitter;
+
+        target = Math.max(scaleFloor, target);
+        // Small upward jitter can carry a top-of-tier player past its tier's
+        // own max -- fine for every tier except Generational, which a
+        // non-Generational slot must never reach (doc 02, engine item 5).
+        if (!isGenerationalSlot) {
+            target = Math.min(target, generationalFloor - 1);
+        }
+        return target;
     }
 }

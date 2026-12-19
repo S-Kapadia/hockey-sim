@@ -3,10 +3,13 @@ package com.hockeysim.engine.model;
 import java.util.Map;
 
 public enum GoalieTier {
-    GENERATIONAL(95, 100), ELITE(88, 94), ESTABLISHED_NO_1(80, 87), TANDEM_AVERAGE_STARTER(72, 79),
-    QUALITY_BACKUP(64, 71), BACKUP(56, 63), FRINGE_NHL_AHL_STARTER(50, 55), AHL_AND_JUNIOR_DEPTH(30, 49);
+    GENERATIONAL(95, 100), ELITE(90, 94), STAR(84, 89), ESTABLISHED_NO_1(77, 83), TANDEM_AVERAGE_STARTER(70, 76),
+    QUALITY_BACKUP(63, 69), BACKUP(56, 62), FRINGE_NHL_AHL_STARTER(50, 55), AHL_AND_JUNIOR_DEPTH(30, 49);
     // Floor corrected 2026-12-17 (doc 02 update, second pass): the goalie
     // scale floor is 30.
+    // STAR added 2026-12-19 (doc 02 D2 review): "Top starter, All-Star
+    // level" -- sits between Elite (Vezina contender) and Established No. 1
+    // (clear starter), narrowing Elite's old 88-94 band down to 90-94.
 
     private final int minOvr;
     private final int maxOvr;
@@ -31,6 +34,7 @@ public enum GoalieTier {
     private static final Map<String, GoalieTier> BY_PROXY_LABEL = Map.ofEntries(
         Map.entry("Generational", GENERATIONAL),
         Map.entry("Elite", ELITE),
+        Map.entry("Star", STAR),
         Map.entry("Established No. 1", ESTABLISHED_NO_1),
         Map.entry("Tandem / average starter", TANDEM_AVERAGE_STARTER),
         Map.entry("Quality backup", QUALITY_BACKUP),

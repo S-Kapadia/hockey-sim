@@ -16,7 +16,7 @@ class DraftValueProxyParamsTest {
         DraftValueProxyParams params = DraftValueProxyParams.fromToml(toml);
 
         assertEquals(9, params.skaterTiers().size());
-        assertEquals(8, params.goalieTiers().size());
+        assertEquals(9, params.goalieTiers().size());
         assertEquals(1, params.skaterTier("generational").minRound());
         assertEquals(1, params.skaterTier("generational").maxRound());
         assertEquals(0.0, params.skaterTier("generational").udfaProbability());

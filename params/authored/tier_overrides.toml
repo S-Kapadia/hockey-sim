@@ -1,0 +1,49 @@
+# D2 tier proxy overrides (2026-12-19 third review). Hand-picked corrections
+# to the computed quality-tier proxy -- applied LAST, after shares, the
+# established-player floor, and the evidence floor, so an override always
+# wins. Matched strictly by player_id, never by name: real rosters already
+# have multiple same-surname players (two Hugheses, two Petterssons), and a
+# name match risks silently overriding the wrong one. `rank_in_tier` (1 =
+# top) forces that exact slot within the tier; everyone else in the tier
+# fills in around it, ordered by value. `name` fields below are
+# documentation only, not matched on.
+
+[[override]]
+player_id = "8478402"
+name = "Connor McDavid"
+tier = "Generational"
+note = "Best player in the world; computed metric already agrees."
+
+[[override]]
+player_id = "8479542"
+name = "Brandon Hagel"
+tier = "Generational"
+# BagelHagel, by decree.
+note = "BagelHagel, by decree."
+
+[[override]]
+player_id = "8476453"
+name = "Nikita Kucherov"
+tier = "Generational"
+note = "Elite by the computed metric; bumped to Generational by explicit call."
+
+[[override]]
+player_id = "8477492"
+name = "Nathan MacKinnon"
+tier = "Elite"
+rank_in_tier = 1
+note = "Forced to the top of Elite, just under Generational."
+
+[[override]]
+player_id = "8480069"
+name = "Cale Makar"
+tier = "Elite"
+rank_in_tier = 2
+note = "Forced to 2nd in Elite, just under Generational."
+
+[[override]]
+player_id = "8480800"
+name = "Quinn Hughes"
+tier = "Elite"
+rank_in_tier = 3
+note = "D, not to be confused with Jack Hughes (NJD, C). Forced to 3rd in Elite, just under Generational."

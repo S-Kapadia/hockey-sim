@@ -1,22 +1,32 @@
 # D2d roster templates report (2026-27)
 
-Generated 2026-12-16T04:09:16.294484+00:00. Season: 2026-27. 32 teams, 808 rostered players.
+Generated 2026-12-19T21:45:57.085588+00:00. Season: 2026-27. 32 teams, 808 rostered players.
 
 **Cap-hit proxy:** not available -- no contracts data source scraped yet (11/13 open item).
-**Quality tier proxy:** percentile rank within position group from a composite index -- production, on-ice Corsi%, on-ice xGA suppression (blended absolute + team-relative), PK TOI share, and absolute 5v5 icetime (SKATER_INDEX_WEIGHTS, position-specific) for skaters; GSAx/60 for goalies. NOT a fitted OVR.
+**Quality tier proxy:** rank by a multi-season (50/30/20 recency-weighted, last up to 3 seasons) composite value score -- production (points/60), on-ice xG% impact (mostly 5v5), PK TOI share, and TOI/GP (SKATER_INDEX_WEIGHTS, position-specific), shrunk toward the position mean below ~SKATER_SHRINKAGE_K games; GSAx/60 equivalent for goalies (~GOALIE_SHRINKAGE_K). Tier is assigned by FIXED LEAGUE-WIDE COUNTS (SKATER_TIER_SHARES/GOALIE_TIER_SHARES), not a percentile cutoff. NOT a fitted OVR.
 
-Missing a quality-tier proxy (no 2026-27 or 2025-26 production row -- usually a brand-new player with no prior NHL season): 9/808.
+Missing a quality-tier proxy entirely (shouldn't happen -- every roster player gets one, even a zero-data fallback): 0/808.
+Zero qualifying MoneyPuck rows in the recency window (shrunk fully to replacement level -- see the list below): 4/808.
 Missing an archetype blend (too few 2026-27 games to classify, see archetypes.py's current-season floor): 41/808.
+
+## Players with no MoneyPuck data (quality proxy fell back to replacement level)
+
+| Team | Player | Pos | Tier proxy | Games played (any season, outside the recency window) |
+|---|---|---|---|---|
+| COL | Maros Jedlicka | C | AHL and junior | 0 in-window |
+| NJD | Ethan Edwards | D | AHL and junior | 0 in-window |
+| TOR | Noah Chadwick | D | AHL and junior | 0 in-window |
+| WSH | Ryan Chesley | D | AHL and junior | 0 in-window |
 
 ## Validation: real shutdown/top-4 D (the D2d review's explicit check)
 
 | Player | Tier proxy | Percentile | Top-4-or-better? | Undervalued flag? |
 |---|---|---|---|---|
-| Jaccob Slavin | Elite | 99 pct | yes | no |
-| Chris Tanev | Top-line | 94 pct | yes | no |
-| Jake McCabe | Top-line | 87 pct | yes | no |
+| Jaccob Slavin | Top-four | 78 pct | yes | no |
+| Chris Tanev | Third pair | 38 pct | **NO** | no |
+| Jake McCabe | Second pair | 59 pct | **NO** | no |
 
-**Overall: PASS**
+**Overall: FAIL -- see above**
 
 ## Roster sizes by team
 
@@ -59,101 +69,94 @@ Missing an archetype blend (too few 2026-27 games to classify, see archetypes.py
 
 | Tier proxy | Count |
 |---|---|
-| Generational | 7 |
-| Elite | 23 |
-| Star | 36 |
-| Top-line | 113 |
-| Middle-six | 157 |
-| Depth | 174 |
-| Fringe | 70 |
-| Tweener | 48 |
-| AHL and junior | 98 |
+| Generational | 3 |
+| Elite | 27 |
+| Star | 47 |
+| Top-line | 150 |
+| Middle-six | 180 |
+| Depth | 180 |
+| Fringe | 85 |
+| Tweener | 15 |
+| AHL and junior | 48 |
 
 ## Quality-tier-proxy distribution (league-wide, goalies)
 
 | Tier proxy | Count |
 |---|---|
-| Generational | 1 |
-| Elite | 5 |
-| Established No. 1 | 13 |
-| Tandem / average starter | 21 |
+| Elite | 4 |
+| Star | 7 |
+| Established No. 1 | 11 |
+| Tandem / average starter | 20 |
 | Quality backup | 15 |
 | Backup | 10 |
-| Fringe NHL / AHL starter | 7 |
-| AHL and junior depth | 1 |
+| Fringe NHL / AHL starter | 6 |
 
 ## Remaining undervalued-role-player flags (post-fix)
 
-**126 players** still sit in a bottom quality-tier bucket despite playing roughly the top 2/3 of games played (skaters) or top ~37% (goalies) among others in their own production
-season. This count went *up* after the defensive-value fix below, for a reason worth being honest
-about: the fallback rule now always picks each player's single fullest-games season (see
-`SKATER_CANDIDATE_SQL`), so a high games-played number is no longer unusual -- it's closer to the
-default. The flag is now a weaker signal than it was (it no longer reliably separates "trusted
-regular" from "just played a lot because the alternative were worse" -- e.g. an 18-year-old
-rookie on a thin team can trip it too) and should be read as "worth a second look", not a strong
-claim. Marked `likely_undervalued_role_player: true` in the JSON.
+**81 players** sit in a bottom quality-tier bucket despite a blended games-played total (across up to 3 recency-weighted seasons) at or above the high-workload bar -- worth a second look,
+not a strong claim, since tiers are now fixed-count bands rather than a percentile cutoff. Marked `likely_undervalued_role_player: true` in the JSON.
 
 | Team | Player | Pos | Tier proxy | Games played |
 |---|---|---|---|---|
-| ANA | Drew Helleson | D | Tweener | 60 |
-| ANA | Tristan Luneau | D | AHL and junior | 33 |
-| ANA | Jeff Malott | L | Tweener | 58 |
-| ANA | Judd Caulfield | R | Fringe | 31 |
-| BOS | Mark Kastelic | C | Fringe | 82 |
-| BOS | Jonathan Aspirot | D | Fringe | 61 |
-| BOS | Mason Lohrei | D | Fringe | 77 |
-| BOS | Will Borgen | D | Fringe | 84 |
-| BOS | Jeremy Swayman | G | Backup | 58 |
-| BOS | Tanner Jeannot | L | Fringe | 77 |
-| BUF | Jiri Kulich | C | Fringe | 62 |
-| BUF | Louis Crevier | D | Fringe | 77 |
-| BUF | Olen Zellweger | D | Fringe | 76 |
-| BUF | Ukko-Pekka Luukkonen | G | Backup | 55 |
-| BUF | Beck Malenstyn | L | Fringe | 81 |
-| CAR | Sean Walker | D | Fringe | 82 |
-| CAR | Nicolas Deslauriers | L | AHL and junior | 60 |
-| CBJ | Isac Lundeström | C | Fringe | 79 |
-| CBJ | Dante Fabbro | D | Fringe | 74 |
-| CBJ | Jake Christiansen | D | AHL and junior | 68 |
-| CBJ | Dmitri Voronkov | L | Fringe | 75 |
-| CBJ | Ryan Lomberg | L | Tweener | 80 |
-| CGY | Jonathan Castagna | C | AHL and junior | 31 |
-| CGY | Andreas Englund | D | Fringe | 82 |
-| CGY | Simon Nemec | D | Fringe | 68 |
-| ... | (101 more in the JSON) | | | |
+| ANA | Ville Husso | G | Backup | 44 |
+| ANA | Sam Colangelo | R | Fringe | 61 |
+| BOS | Jonathan Aspirot | D | Fringe | 69 |
+| BUF | Sam Carrick | C | Fringe | 173 |
+| BUF | Tyson Kozak | C | Fringe | 83 |
+| BUF | Louis Crevier | D | Fringe | 134 |
+| BUF | Matt Grzelcyk | D | Fringe | 151 |
+| BUF | Zach Metsa | D | Fringe | 65 |
+| BUF | Beck Malenstyn | L | Fringe | 188 |
+| BUF | Justin Danforth | R | Fringe | 73 |
+| CAR | Nicolas Deslauriers | L | Fringe | 79 |
+| CBJ | Isac Lundeström | C | Fringe | 156 |
+| CBJ | Jake Christiansen | D | Fringe | 132 |
+| CBJ | Erik Gudbranson | D | Fringe | 75 |
+| CBJ | Mikael Pyyhtia | L | Fringe | 60 |
+| CBJ | Ryan Lomberg | L | Fringe | 158 |
+| CGY | Martin Pospisil | C | Fringe | 134 |
+| CGY | Yan Kuznetsov | D | Fringe | 91 |
+| CGY | Adam Klapka | R | Fringe | 144 |
+| CHI | Ryan Greene | C | Fringe | 112 |
+| CHI | Luke Glendening | C | Fringe | 160 |
+| CHI | Ethan Del Mastro | D | Fringe | 64 |
+| CHI | Jordan Greenway | L | Fringe | 99 |
+| CHI | Landon Slaggert | L | Fringe | 89 |
+| COL | Noah Juulsen | D | Fringe | 109 |
+| ... | (56 more in the JSON) | | | |
 
 ## Example team in full (sanity check) -- TOR
 
 | Player | Pos | Age | Tier proxy (percentile) | Archetype (dominant / secondary) |
 |---|---|---|---|---|
-| Auston Matthews | C | 29 | Elite (99 pct, 2023-24) | Elite Two-Way (75%) / Dynamic Playmaker (25%) |
-| John Tavares | C | 36 | Top-line (85 pct, 2025-26) | Cerebral Playmaker (63%) / Dynamic Playmaker (37%) |
-| Dakota Joshua | C | 30 | Top-line (85 pct, 2023-24) | Grinder (56%) / Agitator (44%) |
-| Teddy Blueger | C | 32 | Depth (67 pct, 2024-25) | Grinder (99%) / Matchup Forward (1%) |
-| Colton Sissons | C | 32 | Depth (64 pct, 2023-24) | Grinder (99%) / Agitator (1%) |
-| Jack Roslovic | C | 29 | Depth (60 pct, 2024-25) | Dynamic Playmaker (100%) / Elite Two-Way (0%) |
-| Luke Haymes | C | 23 | Tweener (33 pct, 2025-26) | n/a (unclassified) |
-| Chris Tanev | D | 36 | Top-line (94 pct, 2024-25) | Physical Stay-at-Home (100%) / Shutdown D (0%) |
-| Jake McCabe | D | 32 | Top-line (87 pct, 2025-26) | Physical Stay-at-Home (100%) / Shutdown D (0%) |
-| Oliver Ekman-Larsson | D | 35 | Middle-six (82 pct, 2023-24) | Two-Way D (74%) / Shutdown D (26%) |
-| Darren Raddysh | D | 30 | Middle-six (75 pct, 2023-24) | Offensive Rover (100%) / Puck-Mover (0%) |
-| Nick Blankenburg | D | 28 | Depth (69 pct, 2025-26) | Puck-Mover (98%) / Offensive Rover (2%) |
-| Morgan Rielly | D | 32 | Depth (62 pct, 2024-25) | Puck-Mover (96%) / Point Shooter (4%) |
-| Dakota Mermis | D | 32 | Fringe (44 pct, 2023-24) | Puck-Mover (98%) / Shutdown D (2%) |
-| Troy Stecher | D | 32 | Tweener (34 pct, 2024-25) *(flagged -- see above)* | Shutdown D (100%) / Physical Stay-at-Home (0%) |
-| Cole McWard | D | 25 | AHL and junior (0 pct, 2025-26) | n/a (unclassified) |
-| Noah Chadwick | D | 21 | n/a (no production row) | n/a (unclassified) |
-| Marshall Rifai | D | 28 | n/a (no production row) | n/a (unclassified) |
-| Anthony Stolarz | G | 32 | Elite (98 pct, 2024-25) | Positional (84%) / Athletic (16%) |
-| Sergei Bobrovsky | G | 38 | Tandem / average starter (74 pct, 2023-24) | Athletic (99%) / Hybrid (1%) |
-| Nick Paul | L | 31 | Middle-six (81 pct, 2023-24) | Matchup Forward (89%) / Grinder (11%) |
-| Miles Wood | L | 31 | Fringe (46 pct, 2023-24) *(flagged -- see above)* | Agitator (94%) / Grinder (6%) |
-| Gavin McKenna | L | 18 | Fringe (45 pct, 2026-27) *(flagged -- see above)* | Sniper (100%) / Dynamic Playmaker (0%) |
-| Brandon Duhaime | L | 29 | Fringe (43 pct, 2025-26) *(flagged -- see above)* | Grinder (80%) / Grinder (20%) |
-| Kirill Marchenko | R | 26 | Top-line (89 pct, 2024-25) | Elite Two-Way (96%) / Dynamic Playmaker (4%) |
-| William Nylander | R | 30 | Middle-six (83 pct, 2024-25) | Dynamic Playmaker (98%) / Cerebral Playmaker (2%) |
-| Easton Cowan | R | 21 | AHL and junior (29 pct, 2025-26) *(flagged -- see above)* | Speed Checker (91%) / Power Forward (9%) |
-| Zack MacEwen | R | 30 | AHL and junior (15 pct, 2023-24) | Power Forward (77%) / Agitator (23%) |
+| Auston Matthews | C | 29 | Star (85 pct, 2026-27) | Elite Two-Way (75%) / Dynamic Playmaker (25%) |
+| John Tavares | C | 36 | Middle-six (63 pct, 2026-27) | Cerebral Playmaker (63%) / Dynamic Playmaker (37%) |
+| Jack Roslovic | C | 29 | Middle-six (62 pct, 2026-27) | Dynamic Playmaker (100%) / Elite Two-Way (0%) |
+| Colton Sissons | C | 32 | Depth (41 pct, 2026-27) | Grinder (99%) / Agitator (1%) |
+| Teddy Blueger | C | 32 | Depth (38 pct, 2026-27) | Grinder (99%) / Matchup Forward (1%) |
+| Dakota Joshua | C | 30 | Depth (38 pct, 2026-27) | Grinder (56%) / Agitator (44%) |
+| Luke Haymes | C | 23 | AHL and junior (14 pct, 2025-26) | n/a (unclassified) |
+| Darren Raddysh | D | 30 | Top-four (72 pct, 2026-27) | Offensive Rover (100%) / Puck-Mover (0%) |
+| Jake McCabe | D | 32 | Second pair (59 pct, 2026-27) | Physical Stay-at-Home (100%) / Shutdown D (0%) |
+| Nick Blankenburg | D | 28 | Second pair (58 pct, 2026-27) | Puck-Mover (98%) / Offensive Rover (2%) |
+| Morgan Rielly | D | 32 | Second pair (58 pct, 2026-27) | Puck-Mover (96%) / Point Shooter (4%) |
+| Oliver Ekman-Larsson | D | 35 | Second pair (50 pct, 2026-27) | Two-Way D (74%) / Shutdown D (26%) |
+| Troy Stecher | D | 32 | Third pair (41 pct, 2026-27) | Shutdown D (100%) / Physical Stay-at-Home (0%) |
+| Chris Tanev | D | 36 | Third pair (38 pct, 2026-27) | Physical Stay-at-Home (100%) / Shutdown D (0%) |
+| Dakota Mermis | D | 32 | Third pair (31 pct, 2026-27) | Puck-Mover (98%) / Shutdown D (2%) |
+| Noah Chadwick | D | 21 | AHL and junior (10 pct, None) | n/a (unclassified) |
+| Cole McWard | D | 25 | AHL and junior (7 pct, 2026-27) | n/a (unclassified) |
+| Marshall Rifai | D | 28 | AHL and junior (6 pct, 2026-27) | n/a (unclassified) |
+| Anthony Stolarz | G | 32 | Tandem / average starter (64 pct, 2026-27) | Positional (84%) / Athletic (16%) |
+| Sergei Bobrovsky | G | 38 | Quality backup (34 pct, 2026-27) | Athletic (99%) / Hybrid (1%) |
+| Nick Paul | L | 31 | Middle-six (48 pct, 2026-27) | Matchup Forward (89%) / Grinder (11%) |
+| Gavin McKenna | L | 18 | Depth (36 pct, 2026-27) | Sniper (100%) / Dynamic Playmaker (0%) |
+| Miles Wood | L | 31 | Depth (35 pct, 2025-26) | Agitator (94%) / Grinder (6%) |
+| Brandon Duhaime | L | 29 | Depth (29 pct, 2026-27) | Grinder (80%) / Grinder (20%) |
+| Kirill Marchenko | R | 26 | Star (79 pct, 2026-27) | Elite Two-Way (96%) / Dynamic Playmaker (4%) |
+| William Nylander | R | 30 | Top-line (74 pct, 2026-27) | Dynamic Playmaker (98%) / Cerebral Playmaker (2%) |
+| Easton Cowan | R | 21 | Middle-six (48 pct, 2026-27) | Speed Checker (91%) / Power Forward (9%) |
+| Zack MacEwen | R | 30 | Depth (29 pct, 2026-27) | Power Forward (77%) / Agitator (23%) |
 
 ## Limitations
 
@@ -163,16 +166,15 @@ claim. Marked `likely_undervalued_role_player: true` in the JSON.
 - The quality-tier proxy is explicitly **not** an OVR model (02/03's composite and OVR weights
   are still open, tagged D3) -- treat the tier label as a rough sanity-check bucket, not a
   value judgment to slot-match on directly without review.
-- **Absolute 5v5 icetime is a proxy for "top pair/top-6" deployment, not a real line/pair
-  rank** -- moneypuck's season-summary file has no shift-level line assignment (that lives in
-  `reality`'s `shifts` table, used by D2c's base-rates fit, not joined in here).
-- **The team-relative half of suppression is computed against teammates in the same
-  team+position+season bucket**, which can be a small sample (a team might have only 4-6
-  qualifying D) -- weighted at 30% of the suppression component precisely because it's noisier
-  and can penalize a great defender for having good teammates (see the Slavin case).
-- **Each player's representative season is chosen independently** (whichever of {2026-27, last 3
-  completed} he played the most games in) -- the position-group comparison pool therefore mixes
-  seasons, which assumes on-ice rates are reasonably stable across 2023-24 through 2026-27 rather
-  than correcting for any league-wide era shift between them.
+- **TOI/GP is total minutes per game, all situations** -- a proxy for coach trust/usage, not a
+  real line/pair rank; moneypuck's season-summary file has no shift-level line assignment (that
+  lives in `reality`'s `shifts` table, used by D2c's base-rates fit, not joined in here).
+- **Tiers are fixed league-wide shares (SKATER_TIER_SHARES/GOALIE_TIER_SHARES), ranked across the
+  current roster population only** -- the broader multi-season pool queried from MoneyPuck (anyone
+  with a qualifying row, including players no longer rostered) is used only to estimate stable
+  position-group replacement levels for shrinkage, never for the tier cutoff itself.
+- **Each player's value blends up to 3 of his most recent seasons** (50/30/20 by recency,
+  re-normalized for fewer), which assumes on-ice rates are reasonably stable across the blended
+  window rather than correcting for any league-wide era shift between them.
 - Full per-team, per-player detail (all 32 teams) is in the JSON; this report only prints one
   team in full plus league-wide summaries.

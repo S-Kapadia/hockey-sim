@@ -33,19 +33,42 @@ thin one.
 |---|---|---|
 | 97+ | Generational | Position-defining franchise player |
 | 90 to 96 | Elite | MVP and All-NHL level |
-| 85 to 89 | Star | First line / top pair, All-Star |
-| 75 to 84 | Top-line | Top-6 forward / top-4 D |
-| 65 to 74 | Middle-six | 2nd or 3rd line / 2nd pair |
-| 55 to 64 | Depth | 3rd or 4th line / 3rd pair |
+| 80 to 89 | Star | First line / top pair, All-Star (wide band: 89 near-elite, 80 low-end) |
+| 72 to 79 | Top-line | Top-6 forward / top-4 D |
+| 64 to 71 | Middle-six | 2nd or 3rd line / 2nd pair |
+| 55 to 63 | Depth | 3rd or 4th line / 3rd pair |
 | 50 to 54 | Fringe | Fringe NHL, frequent scratch |
 | 45 to 49 | Tweener | AHL call-up level |
 | 25 to 44 | AHL and junior | Development, depth free agents |
 
+Defencemen use the same OVR bands with D labels: Top-line shows as Top-four,
+Middle-six as Second pair, Depth as Third pair. Generational, Elite, Star,
+Fringe, Tweener and AHL keep their names. Labels are display only; the engine
+uses one skater tier set.
+
 The skater scale floor is 25: nothing is generated below it, including raw 18-year-old late-round picks. Draft-age targets by slot are in 05.
 
-Calibration target: the count of skaters in each tier per season should look like
-the real NHL (a handful of 90+, about 30 to 40 stars, and so on). Rookies and
-callups are covered by level fit (04).
+Calibration target: the count of players in each tier per season should look like
+the real NHL. Tier is quality, not role: counts say how many players of that
+quality exist league-wide, and the line builder decides where they play.
+Anchored on an average team (about 7 of its 10 top-6 F / top-4 D roles filled by
+genuine top-line-or-better players, the rest by middle-six players playing up).
+Year 1 skater shares per team (league total at about 735 skaters): Generational
+1 to 2 league-wide, Elite about 0.85 (26 to 28), Star about 1.5 (45 to 50),
+Top-line about 4.7 (about 150), Middle-six about 5.6 (about 180), Depth about
+5.6 (about 180), Fringe about 1.7 (about 55), Tweener about 1.1 (about 35), AHL
+and junior the remainder (about 56). Depth and above is about 585, matching the
+576 skaters dressed each night. Apply as shares, since the skater total changes
+when templates are regenerated. Numbers to be checked against the generated
+league.
+
+Evidence floor: Elite and Generational require 120+ games played across the
+multi-season window; below that, cap at Star (overrides are exempt). A hot
+small sample shouldn't be enough to claim a top-two tier on its own.
+
+Within a tier, OVR follows rank: the best player in a tier sits at its top, the
+last at its bottom. Year 1 slot targets come from rank within tier plus small
+jitter (about ±2), never jumping into the Generational tier.
 
 ### Goalie tiers
 Same quality-vs-role split as skaters: **starter/backup is a depth-chart role,
@@ -56,15 +79,23 @@ many starts he gets.
 | OVR | Tier | Typical role |
 |---|---|---|
 | 95+ | Generational | Franchise starter, Hart-level seasons possible |
-| 88 to 94 | Elite | Vezina contender |
-| 80 to 87 | Established No. 1 | Clear starter, 55 to 60 starts |
-| 72 to 79 | Tandem / average starter | Starter on weaker teams, 1A/1B elsewhere |
-| 64 to 71 | Quality backup | 25 to 30 starts, can carry a stretch |
-| 56 to 63 | Backup | Spot starts, back-to-backs |
+| 90 to 94 | Elite | Vezina contender |
+| 84 to 89 | Star | Top starter, All-Star level |
+| 77 to 83 | Established No. 1 | Clear starter, 55 to 60 starts |
+| 70 to 76 | Tandem / average starter | Starter on weaker teams, 1A/1B elsewhere |
+| 63 to 69 | Quality backup | 25 to 30 starts, can carry a stretch |
+| 56 to 62 | Backup | Spot starts, back-to-backs |
 | 50 to 55 | Fringe NHL / AHL starter | Third goalie, emergency call-up |
 | 30 to 49 | AHL and junior depth | Development |
 
 The goalie scale floor is 30.
+
+Year 1 goalie counts: Generational 0, Elite 3 to 5, Star 6 to 8, Established No.
+1 10 to 12, Tandem about 20, Quality backup about 15, Backup about 10.
+
+Evidence floor: Star and Elite require 60+ games played across the
+multi-season window; below that, cap at Established No. 1 (overrides are
+exempt).
 
 ### Goalie volatility vs sustained greatness
 - **Season results = true talent (OVR) + season noise.** Volatility from year to

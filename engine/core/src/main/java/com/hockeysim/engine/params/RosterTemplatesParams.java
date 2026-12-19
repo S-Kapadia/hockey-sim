@@ -9,7 +9,8 @@ public record RosterTemplatesParams(Map<String, List<RosterSlot>> teams) {
 
     public record RosterSlot(
             String playerId, String name, String position, int age,
-            String tierProxy, String productionSeason, Integer gamesPlayed, boolean likelyUndervalued,
+            String tierProxy, Double tierRankPercentile, String productionSeason, Integer gamesPlayed,
+            boolean likelyUndervalued,
             String archetypeDominant, double archetypeDominantWeight,
             String archetypeSecondary, double archetypeSecondaryWeight,
             Double capHitProxy) {}
@@ -35,11 +36,14 @@ public record RosterTemplatesParams(Map<String, List<RosterSlot>> teams) {
 
                 JsonNode tierNode = p.get("quality_tier_proxy");
                 String tierProxy = null;
+                Double tierRankPercentile = null;
                 String productionSeason = null;
                 Integer gamesPlayed = null;
                 boolean likelyUndervalued = false;
                 if (tierNode != null && !tierNode.isNull()) {
                     tierProxy = textOrNull(tierNode, "tier_proxy");
+                    tierRankPercentile = tierNode.hasNonNull("tier_rank_percentile")
+                        ? tierNode.get("tier_rank_percentile").asDouble() : null;
                     productionSeason = textOrNull(tierNode, "production_season");
                     gamesPlayed = tierNode.hasNonNull("games_played") ? tierNode.get("games_played").asInt() : null;
                     likelyUndervalued = tierNode.path("likely_undervalued_role_player").asBoolean(false);
@@ -60,8 +64,8 @@ public record RosterTemplatesParams(Map<String, List<RosterSlot>> teams) {
                 Double capHitProxy = p.hasNonNull("cap_hit_proxy") ? p.get("cap_hit_proxy").asDouble() : null;
 
                 slots.add(new RosterSlot(
-                    playerId, name, position, age, tierProxy, productionSeason, gamesPlayed, likelyUndervalued,
-                    dominant, dominantWeight, secondary, secondaryWeight, capHitProxy));
+                    playerId, name, position, age, tierProxy, tierRankPercentile, productionSeason, gamesPlayed,
+                    likelyUndervalued, dominant, dominantWeight, secondary, secondaryWeight, capHitProxy));
             }
             if (slots.isEmpty()) {
                 throw new ParamsException("roster_templates: team '" + abbrev + "' has no roster slots");

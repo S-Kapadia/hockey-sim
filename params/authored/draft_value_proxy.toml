@@ -59,6 +59,13 @@ min_round = 1
 max_round = 2
 udfa_probability = 0.0
 
+# Added 2026-12-19 (doc 02 D2 review): new Star tier, between Elite and
+# Established No. 1 -- round band interpolated between its neighbors.
+[goalie_tier.star]
+min_round = 2
+max_round = 3
+udfa_probability = 0.02
+
 [goalie_tier.established_no_1]
 min_round = 2
 max_round = 4

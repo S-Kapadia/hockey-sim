@@ -3,11 +3,14 @@ package com.hockeysim.engine.model;
 import java.util.Map;
 
 public enum SkaterTier {
-    GENERATIONAL(97, 100), ELITE(90, 96), STAR(85, 89), TOP_LINE(75, 84), MIDDLE_SIX(65, 74),
-    DEPTH(55, 64), FRINGE(50, 54), TWEENER(45, 49), AHL_AND_JUNIOR(25, 44);
+    GENERATIONAL(97, 100), ELITE(90, 96), STAR(80, 89), TOP_LINE(72, 79), MIDDLE_SIX(64, 71),
+    DEPTH(55, 63), FRINGE(50, 54), TWEENER(45, 49), AHL_AND_JUNIOR(25, 44);
     // Floor corrected 2026-12-17 (doc 02 update, second pass): the skater
     // scale floor is 25 -- nothing is ever generated below it, including
     // raw 18-year-old late-round picks. Draft-age targets by slot are in 05.
+    // Star/Top-line/Middle-six/Depth bands widened 2026-12-19 (doc 02 D2
+    // review): Star is now a deliberately wide band (89 near-elite, 80
+    // low-end) to match the Year 1 calibration shares.
 
     private final int minOvr;
     private final int maxOvr;

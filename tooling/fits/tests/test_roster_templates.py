@@ -1,9 +1,10 @@
 from fits.roster_templates import (
-    GOALIE_TIER_CUTOFFS,
-    SKATER_TIER_CUTOFFS,
+    CURRENT_SEASON,
+    _assign_tiers_by_share,
     _percentile_rank,
-    _tier_for_percentile,
-    _workload_threshold,
+    _percentile_value,
+    _recency_weights,
+    _shrink,
 )
 
 
@@ -24,29 +25,53 @@ def test_percentile_rank_ties_share_the_average_rank():
     assert pct[0] < pct[2]
 
 
-def test_tier_for_percentile_boundaries():
-    assert _tier_for_percentile(99.9, SKATER_TIER_CUTOFFS) == "Generational"
-    assert _tier_for_percentile(99.5, SKATER_TIER_CUTOFFS) == "Generational"
-    assert _tier_for_percentile(99.4, SKATER_TIER_CUTOFFS) == "Elite"
-    assert _tier_for_percentile(0.0, SKATER_TIER_CUTOFFS) == "AHL and junior"
+def test_percentile_value_is_the_inverse_of_percentile_rank():
+    values = [10.0, 20.0, 30.0, 40.0]
+    assert _percentile_value(values, 0.0) == 10.0
+    assert _percentile_value(values, 100.0) == 40.0
+    assert _percentile_value(values, 50.0) == 25.0  # halfway between rank 2 (20) and rank 3 (30)
 
 
-def test_tier_for_percentile_goalie_cutoffs_are_independent_of_skater_cutoffs():
-    # Both tables share some label text ("Generational", "Elite") but have
-    # different cutoffs -- a value should resolve against the table it's given.
-    assert _tier_for_percentile(95.0, GOALIE_TIER_CUTOFFS) == "Elite"
-    assert _tier_for_percentile(95.0, SKATER_TIER_CUTOFFS) == "Star"
-    assert _tier_for_percentile(90.0, GOALIE_TIER_CUTOFFS) == "Established No. 1"
-    assert _tier_for_percentile(90.0, SKATER_TIER_CUTOFFS) == "Top-line"
+def test_assign_tiers_by_share_converts_shares_to_counts_at_the_actual_population_size():
+    # 10 players, bands of 0.2/0.3/remainder -> 2/3/5, ranked by value descending.
+    scored = [(str(i), float(i)) for i in range(10)]  # values 0..9
+    bands = [("top", 0.2), ("middle", 0.3), ("bottom", None)]
+    assignment = _assign_tiers_by_share(scored, bands)
+    top = [pid for pid, tier in assignment.items() if tier == "top"]
+    middle = [pid for pid, tier in assignment.items() if tier == "middle"]
+    bottom = [pid for pid, tier in assignment.items() if tier == "bottom"]
+    assert len(top) == 2 and len(middle) == 3 and len(bottom) == 5
+    # the two highest values (8, 9) are "top"
+    assert set(top) == {"8", "9"}
 
 
-def test_workload_threshold_scales_down_for_a_partial_season():
-    # season "A" (completed, full 84 games observed) vs season "B" (partial,
-    # furthest-along player has only 30 games) -- same fraction, different bar.
-    rows = [
-        ("x", "A", 84), ("x", "A", 10),
-        ("x", "B", 30), ("x", "B", 5),
-    ]
-    thresholds = _workload_threshold(rows, season_idx=1, games_idx=2, fraction=0.5)
-    assert thresholds["A"] == 42.0
-    assert thresholds["B"] == 15.0
+def test_assign_tiers_by_share_scales_with_a_different_total():
+    # Same shares, double the population -- counts should double too.
+    scored = [(str(i), float(i)) for i in range(20)]
+    bands = [("top", 0.2), ("bottom", None)]
+    assignment = _assign_tiers_by_share(scored, bands)
+    assert sum(1 for t in assignment.values() if t == "top") == 4
+
+
+def test_shrink_pulls_a_thin_sample_toward_the_anchor():
+    # gp == k -> exact midpoint of raw and anchor.
+    assert _shrink(raw=10.0, gp=25, anchor=0.0, k=25) == 5.0
+    # gp == 0 -> collapses fully to the anchor (the zero-data fallback case).
+    assert _shrink(raw=999.0, gp=0, anchor=2.0, k=25) == 2.0
+    # a large sample barely moves off the raw value.
+    shrunk = _shrink(raw=10.0, gp=1000, anchor=0.0, k=25)
+    assert shrunk > 9.0
+
+
+def test_recency_weights_scales_down_the_partial_current_season_and_renormalizes():
+    weights = _recency_weights([CURRENT_SEASON, "2025-26", "2024-25"])
+    assert len(weights) == 3
+    assert abs(sum(weights) - 1.0) < 1e-9
+    # current season's nominal 0.5 share is scaled down by the partial-season
+    # fraction, so it ends up below the untouched 0.3/0.2 split's top weight.
+    assert weights[0] < 0.5
+
+
+def test_recency_weights_leaves_an_all_completed_window_untouched():
+    weights = _recency_weights(["2025-26", "2024-25", "2023-24"])
+    assert weights == [0.5, 0.3, 0.2]
