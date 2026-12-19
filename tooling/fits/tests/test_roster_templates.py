@@ -1,3 +1,5 @@
+import pytest
+
 from fits.roster_templates import (
     CURRENT_SEASON,
     _assign_tiers_by_share,
@@ -5,6 +7,7 @@ from fits.roster_templates import (
     _percentile_value,
     _recency_weights,
     _shrink,
+    load_tier_overrides,
 )
 
 
@@ -75,3 +78,38 @@ def test_recency_weights_scales_down_the_partial_current_season_and_renormalizes
 def test_recency_weights_leaves_an_all_completed_window_untouched():
     weights = _recency_weights(["2025-26", "2024-25", "2023-24"])
     assert weights == [0.5, 0.3, 0.2]
+
+
+def test_load_tier_overrides_defaults_rank_to_middle(tmp_path):
+    f = tmp_path / "tier_overrides.toml"
+    f.write_text(
+        '[[override]]\nplayer_id = "123"\ntier = "Star"\nnote = "no rank given"\n',
+        encoding="utf-8",
+    )
+    overrides = load_tier_overrides(f)
+    assert overrides["123"]["rank"] == "middle"
+    assert overrides["123"]["rank_in_tier"] is None
+
+
+def test_load_tier_overrides_reads_an_explicit_region(tmp_path):
+    f = tmp_path / "tier_overrides.toml"
+    f.write_text(
+        '[[override]]\nplayer_id = "456"\ntier = "Star"\nrank = "bottom"\nnote = "x"\n',
+        encoding="utf-8",
+    )
+    overrides = load_tier_overrides(f)
+    assert overrides["456"]["rank"] == "bottom"
+
+
+def test_load_tier_overrides_rejects_an_invalid_rank(tmp_path):
+    f = tmp_path / "tier_overrides.toml"
+    f.write_text(
+        '[[override]]\nplayer_id = "789"\ntier = "Star"\nrank = "second"\nnote = "x"\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError):
+        load_tier_overrides(f)
+
+
+def test_load_tier_overrides_missing_file_returns_empty(tmp_path):
+    assert load_tier_overrides(tmp_path / "does_not_exist.toml") == {}

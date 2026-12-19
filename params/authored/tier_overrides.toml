@@ -1,12 +1,19 @@
-# D2 tier proxy overrides (2026-12-19 third review). Hand-picked corrections
-# to the computed quality-tier proxy -- applied LAST, after shares, the
-# established-player floor, and the evidence floor, so an override always
-# wins. Matched strictly by player_id, never by name: real rosters already
-# have multiple same-surname players (two Hugheses, two Petterssons), and a
-# name match risks silently overriding the wrong one. `rank_in_tier` (1 =
-# top) forces that exact slot within the tier; everyone else in the tier
-# fills in around it, ordered by value. `name` fields below are
-# documentation only, not matched on.
+# D2 tier proxy overrides (2026-12-19 third/fourth review). Hand-picked
+# corrections to the computed quality-tier proxy -- applied LAST, after
+# shares, the established-player floor, and the evidence floor, so an
+# override always wins. Matched strictly by player_id, never by name: real
+# rosters already have multiple same-surname players (two Hugheses, two
+# Petterssons), and a name match risks silently overriding the wrong one.
+# `name` fields below are documentation only, not matched on.
+#
+# Positioning within the forced tier -- two independent, optional fields:
+#   - `rank_in_tier` (int, legacy): an EXACT slot, 1 = the tier's best.
+#   - `rank` (str: "top" / "middle" / "bottom", default "middle"): a REGION
+#     relative to the rest of the tier, not an exact slot -- "top"/"bottom"
+#     pull a player to the front/back of the tier regardless of its own
+#     computed value (ties within a region still break by value); "middle"
+#     means no positional constraint at all (ranks by its own value, same as
+#     a player with no override). Any tier works, not just Elite/Generational.
 
 [[override]]
 player_id = "8478402"
@@ -47,3 +54,17 @@ name = "Quinn Hughes"
 tier = "Elite"
 rank_in_tier = 3
 note = "D, not to be confused with Jack Hughes (NJD, C). Forced to 3rd in Elite, just under Generational."
+
+[[override]]
+player_id = "8471675"
+name = "Sidney Crosby"
+tier = "Star"
+rank = "bottom"
+note = "Still a legitimate Star, but pushed to the bottom of the tier given his age/recent-form decline per the computed metric."
+
+[[override]]
+player_id = "8484144"
+name = "Connor Bedard"
+tier = "Star"
+rank = "bottom"
+note = "Franchise-caliber talent given the Star floor, but pushed to the bottom of the tier until the metric itself catches up."

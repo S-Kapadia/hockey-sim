@@ -1,6 +1,6 @@
 # D2d roster templates report (2026-27)
 
-Generated 2026-12-19T21:45:57.085588+00:00. Season: 2026-27. 32 teams, 808 rostered players.
+Generated 2026-12-19T22:05:47.432381+00:00. Season: 2026-27. 32 teams, 808 rostered players.
 
 **Cap-hit proxy:** not available -- no contracts data source scraped yet (11/13 open item).
 **Quality tier proxy:** rank by a multi-season (50/30/20 recency-weighted, last up to 3 seasons) composite value score -- production (points/60), on-ice xG% impact (mostly 5v5), PK TOI share, and TOI/GP (SKATER_INDEX_WEIGHTS, position-specific), shrunk toward the position mean below ~SKATER_SHRINKAGE_K games; GSAx/60 equivalent for goalies (~GOALIE_SHRINKAGE_K). Tier is assigned by FIXED LEAGUE-WIDE COUNTS (SKATER_TIER_SHARES/GOALIE_TIER_SHARES), not a percentile cutoff. NOT a fitted OVR.
@@ -71,8 +71,8 @@ Missing an archetype blend (too few 2026-27 games to classify, see archetypes.py
 |---|---|
 | Generational | 3 |
 | Elite | 27 |
-| Star | 47 |
-| Top-line | 150 |
+| Star | 49 |
+| Top-line | 148 |
 | Middle-six | 180 |
 | Depth | 180 |
 | Fringe | 85 |
@@ -88,8 +88,8 @@ Missing an archetype blend (too few 2026-27 games to classify, see archetypes.py
 | Established No. 1 | 11 |
 | Tandem / average starter | 20 |
 | Quality backup | 15 |
-| Backup | 10 |
-| Fringe NHL / AHL starter | 6 |
+| Backup | 12 |
+| Fringe NHL / AHL starter | 4 |
 
 ## Remaining undervalued-role-player flags (post-fix)
 

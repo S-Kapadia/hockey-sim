@@ -77,6 +77,12 @@ GOALIE_STAR_GP_FLOOR = 60
 GOALIE_STAR_FLOOR_TIERS = {"Star", "Elite"}
 GOALIE_STAR_FLOOR_FALLBACK = "Established No. 1"
 
+# Established-player floor, goalie side (2026-12-19 fourth review): 60+ GP
+# across the window can't fall below Backup.
+GOALIE_ESTABLISHED_GP_FLOOR = 60
+GOALIE_ESTABLISHED_FLOOR_TIERS = {"Fringe NHL / AHL starter", "AHL and junior depth"}
+GOALIE_ESTABLISHED_FLOOR_FALLBACK = "Backup"
+
 # Replacement level (2026-12-19 third review, replacing position-group mean
 # as the shrinkage target): the raw value a player sitting right at the
 # Depth/Fringe boundary (goalies: Backup/Fringe-NHL-AHL-starter boundary) has,
@@ -165,13 +171,32 @@ def _percentile_value(values: list[float], pct: float) -> float:
     return ordered[lo] + frac * (ordered[hi] - ordered[lo])
 
 
+VALID_OVERRIDE_RANKS = {"top", "middle", "bottom"}
+
+
 def load_tier_overrides(path=None) -> dict[str, dict]:
-    """{player_id: {"tier": str, "rank_in_tier": int | None, "note": str}}
-    from tier_overrides.toml -- matched strictly by player_id (never name),
-    per the D2 review: real rosters already have multiple same-surname
-    players (two Petterssons, two Hugheses), so a name match risks silently
-    overriding the wrong one. Missing file -> no overrides, not an error
-    (keeps this usable before the file exists)."""
+    """{player_id: {"tier": str, "rank_in_tier": int | None, "rank": str,
+    "note": str}} from tier_overrides.toml -- matched strictly by player_id
+    (never name), per the D2 review: real rosters already have multiple
+    same-surname players (two Petterssons, two Hugheses), so a name match
+    risks silently overriding the wrong one. Missing file -> no overrides,
+    not an error (keeps this usable before the file exists).
+
+    Two ways to position a player within its forced tier (2026-12-19 fourth
+    review adds the second):
+    - `rank_in_tier` (int, legacy): an EXACT slot -- 1 is the tier's best.
+      Only the original three Elite overrides use this.
+    - `rank` (str: "top"/"middle"/"bottom", default "middle" when a tier
+      override has neither field): a REGION, not an exact slot -- "top"
+      pulls a player ahead of every non-exact-slotted, non-top tiermate
+      regardless of its own computed value; "bottom" pushes it behind every
+      other tiermate the same way; "middle" (the default) means "no
+      positional constraint" -- it ranks by its own computed value exactly
+      like a player with no override at all. This is why the three
+      Generational overrides (no `rank_in_tier`, no `rank`) are unaffected
+      by this feature: defaulting to "middle" for them is a no-op, since
+      with nothing else claiming "top" or "bottom" in that tier, "middle"
+      covers the whole tier and value-ranks them exactly as before."""
     import tomllib
 
     file_path = path or TIER_OVERRIDES_PATH
@@ -182,8 +207,12 @@ def load_tier_overrides(path=None) -> dict[str, dict]:
     overrides: dict[str, dict] = {}
     for entry in doc.get("override", []):
         pid = str(entry["player_id"])
+        rank = entry.get("rank", "middle")
+        if rank not in VALID_OVERRIDE_RANKS:
+            raise ValueError(f"tier_overrides.toml: player_id {pid} has invalid rank {rank!r}")
         overrides[pid] = {
-            "tier": entry["tier"], "rank_in_tier": entry.get("rank_in_tier"), "note": entry.get("note", ""),
+            "tier": entry["tier"], "rank_in_tier": entry.get("rank_in_tier"), "rank": rank,
+            "note": entry.get("note", ""),
         }
     return overrides
 
@@ -523,6 +552,19 @@ def build_quality_proxies(con, roster_positions: dict[str, str]) -> dict[str, di
             if v["tier_proxy"] in GOALIE_STAR_FLOOR_TIERS and v["games_played"] < GOALIE_STAR_GP_FLOOR:
                 v["tier_proxy"] = GOALIE_STAR_FLOOR_FALLBACK
 
+        # Established-player floor, goalie side (2026-12-19 fourth review):
+        # 60+ games across the window is a validated NHL regular -- can't
+        # read as bottom-bucket no matter how a thin recent stretch scores.
+        # Mirrors the skater established floor (ESTABLISHED_PLAYER_GP_FLOOR),
+        # just without a TOI qualifier -- a goalie's icetime per game is
+        # already close to uniform (a start is a start), so there's no
+        # equivalent "played a lot but at garbage-time minutes" case to guard
+        # against the way there is for a skater.
+        for pid in roster_goalie_pids:
+            v = out[pid]
+            if v["tier_proxy"] in GOALIE_ESTABLISHED_FLOOR_TIERS and v["games_played"] >= GOALIE_ESTABLISHED_GP_FLOOR:
+                v["tier_proxy"] = GOALIE_ESTABLISHED_FLOOR_FALLBACK
+
     # Hand-picked overrides (tier_overrides.toml): applied last, after every
     # computed rule (shares, established floor, evidence floor) -- an
     # override is a deliberate human call that supersedes all of them, not
@@ -532,15 +574,24 @@ def build_quality_proxies(con, roster_positions: dict[str, str]) -> dict[str, di
         if pid in out:
             out[pid]["tier_proxy"] = ov["tier"]
             out[pid]["_forced_rank_in_tier"] = ov["rank_in_tier"]
+            out[pid]["_forced_region"] = ov["rank"]  # "top" / "middle" / "bottom"
             out[pid]["_override_note"] = ov["note"]
 
     # Rank within tier (100 = best in the tier, 0 = worst), per the engine's
     # rank-based slot-jitter interpolation (SlotMatcher) -- computed AFTER
     # every tier-membership rule above (established floor, evidence floor,
     # overrides), so a moved player ranks among its FINAL tier's real
-    # population, not its old one. Overrides with an explicit
-    # `rank_in_tier` claim that exact slot (1 = top); everyone else in the
-    # tier fills in around them, ordered by value.
+    # population, not its old one.
+    #
+    # Two independent ways an override can affect position (see
+    # load_tier_overrides): an exact `rank_in_tier` claims that literal slot
+    # (1 = top); a `rank` REGION ("top"/"middle"/"bottom") instead pulls a
+    # player to the front/back of the tier relative to everyone else, but
+    # still ranked by value *within* its region if more than one player
+    # shares it. "middle" (the default when an override has neither field)
+    # is not a region at all -- it just means "no constraint," so it's
+    # folded into the same pool as players with no override.
+    #
     # Keyed by (is_goalie, tier_proxy), not just tier_proxy -- skaters and
     # goalies both have an "Elite" label but are two completely separate
     # tier systems (different shares, different populations); grouping them
@@ -552,14 +603,25 @@ def build_quality_proxies(con, roster_positions: dict[str, str]) -> dict[str, di
     for tier, pids in by_tier.items():
         n = len(pids)
         slots: list[str | None] = [None] * n
-        forced = [
+        exact = [
             (out[pid]["_forced_rank_in_tier"], pid) for pid in pids
             if out[pid].get("_forced_rank_in_tier") is not None
         ]
-        for rank, pid in forced:
+        for rank, pid in exact:
             slots[rank - 1] = pid
-        remaining = sorted((pid for pid in pids if pid not in {p for _, p in forced}), key=lambda p: -out[p]["value"])
-        it = iter(remaining)
+        exact_pids = {pid for _, pid in exact}
+        top_region = [pid for pid in pids if pid not in exact_pids and out[pid].get("_forced_region") == "top"]
+        bottom_region = [pid for pid in pids if pid not in exact_pids and out[pid].get("_forced_region") == "bottom"]
+        unconstrained = [
+            pid for pid in pids
+            if pid not in exact_pids and pid not in top_region and pid not in bottom_region
+        ]
+        fill_order = (
+            sorted(top_region, key=lambda p: -out[p]["value"])
+            + sorted(unconstrained, key=lambda p: -out[p]["value"])
+            + sorted(bottom_region, key=lambda p: -out[p]["value"])
+        )
+        it = iter(fill_order)
         ranked = [slot if slot is not None else next(it) for slot in slots]
         for i, pid in enumerate(ranked):
             out[pid]["tier_rank"] = i + 1
@@ -570,6 +632,7 @@ def build_quality_proxies(con, roster_positions: dict[str, str]) -> dict[str, di
         v["percentile"] = round(v.pop("value"), 2)
         v["override_note"] = v.pop("_override_note", None)
         v.pop("_forced_rank_in_tier", None)
+        v.pop("_forced_region", None)
     return out
 
 
