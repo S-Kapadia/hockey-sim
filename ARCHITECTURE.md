@@ -31,12 +31,12 @@ Placeholder only (`tooling/calibration/.gitkeep`). Will run simmed seasons again
 Reality DB targets and feed Optuna-tuned parameters into `params/tuned/`, per doc 15
 phase D3.
 
-### `engine/core` + `engine/cli` — the engine skeleton (done, E0)
+### `engine/core` + `engine/cli` — the engine skeleton (done, E0) and players/real rosters (done, E1)
 Gradle multi-module Java 21 project (root + `core` + `cli`, Kotlin DSL, a version
 catalog). Compiles via `tasks.withType<JavaCompile> { options.release.set(21) }`
 rather than a Gradle Java toolchain — only JDK 24 is installed locally, and a
 toolchain request for 21 would need an actual JDK 21 (or network access to
-auto-provision one via the foojay resolver, which wasn't used). 41 JUnit tests
+auto-provision one via the foojay resolver, which wasn't used). 204 JUnit tests
 across the core module, all passing; CI (`.github/workflows/ci.yml`) runs them
 alongside the existing Python tooling pytest matrix (scrape/reality/fits).
 
@@ -53,7 +53,18 @@ alongside the existing Python tooling pytest matrix (scrape/reality/fits).
   (versioned, transactional, idempotent), `LeagueRepository`/
   `SqliteLeagueRepository`, `CalendarStateRepository`/
   `SqliteCalendarStateRepository`, `LeagueRecord`, `CalendarStateRecord`,
-  `StorageException`.
+  `StorageException`. E1 added migrations 2-4 and five more
+  repository/record pairs — `TeamRepository`/`SqliteTeamRepository`,
+  `PlayerRepository`/`SqlitePlayerRepository`, `RosterSlotRepository`/
+  `SqliteRosterSlotRepository`, `ProspectPoolRepository`/
+  `SqliteProspectPoolRepository`, `RivalryRepository`/
+  `SqliteRivalryRepository` — plus their records (`TeamRecord`,
+  `RosterSlotRecord`, `ProspectPoolEntryRecord`, `RivalryRecord`) and the new
+  tables: `teams`, `players`, `skater_ratings`/`goalie_ratings`,
+  `player_archetypes`, `player_traits`, `skater_tendencies`/
+  `goalie_tendencies`, `player_ceilings`, `player_projections`,
+  `roster_slots`, `prospect_pool`, `rivalries` (migrations 2-4 in
+  `Migrations.java`). Repositories only — no business logic lives in storage.
 - `event`, `params`, `seam` — three packages beyond doc 14's literal package list
   (`model`, `calendar`, `rng`, `storage`). They hold infrastructure for the
   extension seams doc 14 calls for, kept separate because they don't belong to any
@@ -70,8 +81,18 @@ alongside the existing Python tooling pytest matrix (scrape/reality/fits).
     produce one for those rare states; not a bug, see
     `docs/reports/d2c-base-rates.md`), `Params`, and `ParamsLoader` — the single
     entry point (`ParamsLoader.load(Path paramsDir)`) the CLI calls exclusively;
-    nothing outside this package touches tomlj or Jackson directly.
+    nothing outside this package touches tomlj or Jackson directly. E1 added 13
+    more param records, all wired into the same `Params` record and loaded by
+    the same `ParamsLoader`: `ArchetypeShapesParams`, `CompositeWeightsParams`,
+    `OvrWeightsParams`, `TraitsParams`, `JerseyNumbersParams`,
+    `RivalriesParams`, `DraftValueProxyParams`, `FaPoolParams`,
+    `SizeSpreadParams`, `ArchetypeSharesParams`, `TendencyTiltsParams`,
+    `DraftAgeTargetsParams`, `DemographicsParams`, `ConferenceDivisionsParams`,
+    `ParodyNamesParams`, `RosterTemplatesParams`, `ProspectPoolsParams` (see
+    the `params/` bullet in Planned modules below for the backing files).
   - `seam` — see "Extension seams" below.
+  - `generate` and `model` — see "`generate` package — player generation and
+    the Year 1 real-roster build" below.
 
 `League` (root of the package) is the orchestrator, with two factories and one
 time-advance method:
@@ -134,14 +155,96 @@ are currently empty placeholder records — pure extension-point types with no
 implementation yet. There is no `TeamController` implementation (AI or human) in
 E0; that's later work.
 
+### `generate` package — player generation and the Year 1 real-roster build (done, E1)
+Everything needed to turn real 2026-27 roster/prospect templates plus fitted
+demographics into a full, byte-deterministic 32-team fictional-identity league
+with no real player identities stored.
+
+**Generation pipeline** (`com.hockeysim.engine.generate`):
+- `PlayerGenerator` — the entry point for a single skater or goalie
+  (`generateSkater`/`generateGoalie`): draws identity (name, nationality,
+  birthplace, birth date, handedness, height/weight, secondary position),
+  archetype blend, 24/12 ratings, traits, tendencies, hidden ceilings, draft
+  info, and jersey number, then computes OVR. Takes optional forced inputs
+  (archetype blend, draft info, projected potential, ceiling spread) so
+  `SlotMatcher` can anchor a generated player to a real template/pool slot's
+  known attributes without ever passing through a real name or ID.
+- `SlotMatcher` — `matchRosterSlot`/`matchProspectSlot`: turns one real
+  roster-template or prospect-pool slot (age, position, quality-tier proxy,
+  archetype blend, draft year/round/pick where known) into a
+  `PlayerGenerator` call with a jittered target OVR (`jitteredTargetOvr`,
+  tier-midpoint +/- a clamped Gaussian jitter, bounded by the adjacent tiers).
+  Prospect ages come from `draft_year` when known, else a uniform [19,21]
+  fallback (decision 14); real draft year/round/pick are carried over
+  verbatim, never fictionalized.
+- `ProspectOvrSampler` — samples a prospect's current OVR and hidden
+  projected-potential OVR from `draft_age_targets.toml`'s per-pick/age
+  targets (doc 05's draft-slot shape), plus a ceiling-spread SD.
+- `ActiveRosterSelector` (decision 17) — splits a team's generated roster into
+  ACTIVE (23-man) vs RESERVE: guarantees at least 2 goalies and at least 7 D
+  (each group's own top-OVR members, capped at that group's actual total —
+  OTT's real 2026-27 template only has 6 D, so its ACTIVE D tops out at 6,
+  not 7), then fills the rest by OVR regardless of position. Teams with fewer
+  than 23 total players (e.g. VGK's 22-man real template) end up fully
+  ACTIVE with zero RESERVE.
+- `YearOneLeagueBuilder` — the top-level orchestrator `build(Connection,
+  Params, int startSeason, RngStreams)`: saves all 32 teams (parody names,
+  conference/division), then per team (processed in fixed sorted-abbrev
+  order for readable logs, though each team's RNG stream is independently
+  keyed by abbreviation so order doesn't affect output) slot-matches its
+  roster template and prospect pool, resolves jersey-number conflicts
+  (`resolveJerseyNumberConflicts`, highest-OVR claims a contested number
+  first, proxying doc 07's "seniority" rule since contracts/tenure don't
+  exist yet), persists roster/prospect rows, then builds a league-wide free
+  agent pool (`buildFaPool`, tier-weighted OVR + age bands, no team/slot
+  attachment) and seeds rivalries from `rivalries.toml`. Returns a
+  `BuildSummary` (team/rostered/prospect/FA/rivalry counts) and runs the
+  whole build inside one transaction (rollback on any failure).
+- Samplers backing the above: `NameSampler`/`BirthplaceSampler` (weighted
+  draws from `demographics.json`'s per-country name/birthplace frequency
+  tables — never from a real template/pool name, which is what
+  `NoRealIdentityLeakTest` checks), `HandednessSampler`, `SizeSampler`,
+  `SecondaryPositionSampler`, `JerseyNumberAssigner`, `ArchetypeBlendSampler`
+  (archetype shares from `archetype_shares.toml`), `RatingsGenerator` (an
+  OVR-targeting convergence loop over `archetype_shapes.toml`/
+  `composite_weights.toml`/`ovr_weights.toml`; occasional 1-3 point
+  convergence misses at extreme targets are logged, not thrown — tracked as
+  expected noise, not a correctness bug), `TraitsSampler` (relative-to-OVR,
+  skip-missing, one-directional), `TendenciesSampler` (skater/goalie,
+  tilted by `tendency_tilts.toml`), `CeilingsSampler` (per-group, age-aware,
+  drives the real projected potential), `DraftInfoGenerator`,
+  `GoalieZoneWeaknessSampler`.
+
+**Model types** (`com.hockeysim.engine.model`, E1 additions): `GeneratedPlayer`
+(identity + ratings + archetype blend + traits + tendencies + ceilings +
+draft info + ovr), `PlayerIdentity`, `Position`/`PlayerGroup`/`Handedness`,
+`Archetype`/`ArchetypeBlend`, `SkaterTier`/`GoalieTier`, `SkaterRatings`/
+`GoalieRatings`/`RatingsSnapshot`, `SkaterComposites`/`GoalieComposites`,
+`SkaterTendencies`/`GoalieTendencies`, `Traits`, `Ceilings`, `Ovr`,
+`RosterStatus` (ACTIVE/RESERVE).
+
+**Determinism and RNG**: `RngStreams` (E0) gained a keyed per-subsystem stream
+overload (`stream(Subsystem, season, String discriminator)`, decision 18) so
+each team's roster, each team's prospect pool, and the FA pool each draw from
+their own independent, order-independent stream — `"team:" + abbrev`,
+`"pool:" + abbrev`, and `"fa"` — all derived as a pure function of
+`(masterSeed, subsystem, season, discriminator)`. `YearOneLeagueBuilder.build`
+called twice with the same seed and params produces byte-identical SQLite
+files (`YearOneLeagueBuilderDeterminismTest`).
+
+**CLI**: `create league` now wires `YearOneLeagueBuilder.build` in after
+`League.create`, printing the `BuildSummary` line (team/rostered/prospect/
+FA/rivalry counts). `InspectCommand` gained `team`/`roster`/`player`/`league`
+subcommands to read back the generated league.
+
 ## Planned modules
 
 | Module | Stack | Status | Notes |
 |---|---|---|---|
-| `engine/core` + `engine/cli` | Java 21, Gradle | Done, E0 | See above |
+| `engine/core` + `engine/cli` | Java 21, Gradle | Done, E0 + E1 | See above |
 | `api/` | Spring Boot | Not started | Depends on `engine/core`; single JVM process also serves the built frontend |
 | `web/` | Vite + React + TypeScript | Not started | Frontend |
-| `params/` | JSON/TOML | Partial | `authored/league_rules.toml` landed (E0, 7 settled values), `fitted/` (from `tooling/fits/`, base rates landed), `tuned/` (from `tooling/calibration/`, not started — `params/tuned/.gitkeep` placeholder only) |
+| `params/` | JSON/TOML | Partial | `authored/`: `league_rules.toml` (E0, 7 settled values); E1 added `archetype_shapes.toml`, `composite_weights.toml`, `ovr_weights.toml`, `traits.toml`, `jersey_numbers.toml`, `rivalries.toml`, `draft_value_proxy.toml`, `fa_pool.toml`, `size_spread.toml`, `archetype_shares.toml`, `tendency_tilts.toml`, `draft_age_targets.toml`, `parody_names.toml`. `fitted/` (from `tooling/fits/`): `base_rates.json` (E0); E1 added `demographics.json`, `conference_divisions_2026-27.json`, `roster_templates_2026-27.json`, `prospect_pools_2026-27.json` (plus `archetype_clusters.json`/`archetype_clusters_v2.json` from D2c). `tuned/` (from `tooling/calibration/`, not started — `params/tuned/.gitkeep` placeholder only) |
 
 ## Build ownership and extension seams
 
