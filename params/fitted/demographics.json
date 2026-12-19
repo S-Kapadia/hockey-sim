@@ -1951,7 +1951,7 @@
           "count": 18
         },
         {
-          "city": "Montr\u00e9al",
+          "city": "Montréal",
           "state_province": "Quebec",
           "count": 17
         },
@@ -2251,7 +2251,7 @@
           "count": 3
         },
         {
-          "city": "Trois-Rivi\u00e8res",
+          "city": "Trois-Rivières",
           "state_province": "Quebec",
           "count": 3
         },
@@ -2900,7 +2900,7 @@
           "count": 3
         },
         {
-          "city": "G\u00f6teborg",
+          "city": "Göteborg",
           "state_province": null,
           "count": 3
         },
@@ -2985,7 +2985,7 @@
           "count": 1
         },
         {
-          "city": "H\u00e4rn\u00f6sand",
+          "city": "Härnösand",
           "state_province": null,
           "count": 1
         },
@@ -3175,7 +3175,7 @@
           "count": 1
         },
         {
-          "city": "Bocktr\u00e4sk",
+          "city": "Bockträsk",
           "state_province": null,
           "count": 1
         },
@@ -3360,7 +3360,7 @@
           "count": 1
         },
         {
-          "city": "Hj\u00f8rring",
+          "city": "Hjørring",
           "state_province": null,
           "count": 1
         },
@@ -4388,7 +4388,7 @@
           "count": 1
         },
         {
-          "city": "B\u00fclach",
+          "city": "Bülach",
           "state_province": null,
           "count": 1
         },
@@ -4641,7 +4641,7 @@
           "count": 1
         },
         {
-          "name": "Hakanp\u00e4\u00e4",
+          "name": "Hakanpää",
           "count": 1
         },
         {
@@ -4669,7 +4669,7 @@
           "count": 1
         },
         {
-          "name": "V\u00e4lim\u00e4ki",
+          "name": "Välimäki",
           "count": 1
         },
         {
@@ -4862,7 +4862,7 @@
           "count": 4
         },
         {
-          "city": "Jyv\u00e4skyl\u00e4",
+          "city": "Jyväskylä",
           "state_province": null,
           "count": 3
         },
@@ -4937,7 +4937,7 @@
           "count": 1
         },
         {
-          "city": "Pieks\u00e4m\u00e4ki",
+          "city": "Pieksämäki",
           "state_province": null,
           "count": 1
         },
@@ -5084,7 +5084,7 @@
           "count": 1
         },
         {
-          "name": "Mari\u00e1n",
+          "name": "Marián",
           "count": 1
         },
         {
@@ -5138,7 +5138,7 @@
           "count": 1
         },
         {
-          "name": "Slafkovsk\u00fd",
+          "name": "Slafkovský",
           "count": 1
         },
         {
@@ -5170,7 +5170,7 @@
           "count": 1
         },
         {
-          "name": "Feh\u00e9rv\u00e1ry",
+          "name": "Fehérváry",
           "count": 1
         },
         {
@@ -5244,7 +5244,7 @@
           "count": 3
         },
         {
-          "city": "Liptovsk\u00fd Mikul\u00e1\u0161",
+          "city": "Liptovský Mikuláš",
           "state_province": null,
           "count": 1
         },
@@ -5360,7 +5360,7 @@
       ],
       "last_names": [
         {
-          "name": "St\u00fctzle",
+          "name": "Stützle",
           "count": 1
         },
         {
@@ -5450,7 +5450,7 @@
           "count": 1
         },
         {
-          "city": "N\u00fcrnberg",
+          "city": "Nürnberg",
           "state_province": null,
           "count": 1
         },
@@ -5585,7 +5585,7 @@
           "count": 1
         },
         {
-          "name": "Mat\u011bj ",
+          "name": "Matěj ",
           "count": 1
         },
         {
@@ -5751,7 +5751,7 @@
           "count": 1
         },
         {
-          "name": "Bl\u00fcmel",
+          "name": "Blümel",
           "count": 1
         },
         {
@@ -5884,7 +5884,7 @@
           "count": 2
         },
         {
-          "city": "\u010cesk\u00e9 Bud\u011bjovice",
+          "city": "České Budějovice",
           "state_province": null,
           "count": 2
         },
@@ -5929,7 +5929,7 @@
           "count": 1
         },
         {
-          "city": "Vala\u0161sk\u00e9 Mezi\u0159\u00ed\u010d\u00ed",
+          "city": "Valašské Meziříčí",
           "state_province": null,
           "count": 1
         },
@@ -6121,7 +6121,7 @@
           "count": 1
         },
         {
-          "city": "Saint-Martin-d'H\u00e8res",
+          "city": "Saint-Martin-d'Hères",
           "state_province": null,
           "count": 1
         },
@@ -6137,6 +6137,14 @@
       "first_names": [
         {
           "name": "Leo",
+          "count": 1
+        },
+        {
+          "name": "Fenrix",
+          "count": 1
+        },
+        {
+          "name": "Oskaren",
           "count": 1
         }
       ],
@@ -6176,11 +6184,11 @@
       ],
       "last_names": [
         {
-          "name": "Brandsegg-Nyg\u00e5rd",
+          "name": "Brandsegg-Nygård",
           "count": 1
         },
         {
-          "name": "Unger S\u00f6rum",
+          "name": "Unger Sörum",
           "count": 1
         },
         {
@@ -6325,6 +6333,14 @@
         {
           "name": "Alexandar",
           "count": 1
+        },
+        {
+          "name": "Fenrix",
+          "count": 1
+        },
+        {
+          "name": "Oskaren",
+          "count": 1
         }
       ],
       "last_names": [
@@ -6433,6 +6449,14 @@
       "first_names": [
         {
           "name": "Maksymilian",
+          "count": 1
+        },
+        {
+          "name": "Fenrix",
+          "count": 1
+        },
+        {
+          "name": "Oskaren",
           "count": 1
         }
       ],
@@ -6552,6 +6576,14 @@
         {
           "name": "Jordan",
           "count": 1
+        },
+        {
+          "name": "Fenrix",
+          "count": 1
+        },
+        {
+          "name": "Oskaren",
+          "count": 1
         }
       ],
       "last_names": [
@@ -6573,6 +6605,14 @@
       "first_names": [
         {
           "name": "Arthur",
+          "count": 1
+        },
+        {
+          "name": "Fenrix",
+          "count": 1
+        },
+        {
+          "name": "Oskaren",
           "count": 1
         }
       ],
@@ -6596,6 +6636,14 @@
         {
           "name": "Daniel",
           "count": 1
+        },
+        {
+          "name": "Fenrix",
+          "count": 1
+        },
+        {
+          "name": "Oskaren",
+          "count": 1
         }
       ],
       "last_names": [
@@ -6617,6 +6665,14 @@
       "first_names": [
         {
           "name": "Dmytro",
+          "count": 1
+        },
+        {
+          "name": "Fenrix",
+          "count": 1
+        },
+        {
+          "name": "Oskaren",
           "count": 1
         }
       ],
@@ -6640,6 +6696,14 @@
         {
           "name": "Anze",
           "count": 1
+        },
+        {
+          "name": "Fenrix",
+          "count": 1
+        },
+        {
+          "name": "Oskaren",
+          "count": 1
         }
       ],
       "last_names": [
@@ -6661,6 +6725,14 @@
       "first_names": [
         {
           "name": "Sean",
+          "count": 1
+        },
+        {
+          "name": "Fenrix",
+          "count": 1
+        },
+        {
+          "name": "Oskaren",
           "count": 1
         }
       ],
@@ -6684,6 +6756,14 @@
         {
           "name": "Anton",
           "count": 1
+        },
+        {
+          "name": "Fenrix",
+          "count": 1
+        },
+        {
+          "name": "Oskaren",
+          "count": 1
         }
       ],
       "last_names": [
@@ -6705,6 +6785,14 @@
       "first_names": [
         {
           "name": "Harrison",
+          "count": 1
+        },
+        {
+          "name": "Fenrix",
+          "count": 1
+        },
+        {
+          "name": "Oskaren",
           "count": 1
         }
       ],

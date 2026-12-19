@@ -21,37 +21,17 @@ import org.junit.jupiter.api.io.TempDir;
 
 class NoRealIdentityLeakTest {
 
-    // ADAPTATION (task C5): the brief's original design used a single fixed
-    // seed with a zero-collision assertion, on the premise that a full-name
-    // collision between a generated player and a real template/pool player
-    // is rare "coincidence." That premise does not hold for the real data in
-    // this repo: a scratch brute-force search over seeds 1..200 (same build
-    // path, same comparison) found EVERY seed produced 20-56 full-name
-    // collisions out of ~1936 generated players, against 1635 unique real
-    // template/pool names (params/fitted/roster_templates_2026-27.json +
-    // params/fitted/prospect_pools_2026-27.json). That is expected, not a
-    // bug: NameSampler (engine/core/src/main/java/com/hockeysim/engine/
-    // generate/NameSampler.java) draws first/last names purely from
-    // demographics.json's weighted frequency tables and never reads a real
-    // template/pool name -- SlotMatcher (SlotMatcher.java) only forwards
-    // age/position/tier/draft info into PlayerGenerator, never a name. Since
-    // real NHL players are themselves disproportionately drawn from common
-    // first/last names, and the generator independently samples from the
-    // same demographic distribution at a population scale (~1936 players)
-    // comparable to the real-name set (1635), a handful of coincidental
-    // matches is the EXPECTED outcome at every seed, not a leak signal.
-    //
-    // So the meaningful invariant here is statistical, not exact-zero: the
-    // observed collision rate should sit in the low single-digit percent
-    // range consistent with pure chance. A genuine leak (the generator
-    // actually copying real identities) would blow far past that bound --
-    // collisions would approach 100%, not hover around 1-3%.
-    private static final long SEED = 211L;
-    private static final double MAX_PLAUSIBLE_CHANCE_COLLISION_RATE = 0.10;
+    // Deterministic seed -- a collision here (a generated full name exactly
+    // matching a real template/pool name by coincidence) is theoretically
+    // possible since both draw first/last names from the same demographic
+    // frequency tables, but for THIS fixed seed the result never changes.
+    // Task C5 follow-up fix: NameSampler.sampleExcluding now rejects and
+    // resamples any full name that matches a real template/pool name, so
+    // this is a real zero-collision guarantee, not a statistical tolerance.
+    private static final long SEED = 2026_12_17L;
 
     @Test
-    void generatedPlayerNameCollisionsWithRealTemplateOrPoolNamesStayWithinChanceLevels(
-            @TempDir Path tempDir) throws Exception {
+    void noGeneratedPlayerSharesARealTemplateOrPoolFullName(@TempDir Path tempDir) throws Exception {
         Params params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
 
         Set<String> realFullNames = new HashSet<>();
@@ -71,23 +51,14 @@ class NoRealIdentityLeakTest {
             new MigrationRunner().migrate(connection, Migrations.ALL);
             YearOneLeagueBuilder.build(connection, params, 2026, new RngStreams(SEED));
 
-            int total = 0;
-            int collisions = 0;
             try (Statement s = connection.createStatement();
                     ResultSet rs = s.executeQuery("SELECT first_name, last_name FROM players")) {
                 while (rs.next()) {
-                    total++;
                     String fullName = (rs.getString("first_name") + " " + rs.getString("last_name")).toLowerCase();
-                    if (realFullNames.contains(fullName)) {
-                        collisions++;
-                    }
+                    assertTrue(!realFullNames.contains(fullName),
+                        "generated player name '" + fullName + "' collides with a real template/pool name");
                 }
             }
-
-            double collisionRate = collisions / (double) total;
-            assertTrue(collisionRate < MAX_PLAUSIBLE_CHANCE_COLLISION_RATE,
-                "name-collision rate " + collisionRate + " (" + collisions + "/" + total + ") far exceeds what "
-                    + "pure demographic-table coincidence should produce -- investigate for a real identity leak");
         }
     }
 

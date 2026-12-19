@@ -2,6 +2,7 @@ package com.hockeysim.engine.generate;
 
 import com.hockeysim.engine.model.*;
 import com.hockeysim.engine.params.Params;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 public final class PlayerGenerator {
@@ -11,6 +12,15 @@ public final class PlayerGenerator {
             Position position, int age, int targetOvr, int startSeason,
             ArchetypeBlend forcedBlend, DraftInfoGenerator.DraftInfo forcedDraftInfo, Integer forcedProjectedPotentialOvr,
             Double forcedCeilingSpreadSd, RandomGenerator rng, Params params) {
+        return generateSkater(
+            position, age, targetOvr, startSeason, forcedBlend, forcedDraftInfo, forcedProjectedPotentialOvr,
+            forcedCeilingSpreadSd, Set.of(), rng, params);
+    }
+
+    public static GeneratedPlayer generateSkater(
+            Position position, int age, int targetOvr, int startSeason,
+            ArchetypeBlend forcedBlend, DraftInfoGenerator.DraftInfo forcedDraftInfo, Integer forcedProjectedPotentialOvr,
+            Double forcedCeilingSpreadSd, Set<String> excludedFullNamesLowercase, RandomGenerator rng, Params params) {
 
         ArchetypeBlend blend = forcedBlend != null
             ? forcedBlend
@@ -24,7 +34,7 @@ public final class PlayerGenerator {
         int ovr = Ovr.forSkater(
             position, SkaterComposites.from(ratings, params.compositeWeights()), params.ovrWeights());
 
-        var name = NameSampler.sample(nationality, rng, params.demographics());
+        var name = NameSampler.sampleExcluding(nationality, rng, params.demographics(), excludedFullNamesLowercase);
         var birthplace = BirthplaceSampler.sample(nationality, rng, params.demographics());
         Handedness handedness = HandednessSampler.sampleSkater(position, rng, params.demographics());
         var birthDate = birthDateFromAge(age, startSeason, rng);
@@ -59,6 +69,15 @@ public final class PlayerGenerator {
             int age, int targetOvr, int startSeason,
             ArchetypeBlend forcedBlend, DraftInfoGenerator.DraftInfo forcedDraftInfo, Integer forcedProjectedPotentialOvr,
             Double forcedCeilingSpreadSd, RandomGenerator rng, Params params) {
+        return generateGoalie(
+            age, targetOvr, startSeason, forcedBlend, forcedDraftInfo, forcedProjectedPotentialOvr,
+            forcedCeilingSpreadSd, Set.of(), rng, params);
+    }
+
+    public static GeneratedPlayer generateGoalie(
+            int age, int targetOvr, int startSeason,
+            ArchetypeBlend forcedBlend, DraftInfoGenerator.DraftInfo forcedDraftInfo, Integer forcedProjectedPotentialOvr,
+            Double forcedCeilingSpreadSd, Set<String> excludedFullNamesLowercase, RandomGenerator rng, Params params) {
 
         ArchetypeBlend blend = forcedBlend != null
             ? forcedBlend
@@ -81,7 +100,7 @@ public final class PlayerGenerator {
             GoalieComposites.from(ratings, size.heightCm(), consistencyPreset, params.compositeWeights()),
             params.ovrWeights());
 
-        var name = NameSampler.sample(nationality, rng, params.demographics());
+        var name = NameSampler.sampleExcluding(nationality, rng, params.demographics(), excludedFullNamesLowercase);
         var birthplace = BirthplaceSampler.sample(nationality, rng, params.demographics());
         Handedness handedness = HandednessSampler.sampleGoalie(rng, params.demographics());
         var birthDate = birthDateFromAge(age, startSeason, rng);

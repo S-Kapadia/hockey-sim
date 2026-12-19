@@ -22,7 +22,7 @@ class SlotMatcherTest {
         var slot = params.rosterTemplates().teams().get("TOR").stream()
             .filter(s -> s.name().equals("Auston Matthews")).findFirst().orElseThrow();
 
-        var player = SlotMatcher.matchRosterSlot(slot, 2026, rng, params);
+        var player = SlotMatcher.matchRosterSlot(slot, 2026, rng, params, java.util.Set.of());
 
         assertEquals(Position.C, player.identity().primaryPosition());
     }
@@ -34,7 +34,7 @@ class SlotMatcherTest {
             .filter(s -> s.name().equals("Auston Matthews")).findFirst().orElseThrow(); // real tier: Elite
 
         for (int i = 0; i < 50; i++) {
-            var player = SlotMatcher.matchRosterSlot(slot, 2026, rng, params);
+            var player = SlotMatcher.matchRosterSlot(slot, 2026, rng, params, java.util.Set.of());
             // Elite (90-96) +-1 tier spans Star..Generational (85-100)
             assertTrue(player.ovr() >= 85 && player.ovr() <= 100);
         }
@@ -48,7 +48,7 @@ class SlotMatcherTest {
         var slot = params.rosterTemplates().teams().get("TOR").stream()
             .filter(s -> s.name().equals("Auston Matthews")).findFirst().orElseThrow();
 
-        var player = SlotMatcher.matchRosterSlot(slot, 2026, rng, params);
+        var player = SlotMatcher.matchRosterSlot(slot, 2026, rng, params, java.util.Set.of());
 
         assertEquals(slot.age(), 2026 - player.identity().birthDate().getYear());
     }
@@ -61,7 +61,7 @@ class SlotMatcherTest {
             realSlot.playerId(), realSlot.name(), realSlot.position(), realSlot.age(),
             null, null, null, false, null, 0.0, null, 0.0, null);
 
-        var player = SlotMatcher.matchRosterSlot(slotWithNullTier, 2026, rng, params);
+        var player = SlotMatcher.matchRosterSlot(slotWithNullTier, 2026, rng, params, java.util.Set.of());
 
         assertTrue(player.ovr() >= 25 && player.ovr() <= 100);
     }
@@ -72,7 +72,7 @@ class SlotMatcherTest {
         var slot = params.rosterTemplates().teams().get("TOR").stream()
             .filter(s -> s.archetypeDominant() != null).findFirst().orElseThrow();
 
-        var player = SlotMatcher.matchRosterSlot(slot, 2026, rng, params);
+        var player = SlotMatcher.matchRosterSlot(slot, 2026, rng, params, java.util.Set.of());
 
         assertEquals(Archetype.fromLabel(slot.archetypeDominant()), player.archetypeBlend().dominant());
         assertEquals(slot.archetypeDominantWeight(), player.archetypeBlend().dominantWeight());
@@ -83,7 +83,7 @@ class SlotMatcherTest {
         RandomGenerator rng = new java.util.SplittableRandom(89L);
         var slot = params.prospectPools().teams().get("ANA").get(0);
 
-        var player = SlotMatcher.matchProspectSlot(slot, 2026, rng, params);
+        var player = SlotMatcher.matchProspectSlot(slot, 2026, rng, params, java.util.Set.of());
 
         org.junit.jupiter.api.Assertions.assertNotNull(player.archetypeBlend().dominant());
     }
@@ -96,7 +96,7 @@ class SlotMatcherTest {
             .filter(s -> s.draftYear() != null)
             .findFirst().orElseThrow();
 
-        var player = SlotMatcher.matchProspectSlot(slot, 2026, rng, params);
+        var player = SlotMatcher.matchProspectSlot(slot, 2026, rng, params, java.util.Set.of());
 
         assertEquals(false, player.draftInfo().udfa());
         assertEquals(slot.draftYear(), player.draftInfo().draftYear());

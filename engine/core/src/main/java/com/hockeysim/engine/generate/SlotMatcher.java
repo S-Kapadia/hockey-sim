@@ -4,13 +4,15 @@ import com.hockeysim.engine.model.*;
 import com.hockeysim.engine.params.Params;
 import com.hockeysim.engine.params.ProspectPoolsParams;
 import com.hockeysim.engine.params.RosterTemplatesParams;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 public final class SlotMatcher {
     private SlotMatcher() {}
 
     public static GeneratedPlayer matchRosterSlot(
-            RosterTemplatesParams.RosterSlot slot, int startSeason, RandomGenerator rng, Params params) {
+            RosterTemplatesParams.RosterSlot slot, int startSeason, RandomGenerator rng, Params params,
+            Set<String> excludedFullNamesLowercase) {
         Position position = Position.normalize(slot.position());
         boolean isGoalie = position == Position.G;
 
@@ -24,13 +26,16 @@ public final class SlotMatcher {
 
         return isGoalie
             ? PlayerGenerator.generateGoalie(
-                slot.age(), targetOvr, startSeason, forcedBlend, null, null, null, rng, params)
+                slot.age(), targetOvr, startSeason, forcedBlend, null, null, null,
+                excludedFullNamesLowercase, rng, params)
             : PlayerGenerator.generateSkater(
-                position, slot.age(), targetOvr, startSeason, forcedBlend, null, null, null, rng, params);
+                position, slot.age(), targetOvr, startSeason, forcedBlend, null, null, null,
+                excludedFullNamesLowercase, rng, params);
     }
 
     public static GeneratedPlayer matchProspectSlot(
-            ProspectPoolsParams.ProspectSlot slot, int startSeason, RandomGenerator rng, Params params) {
+            ProspectPoolsParams.ProspectSlot slot, int startSeason, RandomGenerator rng, Params params,
+            Set<String> excludedFullNamesLowercase) {
         Position position = Position.normalize(slot.position());
         boolean isGoalie = position == Position.G;
 
@@ -53,10 +58,12 @@ public final class SlotMatcher {
         return isGoalie
             ? PlayerGenerator.generateGoalie(
                 age, prospectOvr.currentOvr(), startSeason, null, forcedDraftInfo,
-                prospectOvr.projectedPotentialOvr(), prospectOvr.ceilingSpreadSd(), rng, params)
+                prospectOvr.projectedPotentialOvr(), prospectOvr.ceilingSpreadSd(),
+                excludedFullNamesLowercase, rng, params)
             : PlayerGenerator.generateSkater(
                 position, age, prospectOvr.currentOvr(), startSeason, null, forcedDraftInfo,
-                prospectOvr.projectedPotentialOvr(), prospectOvr.ceilingSpreadSd(), rng, params);
+                prospectOvr.projectedPotentialOvr(), prospectOvr.ceilingSpreadSd(),
+                excludedFullNamesLowercase, rng, params);
     }
 
     // Decision (2026-12-17 review): a null tierProxy (9/808 real slots have

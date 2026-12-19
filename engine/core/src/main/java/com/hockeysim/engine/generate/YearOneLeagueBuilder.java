@@ -7,8 +7,10 @@ import com.hockeysim.engine.rng.Subsystem;
 import com.hockeysim.engine.storage.*;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 public final class YearOneLeagueBuilder {
@@ -42,6 +44,24 @@ public final class YearOneLeagueBuilder {
         ProspectPoolRepository prospectPoolRepository = new SqliteProspectPoolRepository(connection);
         RivalryRepository rivalryRepository = new SqliteRivalryRepository(connection);
 
+        // Task C5 follow-up fix: the union of every real roster-template and
+        // prospect-pool full name (lowercased), computed once and threaded
+        // through every generator call below (rostered, prospect, and FA
+        // pool) so NameSampler.sampleExcluding can make the
+        // no-real-identity-leak invariant an actual production guarantee
+        // rather than a statistical tolerance.
+        Set<String> excludedFullNamesLowercase = new HashSet<>();
+        for (var slots : params.rosterTemplates().teams().values()) {
+            for (RosterTemplatesParams.RosterSlot slot : slots) {
+                excludedFullNamesLowercase.add(slot.name().toLowerCase());
+            }
+        }
+        for (var slots : params.prospectPools().teams().values()) {
+            for (ProspectPoolsParams.ProspectSlot slot : slots) {
+                excludedFullNamesLowercase.add((slot.firstName() + " " + slot.lastName()).toLowerCase());
+            }
+        }
+
         // Decision 18: teams processed in a fixed sorted order -- each team's
         // RNG stream is keyed by its abbreviation, so the result does not
         // actually depend on this order, but build logic iterates
@@ -64,7 +84,8 @@ public final class YearOneLeagueBuilder {
             List<RosterTemplatesParams.RosterSlot> slots = params.rosterTemplates().teams().get(abbrev);
             List<GeneratedPlayer> rosterPlayers = new java.util.ArrayList<>();
             for (var slot : slots) {
-                rosterPlayers.add(SlotMatcher.matchRosterSlot(slot, startSeason, rosterRng, params));
+                rosterPlayers.add(SlotMatcher.matchRosterSlot(
+                    slot, startSeason, rosterRng, params, excludedFullNamesLowercase));
             }
             rosterPlayers = resolveJerseyNumberConflicts(rosterPlayers, rosterRng, params.jerseyNumbers());
 
@@ -88,7 +109,8 @@ public final class YearOneLeagueBuilder {
             RandomGenerator poolRng = rngStreams.stream(Subsystem.PLAYER_GENERATION, startSeason, "pool:" + abbrev);
             List<ProspectPoolsParams.ProspectSlot> poolSlots = params.prospectPools().teams().get(abbrev);
             for (var slot : poolSlots) {
-                GeneratedPlayer prospect = SlotMatcher.matchProspectSlot(slot, startSeason, poolRng, params);
+                GeneratedPlayer prospect = SlotMatcher.matchProspectSlot(
+                    slot, startSeason, poolRng, params, excludedFullNamesLowercase);
                 long playerId = playerRepository.save(
                     prospect, startSeason, params.compositeWeights(), params.ovrWeights());
                 prospectPoolRepository.add(teamId, playerId);
@@ -96,7 +118,7 @@ public final class YearOneLeagueBuilder {
             }
         }
 
-        int faCount = buildFaPool(playerRepository, params, startSeason, rngStreams);
+        int faCount = buildFaPool(playerRepository, params, startSeason, rngStreams, excludedFullNamesLowercase);
 
         List<RivalryRecord> rivalryRecords = params.rivalries().rivalries().stream()
             .map(r -> new RivalryRecord(
@@ -108,7 +130,9 @@ public final class YearOneLeagueBuilder {
         return new BuildSummary(teamRecords.size(), rosteredCount, prospectCount, faCount, rivalryRecords.size());
     }
 
-    private static int buildFaPool(PlayerRepository playerRepository, Params params, int startSeason, RngStreams rngStreams) {
+    private static int buildFaPool(
+            PlayerRepository playerRepository, Params params, int startSeason, RngStreams rngStreams,
+            Set<String> excludedFullNamesLowercase) {
         RandomGenerator faRng = rngStreams.stream(Subsystem.PLAYER_GENERATION, startSeason, "fa");
         FaPoolParams fa = params.faPool();
         int count = 0;
@@ -128,7 +152,8 @@ public final class YearOneLeagueBuilder {
                     - SkaterTier.valueOf(tier.toUpperCase()).minOvr() + 1);
             int age = fa.minAge() + faRng.nextInt(fa.maxAge() - fa.minAge() + 1);
             var player = PlayerGenerator.generateSkater(
-                position, age, targetOvr, startSeason, null, null, null, null, faRng, params);
+                position, age, targetOvr, startSeason, null, null, null, null,
+                excludedFullNamesLowercase, faRng, params);
             playerRepository.save(player, startSeason, params.compositeWeights(), params.ovrWeights());
             count++;
         }
@@ -139,7 +164,8 @@ public final class YearOneLeagueBuilder {
                     - GoalieTier.valueOf(tier.toUpperCase()).minOvr() + 1);
             int age = fa.minAge() + faRng.nextInt(fa.maxAge() - fa.minAge() + 1);
             var player = PlayerGenerator.generateGoalie(
-                age, targetOvr, startSeason, null, null, null, null, faRng, params);
+                age, targetOvr, startSeason, null, null, null, null,
+                excludedFullNamesLowercase, faRng, params);
             playerRepository.save(player, startSeason, params.compositeWeights(), params.ovrWeights());
             count++;
         }
