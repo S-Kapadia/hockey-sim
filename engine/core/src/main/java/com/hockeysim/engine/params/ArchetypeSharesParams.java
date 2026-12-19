@@ -46,8 +46,17 @@ public record ArchetypeSharesParams(Map<String, Map<String, Double>> sharesByPos
                 throw new ParamsException(
                     "archetype_shares: '" + positionKey + "' shares sum to " + sum + ", expected ~100");
             }
-            result.put(positionKey, Map.copyOf(shares));
+            result.put(positionKey, unmodifiable(shares));
         }
-        return new ArchetypeSharesParams(Map.copyOf(result));
+        return new ArchetypeSharesParams(unmodifiable(result));
+    }
+
+    // Map.copyOf randomizes iteration order per-JVM-process (ImmutableCollections
+    // SALT32L). This map is walked cumulatively by ArchetypeBlendSampler's weighted
+    // pick, so a randomized order would make the same RNG roll land on a different
+    // archetype in a different process, breaking --seed reproducibility.
+    // Collections.unmodifiableMap over a LinkedHashMap preserves TOML key order.
+    private static <K, V> Map<K, V> unmodifiable(Map<K, V> source) {
+        return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(source));
     }
 }

@@ -44,7 +44,16 @@ public record FaPoolParams(
         if (Math.abs(sum - 1.0) > 1e-6) {
             throw new ParamsException("fa_pool: '" + context + "' weights sum to " + sum + ", must sum to 1.0");
         }
-        return Map.copyOf(weights);
+        return unmodifiable(weights);
+    }
+
+    // Map.copyOf randomizes iteration order per-JVM-process (ImmutableCollections
+    // SALT32L). YearOneLeagueBuilder.weightedTier walks this map cumulatively, so
+    // a randomized order would make the same RNG roll pick a different tier in a
+    // different process, breaking --seed reproducibility. Collections.unmodifiableMap
+    // over a LinkedHashMap preserves TOML key order.
+    private static Map<String, Double> unmodifiable(Map<String, Double> source) {
+        return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(source));
     }
 
     private static Double getDoubleOrLong(TomlTable t, String key) {

@@ -48,9 +48,21 @@ public record CompositeWeightsParams(Map<String, Map<String, Double>> weightsByC
                     throw new ParamsException(
                         "composite_weights: '" + key + "' weights sum to " + sum + ", must sum to 1.0");
                 }
-                result.put(key, Map.copyOf(weights));
+                result.put(key, unmodifiable(weights));
             }
         }
-        return new CompositeWeightsParams(Map.copyOf(result));
+        return new CompositeWeightsParams(unmodifiable(result));
+    }
+
+    // Map.copyOf randomizes iteration order per-JVM-process (ImmutableCollections
+    // SALT32L). Ovr.weighted/SkaterComposites.weighted/GoalieComposites.weighted
+    // sum this map's entries via entrySet() -- floating-point addition is not
+    // associative, so a randomized summation order can round a composite (and
+    // therefore the target-OVR convergence loop built on it) to a different int
+    // in a different process, breaking --seed reproducibility even though no
+    // RNG draw is involved here. Collections.unmodifiableMap over a
+    // LinkedHashMap preserves TOML key order so the sum order is stable.
+    private static <K, V> Map<K, V> unmodifiable(Map<K, V> source) {
+        return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(source));
     }
 }

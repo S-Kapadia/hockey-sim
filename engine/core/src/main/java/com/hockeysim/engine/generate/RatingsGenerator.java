@@ -144,7 +144,7 @@ public final class RatingsGenerator {
             }
             result.put(rating, (int) Math.round(value));
         }
-        return Map.copyOf(result);
+        return unmodifiable(result);
     }
 
     // The 5 save-zone ratings are intentionally NOT in GOALIE_RATING_TO_GROUP
@@ -175,17 +175,29 @@ public final class RatingsGenerator {
             }
             result.put(rating, (int) Math.round(value));
         }
-        return Map.copyOf(result);
+        return unmodifiable(result);
     }
 
     // --- noise and size -------------------------------------------------
+
+    // Map.copyOf randomizes iteration order per-JVM-process (ImmutableCollections
+    // SALT32L). sampleNoise below is called with deltas.keySet() and consumes
+    // nextGaussian() once per key IN ITERATION ORDER, so if deltas' own iteration
+    // order were randomized by Map.copyOf, the same RNG draws would land on
+    // different ratings in a different process, breaking --seed reproducibility.
+    // Collections.unmodifiableMap over a LinkedHashMap preserves insertion order
+    // (which itself comes from the now-stable SKATER_RATING_TO_GROUP/
+    // GOALIE_RATING_TO_GROUP LinkedHashMaps).
+    private static Map<String, Integer> unmodifiable(Map<String, Integer> source) {
+        return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(source));
+    }
 
     private static Map<String, Integer> sampleNoise(java.util.Set<String> ratingNames, RandomGenerator rng) {
         Map<String, Integer> noise = new java.util.LinkedHashMap<>();
         for (String name : ratingNames) {
             noise.put(name, (int) Math.round(rng.nextGaussian() * NOISE_SD));
         }
-        return Map.copyOf(noise);
+        return unmodifiable(noise);
     }
 
     // Decision 20: bigger -> higher strength/body checking/shot blocking/
@@ -200,7 +212,7 @@ public final class RatingsGenerator {
                 default -> 0;
             });
         }
-        return Map.copyOf(effect);
+        return unmodifiable(effect);
     }
 
     // --- assembly ---------------------------------------------------------
@@ -241,19 +253,27 @@ public final class RatingsGenerator {
     private static java.util.Set<String> goalieRatingNames() { return GOALIE_RATING_TO_GROUP.keySet(); }
 
     // Mapping per the plan's Open Items #4 (02a columns -> doc 02 individual ratings).
-    private static final Map<String, String> SKATER_RATING_TO_GROUP = Map.ofEntries(
-        Map.entry("top_speed", "skate"), Map.entry("acceleration", "skate"),
-        Map.entry("agility", "skate"), Map.entry("balance", "skate"), Map.entry("stamina", "skate"),
-        Map.entry("stickhandling", "puck"), Map.entry("puck_protection", "puck"), Map.entry("hand_eye", "puck"),
-        Map.entry("passing_accuracy", "pass"), Map.entry("vision", "pass"),
-        Map.entry("wrist_shot_accuracy", "shoot"), Map.entry("release", "shoot"),
-        Map.entry("slap_shot_power", "shoot"), Map.entry("slap_shot_accuracy", "shoot"),
-        Map.entry("offensive_awareness", "off_sense"), Map.entry("poise", "off_sense"),
-        Map.entry("defensive_positioning", "defend"), Map.entry("stick_checking", "defend"),
-        Map.entry("gap_control", "defend"),
-        Map.entry("shot_blocking", "blocking"),
-        Map.entry("strength", "physical"), Map.entry("body_checking", "physical"), Map.entry("fighting", "physical"),
-        Map.entry("faceoffs", "faceoffs"));
+    //
+    // Map.ofEntries randomizes iteration order per-JVM-process (ImmutableCollections
+    // SALT32L). This map's keySet() order drives sampleNoise's per-rating
+    // nextGaussian() draw sequence, so a randomized order would assign different
+    // noise to different ratings in a different process, breaking --seed
+    // reproducibility. Use a LinkedHashMap (see GOALIE_RATING_TO_GROUP below, which
+    // was already correct) to preserve this declared order.
+    private static final Map<String, String> SKATER_RATING_TO_GROUP = new java.util.LinkedHashMap<>() {{
+        put("top_speed", "skate"); put("acceleration", "skate");
+        put("agility", "skate"); put("balance", "skate"); put("stamina", "skate");
+        put("stickhandling", "puck"); put("puck_protection", "puck"); put("hand_eye", "puck");
+        put("passing_accuracy", "pass"); put("vision", "pass");
+        put("wrist_shot_accuracy", "shoot"); put("release", "shoot");
+        put("slap_shot_power", "shoot"); put("slap_shot_accuracy", "shoot");
+        put("offensive_awareness", "off_sense"); put("poise", "off_sense");
+        put("defensive_positioning", "defend"); put("stick_checking", "defend");
+        put("gap_control", "defend");
+        put("shot_blocking", "blocking");
+        put("strength", "physical"); put("body_checking", "physical"); put("fighting", "physical");
+        put("faceoffs", "faceoffs");
+    }};
 
     // The 5 save-zone entries map to no real group (SAVE_ZONE_RATINGS is
     // checked before this map's value is ever read for them, see

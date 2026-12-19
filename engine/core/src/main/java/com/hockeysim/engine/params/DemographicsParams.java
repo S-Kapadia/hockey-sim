@@ -68,7 +68,19 @@ public record DemographicsParams(
         }
 
         return new DemographicsParams(
-            nationalityShare, height, weight, Map.copyOf(birthMonth), shootsLeft, catchesRight, Map.copyOf(names));
+            nationalityShare, height, weight, unmodifiable(birthMonth), shootsLeft, catchesRight,
+            unmodifiable(names));
+    }
+
+    // Map.copyOf (and Map.of/Map.ofEntries) randomize iteration order
+    // per-JVM-process via a salt seeded at class-init time (ImmutableCollections
+    // SALT32L). These maps are iterated in RNG-driven cumulative-probability
+    // walks (weightedNationality, etc.), so a randomized iteration order would
+    // make the same RNG roll pick a different outcome in a different process,
+    // breaking --seed reproducibility across runs. Collections.unmodifiableMap
+    // over a LinkedHashMap preserves the source (TOML/JSON) key order instead.
+    private static <K, V> Map<K, V> unmodifiable(Map<K, V> source) {
+        return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(source));
     }
 
     private static Map<String, Double> centralMapRatio(JsonNode node) {
@@ -78,7 +90,7 @@ public record DemographicsParams(
             String key = keys.next();
             result.put(key, requireCentralRatio(node.get(key), key));
         }
-        return Map.copyOf(result);
+        return unmodifiable(result);
     }
 
     private static Map<String, Double> centralMapUnbounded(JsonNode node) {
@@ -88,7 +100,7 @@ public record DemographicsParams(
             String key = keys.next();
             result.put(key, requireCentralUnbounded(node.get(key), key));
         }
-        return Map.copyOf(result);
+        return unmodifiable(result);
     }
 
     private static double requireCentralRatio(JsonNode entry, String key) {

@@ -149,7 +149,17 @@ public record TraitsParams(
         }
 
         return new TraitsParams(
-            Map.copyOf(distributions), List.copyOf(correlations), List.copyOf(ratingCorrelations),
+            unmodifiable(distributions), List.copyOf(correlations), List.copyOf(ratingCorrelations),
             List.copyOf(tendencyCorrelations), List.copyOf(archetypeTilts));
+    }
+
+    // Map.copyOf randomizes iteration order per-JVM-process (ImmutableCollections
+    // SALT32L). TraitsSampler iterates this map's keySet() to decide which
+    // nextGaussian() draw lands on which named trait, so a randomized order would
+    // make the same RNG draws produce different trait values in a different
+    // process, breaking --seed reproducibility. Collections.unmodifiableMap over a
+    // LinkedHashMap preserves TOML key order.
+    private static Map<String, Distribution> unmodifiable(Map<String, Distribution> source) {
+        return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(source));
     }
 }
