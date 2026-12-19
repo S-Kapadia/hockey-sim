@@ -15,6 +15,8 @@ tasks.withType<JavaCompile> {
 
 tasks.test {
     useJUnitPlatform()
+    systemProperty("testClasspath", sourceSets.main.get().runtimeClasspath.asPath)
+    systemProperty("repoRoot", rootProject.projectDir.parentFile.absolutePath)
 }
 
 application {
