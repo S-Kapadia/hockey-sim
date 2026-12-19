@@ -650,31 +650,44 @@ def display_tier_label(tier_proxy: str, position: str) -> str:
 
 def write_csv_report(data: dict, path) -> None:
     """Every rostered slot, one row each: name, team, position, tier
-    (D-display-label aware), rank within tier, value, games played, and
-    whether an override applied. Local inspection output -- never written
-    into params/ or docs/, and the caller is responsible for keeping it out
-    of git (see module docstring: this is a D2 review artifact, not a build
-    output)."""
+    (D-display-label aware), rank within tier, value, games played, archetype
+    blend (dominant/secondary archetype + weight, blank when the player has
+    no blend -- see archetypes.py's current-season classification floor),
+    and whether an override applied. Local inspection output -- never
+    written into params/ or docs/, and the caller is responsible for keeping
+    it out of git (see module docstring: this is a D2 review artifact, not a
+    build output)."""
     import csv
 
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow([
             "name", "team", "position", "tier", "tier_rank", "tier_size", "value", "games_played",
+            "dominant_archetype", "dominant_weight", "secondary_archetype", "secondary_weight",
             "override_applied", "override_note",
         ])
         for team, roster in sorted(data["teams"].items()):
             for p in roster:
+                a = p["archetype_blend"]
+                archetype_cols = (
+                    [a["dominant"], a["dominant_weight"], a["secondary"], a["secondary_weight"]]
+                    if a else ["", "", "", ""]
+                )
                 q = p["quality_tier_proxy"]
                 if q is None:
-                    writer.writerow([p["name"], team, p["position"], "n/a", "", "", "", "", "no", ""])
+                    writer.writerow(
+                        [p["name"], team, p["position"], "n/a", "", "", "", ""] + archetype_cols + ["no", ""]
+                    )
                     continue
                 overridden = bool(q.get("override_note"))
-                writer.writerow([
-                    p["name"], team, p["position"], display_tier_label(q["tier_proxy"], p["position"]),
-                    q["tier_rank"], q["tier_size"], q["percentile"], q["games_played"],
-                    "yes" if overridden else "no", q.get("override_note") or "",
-                ])
+                writer.writerow(
+                    [
+                        p["name"], team, p["position"], display_tier_label(q["tier_proxy"], p["position"]),
+                        q["tier_rank"], q["tier_size"], q["percentile"], q["games_played"],
+                    ]
+                    + archetype_cols
+                    + ["yes" if overridden else "no", q.get("override_note") or ""]
+                )
 
 
 def _age(birth_date: str | None) -> float | None:
