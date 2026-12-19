@@ -48,7 +48,13 @@ public final class CreateLeagueCommand {
             LeagueConfig config = new LeagueConfig("New League", seed, startYear, LocalDate.of(startYear, 10, 1));
 
             try (Connection connection = Database.open(out)) {
-                League.create(config, params.version(), connection, Clock.systemUTC());
+                League league = League.create(config, params.version(), connection, Clock.systemUTC());
+                var summary = com.hockeysim.engine.generate.YearOneLeagueBuilder.build(
+                    connection, params, startYear, league.rngStreams());
+                System.out.println("Built Year 1 league: " + summary.teamCount() + " teams, "
+                    + summary.rosteredPlayerCount() + " rostered players, " + summary.prospectCount()
+                    + " prospects, " + summary.faPoolCount() + " free agents, " + summary.rivalryCount()
+                    + " rivalries.");
             }
 
             System.out.println("Created league at " + out.toAbsolutePath());
