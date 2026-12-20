@@ -1,0 +1,267 @@
+# D2d archetype recipes (2026-12-19 sixth review) -- replaces GMM clustering
+# entirely. Each archetype is a hand-authored weight over the composition
+# features (z-scored within position against the current roster); score =
+# sum(weight[feature] * zscore[feature]). Weight magnitude is how much that
+# feature drives the archetype, sign is the expected direction; 0/omitted
+# means "no strong prior." Feature order matches archetypes.py's
+# FORWARD_FEATURES / D_FEATURES.
+#
+# Forward features: goals_share, a1_share, shot_share, hits60, blocks60,
+# pk_share, faceoff_share, ozone_share, takeaways60, giveaways60.
+# D features: goals_share, a1_share, shot_share, hits60, blocks60, pk_share,
+# ozone_share, dzone_share, pp_share, point_shot_share, takeaways60,
+# giveaways60.
+#
+# `shot_share` = individual shots / on-ice team shots-for -- replaces the
+# old shots_per_point, which conflated shooting efficiency with playmaking
+# share (see the fifth review's diagnostic). `dzone_share` is D-only.
+#
+# Optional `bias` (default 0, not z-scored/normalized): added directly to
+# the cosine-similarity score after normalization. A flat thumb on the
+# scale for an archetype that's structurally over/under-represented for
+# reasons no single feature weight fixes cleanly -- use sparingly.
+
+[F."Dynamic Playmaker"]
+# McDavid/MacKinnon -- dazzling, pass-first superstar who also drives the puck himself; not trusted
+# defensively/PK. Rebalanced (2026-12-19 seventh review): deployment (ozone_share) removed -- O-zone
+# starts tracked quality/trust, not style -- in favor of a1_share + moderate shot_share + takeaways60.
+# `bias` added (2026-12-19 ninth review, search-tuned) -- the feature weights alone still made it the
+# default pick for too many wingers; pulls the W share back toward doc 02's 8% without dropping McDavid.
+bias = -0.3
+goals_share = -0.3
+a1_share = 1.2
+shot_share = 0.6
+hits60 = -0.8
+blocks60 = -0.5
+pk_share = -0.8
+faceoff_share = 0.0
+takeaways60 = 0.9
+giveaways60 = 0.3
+
+[F."Cerebral Playmaker"]
+# Crosby/Bergeron -- pass-first center who wins faceoffs and protects the puck, not just a dangler.
+# Rebalanced (2026-12-19 seventh review): deployment (ozone_share) removed; a1_share + low shot_share +
+# low giveaways60 is the core signature.
+goals_share = -0.8
+a1_share = 1.3
+shot_share = -0.6
+hits60 = -0.5
+blocks60 = 0.0
+pk_share = -0.3
+faceoff_share = 0.8
+takeaways60 = 0.8
+giveaways60 = -0.8
+
+[F."Sniper"]
+# Ovechkin/Matthews -- shoots relentlessly and finishes, doesn't need to set up others. Deployment
+# (ozone_share) removed (2026-12-19 seventh review) -- it tracked trust/role, not shooting style.
+goals_share = 1.5
+a1_share = -0.8
+shot_share = 1.3
+hits60 = -0.3
+blocks60 = -0.5
+pk_share = -0.8
+faceoff_share = -0.5
+takeaways60 = -0.3
+giveaways60 = 0.0
+
+[F."Power Forward"]
+# Tkachuk -- scores AND hits, net-front power, not a passer.
+goals_share = 0.8
+a1_share = -0.3
+shot_share = 0.6
+hits60 = 1.0
+blocks60 = 0.3
+pk_share = 0.0
+faceoff_share = 0.0
+ozone_share = 0.3
+takeaways60 = 0.0
+giveaways60 = 0.3
+
+[F."Elite Two-Way"]
+# Barkov/Kopitar -- legitimate offense plus real shutdown/PK defensive trust. Deployment (ozone_share)
+# removed (2026-12-19 seventh review) -- a two-way player's zone-start mix varies by team need, not style.
+goals_share = 0.5
+a1_share = 0.6
+shot_share = 0.3
+hits60 = 0.3
+blocks60 = 0.5
+pk_share = 1.0
+faceoff_share = 1.0
+takeaways60 = 0.8
+giveaways60 = -0.8
+
+[F."Matchup Forward"]
+# Shutdown winger/center who draws the other team's top line -- D-zone-heavy, low O-zone starts, low offense.
+goals_share = -0.8
+a1_share = -0.6
+shot_share = -0.6
+hits60 = 0.5
+blocks60 = 0.8
+pk_share = 1.0
+faceoff_share = 0.5
+ozone_share = -1.2
+takeaways60 = 0.8
+giveaways60 = -0.5
+
+[F."Net-Front Grinder"]
+# Net-front bruiser -- garbage goals off O-zone deployment, low playmaking, physical.
+goals_share = 0.8
+a1_share = -1.0
+shot_share = -0.3
+hits60 = 0.8
+blocks60 = 0.0
+pk_share = 0.0
+faceoff_share = 0.0
+ozone_share = 0.8
+takeaways60 = -0.3
+giveaways60 = 0.3
+
+[F."Grinder"]
+# Depth energy forward -- limited offense, physical, defensively deployed, no particular signature otherwise.
+goals_share = -0.5
+a1_share = -0.5
+shot_share = -0.5
+hits60 = 0.8
+blocks60 = 0.8
+pk_share = 0.5
+faceoff_share = 0.3
+ozone_share = -0.8
+takeaways60 = 0.0
+giveaways60 = 0.0
+
+[F."Speed Checker"]
+# Fast forechecker/PK specialist -- wins puck battles via speed, not size; low offense.
+goals_share = -0.5
+a1_share = -0.5
+shot_share = -0.3
+hits60 = 0.5
+blocks60 = 0.0
+pk_share = 0.8
+faceoff_share = 0.0
+ozone_share = -0.8
+takeaways60 = 1.0
+giveaways60 = -0.3
+
+[F."Agitator"]
+# Physical pest -- moderate hits, low skill, undisciplined. Note: real chirping/penalty-drawing isn't in
+# these features at all, so this recipe is weak for a pure agitator reputation (see the sixth-review report).
+goals_share = -0.5
+a1_share = -0.3
+shot_share = -0.3
+hits60 = 0.8
+blocks60 = 0.0
+pk_share = 0.0
+faceoff_share = 0.0
+ozone_share = 0.0
+takeaways60 = -0.3
+giveaways60 = 0.5
+
+[F."Enforcer"]
+# Pure fighter -- minimal offensive role; gated to a real fighting-major rate regardless of score (see
+# gate_enforcer_label), so this recipe only needs to be directionally plausible, not discriminating.
+goals_share = -1.0
+a1_share = -1.0
+shot_share = -1.0
+hits60 = 1.0
+blocks60 = 0.0
+pk_share = -0.5
+faceoff_share = -0.5
+ozone_share = -0.3
+takeaways60 = -0.5
+giveaways60 = 0.3
+
+[D."Offensive Rover"]
+# Makar/Quinn Hughes -- end-to-end rushing D, offense-first, light on defensive-zone time. Rebalanced
+# (2026-12-19 seventh review): deployment (ozone_share, pp_share) removed; high shot_share (he drives the
+# rush and shoots himself) + low dzone_share is the core signature. `bias` added (2026-12-19 eighth
+# review, search-tuned) -- the feature weights alone still made it the default pick for any offensively
+# involved D-man not buried in his own zone; this pulls its share back toward doc 02's 8% without
+# touching the two real Offensive Rovers (Makar, Quinn Hughes) -- see archetype_overrides.toml if either
+# drops below the tier.
+bias = -0.6
+goals_share = 0.8
+a1_share = 1.0
+shot_share = 1.3
+hits60 = -0.8
+blocks60 = -0.8
+pk_share = -0.8
+dzone_share = -1.2
+point_shot_share = -0.5
+takeaways60 = 0.3
+giveaways60 = 0.5
+
+[D."Puck-Mover"]
+# Josi/Hedman-style transition D -- exits/transitions the puck cleanly, sets up offense more than shoots.
+# Deployment (ozone_share, pp_share) removed (2026-12-19 seventh review) -- tracked role/trust, not style.
+goals_share = -0.3
+a1_share = 1.2
+shot_share = -0.5
+hits60 = -0.8
+blocks60 = -0.5
+pk_share = -0.3
+dzone_share = -0.3
+point_shot_share = -0.8
+takeaways60 = 0.5
+giveaways60 = -0.8
+
+[D."Point Shooter"]
+# Big point shot, power-play trigger man -- not primarily a passer. Deployment (ozone_share, pp_share)
+# removed (2026-12-19 seventh review) -- point_shot_share already captures the real signature directly.
+goals_share = 0.8
+a1_share = -0.8
+shot_share = 0.8
+hits60 = 0.0
+blocks60 = 0.0
+pk_share = 0.0
+dzone_share = 0.0
+point_shot_share = 1.3
+takeaways60 = 0.0
+giveaways60 = 0.0
+
+[D."Two-Way D"]
+# Chara-prime/Pietrangelo -- legitimate offense plus real shutdown/PK trust, no strong lean either way.
+goals_share = 0.3
+a1_share = 0.5
+shot_share = 0.3
+hits60 = 0.3
+blocks60 = 0.5
+pk_share = 0.8
+ozone_share = 0.0
+dzone_share = 0.3
+pp_share = 0.3
+point_shot_share = 0.0
+takeaways60 = 0.8
+giveaways60 = -0.5
+
+[D."Shutdown D"]
+# Slavin/Hampus Lindholm -- positional, low-event shutdown D: heavy D-zone/PK minutes, wins the puck back
+# clean, does NOT need to hit to be effective. Deliberately opposite hits60 from Physical Stay-at-Home.
+goals_share = -0.8
+a1_share = -0.5
+shot_share = -0.8
+hits60 = -0.8
+blocks60 = 0.5
+pk_share = 1.3
+ozone_share = -0.8
+dzone_share = 1.3
+pp_share = -0.8
+point_shot_share = -0.3
+takeaways60 = 1.3
+giveaways60 = -1.0
+
+[D."Physical Stay-at-Home"]
+# Clears the front of the net and lays hits, basic/limited puck-moving. Deliberately opposite hits60/
+# dzone_share/takeaways60 from Shutdown D -- this is the "defends with his body" type, not the positional type.
+goals_share = -0.8
+a1_share = -0.8
+shot_share = -0.5
+hits60 = 1.3
+blocks60 = 1.3
+pk_share = 0.3
+ozone_share = -0.5
+dzone_share = 0.3
+pp_share = -0.8
+point_shot_share = -0.3
+takeaways60 = 0.0
+giveaways60 = 0.3

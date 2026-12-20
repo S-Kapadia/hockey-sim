@@ -1,43 +1,16 @@
 import numpy as np
 
-from fits.archetypes import ENFORCER_FIGHT_RATE_THRESHOLD, _drop_nan_rows, assign_clusters, gate_enforcer_label
-
-
-def test_assign_clusters_matches_each_cluster_to_its_closest_sign_vector():
-    # feature order: [a, b] -- cluster 0 looks like "positive a, negative b",
-    # cluster 1 looks like the opposite.
-    centroids_z = np.array([[2.0, -2.0], [-2.0, 2.0]])
-    signs = {"PosA_NegB": [1, -1], "NegA_PosB": [-1, 1]}
-    assignment = assign_clusters(centroids_z, ["a", "b"], signs)
-    assert assignment[0]["label"] == "PosA_NegB"
-    assert assignment[1]["label"] == "NegA_PosB"
-    assert assignment[0]["score"] > 0.9
-    assert assignment[1]["score"] > 0.9
-
-
-def test_assign_clusters_is_one_to_one_even_when_two_clusters_prefer_the_same_label():
-    # Both clusters look most like "PosA" by raw similarity, but the greedy
-    # match must still produce a 1:1 assignment across the two labels.
-    centroids_z = np.array([[3.0, 0.1], [1.0, 0.05]])
-    signs = {"PosA": [1, 0], "WeakPosA": [1, 0.5]}
-    assignment = assign_clusters(centroids_z, ["a", "b"], signs)
-    assert {assignment[0]["label"], assignment[1]["label"]} == {"PosA", "WeakPosA"}
-
-
-def test_assign_clusters_neutral_label_prefers_the_cluster_closest_to_zero():
-    centroids_z = np.array([[3.0, 3.0], [0.1, -0.05]])
-    signs = {"Extreme": [1, 1]}
-    assignment = assign_clusters(centroids_z, ["a", "b"], signs, neutral_label="Neutral")
-    assert assignment[0]["label"] == "Extreme"
-    assert assignment[1]["label"] == "Neutral"
-
-
-def test_drop_nan_rows_removes_only_rows_with_a_nan():
-    meta = [("p1",), ("p2",), ("p3",)]
-    X = np.array([[1.0, 2.0], [float("nan"), 2.0], [3.0, 4.0]])
-    kept_meta, kept_X = _drop_nan_rows(meta, X)
-    assert kept_meta == [("p1",), ("p3",)]
-    assert kept_X.tolist() == [[1.0, 2.0], [3.0, 4.0]]
+from fits.archetypes import (
+    ENFORCER_FIGHT_RATE_THRESHOLD,
+    DOMINANT_AFFINITY_FLOOR,
+    _quota_assign,
+    _quota_counts,
+    _tilt_goalie_shares,
+    _zscore_population,
+    gate_enforcer_label,
+    load_archetype_overrides,
+    load_archetype_recipes,
+)
 
 
 def test_gate_enforcer_label_keeps_label_for_a_real_fighter():
@@ -59,3 +32,97 @@ def test_gate_enforcer_label_defaults_to_grinder_when_rate_unknown():
 def test_gate_enforcer_label_passes_through_non_enforcer_labels_unchanged():
     assert gate_enforcer_label("Grinder", "1", {}) == "Grinder"
     assert gate_enforcer_label("Sniper", "1", {"1": 0.9}) == "Sniper"
+
+
+def test_zscore_population_centers_and_scales():
+    mean, std = _zscore_population([1.0, 2.0, 3.0])
+    assert mean == 2.0
+    assert std > 0
+
+
+def test_quota_counts_sums_exactly_to_the_pool_size_via_largest_remainder():
+    # 35/20/45 of 73 doesn't divide evenly (25.55/14.6/32.85) -- largest-
+    # remainder apportionment must still land on exactly 73 total.
+    shares = {"A": 35.0, "B": 20.0, "C": 45.0}
+    quotas = _quota_counts(shares, 73)
+    assert sum(quotas.values()) == 73
+
+
+def test_quota_counts_scales_with_a_different_total():
+    quotas = _quota_counts({"A": 50.0, "B": 50.0}, 10)
+    assert quotas == {"A": 5, "B": 5}
+
+
+def test_quota_assign_is_a_bijection_respecting_quotas():
+    label_of = {0: "A", 1: "B"}
+    pool = [
+        ("p1", np.array([0.9, 0.1])),
+        ("p2", np.array([0.8, 0.2])),
+        ("p3", np.array([0.3, 0.7])),
+        ("p4", np.array([0.4, 0.6])),
+    ]
+    quotas = {"A": 2, "B": 2}
+    assignment = _quota_assign(pool, label_of, quotas)
+    assert set(assignment) == {"p1", "p2", "p3", "p4"}
+    counts = {"A": 0, "B": 0}
+    for label in assignment.values():
+        counts[label] += 1
+    assert counts == {"A": 2, "B": 2}
+    # The two players with the strongest "A" affinity should get "A".
+    assert assignment["p1"] == "A"
+    assert assignment["p2"] == "A"
+
+
+def test_tilt_goalie_shares_shifts_positional_and_athletic_opposite_directions():
+    shares = {"Positional": 35.0, "Athletic": 20.0, "Hybrid": 45.0}
+    tall = _tilt_goalie_shares(shares, height_percentile=100.0)
+    short = _tilt_goalie_shares(shares, height_percentile=0.0)
+    assert tall["Positional"] > shares["Positional"]
+    assert tall["Athletic"] < shares["Athletic"]
+    assert short["Positional"] < shares["Positional"]
+    assert short["Athletic"] > shares["Athletic"]
+    assert tall["Hybrid"] == shares["Hybrid"] == short["Hybrid"]
+
+
+def test_tilt_goalie_shares_at_50th_percentile_is_a_no_op():
+    shares = {"Positional": 35.0, "Athletic": 20.0, "Hybrid": 45.0}
+    neutral = _tilt_goalie_shares(shares, height_percentile=50.0)
+    assert neutral == shares
+
+
+def test_load_archetype_recipes_has_both_groups_with_weights_for_every_archetype():
+    recipes = load_archetype_recipes()
+    assert set(recipes.keys()) == {"F", "D"}
+    assert "Dynamic Playmaker" in recipes["F"]
+    assert "Shutdown D" in recipes["D"]
+    # Every recipe is a dict of feature -> weight (floats), plus an optional
+    # "bias" -- not an empty table.
+    assert recipes["F"]["Sniper"]
+    assert recipes["D"]["Offensive Rover"]["bias"] < 0  # tuned negative, 2026-12-19 eighth review
+
+
+def test_load_archetype_overrides_parses_entries_matched_by_player_id(tmp_path):
+    f = tmp_path / "archetype_overrides.toml"
+    f.write_text(
+        '[[override]]\nplayer_id = "123"\ndominant = "Sniper"\nsecondary = "Power Forward"\nnote = "x"\n',
+        encoding="utf-8",
+    )
+    overrides = load_archetype_overrides(f)
+    assert overrides["123"] == {"dominant": "Sniper", "secondary": "Power Forward", "note": "x"}
+
+
+def test_load_archetype_overrides_secondary_is_optional(tmp_path):
+    f = tmp_path / "archetype_overrides.toml"
+    f.write_text('[[override]]\nplayer_id = "456"\ndominant = "Grinder"\n', encoding="utf-8")
+    overrides = load_archetype_overrides(f)
+    assert overrides["456"]["secondary"] is None
+
+
+def test_load_archetype_overrides_missing_file_returns_empty(tmp_path):
+    assert load_archetype_overrides(tmp_path / "does_not_exist.toml") == {}
+
+
+def test_dominant_affinity_floor_is_above_chance_but_a_minority_share():
+    # Should clear "no better than a uniform guess across 11 forward
+    # archetypes" (1/11) but still be well short of a majority.
+    assert 1 / 11 < DOMINANT_AFFINITY_FLOOR < 0.5

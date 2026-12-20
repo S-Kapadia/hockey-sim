@@ -1,0 +1,48 @@
+# D2d archetype overrides (2026-12-19 sixth review). Hand-picked corrections
+# to the computed archetype assignment -- applied LAST, after scoring. Same
+# pattern as tier_overrides.toml: matched strictly by player_id, never by
+# name (two Petterssons, two Hugheses already exist on real rosters). `name`
+# is documentation only, not matched on. `secondary` is optional; if
+# omitted, the computed secondary is kept.
+#
+[[override]]
+player_id = "8479318"
+name = "Auston Matthews"
+dominant = "Sniper"
+secondary = "Dynamic Playmaker"
+note = "Computed Elite Two-Way -- real recent assist share outweighing goal share in the composition features, but his actual identity is an elite volume/finishing shooter."
+
+[[override]]
+player_id = "8477956"
+name = "David Pastrnak"
+dominant = "Sniper"
+secondary = "Dynamic Playmaker"
+note = "Computed Dynamic Playmaker (0.99) with Sniper as a token secondary (0.01) -- his recent assist-heavy stretch reads as pure playmaking, but he's a true elite shooter first. Secondary set to the computed dominant (Dynamic Playmaker) since the raw secondary (Sniper) now equals the forced dominant."
+
+[[override]]
+player_id = "8473419"
+name = "Brad Marchand"
+dominant = "Agitator"
+secondary = "Sniper"
+note = "Agitator's only real signal (hits60) doesn't capture his actual reputation (chirping/instigating isn't in these features at all) and his offensive production outweighs it in scoring -- computed Dynamic Playmaker/Sniper instead."
+
+[[override]]
+player_id = "8476880"
+name = "Tom Wilson"
+dominant = "Power Forward"
+secondary = "Agitator"
+note = "Power Forward is the weakest-matched forward archetype in this feature space -- computed Grinder/Agitator instead of his real goal-scoring-plus-physical identity."
+
+[[override]]
+player_id = "8477493"
+name = "Aleksander Barkov"
+dominant = "Elite Two-Way"
+secondary = "Cerebral Playmaker"
+note = "Computed Speed Checker/Cerebral Playmaker (a near-toss-up, 0.54/0.46) -- his real identity is the league's clearest two-way center, not a speed/PK specialist."
+
+[[override]]
+player_id = "8480069"
+name = "Cale Makar"
+dominant = "Offensive Rover"
+secondary = "Puck-Mover"
+note = "2026-12-19 eighth review: Offensive Rover's negative bias (tuned to pull the archetype's league-wide D share back to doc 02's 8%) dropped Makar to Puck-Mover (0.60) with Offensive Rover as a close secondary (0.40). He's one of the two real players this archetype is named for; restored. Secondary set to the computed dominant (Puck-Mover) since the raw secondary (Offensive Rover) now equals the forced dominant. Quinn Hughes stayed Offensive Rover-dominant naturally and needs no override."

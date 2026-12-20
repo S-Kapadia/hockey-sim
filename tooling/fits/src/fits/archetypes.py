@@ -1,57 +1,92 @@
-"""D2d item 2: archetype discovery (11's "Archetype discovery" enabler) --
-GMM soft clustering over real per-60/per-shot rate profiles, separate for
-forwards (C+W shared pool), D and goalies, mapped onto 02/02a's authored
-archetypes.
+"""D2d item 2 (archetype discovery), rebuilt 2026-12-19 per the sixth review:
+authored recipes replace clustering entirely for forwards/D.
 
-This does NOT change the authored archetype list. It fits a data-driven
-clustering with the same cluster *count* as each position group's authored
-archetype list (11 forward, 6 D, 3 goalie), then proposes a best-guess label
-for each discovered cluster by comparing its standardized feature centroid
-against a hand-built "expected sign" vector per archetype, translated from
-02a's +++ / --- shape table onto the real rate stats we actually have
-(there's no "agility" or "vision" in public data -- these are proxies, a
-judgment call, not a measurement). Mismatches/ambiguous matches are flagged,
-not silently resolved, per the task.
+**Why clustering is gone:** the fifth review's diagnostic found the
+composition-ratio clustering had two root problems no amount of prior
+calibration could fix:
+- `shots_per_point` conflated shooting efficiency with playmaking share (both
+  push it the same direction), so it couldn't actually separate Snipers from
+  playmakers -- Matthews and Ovechkin, both historically elite high-percentage
+  shooters, read as BELOW-average on it.
+- `Shutdown D` and `Physical Stay-at-Home`'s sign vectors agreed in direction
+  on 8 of 9 features, differing only on point_shot_share -- clustering
+  couldn't tell them apart (Shutdown D's Hungarian match score was 0.125),
+  which is why a positional, low-hit shutdown D like Slavin never matched it.
+- The "current season" row used for classification had NO multi-season
+  blending at all (unlike roster_templates.py's tier proxy, which already
+  solved this exact problem) -- a player's thin, noisy partial-2026-27 sample
+  could outweigh his real established profile.
 
-Source: moneypuck_seasonsummary_{skaters,goalies} (situation='all', regular
-season), completed seasons for fitting (2019-20 to 2025-26). The fitted
-scaler+GMM is then applied (transform only, never refit) to 2026-27's partial
-season to produce current-roster archetype assignments for roster_templates.py
-and prospect_pools.py to consume.
+**What this module does now:**
+- **Multi-season feature blending** -- identical mechanism to
+  roster_templates.py's tier proxy: up to 3 of a player's most recent
+  seasons, 50/30/20 by recency, with the current (partial) season's nominal
+  weight scaled by how much of the season has actually happened
+  (`CURRENT_SEASON_PROGRESS_FRACTION`) and the rest renormalized up. Reuses
+  that module's `_select_recency_seasons`/`_recency_weights` directly rather
+  than reimplementing it.
+- **Authored per-archetype recipes** (`params/authored/archetype_recipes.toml`):
+  each archetype is a hand-written weight over the composition features
+  (z-scored within position against the current roster), not a discovered
+  cluster. `score = sum(weight[f] * z[f])`. Recipes explicitly separate
+  Shutdown D (low hits, high PK, D-zone-heavy, high takeaways, low
+  giveaways) from Physical Stay-at-Home (high hits, high blocks, low
+  offense) -- the exact pair clustering couldn't tell apart.
+- **Fixed features**: `shots_per_point` dropped; `shot_share` added
+  (individual shots / on-ice team shots for -- isolates shot-volume
+  involvement from playmaking, unlike the old ratio); `takeaways60` and
+  `giveaways60` restored (available in the data, used by the original per-60
+  clustering, dropped by the v2 composition rewrite); `dzone_share` added
+  for D (derived from the same zone-start columns as `ozone_share`).
+- Scores are softmaxed into a distribution, given a LIGHT, report-only nudge
+  toward doc 02's authored shares (not enforced -- `CALIBRATION_TOLERANCE_PP`
+  is purely a reporting threshold now), temperature-softened, and the top 2
+  become dominant/secondary.
+- `params/authored/archetype_overrides.toml` -- hand-picked corrections,
+  matched by player_id, same pattern as `tier_overrides.toml`.
+- Goalies and the missing-skater fallback are UNCHANGED from the fifth
+  review: goalies are quota-exact against `archetype_shares.toml`'s [G]
+  shares ranked by a height tilt; missing skaters sample from their
+  position's share in the same file.
+
+The Enforcer real-fighting-rate gate (events/player_game_stats) is unchanged.
+
+Source: moneypuck_seasonsummary_skaters + moneypuck_shots (situation='all'
+unless noted). No GMM fit step exists anymore -- every current-roster
+player's blended features are z-scored directly against the current roster's
+own population at their position, then scored against the authored recipes.
 
 Run: python -m fits.archetypes
 Writes params/fitted/archetype_clusters.json and docs/reports/d2d-archetypes.md.
 """
 from __future__ import annotations
 
+import bisect
+import hashlib
 import json
+import random
+import tomllib
 from datetime import datetime, timezone
 
 import numpy as np
-from sklearn.mixture import GaussianMixture
+from scipy.optimize import linear_sum_assignment
 
 from . import config
 from ._dbutil import open_con
+from .roster_templates import CURRENT_SEASON_PROGRESS_FRACTION, RECENCY_ORDER, _recency_weights, _select_recency_seasons
 
 SEASONS = config.SEASONS
 SEASONS_SQL = "(" + ",".join(f"'{s}'" for s in SEASONS) + ")"
 CURRENT_SEASON = config.CURRENT_SEASON
 
-RANDOM_STATE = 42
-
-# D2d review fix: Enforcer is reserved for players with a real fighting
-# record, not just "low-skill, physical, little offense" -- that broader
-# shape also matches ordinary 4th-line grinders, which is why the empirical
-# cluster first assigned "Enforcer" ran at ~8-12% share vs. 02's authored 1%.
-# Threshold picked from the real distribution (events/player_game_stats,
-# completed seasons): among skaters with >= FIGHT_RATE_MIN_GAMES games
-# played, the 90th percentile of fights/game is ~0.035 and the 97th-98th is
-# ~0.09-0.11 -- 0.10 (one fighting major roughly every 10 games) sits just
-# above that knee and, spot-checked by name, picks out recognizable real
-# fighters (Deslauriers, Olivier, MacDermid, Borowiecki, ...), not ordinary
-# bottom-six wingers.
+# ---------------------------------------------------------------------------
+# Enforcer real-fighting-rate gate (unchanged from the original clustering):
+# the empirical cluster that best-matches "Enforcer" also matches ordinary
+# low-skill physical grinders, so the label only sticks for players with a
+# real fighting-major record.
+# ---------------------------------------------------------------------------
 ENFORCER_FIGHT_RATE_THRESHOLD = 0.10
-FIGHT_RATE_MIN_GAMES = 20  # below this, a rate is mostly sample noise
+FIGHT_RATE_MIN_GAMES = 20
 
 FIGHTING_RATE_SQL = f"""
     WITH fights AS (
@@ -79,398 +114,200 @@ def fighting_rate_by_player(con) -> dict[str, float]:
 
 
 def gate_enforcer_label(label: str, player_id: str, fight_rates: dict[str, float]) -> str:
-    """Only real fighters keep the Enforcer label; everyone else the cluster
-    would have called Enforcer folds into Grinder instead (per the D2d
-    review). A player with too little sample to trust a rate (missing from
-    `fight_rates` -- under FIGHT_RATE_MIN_GAMES games) defaults to Grinder,
-    not Enforcer, since there's no evidence either way."""
     if label != "Enforcer":
         return label
     return "Enforcer" if fight_rates.get(player_id, 0.0) >= ENFORCER_FIGHT_RATE_THRESHOLD else "Grinder"
 
 
 # ---------------------------------------------------------------------------
-# Feature definitions
+# Composition/ratio features (2026-12-19 sixth review): shots_per_point
+# dropped (conflated shooting efficiency with playmaking share), shot_share
+# added (isolates shot-volume involvement), takeaways60/giveaways60 restored,
+# dzone_share added for D.
 # ---------------------------------------------------------------------------
+FORWARD_FEATURES = ["goals_share", "a1_share", "shot_share", "hits60", "blocks60",
+                     "pk_share", "faceoff_share", "ozone_share", "takeaways60", "giveaways60"]
+D_FEATURES = ["goals_share", "a1_share", "shot_share", "hits60", "blocks60", "pk_share",
+              "ozone_share", "dzone_share", "pp_share", "point_shot_share", "takeaways60", "giveaways60"]
 
-FORWARD_FEATURES = [
-    "shots60", "goals60", "pa60", "sa60", "sh_pct", "hd_share",
-    "corsi", "hits60", "pim60", "tk60", "gv60", "faceoff_pct", "onice_against60",
-]
-D_FEATURES = [
-    "shots60", "goals60", "pa60", "sa60", "corsi", "hits60",
-    "blocked60", "pim60", "tk60", "gv60", "onice_against60", "shotattempts60",
-]
-GOALIE_FEATURES = ["save_pct", "ld_save_pct", "hd_save_pct", "hd_minus_ld", "rebound_rate", "freeze_rate", "play_stopped_rate"]
+POINT_SHOT_DISTANCE_FT = 50  # ~75th-percentile+ shot distance; blue-line-area shots
+MIN_SEASON_GAMES = 5  # per-season admission floor -- a 1-2 game callup's ratios are pure noise
 
-FORWARD_SQL = f"""
+FORWARD_ALL_SQL = """
     SELECT playerId, season, position, games_played, icetime,
-        I_F_shotsOnGoal / NULLIF(icetime, 0) * 3600 AS shots60,
-        I_F_goals / NULLIF(icetime, 0) * 3600 AS goals60,
-        I_F_primaryAssists / NULLIF(icetime, 0) * 3600 AS pa60,
-        I_F_secondaryAssists / NULLIF(icetime, 0) * 3600 AS sa60,
-        COALESCE(CASE WHEN I_F_shotsOnGoal > 0 THEN I_F_goals / I_F_shotsOnGoal END, 0.0) AS sh_pct,
-        COALESCE(CASE WHEN I_F_shotsOnGoal > 0 THEN I_F_highDangerShots / I_F_shotsOnGoal END, 0.0) AS hd_share,
-        onIce_corsiPercentage AS corsi,
-        I_F_hits / NULLIF(icetime, 0) * 3600 AS hits60,
-        I_F_penalityMinutes / NULLIF(icetime, 0) * 3600 AS pim60,
-        I_F_takeaways / NULLIF(icetime, 0) * 3600 AS tk60,
-        I_F_giveaways / NULLIF(icetime, 0) * 3600 AS gv60,
-        COALESCE(CASE WHEN (faceoffsWon + faceoffsLost) > 0
-                      THEN faceoffsWon::DOUBLE / (faceoffsWon + faceoffsLost) END, 0.0) AS faceoff_pct,
-        OnIce_A_shotAttempts / NULLIF(icetime, 0) * 3600 AS onice_against60
+        I_F_points, I_F_goals, I_F_primaryAssists, I_F_secondaryAssists,
+        I_F_shotsOnGoal, OnIce_F_shotsOnGoal, I_F_hits, shotsBlockedByPlayer,
+        faceoffsWon, faceoffsLost,
+        I_F_oZoneShiftStarts, I_F_dZoneShiftStarts, I_F_neutralZoneShiftStarts,
+        I_F_takeaways, I_F_giveaways
     FROM moneypuck_seasonsummary_skaters
     WHERE situation = 'all' AND season = ? AND position IN ('C', 'L', 'R')
-      AND games_played >= ? AND icetime >= ?
+      AND games_played >= ? AND I_F_points >= 1
 """
-D_SQL = f"""
-    SELECT playerId, season, position, games_played, icetime,
-        I_F_shotsOnGoal / NULLIF(icetime, 0) * 3600 AS shots60,
-        I_F_goals / NULLIF(icetime, 0) * 3600 AS goals60,
-        I_F_primaryAssists / NULLIF(icetime, 0) * 3600 AS pa60,
-        I_F_secondaryAssists / NULLIF(icetime, 0) * 3600 AS sa60,
-        onIce_corsiPercentage AS corsi,
-        I_F_hits / NULLIF(icetime, 0) * 3600 AS hits60,
-        shotsBlockedByPlayer / NULLIF(icetime, 0) * 3600 AS blocked60,
-        I_F_penalityMinutes / NULLIF(icetime, 0) * 3600 AS pim60,
-        I_F_takeaways / NULLIF(icetime, 0) * 3600 AS tk60,
-        I_F_giveaways / NULLIF(icetime, 0) * 3600 AS gv60,
-        OnIce_A_shotAttempts / NULLIF(icetime, 0) * 3600 AS onice_against60,
-        I_F_shotAttempts / NULLIF(icetime, 0) * 3600 AS shotattempts60
-    FROM moneypuck_seasonsummary_skaters
-    WHERE situation = 'all' AND season = ? AND position = 'D'
-      AND games_played >= ? AND icetime >= ?
+D_ALL_SQL = FORWARD_ALL_SQL.replace("position IN ('C', 'L', 'R')", "position = 'D'")
+PK_ICETIME_SQL = """
+    SELECT playerId, season, icetime FROM moneypuck_seasonsummary_skaters
+    WHERE situation = '4on5' AND season = ?
 """
-GOALIE_SQL = f"""
-    SELECT playerId, season, games_played, icetime,
-        CASE WHEN ongoal > 0 THEN 1 - goals / ongoal END AS save_pct,
-        CASE WHEN lowDangerShots > 0 THEN 1 - lowDangerGoals / lowDangerShots END AS ld_save_pct,
-        CASE WHEN highDangerShots > 0 THEN 1 - highDangerGoals / highDangerShots END AS hd_save_pct,
-        CASE WHEN ongoal > 0 THEN rebounds / ongoal END AS rebound_rate,
-        CASE WHEN ongoal > 0 THEN "freeze" / ongoal END AS freeze_rate,
-        CASE WHEN ongoal > 0 THEN playStopped / ongoal END AS play_stopped_rate
-    FROM moneypuck_seasonsummary_goalies
-    WHERE situation = 'all' AND season = ? AND games_played >= ? AND icetime >= ?
+PP_POINTS_SQL = """
+    SELECT playerId, season, I_F_points FROM moneypuck_seasonsummary_skaters
+    WHERE situation = '5on4' AND season = ?
+"""
+POINT_SHOT_SQL = f"""
+    SELECT shooterPlayerId, season,
+        SUM(CASE WHEN shotDistance >= {POINT_SHOT_DISTANCE_FT} THEN 1 ELSE 0 END) AS point_shots,
+        COUNT(*) AS total_shots
+    FROM moneypuck_shots
+    WHERE isPlayoffGame = 0 AND season = ? AND shooterPlayerId IS NOT NULL
+    GROUP BY 1, 2
 """
 
-FWD_MIN_GAMES, FWD_MIN_ICETIME = 30, 18000  # 300 min
-D_MIN_GAMES, D_MIN_ICETIME = 30, 18000
-G_MIN_GAMES, G_MIN_ICETIME = 15, 36000  # ~10 games worth at ~60min
 
-CURRENT_FWD_MIN_GAMES, CURRENT_FWD_MIN_ICETIME = 8, 3000
-CURRENT_D_MIN_GAMES, CURRENT_D_MIN_ICETIME = 8, 3000
-CURRENT_G_MIN_GAMES, CURRENT_G_MIN_ICETIME = 5, 9000
-
-
-def _fetch(con, sql: str, season: str, min_games: int, min_icetime: float) -> list[tuple]:
-    return con.execute(sql, [season, min_games, min_icetime]).fetchall()
+def fetch_pk_icetime(con, seasons: list[str]) -> dict[tuple, float]:
+    out = {}
+    for season in seasons:
+        for pid, s, icetime in con.execute(PK_ICETIME_SQL, [season]).fetchall():
+            out[(pid, s)] = icetime or 0.0
+    return out
 
 
-def _rows_to_matrix(rows: list[tuple], n_meta: int) -> tuple[list[tuple], np.ndarray]:
-    """rows: (playerId, season, [position,] games_played, icetime, *features).
-    Splits off the first n_meta columns as metadata, rest as the float feature
-    matrix. hd_save_pct depends on ld_save_pct for goalies (hd_minus_ld) --
-    handled by the caller, not here."""
-    meta = [r[:n_meta] for r in rows]
-    X = np.array([[float(v) if v is not None else np.nan for v in r[n_meta:]] for r in rows])
-    return meta, X
+def fetch_pp_points(con, seasons: list[str]) -> dict[tuple, float]:
+    out = {}
+    for season in seasons:
+        for pid, s, pts in con.execute(PP_POINTS_SQL, [season]).fetchall():
+            out[(pid, s)] = pts or 0.0
+    return out
 
 
-def _drop_nan_rows(meta: list[tuple], X: np.ndarray) -> tuple[list[tuple], np.ndarray]:
-    keep = ~np.isnan(X).any(axis=1)
-    return [m for m, k in zip(meta, keep) if k], X[keep]
+def fetch_point_shot_share(con, seasons: list[str]) -> dict[tuple, float]:
+    out = {}
+    for season in seasons:
+        for pid, s, point_shots, total in con.execute(POINT_SHOT_SQL, [season]).fetchall():
+            out[(pid, s)] = (point_shots / total) if total else 0.0
+    return out
 
 
-# ---------------------------------------------------------------------------
-# Hand-built expected-sign vectors, translated from 02a's shape table onto the
-# real features above. +1 = expect this feature above the position-group mean,
-# -1 = below, 0 = no strong prior either way. Judgment calls, not a fit --
-# the point is to propose a label per empirical cluster, not to prove one.
-# ---------------------------------------------------------------------------
-
-FORWARD_ARCHETYPE_SIGNS = {
-    # [shots60, goals60, pa60, sa60, sh_pct, hd_share, corsi, hits60, pim60, tk60, gv60, faceoff_pct, onice_against60]
-    "Dynamic Playmaker":   [1, 1, 1, 1, 0, 0, 1, -1, 0, 0, 0, 0, 1],
-    "Cerebral Playmaker":  [0, 0, 1, 1, 0, 0, 1, -1, -1, 0, -1, 1, 0],
-    "Sniper":              [1, 1, 0, -1, 1, 1, 0, 0, 0, 0, 0, -1, 1],
-    "Power Forward":       [1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0],
-    "Elite Two-Way":       [1, 1, 1, 1, 0, 0, 1, 0, -1, 1, -1, 1, -1],
-    "Matchup Forward":     [-1, -1, -1, -1, 0, -1, 0, 1, 0, 1, 0, 1, -1],
-    "Net-Front Grinder":   [0, 1, -1, 0, 0, 1, -1, 1, 0, 0, 0, 0, 0],
-    "Grinder":             [-1, -1, -1, -1, 0, 0, 0, 1, 1, 0, 0, 0, 0],
-    "Speed Checker":       [-1, -1, -1, 0, 0, 0, 1, 1, 0, 1, 0, 0, -1],
-    "Agitator":            [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
-    "Enforcer":            [-1, -1, -1, -1, -1, -1, -1, 1, 1, -1, 1, -1, 1],
-}
-D_ARCHETYPE_SIGNS = {
-    # [shots60, goals60, pa60, sa60, corsi, hits60, blocked60, pim60, tk60, gv60, onice_against60, shotattempts60]
-    "Offensive Rover":        [1, 1, 1, 1, 1, -1, -1, 0, 0, 0, 1, 1],
-    "Puck-Mover":             [0, 0, 1, 1, 1, -1, -1, 0, 0, -1, 0, 0],
-    "Point Shooter":          [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    "Two-Way D":              [1, 1, 1, 1, 1, 0, 1, 0, 1, -1, -1, 0],
-    "Shutdown D":             [-1, -1, 0, -1, -1, 1, 1, 0, 0, 0, -1, -1],
-    "Physical Stay-at-Home":  [-1, -1, -1, -1, -1, 1, 1, 1, 0, 1, 0, -1],
-}
-# Positional/Athletic are signed; Hybrid is scored by proximity to 0 instead
-# (see assign_clusters) since "balanced, no strong signature" has no sign
-# vector of its own.
-GOALIE_ARCHETYPE_SIGNS = {
-    # [save_pct, ld_save_pct, hd_save_pct, hd_minus_ld, rebound_rate, freeze_rate, play_stopped_rate]
-    "Positional": [0, 0, 0, -1, -1, 1, 1],
-    "Athletic":   [0, 0, 0, 1, 1, -1, -1],
-}
-GOALIE_HYBRID_LABEL = "Hybrid"
-
-
-def assign_clusters(centroids_z: np.ndarray, feature_names: list[str], signs: dict[str, list[int]],
-                     neutral_label: str | None = None) -> dict[int, dict]:
-    """Greedy one-to-one matching: repeatedly take the best remaining
-    (cluster, archetype) cosine-similarity pair. `neutral_label` (goalies'
-    "Hybrid") is scored by negative total |z| instead of cosine similarity
-    (cosine is undefined against an all-zero vector) and competes in the same
-    greedy pool using that score, min-max normalized onto the same scale as
-    the cosine scores so it isn't just always picked first or last."""
-    labels = list(signs.keys()) + ([neutral_label] if neutral_label else [])
-    n_clusters = centroids_z.shape[0]
-    scores = np.zeros((n_clusters, len(labels)))
-    for j, label in enumerate(labels):
-        if label == neutral_label:
-            dev = -np.abs(centroids_z).sum(axis=1)
-            lo, hi = dev.min(), dev.max()
-            scores[:, j] = (dev - lo) / (hi - lo) if hi > lo else 0.0
-        else:
-            v = np.array(signs[label], dtype=float)
-            vnorm = v / (np.linalg.norm(v) or 1.0)
-            for i in range(n_clusters):
-                c = centroids_z[i]
-                cnorm = c / (np.linalg.norm(c) or 1.0)
-                scores[i, j] = float(np.dot(cnorm, vnorm))
-
-    remaining_rows = set(range(n_clusters))
-    remaining_cols = set(range(len(labels)))
-    assignment: dict[int, dict] = {}
-    pairs = sorted(
-        ((scores[i, j], i, j) for i in remaining_rows for j in remaining_cols),
-        key=lambda t: -t[0],
-    )
-    for score, i, j in pairs:
-        if i not in remaining_rows or j not in remaining_cols:
-            continue
-        assignment[i] = {"label": labels[j], "score": round(score, 4)}
-        remaining_rows.discard(i)
-        remaining_cols.discard(j)
-    return assignment
-
-
-# ---------------------------------------------------------------------------
-# Fit + apply
-# ---------------------------------------------------------------------------
-
-def _fit_group(con, sql: str, feature_names: list[str], n_meta: int, n_components: int,
-                min_games: int, min_icetime: float) -> dict:
+def _build_season_rows(con, sql: str, seasons: list[str]) -> list[tuple]:
     rows = []
-    for season in SEASONS:
-        rows.extend(_fetch(con, sql, season, min_games, min_icetime))
-    meta, X = _rows_to_matrix(rows, n_meta)
-    meta, X = _drop_nan_rows(meta, X)
-
-    mean, std = X.mean(axis=0), X.std(axis=0)
-    std[std == 0] = 1.0
-    Xz = (X - mean) / std
-
-    gmm = GaussianMixture(n_components=n_components, covariance_type="diag",
-                           random_state=RANDOM_STATE, n_init=5)
-    gmm.fit(Xz)
-    proba = gmm.predict_proba(Xz)
-    dominant = proba.argmax(axis=1)
-
-    return {
-        "meta": meta, "X": X, "Xz": Xz, "proba": proba, "dominant": dominant,
-        "mean": mean, "std": std, "gmm": gmm, "feature_names": feature_names,
-        "n_rows": len(meta),
-    }
+    for season in seasons:
+        rows.extend(con.execute(sql, [season, MIN_SEASON_GAMES]).fetchall())
+    return rows
 
 
-def _cluster_centroids_z(fit: dict, n_components: int) -> np.ndarray:
-    out = np.zeros((n_components, len(fit["feature_names"])))
-    for k in range(n_components):
-        mask = fit["dominant"] == k
-        out[k] = fit["Xz"][mask].mean(axis=0) if mask.any() else 0.0
-    return out
-
-
-def _apply_to_current(con, sql: str, fit: dict, season: str, min_games: int, min_icetime: float, n_meta: int) -> dict:
-    rows = _fetch(con, sql, season, min_games, min_icetime)
-    meta, X = _rows_to_matrix(rows, n_meta)
-    meta, X = _drop_nan_rows(meta, X)
-    if not meta:
-        return {"meta": [], "proba": np.zeros((0, fit["gmm"].n_components)), "dominant": np.array([], dtype=int)}
-    Xz = (X - fit["mean"]) / fit["std"]
-    proba = fit["gmm"].predict_proba(Xz)
-    return {"meta": meta, "proba": proba, "dominant": proba.argmax(axis=1)}
-
-
-def run_group(con, group: str, sql: str, feature_names: list[str], n_meta: int, n_components: int,
-              min_games: int, min_icetime: float, cur_min_games: int, cur_min_icetime: float,
-              signs: dict, neutral_label: str | None = None, fight_rates: dict[str, float] | None = None) -> dict:
-    fit = _fit_group(con, sql, feature_names, n_meta, n_components, min_games, min_icetime)
-    centroids_z = _cluster_centroids_z(fit, n_components)
-    assignment = assign_clusters(centroids_z, feature_names, signs, neutral_label)
-    fight_rates = fight_rates or {}
-
-    def label_for(player_id: str, cluster_k: int) -> str:
-        return gate_enforcer_label(assignment[cluster_k]["label"], player_id, fight_rates)
-
-    # Fallback pass on the most recent *completed* season first (full-sample
-    # thresholds), then overlay the current season on top wherever a player
-    # has enough 2026-27 games -- keeps a classification for players who
-    # haven't played enough yet this season instead of leaving them unclassified.
-    fallback = _apply_to_current(con, sql, fit, SEASONS[-1], min_games, min_icetime, n_meta)
-    current = _apply_to_current(con, sql, fit, CURRENT_SEASON, cur_min_games, cur_min_icetime, n_meta)
-
-    # cluster summary: size, label, match score, centroid in both z-space and
-    # original units (for human sanity-checking against 02a's qualitative table).
-    # For the cluster the greedy match calls "Enforcer", also report what share
-    # of its own members actually clear the real fighting-rate gate -- the gap
-    # between this and 100% is exactly why the per-player shares below differ
-    # from this cluster's raw size (see gate_enforcer_label).
-    cluster_summaries = []
-    for k in range(n_components):
-        mask = fit["dominant"] == k
-        n = int(mask.sum())
-        centroid_orig = fit["X"][mask].mean(axis=0).tolist() if n else [None] * len(feature_names)
-        summary = {
-            "cluster": k,
-            "label": assignment[k]["label"],
-            "match_score": assignment[k]["score"],
-            "n_player_seasons": n,
-            "share_of_group": round(n / fit["n_rows"], 4) if fit["n_rows"] else None,
-            "centroid_z": {f: round(float(z), 3) for f, z in zip(feature_names, centroids_z[k])},
-            "centroid_original_units": {f: (round(v, 3) if v is not None else None) for f, v in zip(feature_names, centroid_orig)},
+def build_forward_seasons(con) -> dict[str, dict[str, dict]]:
+    """pid -> {season -> per-season ratio dict} for every qualifying
+    (player, season) row across the full recency window (current + last 3
+    completed) -- NOT yet blended across seasons (see `blend_player_features`
+    for that step)."""
+    rows = _build_season_rows(con, FORWARD_ALL_SQL, RECENCY_ORDER)
+    pk_icetime = fetch_pk_icetime(con, RECENCY_ORDER)
+    out: dict[str, dict[str, dict]] = {}
+    for (pid, season, position, gp, icetime, points, goals, pa, sa, shots, onice_shots, hits,
+         blocks, fo_won, fo_lost, ozone, dzone, nzone, tk, gv) in rows:
+        a1_denom = (pa or 0) + (sa or 0)
+        zone_denom = (ozone or 0) + (dzone or 0) + (nzone or 0)
+        fo_denom = (fo_won or 0) + (fo_lost or 0)
+        out.setdefault(str(pid), {})[season] = {
+            "position": position, "games_played": gp,
+            "goals_share": goals / points,
+            "a1_share": (pa / a1_denom) if a1_denom else 0.5,
+            "shot_share": (shots / onice_shots) if onice_shots else 0.0,
+            "hits60": hits / icetime * 3600 if icetime else 0.0,
+            "blocks60": blocks / icetime * 3600 if icetime else 0.0,
+            "pk_share": pk_icetime.get((pid, season), 0.0) / icetime if icetime else 0.0,
+            "faceoff_share": (fo_won / fo_denom) if fo_denom else 0.0,
+            "ozone_share": (ozone / zone_denom) if zone_denom else 0.5,
+            "takeaways60": tk / icetime * 3600 if icetime else 0.0,
+            "giveaways60": gv / icetime * 3600 if icetime else 0.0,
         }
-        if assignment[k]["label"] == "Enforcer" and n:
-            members = [str(fit["meta"][i][0]) for i in range(fit["n_rows"]) if fit["dominant"][i] == k]
-            n_passing = sum(1 for pid in members if fight_rates.get(pid, 0.0) >= ENFORCER_FIGHT_RATE_THRESHOLD)
-            summary["enforcer_gate_passed_share"] = round(n_passing / n, 4)
-        cluster_summaries.append(summary)
-
-    # real dominant-archetype share by position (only meaningful for forwards, C vs W)
-    share_by_position: dict[str, dict[str, float]] = {}
-    if group == "F":  # forwards carry a position column at meta index 2
-        for pos_group, positions in (("C", ("C",)), ("W", ("L", "R"))):
-            idx = [i for i, m in enumerate(fit["meta"]) if m[2] in positions]
-            if not idx:
-                continue
-            counts: dict[str, int] = {}
-            for i in idx:
-                label = label_for(str(fit["meta"][i][0]), fit["dominant"][i])
-                counts[label] = counts.get(label, 0) + 1
-            share_by_position[pos_group] = {lbl: round(c / len(idx), 4) for lbl, c in counts.items()}
-    elif group == "D":
-        counts: dict[str, int] = {}
-        for i in range(fit["n_rows"]):
-            label = assignment[fit["dominant"][i]]["label"]
-            counts[label] = counts.get(label, 0) + 1
-        share_by_position["D"] = {lbl: round(c / fit["n_rows"], 4) for lbl, c in counts.items()} if fit["n_rows"] else {}
-    elif group == "G":
-        counts = {}
-        for i in range(fit["n_rows"]):
-            label = assignment[fit["dominant"][i]]["label"]
-            counts[label] = counts.get(label, 0) + 1
-        share_by_position["G"] = {lbl: round(c / fit["n_rows"], 4) for lbl, c in counts.items()} if fit["n_rows"] else {}
-
-    # Player assignments keyed by player_id -- for roster_templates.py /
-    # prospect_pools.py to join on. Fallback (2025-26) assignments first,
-    # current-season (2026-27) overlaid on top wherever available.
-    def _assignments_from(result: dict) -> dict[str, dict]:
-        out: dict[str, dict] = {}
-        for i, m in enumerate(result["meta"]):
-            player_id = str(m[0])
-            proba_row = result["proba"][i]
-            order = np.argsort(-proba_row)
-            dom_k, sec_k = order[0], order[1] if len(order) > 1 else order[0]
-            dom_w, sec_w = float(proba_row[dom_k]), float(proba_row[sec_k])
-            total = dom_w + sec_w or 1.0
-            out[player_id] = {
-                "season": m[1],
-                "dominant": label_for(player_id, dom_k),
-                "dominant_weight": round(dom_w / total, 4),
-                "secondary": label_for(player_id, sec_k),
-                "secondary_weight": round(sec_w / total, 4),
-            }
-        return out
-
-    current_assignments = _assignments_from(fallback)
-    current_assignments.update(_assignments_from(current))
-
-    return {
-        "n_components": n_components,
-        "n_player_seasons_fit": fit["n_rows"],
-        "clusters": cluster_summaries,
-        "real_dominant_archetype_share_by_position": share_by_position,
-        "current_season_player_assignments": current_assignments,
-        "n_current_season_players_classified": len(current_assignments),
-    }
-
-
-def compute_all() -> dict:
-    con = open_con([
-        "moneypuck_seasonsummary_skaters", "moneypuck_seasonsummary_goalies",
-        "events", "games", "player_game_stats",
-    ])
-    fight_rates = fighting_rate_by_player(con)
-    # hd_minus_ld needs ld computed first; do it as a post-step on the goalie SQL result
-    # by adding the column directly in SQL instead (simpler than patching after fetch).
-    goalie_sql = GOALIE_SQL.replace(
-        "CASE WHEN ongoal > 0 THEN rebounds / ongoal END AS rebound_rate,",
-        "CASE WHEN highDangerShots > 0 AND lowDangerShots > 0 "
-        "THEN (1 - highDangerGoals / highDangerShots) - (1 - lowDangerGoals / lowDangerShots) END AS hd_minus_ld,\n"
-        "        CASE WHEN ongoal > 0 THEN rebounds / ongoal END AS rebound_rate,",
-    )
-
-    out = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "seasons_fit": SEASONS,
-        "current_season_applied": CURRENT_SEASON,
-        "method": "GaussianMixture(covariance_type='diag'), standardized per-60 features, "
-                  "cluster count = authored archetype count per group (02); cluster-to-archetype "
-                  "labels assigned by greedy cosine-similarity match against hand-built expected-sign "
-                  "vectors (judgment calls, see archetypes.py docstring) -- not a statistical proof.",
-        "enforcer_fight_rate_threshold": ENFORCER_FIGHT_RATE_THRESHOLD,
-        "forwards": run_group(
-            con, "F", FORWARD_SQL, FORWARD_FEATURES, 5, 11,
-            FWD_MIN_GAMES, FWD_MIN_ICETIME, CURRENT_FWD_MIN_GAMES, CURRENT_FWD_MIN_ICETIME,
-            FORWARD_ARCHETYPE_SIGNS, fight_rates=fight_rates,
-        ),
-        "defense": run_group(
-            con, "D", D_SQL, D_FEATURES, 5, 6,
-            D_MIN_GAMES, D_MIN_ICETIME, CURRENT_D_MIN_GAMES, CURRENT_D_MIN_ICETIME,
-            D_ARCHETYPE_SIGNS,
-        ),
-        "goalies": run_group(
-            con, "G", goalie_sql, GOALIE_FEATURES, 4, 3,
-            G_MIN_GAMES, G_MIN_ICETIME, CURRENT_G_MIN_GAMES, CURRENT_G_MIN_ICETIME,
-            GOALIE_ARCHETYPE_SIGNS, neutral_label=GOALIE_HYBRID_LABEL,
-        ),
-    }
-    con.close()
     return out
 
 
-def write_json(data: dict) -> None:
-    out = config.PARAMS_DIR / "archetype_clusters.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, default=str)
+def build_d_seasons(con) -> dict[str, dict[str, dict]]:
+    rows = _build_season_rows(con, D_ALL_SQL, RECENCY_ORDER)
+    pk_icetime = fetch_pk_icetime(con, RECENCY_ORDER)
+    pp_points = fetch_pp_points(con, RECENCY_ORDER)
+    point_shot_share = fetch_point_shot_share(con, RECENCY_ORDER)
+    out: dict[str, dict[str, dict]] = {}
+    for (pid, season, position, gp, icetime, points, goals, pa, sa, shots, onice_shots, hits,
+         blocks, fo_won, fo_lost, ozone, dzone, nzone, tk, gv) in rows:
+        a1_denom = (pa or 0) + (sa or 0)
+        zone_denom = (ozone or 0) + (dzone or 0) + (nzone or 0)
+        out.setdefault(str(pid), {})[season] = {
+            "position": position, "games_played": gp,
+            "goals_share": goals / points,
+            "a1_share": (pa / a1_denom) if a1_denom else 0.5,
+            "shot_share": (shots / onice_shots) if onice_shots else 0.0,
+            "hits60": hits / icetime * 3600 if icetime else 0.0,
+            "blocks60": blocks / icetime * 3600 if icetime else 0.0,
+            "pk_share": pk_icetime.get((pid, season), 0.0) / icetime if icetime else 0.0,
+            "ozone_share": (ozone / zone_denom) if zone_denom else 0.5,
+            "dzone_share": (dzone / zone_denom) if zone_denom else 0.5,
+            "pp_share": pp_points.get((pid, season), 0.0) / points,
+            "point_shot_share": point_shot_share.get((pid, season), 0.0),
+            "takeaways60": tk / icetime * 3600 if icetime else 0.0,
+            "giveaways60": gv / icetime * 3600 if icetime else 0.0,
+        }
+    return out
 
+
+def blend_player_features(seasons_data: dict[str, dict], feature_names: list[str]) -> dict | None:
+    """Multi-season blend -- the SAME mechanism as roster_templates.py's
+    tier proxy (imported directly, not reimplemented): up to 3 of the
+    player's most recent seasons, 50/30/20 by recency, current season's
+    nominal weight scaled by how much of it has actually happened and the
+    rest renormalized up. Returns None if the player has no qualifying
+    season at all in the window."""
+    chosen = _select_recency_seasons(seasons_data)
+    if not chosen:
+        return None
+    weights = _recency_weights(chosen)
+    blended = {f: 0.0 for f in feature_names}
+    total_gp = 0
+    for season, w in zip(chosen, weights):
+        s = seasons_data[season]
+        total_gp += s["games_played"]
+        for f in feature_names:
+            blended[f] += w * s[f]
+    latest = seasons_data[chosen[0]]
+    return {"features": blended, "position": latest["position"], "games_played": total_gp,
+            "production_season": chosen[0]}
+
+
+# ---------------------------------------------------------------------------
+# Scoring: authored recipes replace clustering entirely.
+# ---------------------------------------------------------------------------
+
+def load_archetype_recipes() -> dict:
+    path = config.REPO_ROOT / "params" / "authored" / "archetype_recipes.toml"
+    with open(path, "rb") as f:
+        return tomllib.load(f)
+
+
+def load_archetype_overrides(path=None) -> dict[str, dict]:
+    """{player_id: {"dominant": str, "secondary": str | None, "note": str}}
+    from archetype_overrides.toml -- matched strictly by player_id, same
+    pattern as tier_overrides.toml. Missing file -> no overrides."""
+    file_path = path or (config.REPO_ROOT / "params" / "authored" / "archetype_overrides.toml")
+    if not file_path.exists():
+        return {}
+    with open(file_path, "rb") as f:
+        doc = tomllib.load(f)
+    out: dict[str, dict] = {}
+    for entry in doc.get("override", []):
+        pid = str(entry["player_id"])
+        out[pid] = {
+            "dominant": entry["dominant"], "secondary": entry.get("secondary"), "note": entry.get("note", ""),
+        }
+    return out
+
+
+BLEND_TEMPERATURE = 0.35
+CALIBRATION_TOLERANCE_PP = 10.0  # reporting only -- see module docstring
+NUDGE_STRENGTH = 0.35  # "light" -- see score_group
+DOMINANT_AFFINITY_FLOOR = 0.15  # safety net; the nudge is light enough this rarely fires
 
 AUTHORED_PCT = {
-    # Final v2-informed shares, 2026-12-16 (D2d review part A + v2 review):
-    # a partial move toward real data where v1 (per-60) and v2 (composition)
-    # clustering agreed, authored where they disagreed or style isn't
-    # observable (Speed Checker, Net-Front Grinder, Elite Two-Way, Two-Way D,
-    # all goalies). See docs/02's archetype tables and
-    # docs/reports/d2d-archetypes-v2.md.
     "forwards": {
         "C": {"Dynamic Playmaker": 8, "Cerebral Playmaker": 16.5, "Sniper": 4, "Power Forward": 10,
               "Elite Two-Way": 10, "Matchup Forward": 18, "Net-Front Grinder": 3, "Grinder": 15,
@@ -485,191 +322,365 @@ AUTHORED_PCT = {
 }
 
 
-def _cluster_table_lines(group_data: dict) -> list[str]:
-    lines = ["| Cluster | Label (best guess) | Match score | n player-seasons | Share of group | Real-fighter gate |",
-             "|---|---|---|---|---|---|"]
-    for c in sorted(group_data["clusters"], key=lambda c: -c["n_player_seasons"]):
-        gate = f"{c['enforcer_gate_passed_share']:.1%} pass" if "enforcer_gate_passed_share" in c else "-"
-        lines.append(
-            f"| {c['cluster']} | {c['label']} | {c['match_score']:.3f} | "
-            f"{c['n_player_seasons']} | {c['share_of_group']:.3f} | {gate} |"
-        )
-    return lines
+def _zscore_population(values: list[float]) -> tuple[float, float]:
+    n = len(values)
+    mean = sum(values) / n
+    var = sum((v - mean) ** 2 for v in values) / n
+    return mean, (var ** 0.5 or 1.0)
 
 
-WEAK_MATCH_THRESHOLD = 0.3
-SHARE_MISMATCH_PP = 5.0  # percentage points
+def score_group(con, build_seasons_fn, feature_names: list[str], recipes: dict[str, dict[str, float]],
+                group_label: str, fight_rates: dict[str, float], overrides: dict[str, dict]) -> dict:
+    """No GMM, no clustering -- every current-roster player's multi-season-
+    blended features are z-scored against the current roster's own
+    population at their position, scored against each archetype's authored
+    recipe (weighted sum), softmaxed, given a LIGHT nudge toward doc 02's
+    authored share (report-only tolerance, not enforced), temperature-
+    softened, and the top 2 become dominant/secondary."""
+    seasons_by_player = build_seasons_fn(con)
+    blended: dict[str, dict] = {}
+    for pid, seasons_data in seasons_by_player.items():
+        b = blend_player_features(seasons_data, feature_names)
+        if b is not None:
+            blended[pid] = b
+
+    if group_label == "F":
+        position_groups = {"C": ("C",), "W": ("L", "R")}
+        authored = AUTHORED_PCT["forwards"]
+    else:
+        position_groups = {"D": ("D",)}
+        authored = AUTHORED_PCT["defense"]
+
+    archetypes = list(recipes.keys())
+    # Normalize each recipe's weight vector to unit L2 norm -- a raw (un-
+    # normalized) dot product systematically favors recipes with either a
+    # large summed weight magnitude (many features at +-1, e.g. Offensive
+    # Rover) OR very few active features (e.g. Agitator, which needs only
+    # hits60 to align to score respectably), regardless of real fit.
+    # Verified broken: Agitator hit 28% of both C and W (target 5%) and
+    # Offensive Rover hit 30% of D (target 8%) before this fix, purely from
+    # scale, not signal. Normalizing makes this cosine similarity -- the
+    # same fix the original Hungarian cluster-to-archetype match already
+    # used for the same reason.
+    recipe_vecs = {
+        a: np.array([recipes[a].get(f, 0.0) for f in feature_names]) for a in archetypes
+    }
+    recipe_vecs = {a: v / (np.linalg.norm(v) or 1.0) for a, v in recipe_vecs.items()}
+
+    assignments: dict[str, dict] = {}
+    n_floor_fallback = 0
+
+    for pos_key, positions in position_groups.items():
+        pids = [pid for pid, b in blended.items() if b["position"] in positions]
+        if not pids:
+            continue
+
+        # Z-score reference = this position's own current-roster population.
+        stats = {f: _zscore_population([blended[pid]["features"][f] for pid in pids]) for f in feature_names}
+
+        def zscore(pid: str) -> dict[str, float]:
+            feats = blended[pid]["features"]
+            return {f: (feats[f] - stats[f][0]) / stats[f][1] for f in feature_names}
+
+        def raw_probs(pid: str) -> np.ndarray:
+            z = zscore(pid)
+            z_vec = np.array([z[f] for f in feature_names])
+            # Optional per-archetype `bias` (default 0): added AFTER the
+            # cosine-similarity score, a flat thumb on the scale for an
+            # archetype that's structurally over/under-represented for
+            # reasons no single feature weight fixes cleanly (2026-12-19
+            # eighth review -- Offensive Rover).
+            scores = np.array([
+                float(recipe_vecs[a] @ z_vec) + recipes[a].get("bias", 0.0) for a in archetypes
+            ])
+            soft = np.exp(scores / BLEND_TEMPERATURE)
+            return soft / soft.sum()
+
+        # Pass 1: unnudged distribution, to measure what this scoring scheme
+        # would naturally produce (the "old prior" for the nudge below).
+        pass1 = {pid: raw_probs(pid) for pid in pids}
+        natural_counts = np.zeros(len(archetypes))
+        for pid in pids:
+            natural_counts[int(np.argmax(pass1[pid]))] += 1
+        empirical_prior = np.maximum(natural_counts / len(pids), 1e-4)
+        new_prior = np.array([authored[pos_key].get(a, 0.0) / 100.0 for a in archetypes])
+        new_prior = np.maximum(new_prior, 1e-4)
+
+        # Pass 2: light nudge (NUDGE_STRENGTH << 1, unlike the fifth
+        # review's full Bayes reweight) toward doc 02, then temperature
+        # already baked into pass1's softmax -- nudge operates on the
+        # probabilities directly, a mild multiplicative tilt, not a hard
+        # recalibration.
+        for pid in pids:
+            p = pass1[pid]
+            nudged = p * (new_prior / empirical_prior) ** NUDGE_STRENGTH
+            nudged = nudged / nudged.sum()
+
+            dom_i = int(np.argmax(nudged))
+            used = nudged
+            if nudged[dom_i] < DOMINANT_AFFINITY_FLOOR:
+                dom_i = int(np.argmax(p))
+                used = p
+                n_floor_fallback += 1
+            remaining = [i for i in range(len(archetypes)) if i != dom_i]
+            sec_i = max(remaining, key=lambda i: used[i])
+            dom_w, sec_w = float(used[dom_i]), float(used[sec_i])
+            total = dom_w + sec_w or 1.0
+            b = blended[pid]
+            assignments[pid] = {
+                "season": b["production_season"],
+                "dominant": gate_enforcer_label(archetypes[dom_i], pid, fight_rates),
+                "dominant_weight": round(dom_w / total, 4),
+                "secondary": gate_enforcer_label(archetypes[sec_i], pid, fight_rates),
+                "secondary_weight": round(sec_w / total, 4),
+            }
+
+    # Hand-picked overrides, applied last (same pattern as tier_overrides).
+    # Weights are reset to a fixed, honest "confident override" split, not
+    # left over from whatever label used to occupy that weight slot --
+    # verified broken otherwise: Pastrnak's override reassigns secondary
+    # from "Sniper" to "Dynamic Playmaker", but secondary_weight would have
+    # stayed at the stale 0.0097 that belonged to the old "Sniper" entry.
+    for pid, ov in overrides.items():
+        if pid in assignments:
+            assignments[pid]["dominant"] = ov["dominant"]
+            has_secondary = bool(ov.get("secondary"))
+            if has_secondary:
+                assignments[pid]["secondary"] = ov["secondary"]
+            assignments[pid]["dominant_weight"] = 1.0 if not has_secondary else 0.7
+            assignments[pid]["secondary_weight"] = 0.0 if not has_secondary else 0.3
+            assignments[pid]["override_note"] = ov.get("note", "")
+
+    return {
+        "current_season_player_assignments": assignments,
+        "n_current_season_players_classified": len(assignments),
+        "n_floor_fallback": n_floor_fallback,
+    }
 
 
-def _weak_match_flags(group_data: dict) -> list[str]:
-    weak = [c for c in group_data["clusters"] if c["match_score"] < WEAK_MATCH_THRESHOLD]
-    if not weak:
-        return []
-    return [
-        f"**Flag -- weak/negative match (score < {WEAK_MATCH_THRESHOLD}):** cluster {c['cluster']} "
-        f"best-guessed as '{c['label']}' at score {c['match_score']:.3f} -- the empirical shape doesn't "
-        f"clearly resemble this archetype's hand-built sign vector; treat the label as a placeholder."
-        for c in weak
+# ---------------------------------------------------------------------------
+# Goalies: quota-exact against doc 02's [G] shares, ranked by a height tilt
+# (UNCHANGED from the fifth review -- style isn't observable in goalie stats
+# at all, so there's no real signal a quota could override).
+# ---------------------------------------------------------------------------
+GOALIE_SIZE_TILT_MAX_PP = 3.0  # "a few points max" per the review
+GOALIE_WEIGHT_SHARPNESS = 3.2  # tuned so goalie dominant_weight median lands near 0.7
+
+
+def load_archetype_shares() -> dict[str, dict[str, float]]:
+    path = config.REPO_ROOT / "params" / "authored" / "archetype_shares.toml"
+    with open(path, "rb") as f:
+        return tomllib.load(f)
+
+
+def _tilt_goalie_shares(shares: dict[str, float], height_percentile: float) -> dict[str, float]:
+    tilt = (height_percentile - 50.0) / 50.0 * GOALIE_SIZE_TILT_MAX_PP
+    out = dict(shares)
+    out["Positional"] = max(0.0, shares["Positional"] + tilt)
+    out["Athletic"] = max(0.0, shares["Athletic"] - tilt)
+    return out
+
+
+def _quota_counts(shares_pct: dict[str, float], total: int) -> dict[str, int]:
+    raw = {label: pct / 100.0 * total for label, pct in shares_pct.items()}
+    floor = {label: int(v) for label, v in raw.items()}
+    remainder = total - sum(floor.values())
+    by_frac = sorted(raw, key=lambda label: -(raw[label] - floor[label]))
+    for label in by_frac[:remainder]:
+        floor[label] += 1
+    return floor
+
+
+def _quota_assign(pool: list[tuple[str, np.ndarray]], label_of: dict[int, str],
+                   quotas: dict[str, int]) -> dict[str, str]:
+    """Globally optimal assignment against a fixed per-label quota (Hungarian
+    algorithm on an expanded, square cost matrix) -- see goalie docstring
+    for why this is appropriate here but not for skaters."""
+    labels_expanded: list[str] = []
+    for label, count in quotas.items():
+        labels_expanded.extend([label] * count)
+    pids = [pid for pid, _ in pool]
+    n = len(pids)
+    assert len(labels_expanded) == n, "quotas must sum to the pool size"
+    label_to_k = {l: k for k, l in label_of.items()}
+    cost = np.zeros((n, n))
+    for i, (_, vec) in enumerate(pool):
+        for j, label in enumerate(labels_expanded):
+            cost[i, j] = -vec[label_to_k[label]]
+    row_ind, col_ind = linear_sum_assignment(cost)
+    return {pids[r]: labels_expanded[c] for r, c in zip(row_ind, col_ind)}
+
+
+def assign_goalie_archetypes(con, goalie_player_ids: list[str]) -> dict[str, dict]:
+    shares = load_archetype_shares()["G"]
+    labels = list(shares.keys())
+    label_of = dict(enumerate(labels))
+    heights = {}
+    if goalie_player_ids:
+        placeholders = ", ".join("?" for _ in goalie_player_ids)
+        rows = con.execute(
+            f"SELECT player_id, height_in_centimeters FROM players WHERE player_id IN ({placeholders})",
+            [int(pid) for pid in goalie_player_ids],
+        ).fetchall()
+        heights = {str(pid): h for pid, h in rows if h is not None}
+    height_vals = sorted(heights.values())
+
+    def height_pct(pid: str) -> float:
+        if pid not in heights or not height_vals:
+            return 50.0
+        idx = bisect.bisect_left(height_vals, heights[pid])
+        return idx / len(height_vals) * 100
+
+    pool = []
+    vec_by_pid: dict[str, np.ndarray] = {}
+    for pid in goalie_player_ids:
+        tilted = _tilt_goalie_shares(shares, height_pct(pid))
+        vec = np.array([tilted[labels[k]] for k in range(len(labels))])
+        vec = vec / vec.sum()
+        vec_by_pid[pid] = vec
+        pool.append((pid, vec))
+
+    quotas = _quota_counts(shares, len(goalie_player_ids)) if goalie_player_ids else {}
+    dominant_label = _quota_assign(pool, label_of, quotas)
+
+    label_to_k = {l: k for k, l in label_of.items()}
+    out: dict[str, dict] = {}
+    for pid in goalie_player_ids:
+        vec = vec_by_pid[pid] ** GOALIE_WEIGHT_SHARPNESS
+        vec = vec / vec.sum()
+        dom_k = label_to_k[dominant_label[pid]]
+        remaining = [k for k in range(len(labels)) if k != dom_k]
+        sec_k = max(remaining, key=lambda k: vec[k])
+        dom_w, sec_w = float(vec[dom_k]), float(vec[sec_k])
+        total = dom_w + sec_w or 1.0
+        dom_w, sec_w = max(dom_w, sec_w), min(dom_w, sec_w)
+        out[pid] = {
+            "season": CURRENT_SEASON, "dominant": label_of[dom_k], "dominant_weight": round(dom_w / total, 4),
+            "secondary": label_of[sec_k], "secondary_weight": round(sec_w / total, 4),
+        }
+    return out
+
+
+def _hash_seed(player_id: str, salt: str) -> int:
+    return int(hashlib.sha256(f"{salt}:{player_id}".encode()).hexdigest(), 16) % (2**32)
+
+
+def _sample_blend(rng: random.Random, dominant: str, secondary_pool: list[str]) -> tuple[str, float, str, float]:
+    secondary = rng.choice(secondary_pool)
+    dominant_weight = 0.5 + 0.5 * rng.betavariate(1.8, 2.4)
+    return dominant, round(dominant_weight, 4), secondary, round(1 - dominant_weight, 4)
+
+
+def fill_missing_skaters(missing: list[tuple[str, str]]) -> dict[str, dict]:
+    """missing: (player_id, position) pairs with no qualifying season at all
+    in the recency window -- sampled from the position's doc 02 share in
+    archetype_shares.toml."""
+    shares_by_pos = load_archetype_shares()
+    out: dict[str, dict] = {}
+    for pid, position in missing:
+        pos_key = {"L": "LW", "R": "RW"}.get(position, position)
+        shares = shares_by_pos[pos_key]
+        labels = list(shares.keys())
+        weights = [shares[l] for l in labels]
+        rng = random.Random(_hash_seed(pid, "missing-skater-archetype"))
+        dominant = rng.choices(labels, weights=weights, k=1)[0]
+        secondary_pool = [l for l in labels if l != dominant]
+        dom, dom_w, sec, sec_w = _sample_blend(rng, dominant, secondary_pool)
+        out[pid] = {
+            "season": CURRENT_SEASON, "dominant": dom, "dominant_weight": dom_w,
+            "secondary": sec, "secondary_weight": sec_w,
+        }
+    return out
+
+
+STAR_PLUS_TIERS = {"Star", "Elite", "Generational"}
+
+
+def load_star_plus_pids() -> set[str]:
+    """Star/Elite/Generational tier_proxy player_ids from the already-
+    computed roster_templates.json -- used ONLY for the Star+ acceptance
+    CHECK (>=6 distinct archetypes, no archetype over 30%), a report, not a
+    constraint. Returns an empty set if the file doesn't exist yet."""
+    path = config.PARAMS_DIR / "roster_templates_2026-27.json"
+    if not path.exists():
+        return set()
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        p["player_id"]
+        for roster in data["teams"].values()
+        for p in roster
+        if p["position"] != "G" and p["quality_tier_proxy"]
+        and p["quality_tier_proxy"]["tier_proxy"] in STAR_PLUS_TIERS
+    }
+
+
+def compute_all() -> dict:
+    con = open_con([
+        "moneypuck_seasonsummary_skaters", "moneypuck_shots", "events", "games",
+        "player_game_stats", "rosters", "players",
+    ])
+    fight_rates = fighting_rate_by_player(con)
+    recipes = load_archetype_recipes()
+    overrides = load_archetype_overrides()
+
+    forwards = score_group(con, build_forward_seasons, FORWARD_FEATURES, recipes["F"], "F", fight_rates, overrides)
+    defense = score_group(con, build_d_seasons, D_FEATURES, recipes["D"], "D", fight_rates, overrides)
+
+    roster_rows = con.execute(
+        "SELECT player_id, position_code FROM rosters WHERE season = ?", [CURRENT_SEASON],
+    ).fetchall()
+    roster_positions = {str(pid): pos for pid, pos in roster_rows}
+
+    goalie_pids = [pid for pid, pos in roster_positions.items() if pos == "G"]
+    goalies_assignments = assign_goalie_archetypes(con, goalie_pids)
+
+    classified = set(forwards["current_season_player_assignments"]) | set(defense["current_season_player_assignments"])
+    missing = [
+        (pid, pos) for pid, pos in roster_positions.items()
+        if pos != "G" and pid not in classified
     ]
+    missing_fill = fill_missing_skaters(missing)
+
+    con.close()
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "seasons_fit": SEASONS,
+        "current_season_applied": CURRENT_SEASON,
+        "method": "authored per-archetype recipes (archetype_recipes.toml) scored against "
+                  "multi-season-blended composition features (same recency weighting as "
+                  "roster_templates.py's tier proxy), z-scored within position against the "
+                  "current roster; softmax + light (report-only) nudge toward doc 02 shares + "
+                  f"temperature-softened top-2 blend (T={BLEND_TEMPERATURE}). No clustering. "
+                  "Goalies quota-exact against archetype_shares.toml, ranked by height tilt; "
+                  "missing skaters sampled the same way.",
+        "enforcer_fight_rate_threshold": ENFORCER_FIGHT_RATE_THRESHOLD,
+        "blend_temperature": BLEND_TEMPERATURE,
+        "forwards": forwards,
+        "defense": defense,
+        "goalies": {
+            "current_season_player_assignments": goalies_assignments,
+            "n_current_season_players_classified": len(goalies_assignments),
+        },
+        "n_missing_skaters_filled": len(missing_fill),
+        "missing_skaters_filled": missing_fill,
+    }
 
 
-def _share_mismatch_flags(group_data: dict, authored: dict) -> list[str]:
-    flags = []
-    for pos, shares in group_data["real_dominant_archetype_share_by_position"].items():
-        for a, auth_pct in authored.get(pos, {}).items():
-            real_pct = shares.get(a, 0.0) * 100
-            diff = real_pct - auth_pct
-            if abs(diff) > SHARE_MISMATCH_PP:
-                direction = "over" if diff > 0 else "under"
-                flags.append(
-                    f"**Flag -- share mismatch:** {pos}/{a}: clustering finds {real_pct:.1f}% vs "
-                    f"02's authored {auth_pct}% ({direction}-represented by {abs(diff):.1f}pp)."
-                )
-    return flags
-
-
-def _flag_block(flags: list[str]) -> list[str]:
-    """Blank line + bullet-prefixed flags, or [] if there's nothing to flag --
-    keeps consecutive flag lines from collapsing into one CommonMark paragraph."""
-    return ["", *(f"- {f}" for f in flags)] if flags else []
-
-
-def _share_table_lines(group_data: dict, authored: dict) -> list[str]:
-    lines = ["| Position | Archetype | Real share (clustering) | Authored share (02) |", "|---|---|---|---|"]
-    for pos, shares in group_data["real_dominant_archetype_share_by_position"].items():
-        archetypes = sorted(set(shares) | set(authored.get(pos, {})))
-        for a in archetypes:
-            real = shares.get(a)
-            auth = authored.get(pos, {}).get(a)
-            real_s = f"{real:.3f}" if real is not None else "-"
-            auth_s = f"{auth}%" if auth is not None else "-"
-            lines.append(f"| {pos} | {a} | {real_s} | {auth_s} |")
-    return lines
-
-
-def write_report(data: dict) -> None:
-    lines = [
-        "# D2d archetype clustering report",
-        "",
-        f"Generated {data['generated_at']}. Fit on seasons: {', '.join(data['seasons_fit'])}.",
-        f"Applied (transform only) to {data['current_season_applied']} for current-roster assignments,",
-        f"falling back to {data['seasons_fit'][-1]} (full-sample thresholds) for anyone with too few",
-        f"{data['current_season_applied']} games so far -- the counts below are the merged total.",
-        "",
-        data["method"],
-        "",
-        "**Read this as a discovery/sanity-check tool, not ground truth** -- cluster-to-archetype labels",
-        "are a judgment call (greedy cosine match against a hand-built sign vector translated from 02a),",
-        "not a statistical proof. Low match scores or two clusters claiming the same label are flagged",
-        "below for review, per the task.",
-        "",
-        "## Forwards (C+W shared pool, 11 clusters)",
-        "",
-        f"Fit on {data['forwards']['n_player_seasons_fit']} player-seasons "
-        f"(>= {FWD_MIN_GAMES} GP, >= {FWD_MIN_ICETIME/60:.0f} min). "
-        f"{data['forwards']['n_current_season_players_classified']} current-season players classified.",
-        "",
-        f"**Enforcer gate (D2d review fix):** the cluster the greedy match calls 'Enforcer' also matches",
-        "ordinary low-skill physical grinders -- real per-player fighting-major rates (events/",
-        "player_game_stats, completed seasons) now gate the label. A player only keeps 'Enforcer' "
-        f"(dominant or secondary) if his own fights/game is >= {data['enforcer_fight_rate_threshold']} "
-        f"(>= {FIGHT_RATE_MIN_GAMES} GP required to trust the rate at all); everyone else the cluster",
-        "would have called Enforcer is relabeled Grinder instead. The cluster table's 'Real-fighter gate'",
-        "column shows what share of each Enforcer-matched cluster's own members actually clear this bar.",
-        "",
-    ]
-    lines += _cluster_table_lines(data["forwards"])
-    labels = [c["label"] for c in data["forwards"]["clusters"]]
-    dupes = {l for l in labels if labels.count(l) > 1}
-    unclaimed = set(FORWARD_ARCHETYPE_SIGNS) - set(labels)
-    struct_flags = []
-    if dupes:
-        struct_flags.append(f"**Flag -- duplicate label assignment:** {sorted(dupes)}")
-    if unclaimed:
-        struct_flags.append(f"**Flag -- authored archetype with no matching cluster:** {sorted(unclaimed)}")
-    lines += _flag_block(struct_flags)
-    lines += _flag_block(_weak_match_flags(data["forwards"]))
-    lines += [
-        "",
-        "### Real dominant-archetype share by position vs. 02's starting percentages",
-        "",
-    ]
-    lines += _share_table_lines(data["forwards"], AUTHORED_PCT["forwards"])
-    lines += _flag_block(_share_mismatch_flags(data["forwards"], AUTHORED_PCT["forwards"]))
-
-    lines += [
-        "",
-        "## Defense (6 clusters)",
-        "",
-        f"Fit on {data['defense']['n_player_seasons_fit']} player-seasons "
-        f"(>= {D_MIN_GAMES} GP, >= {D_MIN_ICETIME/60:.0f} min). "
-        f"{data['defense']['n_current_season_players_classified']} current-season players classified.",
-        "",
-    ]
-    lines += _cluster_table_lines(data["defense"])
-    labels = [c["label"] for c in data["defense"]["clusters"]]
-    dupes = {l for l in labels if labels.count(l) > 1}
-    unclaimed = set(D_ARCHETYPE_SIGNS) - set(labels)
-    struct_flags = []
-    if dupes:
-        struct_flags.append(f"**Flag -- duplicate label assignment:** {sorted(dupes)}")
-    if unclaimed:
-        struct_flags.append(f"**Flag -- authored archetype with no matching cluster:** {sorted(unclaimed)}")
-    lines += _flag_block(struct_flags)
-    lines += _flag_block(_weak_match_flags(data["defense"]))
-    lines += ["", "### Real dominant-archetype share vs. 02's starting percentages", ""]
-    lines += _share_table_lines(data["defense"], AUTHORED_PCT["defense"])
-    lines += _flag_block(_share_mismatch_flags(data["defense"], AUTHORED_PCT["defense"]))
-
-    lines += [
-        "",
-        "## Goalies (3 clusters: Positional / Athletic / Hybrid)",
-        "",
-        f"Fit on {data['goalies']['n_player_seasons_fit']} goalie-seasons "
-        f"(>= {G_MIN_GAMES} GP, >= {G_MIN_ICETIME/60:.0f} min). "
-        f"{data['goalies']['n_current_season_players_classified']} current-season goalies classified.",
-        "",
-        "_Goalie sample is much smaller than skaters -- treat this one as more exploratory than the",
-        "forward/D clustering above._",
-        "",
-    ]
-    lines += _cluster_table_lines(data["goalies"])
-    lines += _flag_block(_weak_match_flags(data["goalies"]))
-    lines += ["", "### Real dominant-archetype share vs. 02's starting percentages", ""]
-    lines += _share_table_lines(data["goalies"], AUTHORED_PCT["goalies"])
-    lines += _flag_block(_share_mismatch_flags(data["goalies"], AUTHORED_PCT["goalies"]))
-
-    lines += [
-        "",
-        "## Limitations / documented simplifications",
-        "",
-        "- **No direct measurement of most rating dimensions** (agility, vision, poise, hockey sense).",
-        "  Every feature here is a real per-60 rate or percentage standing in for a 02a shape dimension --",
-        "  the sign vectors in `archetypes.py` are my translation, not a fitted relationship.",
-        "- **Quality still leaks into shape.** A great player tends to score positively on several features",
-        "  at once (e.g. Two-Way D and Offensive Rover both want +corsi/+points), which can pull two",
-        "  different authored archetypes toward the same empirical cluster region. Flagged per-group above",
-        "  when it produces a duplicate/unclaimed label, but a clean match score doesn't rule it out either.",
-        "- **Centers vs wingers are clustered together** (per 02, same archetype pool) -- the position split",
-        "  only shows up in the *share by position* breakdown, not in the clustering itself.",
-        "- **Goalie features are ratios chosen to resist pure quality** (e.g. hd_minus_ld is a difference,",
-        "  not a level) but a goalie having simply a great season everywhere still isn't fully separable",
-        "  from a goalie whose shape is truly balanced (Hybrid) -- see the neutral-label note in",
-        "  `assign_clusters`.",
-        "- **Current-season (2026-27) assignments use partial-season data** (lower GP/icetime floor) and",
-        "  are a transform through the already-fit model, not a refit -- naturally noisier than the",
-        "  completed-season clustering itself.",
-    ]
-    out = config.REPORTS_DIR / "d2d-archetypes.md"
+def write_json(data: dict) -> None:
+    out = config.PARAMS_DIR / "archetype_clusters.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, default=str)
 
 
 def main() -> None:
     data = compute_all()
     write_json(data)
-    write_report(data)
-    print("archetypes: wrote params/fitted/archetype_clusters.json and docs/reports/d2d-archetypes.md")
+    print("archetypes: wrote params/fitted/archetype_clusters.json "
+          f"({data['forwards']['n_current_season_players_classified']} forwards, "
+          f"{data['defense']['n_current_season_players_classified']} D, "
+          f"{data['goalies']['n_current_season_players_classified']} goalies, "
+          f"{data['n_missing_skaters_filled']} missing skaters filled)")
 
 
 if __name__ == "__main__":
