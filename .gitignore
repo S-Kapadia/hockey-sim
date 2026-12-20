@@ -45,6 +45,7 @@ Thumbs.db
 # Local AI workflow files
 CLAUDE.md
 CLAUDE.local.md
+AGENTS.md
 .claude/
 docs/16-working-agreement.md
 docs/PROGRESS.md
