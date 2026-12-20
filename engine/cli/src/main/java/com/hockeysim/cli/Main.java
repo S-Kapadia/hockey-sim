@@ -15,6 +15,8 @@ public final class Main {
                 InspectPlayerCommand.run(java.nio.file.Path.of(args[2]), Long.parseLong(args[3]));
             } else if (args.length >= 3 && args[1].equals("league")) {
                 InspectLeagueCommand.run(java.nio.file.Path.of(args[2]));
+            } else if (args.length >= 5 && args[1].equals("prospects") && args[3].equals("--csv")) {
+                InspectProspectsCommand.run(java.nio.file.Path.of(args[2]), java.nio.file.Path.of(args[4]));
             } else {
                 InspectCommand.run(Arrays.copyOfRange(args, 1, args.length)); // existing save-level summary
             }
@@ -26,6 +28,7 @@ public final class Main {
             System.err.println("  inspect roster file.sqlite ABBREV");
             System.err.println("  inspect player file.sqlite ID");
             System.err.println("  inspect league file.sqlite");
+            System.err.println("  inspect prospects file.sqlite --csv out.csv");
             System.exit(1);
         }
     }
