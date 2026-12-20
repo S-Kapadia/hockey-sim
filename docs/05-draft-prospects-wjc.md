@@ -25,6 +25,7 @@ Development pace is roughly the same for everyone (about 4 to 6 OVR a year from 
 Projected potential in the table is the league's consensus estimate, not the true ceiling. True ceilings are hidden and drawn from fat-tailed distributions around it, wider in later rounds, so a round 5 pick projected at 60 can occasionally have a true ceiling of 85+ (franchise steals like Kucherov, Point, Kaprizov) and a top-3 pick can bust.
 
 Goalies start relatively lower and arrive later (23 to 25); goalie floor is 30.
+- Skater floor is 25: nothing is generated below it, including raw late-round picks (see 02).
 
 ## Draft class generation
 - New class each year, large enough for 7 rounds x 32 plus undrafted.
