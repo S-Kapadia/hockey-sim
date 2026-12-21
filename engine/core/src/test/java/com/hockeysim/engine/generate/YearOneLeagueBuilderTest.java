@@ -118,6 +118,10 @@ class YearOneLeagueBuilderTest {
         double stealRate = roundsThreeToSeven.stream().filter(p -> p.ceiling() >= 85).count()
             / (double) roundsThreeToSeven.size();
         assertTrue(stealRate >= 0.05 && stealRate <= 0.08, "rounds 3-7 ceiling >=85 rate was " + stealRate);
+        long extremeCeilings = draftedSkaters.stream().filter(p -> p.ceiling() >= 97).count();
+        System.out.printf("ceiling-ge97,%d/%d%n", extremeCeilings, draftedSkaters.size());
+        assertTrue(extremeCeilings <= 2,
+            "ceilings >=97 should be about 1-2 across 20 draft classes; got " + extremeCeilings);
         assertTrue(equalCurrentCeilings < draftedSkaters.size() * 8L / 100,
             "ceilings equal to current ratings should remain rare; count=" + equalCurrentCeilings);
         System.out.printf("equal-current-ceilings=%d/%d%n", equalCurrentCeilings, draftedSkaters.size() * 8L);

@@ -110,9 +110,18 @@ public final class CeilingsSampler {
         int sampledCeiling = (int) Math.round(trueCeilingOvr + rng.nextGaussian() * 1.5);
         if (sampledCeiling <= groupCurrent) {
             int growth = rng.nextInt(100) == 0 ? 0 : 1 + rng.nextInt(3);
-            return Math.min(100, groupCurrent + growth);
+            return Math.max(groupCurrent, softCap(groupCurrent + growth));
         }
-        return Math.min(100, sampledCeiling);
+        return Math.max(groupCurrent, softCap(Math.min(100, sampledCeiling)));
+    }
+
+    // Preserve the distribution through 92, then smoothly compress the upper
+    // tail toward 100. At the input ceiling of 100 this yields about 97, so
+    // values >=97 require a near-maximum raw draw instead of piling up there.
+    private static int softCap(int ceiling) {
+        if (ceiling <= 92) return ceiling;
+        double compressed = 92.0 + 8.0 * (1.0 - Math.exp(-(ceiling - 92.0) / 8.5));
+        return (int) Math.round(compressed);
     }
 
     // Fat tail via a contaminated-normal mixture: 90% of the time a draw at
