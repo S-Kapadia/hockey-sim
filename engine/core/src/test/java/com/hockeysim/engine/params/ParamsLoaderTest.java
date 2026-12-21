@@ -52,5 +52,10 @@ class ParamsLoaderTest {
         assertTrue(params.baseRates().dangerTierShare().containsKey("5v5/other/high"));
         assertTrue(params.baseRates().goalRatePerTier().containsKey("5v5/WRIST/medium"));
         assertTrue(params.baseRates().reboundRateAfterSave().containsKey("all"));
+        assertTrue(params.baseRates().assistedGoalShare().containsKey("all"));
+        assertTrue(params.baseRates().faceoffZoneMix().containsKey("O"));
+        assertTrue(params.baseRates().penaltiesPer60().containsKey("5v5/all"));
+        assertTrue(params.baseRates().otherEventsPer60().containsKey("hit/all"));
+        assertTrue(params.baseRates().emptyNetGoalRate().containsKey("all"));
     }
 }

@@ -147,27 +147,37 @@ public record BaseRatesParams(
 
     private static Map<String, RateEntry> parseRateMap(JsonNode node, String context, boolean share) {
         Map<String, RateEntry> entries = new LinkedHashMap<>();
-        Iterator<String> fields = node.fieldNames();
-        while (fields.hasNext()) {
-            String key = fields.next();
-            JsonNode entry = node.get(key);
-            JsonNode central = entry.get("central");
-            if (central == null || central.isNull()) continue;
-            double value = requireDouble(entry, "central", context + "/" + key);
-            if (value < 0 || (share && value > 1)) {
-                throw new ParamsException(context + ": '" + key + "'.central is out of range: " + value);
-            }
-            long n = requireLong(entry, "n", context + "/" + key);
-            if (n <= 0) throw new ParamsException(context + ": '" + key + "'.n must be positive, got " + n);
-            JsonNode rangeNode = entry.get("range");
-            Optional<Range> range = rangeNode == null || rangeNode.isNull()
-                ? Optional.empty() : Optional.of(requireRange(entry, context + "/" + key));
-            if (share && range.isPresent() && (range.get().low() < 0 || range.get().high() > 1)) {
-                throw new ParamsException(context + ": '" + key + "'.range must be within [0, 1]");
-            }
-            entries.put(key, new RateEntry(value, range, n));
-        }
+        flattenRateMap(node, "", context, share, entries);
         return Map.copyOf(entries);
+    }
+
+    private static void flattenRateMap(JsonNode node, String path, String context, boolean share,
+            Map<String, RateEntry> entries) {
+        if (node.isObject() && node.has("central")) {
+            JsonNode central = node.get("central");
+            if (central == null || central.isNull()) return;
+            double value = requireDouble(node, "central", context + "/" + path);
+            if (value < 0 || (share && value > 1)) {
+                throw new ParamsException(context + ": '" + path + "'.central is out of range: " + value);
+            }
+            long n = requireLong(node, "n", context + "/" + path);
+            if (n <= 0) throw new ParamsException(context + ": '" + path + "'.n must be positive, got " + n);
+            JsonNode rangeNode = node.get("range");
+            Optional<Range> range = rangeNode == null || rangeNode.isNull()
+                ? Optional.empty() : Optional.of(requireRange(node, context + "/" + path));
+            if (share && range.isPresent() && (range.get().low() < 0 || range.get().high() > 1)) {
+                throw new ParamsException(context + ": '" + path + "'.range must be within [0, 1]");
+            }
+            entries.put(path, new RateEntry(value, range, n));
+            return;
+        }
+        if (node.isObject()) {
+            Iterator<String> fields = node.fieldNames();
+            while (fields.hasNext()) {
+                String child = fields.next();
+                flattenRateMap(node.get(child), path.isEmpty() ? child : path + "/" + child, context, share, entries);
+            }
+        }
     }
 
     private static Range requireRange(JsonNode entry, String key) {
