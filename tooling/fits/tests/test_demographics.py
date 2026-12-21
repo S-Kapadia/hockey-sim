@@ -19,9 +19,12 @@ def test_generated_country_name_pools_are_deterministic_latin_names():
         first = [entry["name"] for entry in pool["first_names"]]
         last = [entry["name"] for entry in pool["last_names"]]
         assert first and last
-        assert all(name.isascii() and "  " not in name and "'" not in name for name in first + last)
+        assert all(name.isascii() and "  " not in name for name in first + last)
+        assert all("'" not in name for name in first)
         assert all(not name.casefold().endswith(("ova", "eva", "ina", "aya")) for name in last)
         assert "Fenrix" not in first and "Oskaren" not in first
+    english_surnames = {entry["name"] for entry in pools_a[0]["last_names"]}
+    assert {"O'Brien", "O'Connell", "O'Donnell", "O'Neill", "O'Connor"} <= english_surnames
 
 
 def test_hockey_cyrillic_transliteration_has_no_apostrophes():

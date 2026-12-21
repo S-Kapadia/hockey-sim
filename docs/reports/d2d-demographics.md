@@ -1,6 +1,6 @@
 # D2d demographics report
 
-Generated 2026-12-21T04:15:23.767539+00:00. Seasons: 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26.
+Generated 2026-12-21T04:25:45.440565+00:00. Seasons: 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26.
 Population: 1926 distinct players rostered in a completed season.
 Every value is **central (pooled)** with a **range** = min-max of the per-season value, same
 convention as D2c. `n/a` means too little data to trust (see min-sample thresholds in `demographics.py`).
@@ -9,21 +9,21 @@ convention as D2c. `n/a` means too little data to trust (see min-sample threshol
 
 | Country | Share | NHL reference |
 |---|---|---|
+| LVA | 0.00526 (range 0.00463-0.00659) | - |
 | CHE | 0.01174 (range 0.0105-0.0141) | - |
-| DNK | 0.00661 (range 0.00556-0.00908) | - |
-| GBR | 0.00148 (range 0.00094-0.00261) | - |
+| USA | 0.2905 (range 0.27-0.306) | modern NHL ~28-29% American |
+| RUS | 0.05601 (range 0.0492-0.0668) | modern NHL ~5-6% Russian |
 | FIN | 0.05115 (range 0.0469-0.0559) | modern NHL ~4-5% Finnish |
 | DEU | 0.00837 (range 0.00765-0.00927) | - |
 | NOR | 0.00162 (range 0.00087-0.00376) | - |
-| USA | 0.2905 (range 0.27-0.306) | modern NHL ~28-29% American |
-| AUT | 0.00283 (range 0.00192-0.00404) | - |
-| CAN | 0.4107 (range 0.4-0.42) | modern NHL ~43-44% Canadian |
-| SVK | 0.00945 (range 0.00765-0.0111) | - |
-| CZE | 0.0332 (range 0.0282-0.038) | modern NHL ~2-3% Czech |
 | SWE | 0.09811 (range 0.0926-0.109) | modern NHL ~8-9% Swedish |
 | FRA | 0.00283 (range 0.00096-0.00404) | - |
-| LVA | 0.00526 (range 0.00463-0.00659) | - |
-| SVN | 0.00094 (range 0.00087-0.00101) | - |
+| CZE | 0.0332 (range 0.0282-0.038) | modern NHL ~2-3% Czech |
+| SVK | 0.00945 (range 0.00765-0.0111) | - |
+| DNK | 0.00661 (range 0.00556-0.00908) | - |
+| GBR | 0.00148 (range 0.00094-0.00261) | - |
+| AUT | 0.00283 (range 0.00192-0.00404) | - |
+| CAN | 0.4107 (range 0.4-0.42) | modern NHL ~43-44% Canadian |
 
 ## Height / weight by position
 

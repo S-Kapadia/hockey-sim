@@ -144,6 +144,25 @@ def _fix_surname_case(value: str) -> str:
     return value
 
 
+@lru_cache(maxsize=1)
+def _common_o_surnames_from_faker() -> tuple[str, ...]:
+    # en_CA/en_US have sparse Irish-provider coverage. Use Faker's male Irish
+    # surname provider to retain a small, deliberately weighted sample of the
+    # requested O' forms in English-language pools.
+    fake = Faker("en_IE")
+    fake.seed_instance(0x4F535552)
+    found = set()
+    for _ in range(20_000):
+        surname = _fix_surname_case(_latin(fake.last_name_male(), "IRL"))
+        if surname.casefold() in O_APOSTROPHE_SURNAME_CASE:
+            found.add(O_APOSTROPHE_SURNAME_CASE[surname.casefold()])
+        if len(found) == len(O_APOSTROPHE_SURNAME_CASE):
+            break
+    if set(found) != set(O_APOSTROPHE_SURNAME_CASE.values()):
+        raise RuntimeError("Faker en_IE did not supply all requested male O' surnames")
+    return tuple(sorted(found))
+
+
 def _name_pools(country: str, locale: str) -> tuple[list[str], list[str]]:
     seed = 0x484F434B + sum((i + 1) * ord(ch) for i, ch in enumerate(country + locale))
     fake = Faker(locale)
@@ -176,14 +195,21 @@ def _name_pools(country: str, locale: str) -> tuple[list[str], list[str]]:
 @lru_cache(maxsize=None)
 def _locale_name_pools(country: str, cohort_names: tuple[str, ...] = ()) -> list[dict]:
     locales = CANADA_LOCALES if country == "CAN" else ((FAKER_LOCALE_BY_COUNTRY.get(country, "en_US"), 100),)
-    return [
-        {"locale": locale, "weight": weight,
-         "first_names": [{"name": n, "count": 1}
-                         for n in _modern_first_name_filter(country, set(cohort_names), firsts)],
-         "last_names": [{"name": n, "count": 1} for n in lasts]}
-        for locale, weight in locales
-        for firsts, lasts in [_name_pools(country, locale)]
-    ]
+    out = []
+    for locale, weight in locales:
+        firsts, lasts = _name_pools(country, locale)
+        weighted_surnames = {name: 1 for name in lasts}
+        if locale.startswith("en_"):
+            for name in _common_o_surnames_from_faker():
+                weighted_surnames[name] = 10
+        out.append({
+            "locale": locale,
+            "weight": weight,
+            "first_names": [{"name": n, "count": 1}
+                            for n in _modern_first_name_filter(country, set(cohort_names), firsts)],
+            "last_names": [{"name": n, "count": count} for n, count in sorted(weighted_surnames.items())],
+        })
+    return out
 
 
 def build_population_view(con) -> None:
