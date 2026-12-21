@@ -170,7 +170,11 @@ public final class PlayerGenerator {
             throw new IllegalStateException("generated draftee would be under 18 on September 15 of draft year "
                 + draftYear);
         }
-        int days = birthYear == latestEligibleBirthYear ? 258 : 365;
+        // Keep generated birthdays on or before the draft eligibility date.
+        // Besides enforcing the Sept. 15 rule, this keeps the CSV's integer
+        // age-at-draft (current age minus seasons elapsed) consistent for
+        // overage picks across birth years.
+        int days = 258;
         return java.time.LocalDate.of(birthYear, 1, 1).plusDays(rng.nextInt(days));
     }
 
