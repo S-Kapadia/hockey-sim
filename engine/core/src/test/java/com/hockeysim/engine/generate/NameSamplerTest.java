@@ -81,6 +81,17 @@ class NameSamplerTest {
     }
 
     @Test
+    void sampleExcludingRejectsIdenticalFirstAndLastNames() {
+        DemographicsParams params = tinyCountryParams(
+            List.of(new DemographicsParams.WeightedName("Alpha", 1),
+                new DemographicsParams.WeightedName("Beta", 1)),
+            List.of(new DemographicsParams.WeightedName("Alpha", 1)));
+        var name = NameSampler.sampleExcluding("TINY", new java.util.SplittableRandom(19L), params, Set.of());
+        assertEquals("Beta", name.firstName());
+        assertEquals("Alpha", name.lastName());
+    }
+
+    @Test
     void sampleExcludingThrowsWhenEveryPossibleCombinationIsExcluded() {
         // 1 first name x 1 last name = exactly 1 possible combination, and
         // that combination is excluded -- sampleExcluding has nothing valid

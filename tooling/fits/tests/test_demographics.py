@@ -1,4 +1,4 @@
-from fits.demographics import _latin, _locale_name_pools, all_reality_player_names
+from fits.demographics import _fix_surname_case, _latin, _locale_name_pools, all_reality_player_names
 
 
 class FakeConnection:
@@ -29,6 +29,16 @@ def test_hockey_cyrillic_transliteration_has_no_apostrophes():
     assert _latin("Большаков", "RUS") == "Bolshakov"
     assert _latin("Васильев", "RUS") == "Vasilyev"
     assert _latin("Кузьмин", "RUS") == "Kuzmin"
+
+
+def test_mac_casing_only_changes_known_mac_surnames_and_restores_o_surnames():
+    assert _fix_surname_case("macdonald") == "MacDonald"
+    assert _fix_surname_case("mackenzie") == "MacKenzie"
+    assert _fix_surname_case("macias") == "Macias"
+    assert _fix_surname_case("mack") == "Mack"
+    assert _fix_surname_case("mackey") == "Mackey"
+    for surname in ("O'Brien", "O'Connell", "O'Donnell", "O'Neill", "O'Connor"):
+        assert _fix_surname_case(surname.lower()) == surname
 
 
 def test_reality_name_export_includes_all_distinct_player_names_and_normalizes_spaces():

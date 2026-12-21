@@ -60,6 +60,16 @@ ARCHAIC_GIVEN_NAMES = {
     "yakim", "yefim", "yermak",
 }
 FEMININE_SURNAME_ENDINGS = ("ova", "eva", "ina", "aya")
+MAC_SURNAME_CASE = {
+    name.casefold(): name for name in (
+        "MacAllister", "MacArthur", "MacBride", "MacDonald", "MacDonnell", "MacDougall",
+        "MacGregor", "MacIntosh", "MacKenzie", "MacKinnon", "MacLeod", "MacMillan",
+        "MacPherson", "MacQueen", "MacRae",
+    )
+}
+O_APOSTROPHE_SURNAME_CASE = {
+    name.casefold(): name for name in ("O'Brien", "O'Connell", "O'Connor", "O'Donnell", "O'Neill")
+}
 MODERN_NAMES_BY_LOCALE = {
     "en": "Aaron Adam Alexander Andrew Anthony Austin Benjamin Blake Brandon Brendan Brian Caleb Cameron Charles Chris Christopher Colin Connor Daniel David Dylan Ethan Evan Jack James Jason John Joseph Joshua Liam Logan Luke Matthew Michael Nathan Noah Oliver Owen Patrick Ryan Samuel Scott Thomas Tyler William",
     "de": "Adrian Alexander Andreas Anton Benjamin Christian Daniel David Elias Eric Felix Florian Franz Jakob Jan Jonas Julian Kai Leon Lukas Max Maximilian Michael Moritz Niklas Oliver Paul Philipp Simon Stefan Thomas Tobias",
@@ -99,7 +109,7 @@ def _modern_first_name_filter(country: str, cohort_names: set[str], faker_names:
 
 def _latin(value: str, country: str) -> str:
     # Hockey-style Cyrillic romanization; a soft sign before a vowel supplies
-    # the y in names such as Vasilyev. No apostrophe is emitted.
+    # the y in names such as Vasilyev. Cyrillic names never need apostrophes.
     if country in {"RUS", "BLR", "UKR", "KAZ", "UZB"}:
         cyr = "абвгдеёжзийклмнопрстуфхцчшщъыьэюяАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
         lat = ["a","b","v","g","d","e","yo","zh","z","i","y","k","l","m","n","o","p","r","s","t","u","f","kh","ts","ch","sh","shch","","y","","e","yu","ya",
@@ -117,12 +127,20 @@ def _latin(value: str, country: str) -> str:
         value = "".join(out)
     else:
         value = unidecode(value)
-    value = value.replace("'", "").replace("’", "")
     value = " ".join(value.strip().split())
-    # Faker includes a few provider casing variants. Preserve standard
-    # hockey-name capitalization and keep every token clean and one-piece.
-    value = re.sub(r"\bMc([a-z])", lambda m: "Mc" + m.group(1).upper(), value)
-    value = re.sub(r"\bMac([a-z]+)", lambda m: "Mac" + m.group(1).capitalize(), value)
+    return value
+
+
+def _fix_surname_case(value: str) -> str:
+    folded = value.casefold()
+    if folded in MAC_SURNAME_CASE:
+        return MAC_SURNAME_CASE[folded]
+    if folded in O_APOSTROPHE_SURNAME_CASE:
+        return O_APOSTROPHE_SURNAME_CASE[folded]
+    if folded.startswith("mac"):
+        return "Mac" + value[3:].lower()
+    if folded.startswith("mc") and len(value) > 2:
+        return "Mc" + value[2:3].upper() + value[3:].lower()
     return value
 
 
@@ -141,7 +159,7 @@ def _name_pools(country: str, locale: str) -> tuple[list[str], list[str]]:
         surname_method = getattr(fake, "last_name_male", None)
         last_raw = surname_method() if surname_method else fake.last_name()
         first = _latin(first_raw, country)
-        last = _latin(last_raw, country)
+        last = _fix_surname_case(_latin(last_raw, country))
         old_counts = (len(first_names), len(last_names))
         if (first and first.isascii() and first.isalpha()
                 and first.casefold() not in ARCHAIC_GIVEN_NAMES):

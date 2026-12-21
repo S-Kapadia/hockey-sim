@@ -45,6 +45,9 @@ public final class NameSampler {
             Set<String> excludedFullNamesLowercase) {
         for (int attempt = 0; attempt < MAX_EXCLUSION_RESAMPLE_ATTEMPTS; attempt++) {
             Name name = sample(nationality, rng, params);
+            if (name.firstName().equalsIgnoreCase(name.lastName())) {
+                continue;
+            }
             String fullName = RealPlayerNamesParams.normalize(name.firstName() + " " + name.lastName());
             if (!excludedFullNamesLowercase.contains(fullName)) {
                 return name;
