@@ -28,6 +28,15 @@ and rates remain starting values for calibration.
   line assignments. The deployment layer owns score, clock, manpower, matchup,
   injury-availability, and home-last-change context.
 
+Calibration offsets in `params/tuned/gameplay.toml` are explicit league-level
+corrections: `goal_logit_bias` shifts all on-net goal log odds,
+`power_play_goal_logit_bias` adds a PP-only goal-log-odds shift,
+`penalty_rate_multiplier` scales penalty frequency, and
+`attempt_volume_multiplier` scales expected attempt volume. They absorb fit or
+implementation residuals while the player effects remain centered. Revisit
+these offsets in D3 after calibration against the Reality DB; they are not
+player effects or replacements for the measured D2c rates.
+
 ## 2. Shot attempt rate (per team, per segment)
 ```
 rate = base_rate(state, score)                                    [M]
