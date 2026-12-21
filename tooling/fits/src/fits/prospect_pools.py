@@ -171,13 +171,19 @@ def _rebalance_goalies(pools: dict[str, list[dict]]) -> dict[str, list[dict]]:
             moved = goalies.pop()
             result[team].remove(moved)
             surplus.append(moved)
-    while surplus:
-        eligible = [team for team in sorted(result)
-                    if sum(e["position"] == "G" for e in result[team]) < GOALIE_MAX_PER_TEAM]
-        if not eligible:
-            raise ValueError("goalie prospect pool exceeds total 2-5 per team capacity")
-        team = min(eligible, key=lambda t: sum(e["position"] == "G" for e in result[t]))
-        result[team].append(surplus.pop(0))
+    for team in sorted(result):
+        goalies = sum(e["position"] == "G" for e in result[team])
+        while goalies < GOALIE_MIN_PER_TEAM and surplus:
+            if len(result[team]) >= HARD_CAP:
+                replace_index = next((i for i in range(len(result[team]) - 1, -1, -1)
+                                      if result[team][i]["position"] != "G"), None)
+                if replace_index is None:
+                    break
+                result[team].pop(replace_index)
+            result[team].append(surplus.pop(0))
+            goalies += 1
+    # Any additional capped surplus falls out of team pools and can enter the
+    # free-agent pool; the 2-5 constraint applies to team prospect pools.
     if any(not (GOALIE_MIN_PER_TEAM <= sum(e["position"] == "G" for e in entries)
                     <= GOALIE_MAX_PER_TEAM) for entries in result.values()):
         raise ValueError("cannot balance goalie prospect counts to 2-5 per team")

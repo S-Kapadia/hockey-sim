@@ -9,7 +9,7 @@ from fits.prospect_pools import (
 )
 
 
-def test_rebalance_goalies_caps_and_transfers_surplus_without_losing_players():
+def test_rebalance_goalies_caps_and_fills_short_teams():
     pools = {
         "AAA": [{"position": "G", "id": i} for i in range(8)],
         "BBB": [{"position": "G", "id": 10}],
@@ -18,8 +18,8 @@ def test_rebalance_goalies_caps_and_transfers_surplus_without_losing_players():
     balanced = _rebalance_goalies(pools)
     counts = {team: sum(p["position"] == "G" for p in entries) for team, entries in balanced.items()}
     assert all(2 <= n <= 5 for n in counts.values())
-    assert sum(counts.values()) == 12
-    assert len({p["id"] for entries in balanced.values() for p in entries}) == 12
+    assert sum(counts.values()) == 10
+    assert len({p["id"] for entries in balanced.values() for p in entries}) == 10
 
 
 def test_dedupe_key_prefers_player_id_over_name():

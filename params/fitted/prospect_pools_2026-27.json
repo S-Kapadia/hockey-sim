@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T03:39:31.887342+00:00",
+  "generated_at": "2026-12-21T04:58:47.579284+00:00",
   "season": "2026-27",
   "draft_years_skaters": [
     2022,
@@ -27,18 +27,18 @@
   },
   "chl_signing_window_seasons": 2,
   "n_teams": 32,
-  "n_skaters_total": 718,
-  "n_goalies_total": 121,
+  "n_skaters_total": 717,
+  "n_goalies_total": 115,
   "source_counts": {
-    "draft_pick": 435,
-    "endpoint": 80,
-    "both": 324
+    "draft_pick": 432,
+    "endpoint": 78,
+    "both": 322
   },
   "pool_sizes": {
     "ANA": 30,
     "BOS": 25,
     "BUF": 26,
-    "CAR": 30,
+    "CAR": 27,
     "CBJ": 22,
     "CGY": 26,
     "CHI": 25,
@@ -46,10 +46,10 @@
     "DAL": 30,
     "DET": 28,
     "EDM": 21,
-    "FLA": 29,
+    "FLA": 27,
     "LAK": 26,
     "MIN": 22,
-    "MTL": 30,
+    "MTL": 29,
     "NJD": 30,
     "NSH": 30,
     "NYI": 22,
@@ -62,7 +62,7 @@
     "STL": 30,
     "TBL": 27,
     "TOR": 25,
-    "UTA": 27,
+    "UTA": 26,
     "VAN": 20,
     "VGK": 22,
     "WPG": 20,
@@ -1575,19 +1575,6 @@
       },
       {
         "player_id": null,
-        "first_name": "Jakub",
-        "last_name": "Vondras",
-        "position": "G",
-        "birth_country": "CZE",
-        "birth_date": null,
-        "source": "draft_pick",
-        "draft_year": 2022,
-        "draft_round": 6,
-        "draft_overall_pick": 171,
-        "amateur_league": "CZREP-JR."
-      },
-      {
-        "player_id": null,
         "first_name": "Viggo",
         "last_name": "Nordlund",
         "position": "LW",
@@ -1614,19 +1601,6 @@
       },
       {
         "player_id": null,
-        "first_name": "Nikita",
-        "last_name": "Quapp",
-        "position": "G",
-        "birth_country": "DEU",
-        "birth_date": null,
-        "source": "draft_pick",
-        "draft_year": 2021,
-        "draft_round": 6,
-        "draft_overall_pick": 187,
-        "amateur_league": "GERMANY"
-      },
-      {
-        "player_id": null,
         "first_name": "Fyodor",
         "last_name": "Avramov",
         "position": "LW",
@@ -1650,19 +1624,6 @@
         "draft_round": 6,
         "draft_overall_pick": 190,
         "amateur_league": "USHL"
-      },
-      {
-        "player_id": null,
-        "first_name": "Yegor",
-        "last_name": "Naumov",
-        "position": "G",
-        "birth_country": "RUS",
-        "birth_date": null,
-        "source": "draft_pick",
-        "draft_year": 2021,
-        "draft_round": 7,
-        "draft_overall_pick": 200,
-        "amateur_league": "RUSSIA-JR."
       }
     ],
     "CBJ": [
@@ -4198,19 +4159,6 @@
         "amateur_league": "OHL"
       },
       {
-        "player_id": "8485762",
-        "first_name": "Louis-Antoine",
-        "last_name": "Denault",
-        "position": "G",
-        "birth_country": "CAN",
-        "birth_date": null,
-        "source": "both",
-        "draft_year": 2026,
-        "draft_round": 7,
-        "draft_overall_pick": 217,
-        "amateur_league": "QMJHL"
-      },
-      {
         "player_id": "8483878",
         "first_name": "Kai",
         "last_name": "Schwindt",
@@ -4235,15 +4183,6 @@
         "position": "D",
         "birth_country": "FIN",
         "birth_date": "2005-03-02",
-        "source": "endpoint"
-      },
-      {
-        "player_id": "8484900",
-        "first_name": "Cooper",
-        "last_name": "Black",
-        "position": "G",
-        "birth_country": "USA",
-        "birth_date": "2001-06-14",
         "source": "endpoint"
       }
     ],
@@ -5111,19 +5050,6 @@
         "draft_round": 5,
         "draft_overall_pick": 145,
         "amateur_league": "QMJHL"
-      },
-      {
-        "player_id": "8483765",
-        "first_name": "Emmett",
-        "last_name": "Croteau",
-        "position": "G",
-        "birth_country": "CAN",
-        "birth_date": null,
-        "source": "both",
-        "draft_year": 2022,
-        "draft_round": 6,
-        "draft_overall_pick": 162,
-        "amateur_league": "USHL"
       },
       {
         "player_id": "8484448",
@@ -6642,13 +6568,17 @@
         "source": "endpoint"
       },
       {
-        "player_id": "8484236",
-        "first_name": "Carey",
-        "last_name": "Terrance",
-        "position": "C",
-        "birth_country": "USA",
-        "birth_date": "2005-05-10",
-        "source": "endpoint"
+        "player_id": null,
+        "first_name": "Yegor",
+        "last_name": "Naumov",
+        "position": "G",
+        "birth_country": "RUS",
+        "birth_date": null,
+        "source": "draft_pick",
+        "draft_year": 2021,
+        "draft_round": 7,
+        "draft_overall_pick": 200,
+        "amateur_league": "RUSSIA-JR."
       }
     ],
     "OTT": [
@@ -9732,19 +9662,6 @@
         "draft_round": 3,
         "draft_overall_pick": 96,
         "amateur_league": "BIG10"
-      },
-      {
-        "player_id": null,
-        "first_name": "Carl",
-        "last_name": "Axelsson",
-        "position": "G",
-        "birth_country": "SWE",
-        "birth_date": null,
-        "source": "draft_pick",
-        "draft_year": 2026,
-        "draft_round": 4,
-        "draft_overall_pick": 115,
-        "amateur_league": "USHL"
       },
       {
         "player_id": null,

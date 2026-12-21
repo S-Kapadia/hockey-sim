@@ -1,11 +1,11 @@
 # D2d prospect pools report (2026-27)
 
-Generated 2026-12-16T03:39:31.887342+00:00. Season: 2026-27.
+Generated 2026-12-21T04:58:47.579284+00:00. Season: 2026-27.
 Draft years used: skaters 2022-2026, goalies 2021-2026.
 Target pool size per 05: roughly 15-30 (hard limit is 30, now enforced -- see Validation below).
 
-Totals: 718 skater prospects, 121 goalie prospects across 32 teams.
-Source mix: 435 draft-pick only, 80 endpoint only, 324 found in both (the live `/v1/prospects` endpoint and a recent draft pick agree).
+Totals: 717 skater prospects, 115 goalie prospects across 32 teams.
+Source mix: 432 draft-pick only, 78 endpoint only, 322 found in both (the live `/v1/prospects` endpoint and a recent draft pick agree).
 
 ## Validation: 30-prospect hard cap (the D2d review's explicit check)
 
@@ -30,7 +30,7 @@ pool-window, then CHL, then hard cap.)
 | ANA | 30 | yes |
 | BOS | 25 | yes |
 | BUF | 26 | yes |
-| CAR | 30 | yes |
+| CAR | 27 | yes |
 | CBJ | 22 | yes |
 | CGY | 26 | yes |
 | CHI | 25 | yes |
@@ -38,10 +38,10 @@ pool-window, then CHL, then hard cap.)
 | DAL | 30 | yes |
 | DET | 28 | yes |
 | EDM | 21 | yes |
-| FLA | 29 | yes |
+| FLA | 27 | yes |
 | LAK | 26 | yes |
 | MIN | 22 | yes |
-| MTL | 30 | yes |
+| MTL | 29 | yes |
 | NJD | 30 | yes |
 | NSH | 30 | yes |
 | NYI | 22 | yes |
@@ -54,7 +54,7 @@ pool-window, then CHL, then hard cap.)
 | STL | 30 | yes |
 | TBL | 27 | yes |
 | TOR | 25 | yes |
-| UTA | 27 | yes |
+| UTA | 26 | yes |
 | VAN | 20 | yes |
 | VGK | 22 | yes |
 | WPG | 20 | yes |
@@ -74,7 +74,7 @@ distinction still needs a signal this data doesn't have (e.g. whether a player e
 
 ## UTA specifically (the D2 known issue this replaces)
 
-UTA pool size: 27 (source mix: {'draft_pick': 27}). Built the same way as every other team here -- no special-case fallback file needed, since the live endpoint being empty for UTA just means the draft-pick source carries the whole pool, same mechanism as any other team whose endpoint result happens to be thin.
+UTA pool size: 26 (source mix: {'draft_pick': 26}). Built the same way as every other team here -- no special-case fallback file needed, since the live endpoint being empty for UTA just means the draft-pick source carries the whole pool, same mechanism as any other team whose endpoint result happens to be thin.
 
 ## Limitations
 
