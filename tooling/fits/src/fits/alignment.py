@@ -77,7 +77,7 @@ def compute_all() -> dict:
 def write_json(data: dict) -> None:
     out = config.PARAMS_DIR / "conference_divisions_2026-27.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=2, default=str)
 
 
@@ -126,7 +126,7 @@ def write_report(data: dict) -> None:
     ]
     out = config.REPORTS_DIR / "d2d-alignment.md"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> None:

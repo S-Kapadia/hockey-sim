@@ -379,13 +379,13 @@ def compute_all() -> dict:
 def write_json(data: dict) -> None:
     out = config.PARAMS_DIR / "demographics.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=2, default=str)
 
 
 def write_real_player_names(names: list[str]) -> None:
     out = config.PARAMS_DIR / "real_player_names.json"
-    out.write_text(json.dumps({"full_names": names}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    out.write_text(json.dumps({"full_names": names}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def _fmt(entry) -> str:
@@ -508,7 +508,7 @@ def write_report(data: dict) -> None:
     ]
     out = config.REPORTS_DIR / "d2d-demographics.md"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> None:

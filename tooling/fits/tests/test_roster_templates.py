@@ -74,6 +74,13 @@ def test_assign_tiers_by_share_scales_with_a_different_total():
     assert sum(1 for t in assignment.values() if t == "top") == 4
 
 
+def test_assign_tiers_by_share_breaks_value_ties_by_player_id():
+    bands = [("top", 0.5), ("bottom", None)]
+    forward = _assign_tiers_by_share([("b", 10.0), ("a", 10.0)], bands)
+    reversed_input = _assign_tiers_by_share([("a", 10.0), ("b", 10.0)], bands)
+    assert forward == reversed_input == {"a": "top", "b": "bottom"}
+
+
 def test_shrink_pulls_a_thin_sample_toward_the_anchor():
     # gp == k -> exact midpoint of raw and anchor.
     assert _shrink(raw=10.0, gp=25, anchor=0.0, k=25) == 5.0

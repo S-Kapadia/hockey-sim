@@ -243,10 +243,8 @@ def _assign_tiers_by_share(
     population size (doc 02, 2026-12-19: shares, not fixed counts, since the
     population size drifts across regenerations). The last band's share must
     be None ("whoever's left"); every earlier band gets round(share * total)
-    players, in order -- ties break by the existing sort order (stable
-    sort), which is fine since this is a deterministic rebuild, not a live
-    ranking."""
-    order = sorted(scored, key=lambda t: -t[1])
+    players, in order -- ties break by player_id."""
+    order = sorted(scored, key=lambda t: (-t[1], t[0]))
     total = len(order)
     assignment: dict[str, str] = {}
     idx = 0
@@ -617,9 +615,9 @@ def build_quality_proxies(con, roster_positions: dict[str, str]) -> dict[str, di
             if pid not in exact_pids and pid not in top_region and pid not in bottom_region
         ]
         fill_order = (
-            sorted(top_region, key=lambda p: -out[p]["value"])
-            + sorted(unconstrained, key=lambda p: -out[p]["value"])
-            + sorted(bottom_region, key=lambda p: -out[p]["value"])
+            sorted(top_region, key=lambda p: (-out[p]["value"], p))
+            + sorted(unconstrained, key=lambda p: (-out[p]["value"], p))
+            + sorted(bottom_region, key=lambda p: (-out[p]["value"], p))
         )
         it = iter(fill_order)
         ranked = [slot if slot is not None else next(it) for slot in slots]
@@ -779,7 +777,6 @@ def compute_all() -> dict:
         })
 
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
         "season": CURRENT_SEASON,
         "age_reference_date": AGE_REFERENCE_DATE.isoformat(),
         "cap_hit_proxy_note": "not available -- no contracts data source scraped yet (11/13 open item)",
@@ -804,7 +801,7 @@ def compute_all() -> dict:
 def write_json(data: dict) -> None:
     out = config.PARAMS_DIR / "roster_templates_2026-27.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=2, default=str)
 
 
@@ -812,7 +809,7 @@ def write_report(data: dict) -> None:
     lines = [
         "# D2d roster templates report (2026-27)",
         "",
-        f"Generated {data['generated_at']}. Season: {data['season']}. {data['n_teams']} teams, "
+        f"Season: {data['season']}. {data['n_teams']} teams, "
         f"{data['n_players_total']} rostered players.",
         "",
         f"**Cap-hit proxy:** {data['cap_hit_proxy_note']}.",
@@ -947,7 +944,7 @@ def write_report(data: dict) -> None:
     ]
     out = config.REPORTS_DIR / "d2d-roster-templates.md"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 TIER_REPORT_CSV_PATH = config.REPO_ROOT / "data" / "reports" / "tier_report_2026-27.csv"

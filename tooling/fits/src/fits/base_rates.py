@@ -914,7 +914,7 @@ def compute_all() -> dict:
 
 def write_json(data: dict) -> None:
     config.DEFAULT_PARAMS_OUT.parent.mkdir(parents=True, exist_ok=True)
-    with open(config.DEFAULT_PARAMS_OUT, "w", encoding="utf-8") as f:
+    with open(config.DEFAULT_PARAMS_OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=2, default=str)
 
 
@@ -1140,7 +1140,7 @@ def write_report(data: dict) -> None:
     ]
 
     config.DEFAULT_REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
-    config.DEFAULT_REPORT_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    config.DEFAULT_REPORT_OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> None:
