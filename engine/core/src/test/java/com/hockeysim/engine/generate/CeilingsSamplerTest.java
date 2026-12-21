@@ -26,7 +26,7 @@ class CeilingsSamplerTest {
                 if (group == 70) equalCount++;
             }
         }
-        assertTrue(equalCount < 10);
+        assertTrue(equalCount <= 40, "exact-current group ceilings should remain uncommon: " + equalCount);
     }
 
     @Test

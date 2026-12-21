@@ -14,11 +14,11 @@ public final class ProspectOvrSampler {
     // the draft, wide for the mid/late rounds where a true-talent read is
     // much noisier. Consumed by CeilingsSampler's fat-tail mixture (Task B11).
     private static final java.util.Map<String, Double> CEILING_SPREAD_SD_BY_SLOT = java.util.Map.of(
-        "generational", 4.0,
-        "top_3", 6.0,
-        "rest_of_top_10", 8.0,
-        "late_1st", 10.0,
-        "round_2", 12.0,
+        "generational", 8.0,
+        "top_3", 8.0,
+        "rest_of_top_10", 10.0,
+        "late_1st", 8.0,
+        "round_2", 10.0,
         "rounds_3_to_5", 16.0,
         "rounds_6_to_7", 18.0);
 

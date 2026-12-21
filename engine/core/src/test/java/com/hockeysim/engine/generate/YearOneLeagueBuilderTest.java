@@ -1,6 +1,7 @@
 package com.hockeysim.engine.generate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.hockeysim.engine.params.Params;
 import com.hockeysim.engine.params.ParamsLoader;
@@ -12,10 +13,14 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class YearOneLeagueBuilderTest {
+    private record ProspectCeiling(int pick, int ovr, int projection, double ceiling) {}
+
 
     @Test
     void buildsThirtyTwoTeamsAndTheRightTopLevelCounts(@TempDir Path tempDir) throws Exception {
@@ -49,5 +54,80 @@ class YearOneLeagueBuilderTest {
                 assertEquals(0, rs.getInt(1), "age-23+ free agents must meet the OVR floor");
             }
         }
+    }
+
+    @Test
+    void twentySeedProspectCeilingsRetainFatTailAndTrackProjection(@TempDir Path tempDir) throws Exception {
+        Params params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
+        List<ProspectCeiling> draftedSkaters = new ArrayList<>();
+        long equalCurrentCeilings = 0;
+        int[][] ranges = {{1, 3}, {4, 10}, {11, 32}, {33, 64}, {65, 160}, {161, 224}};
+        for (long seed = 1; seed <= 20; seed++) {
+            var rng = new java.util.SplittableRandom(seed);
+            for (int pick = 1; pick <= 224; pick++) {
+                var prospect = ProspectOvrSampler.sample(pick, 18, false, rng, params.draftAgeTargets());
+                int o = prospect.currentOvr();
+                var ratings = new com.hockeysim.engine.model.SkaterRatings(o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o);
+                var ceiling = CeilingsSampler.forSkaterWithProjectedPotential(
+                    ratings, 18, o, prospect.projectedPotentialOvr(), prospect.ceilingSpreadSd(), rng);
+                double hidden = (ceiling.skating() + ceiling.puckSkills() + ceiling.playmaking() + ceiling.shooting()
+                    + ceiling.hockeySense() + ceiling.defending() + ceiling.physical() + ceiling.faceoffs()) / 8.0;
+                equalCurrentCeilings += java.util.stream.IntStream.of(ceiling.skating(), ceiling.puckSkills(),
+                    ceiling.playmaking(), ceiling.shooting(), ceiling.hockeySense(), ceiling.defending(),
+                    ceiling.physical(), ceiling.faceoffs()).filter(value -> value == o).count();
+                draftedSkaters.add(new ProspectCeiling(pick, o, prospect.projectedPotentialOvr(), hidden));
+            }
+        }
+        String[] labels = {"top 3", "picks 4-10", "late 1st", "round 2", "rounds 3-5", "rounds 6-7"};
+        for (int i = 0; i < ranges.length; i++) {
+            int low = ranges[i][0], high = ranges[i][1];
+            List<ProspectCeiling> slot = draftedSkaters.stream()
+                .filter(p -> p.pick() >= low && p.pick() <= high).toList();
+            double projectionMedian = median(slot.stream().map(ProspectCeiling::projection).toList());
+            double ceilingMedian = median(slot.stream().map(ProspectCeiling::ceiling).toList());
+            long highCeilingCount = slot.stream().filter(p -> p.ceiling() >= 85).count();
+            System.out.printf("20-seed,%s,%d,%.1f,%.1f,%.1f,%d%n", labels[i], slot.size(),
+                median(slot.stream().map(ProspectCeiling::ovr).toList()), projectionMedian, ceilingMedian,
+                highCeilingCount);
+            assertTrue(Math.abs(ceilingMedian - projectionMedian) <= 3.0,
+                labels[i] + " ceiling median should track projection median; got " + ceilingMedian
+                    + " vs " + projectionMedian);
+            if (i == 0) {
+                double atLeast80 = slot.stream().filter(p -> p.ceiling() >= 80).count() / (double) slot.size();
+                double bustRate = slot.stream().filter(p -> p.ceiling() < 75).count() / (double) slot.size();
+                System.out.printf("top3-ceiling80=%d/%d,bust-under75=%d/%d%n",
+                    slot.stream().filter(p -> p.ceiling() >= 80).count(), slot.size(),
+                    slot.stream().filter(p -> p.ceiling() < 75).count(), slot.size());
+                assertTrue(ceilingMedian >= 85 && ceilingMedian <= 90, "top-3 median was " + ceilingMedian);
+                assertTrue(atLeast80 >= 0.75 && atLeast80 <= 0.85, "top-3 >=80 share was " + atLeast80);
+                assertTrue(bustRate >= 0.05 && bustRate <= 0.10, "top-3 bust rate was " + bustRate);
+            }
+        }
+        List<ProspectCeiling> topThree = draftedSkaters.stream().filter(p -> p.pick() <= 3).toList();
+        List<ProspectCeiling> picksFourToTen = draftedSkaters.stream()
+            .filter(p -> p.pick() >= 4 && p.pick() <= 10).toList();
+        long topThreeBustCount = topThree.stream().filter(p -> p.ceiling() < p.projection() - 3).count();
+        long picksFourToTenBustCount = picksFourToTen.stream()
+            .filter(p -> p.ceiling() < p.projection() - 3).count();
+        System.out.printf("busts-versus-projection,top3=%d/%d,picks4-10=%d/%d%n",
+            topThreeBustCount, topThree.size(), picksFourToTenBustCount, picksFourToTen.size());
+        assertTrue(picksFourToTenBustCount > topThreeBustCount,
+            "picks 4-10 should have more busts than top 3");
+        List<ProspectCeiling> roundsThreeToSeven = draftedSkaters.stream()
+            .filter(p -> p.pick() >= 65).toList();
+        double stealRate = roundsThreeToSeven.stream().filter(p -> p.ceiling() >= 85).count()
+            / (double) roundsThreeToSeven.size();
+        assertTrue(stealRate >= 0.05 && stealRate <= 0.08, "rounds 3-7 ceiling >=85 rate was " + stealRate);
+        assertTrue(equalCurrentCeilings < draftedSkaters.size() * 8L / 100,
+            "ceilings equal to current ratings should remain rare; count=" + equalCurrentCeilings);
+        System.out.printf("equal-current-ceilings=%d/%d%n", equalCurrentCeilings, draftedSkaters.size() * 8L);
+    }
+
+    private static double median(List<? extends Number> values) {
+        List<Double> sorted = values.stream().map(Number::doubleValue).sorted().toList();
+        int middle = sorted.size() / 2;
+        return sorted.size() % 2 == 0
+            ? (sorted.get(middle - 1) + sorted.get(middle)) / 2.0
+            : sorted.get(middle);
     }
 }
