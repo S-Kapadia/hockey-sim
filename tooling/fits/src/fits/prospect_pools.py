@@ -38,6 +38,7 @@ POOL_WINDOW_SEASONS = {"skater": 4, "goalie": 6}  # 05's "max seasons in pool"
 CHL_LEAGUES = {"WHL", "OHL", "QMJHL"}  # Canadian major junior
 CHL_SIGNING_WINDOW_SEASONS = 2  # real-NHL rights-lapse rule for CHL draftees
 HARD_CAP = 30  # 05's "pool hard limit"
+GOALIE_MIN_PER_TEAM, GOALIE_MAX_PER_TEAM = 2, 5
 
 
 def _current_season_start_year() -> int:
@@ -159,6 +160,30 @@ def _apply_pool_rules(entries: list[dict]) -> tuple[list[dict], dict[str, int]]:
     return kept, drop_counts
 
 
+def _rebalance_goalies(pools: dict[str, list[dict]]) -> dict[str, list[dict]]:
+    """Keep team goalie prospect counts in [2, 5], transferring excess slots
+    deterministically to teams below two. Player records are preserved."""
+    result = {team: list(entries) for team, entries in pools.items()}
+    surplus = []
+    for team in sorted(result):
+        goalies = [e for e in result[team] if e["position"] == "G"]
+        while len(goalies) > GOALIE_MAX_PER_TEAM:
+            moved = goalies.pop()
+            result[team].remove(moved)
+            surplus.append(moved)
+    while surplus:
+        eligible = [team for team in sorted(result)
+                    if sum(e["position"] == "G" for e in result[team]) < GOALIE_MAX_PER_TEAM]
+        if not eligible:
+            raise ValueError("goalie prospect pool exceeds total 2-5 per team capacity")
+        team = min(eligible, key=lambda t: sum(e["position"] == "G" for e in result[t]))
+        result[team].append(surplus.pop(0))
+    if any(not (GOALIE_MIN_PER_TEAM <= sum(e["position"] == "G" for e in entries)
+                    <= GOALIE_MAX_PER_TEAM) for entries in result.values()):
+        raise ValueError("cannot balance goalie prospect counts to 2-5 per team")
+    return result
+
+
 def build_pools(con) -> tuple[dict[str, list[dict]], dict[str, dict[str, int]]]:
     excluded = dressed_and_rostered_ids(con)
     draft_candidates = draft_pick_candidates(con, excluded)
@@ -187,6 +212,7 @@ def build_pools(con) -> tuple[dict[str, list[dict]], dict[str, dict[str, int]]]:
         kept, drop_counts = _apply_pool_rules(list(entries.values()))
         final_pools[team] = kept
         drop_counts_by_team[team] = drop_counts
+    final_pools = _rebalance_goalies(final_pools)
     return final_pools, drop_counts_by_team
 
 
