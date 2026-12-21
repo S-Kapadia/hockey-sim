@@ -63,4 +63,13 @@ public final class SqliteTeamRepository implements TeamRepository {
         }
         return teams;
     }
+
+    @Override public List<Long> findAllIds() {
+        List<Long> ids = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement("SELECT id FROM teams ORDER BY id");
+                ResultSet rows = statement.executeQuery()) {
+            while (rows.next()) ids.add(rows.getLong(1));
+        } catch (SQLException e) { throw new StorageException("failed to load team ids", e); }
+        return List.copyOf(ids);
+    }
 }

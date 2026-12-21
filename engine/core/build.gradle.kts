@@ -18,4 +18,5 @@ tasks.withType<JavaCompile> {
 tasks.test {
     useJUnitPlatform()
     systemProperty("paramsDir", rootProject.projectDir.parentFile.resolve("params").absolutePath)
+    systemProperty("repoRoot", rootProject.projectDir.parentFile.absolutePath)
 }

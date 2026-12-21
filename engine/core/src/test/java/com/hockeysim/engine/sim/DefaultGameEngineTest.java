@@ -106,6 +106,7 @@ class DefaultGameEngineTest {
         long dangerLow = 0, dangerVeryLow = 0, dangerMedium = 0, dangerHigh = 0, dangerVeryHigh = 0;
         long fToi = 0, fShifts = 0, dToi = 0, dShifts = 0, topDToi = 0, topDShifts = 0;
         long fPlayersSeen = 0, dPlayersSeen = 0, topDPlayersSeen = 0;
+        List<Integer> teamShots = new java.util.ArrayList<>(), teamGoals = new java.util.ArrayList<>(), teamPpOps = new java.util.ArrayList<>();
         for (int id=1; id<=1000; id++) {
             var input = new GameInput(id, 2026, LocalDate.of(2026, 10, 1).plusDays(id % 180),
                 new TeamView(1), new TeamView(2), GameMode.REGULAR_SEASON);
@@ -115,6 +116,9 @@ class DefaultGameEngineTest {
             ppGoals += result.summary().powerPlayGoals(); ppOps += result.summary().powerPlayOpportunities();
             if (result.wentToOvertime()) otGames++; if (result.wentToShootout()) shootouts++;
             enGoals += result.summary().emptyNetGoals();
+            for (var team : result.teamStats()) {
+                teamShots.add(team.shots()); teamGoals.add(team.goalsFor()); teamPpOps.add(team.powerPlayOpportunities());
+            }
             dangerVeryLow += result.summary().shotsByDangerTier().getOrDefault(DangerTier.VERY_LOW, 0);
             dangerLow += result.summary().shotsByDangerTier().getOrDefault(DangerTier.LOW, 0);
             dangerMedium += result.summary().shotsByDangerTier().getOrDefault(DangerTier.MEDIUM, 0);
@@ -152,7 +156,42 @@ class DefaultGameEngineTest {
         }
         System.out.printf("  top_pair_D_mean_shift_seconds sim=%.3f D2c=%.3f%n", topDToi/(double)topDShifts,
             params.baseRates().meanShiftSeconds().get("D").central());
+        printSpread("shots", teamShots, params.baseRates().calibrationTargets());
+        printSpread("goals", teamGoals, params.baseRates().calibrationTargets());
+        printSpread("pp_opportunities", teamPpOps, params.baseRates().calibrationTargets());
         assertTrue(goals > 0 && shots > 0);
+    }
+
+    @Test void reportsOneThousandGameCalibrationUsingSeed42RostersAndRatings() throws Exception {
+        var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
+        Path database = Path.of(System.getProperty("repoRoot"), "data", "leagues", "seed42.sqlite");
+        String report = RosterCalibrationHarness.report(database, params);
+        System.out.print(report);
+        assertTrue(report.contains("Centering means across sampled attempts"));
+        assertTrue(report.contains("spread/shots"));
+        assertTrue(report.contains("goal_logit_bias"));
+    }
+
+    private static void printSpread(String metric, List<Integer> values,
+            Map<String, com.hockeysim.engine.params.BaseRatesParams.RateEntry> targets) {
+        List<Integer> sorted = values.stream().sorted().toList();
+        double mean = values.stream().mapToDouble(Integer::doubleValue).average().orElseThrow();
+        double variance = values.stream().mapToDouble(v -> (v - mean) * (v - mean)).sum() / (values.size() - 1);
+        System.out.printf("  team_game_spread/%s sim_mean=%.5f D2c_mean=%.5f sim_sd=%.5f D2c_sd=%.5f sim_p05=%.5f D2c_p05=%.5f sim_p95=%.5f D2c_p95=%.5f%n",
+            metric, mean, central(targets, metric, "mean"), Math.sqrt(variance), central(targets, metric, "standard_deviation"),
+            quantile(sorted, .05), central(targets, metric, "p05"), quantile(sorted, .95), central(targets, metric, "p95"));
+    }
+
+    private static double central(Map<String, com.hockeysim.engine.params.BaseRatesParams.RateEntry> targets,
+            String metric, String field) {
+        var entry = targets.get("team_game_spread/" + metric + "/" + field);
+        return entry == null ? Double.NaN : entry.central();
+    }
+
+    private static double quantile(List<Integer> sorted, double probability) {
+        double position = probability * (sorted.size() - 1);
+        int low = (int) Math.floor(position), high = (int) Math.ceil(position);
+        return sorted.get(low) + (sorted.get(high) - sorted.get(low)) * (position - low);
     }
 
     private static TeamController controller(long base) {

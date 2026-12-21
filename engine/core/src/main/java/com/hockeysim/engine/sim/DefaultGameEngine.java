@@ -22,11 +22,19 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
     private final Params params;
     private final RngStreams random;
     private final Consumer<String> warning;
+    private final GameRatingProvider ratings;
+    private final Consumer<ShotCenteringSample> centeringSink;
 
     public DefaultGameEngine(Params params, RngStreams random) { this(params, random, message -> {}); }
     public DefaultGameEngine(Params params, RngStreams random, Consumer<String> warning) {
+        this(params, random, warning, GameRatingProvider.average70(), sample -> {});
+    }
+    public DefaultGameEngine(Params params, RngStreams random, Consumer<String> warning,
+            GameRatingProvider ratings, Consumer<ShotCenteringSample> centeringSink) {
         this.params = Objects.requireNonNull(params); this.random = Objects.requireNonNull(random);
         this.warning = Objects.requireNonNull(warning);
+        this.ratings = Objects.requireNonNull(ratings);
+        this.centeringSink = Objects.requireNonNull(centeringSink);
     }
 
     @Override public GameResult simulate(GameInput input, TeamController home, TeamController away) {
@@ -245,22 +253,30 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             }
             for (int i=0; i<count; i++) {
                 attempts[side]++;
-                List<ShotCandidate> candidates = players.stream().map(id -> new ShotCandidate(id, 1.0/players.size(), 1, 70,
+                List<ShotCandidate> candidates = players.stream().map(id -> new ShotCandidate(id, 1.0/players.size(), 1, ratings.shotGeneration(id),
                     own.assignment.defensePairs().stream().anyMatch(pair -> pair.contains(id)))).toList();
-                long scorer = shooter.select(candidates, 70, params.gamePlay().shooterSelectionG(),
+                long scorer = shooter.select(candidates, ratings.shotGenerationReference(), params.gamePlay().shooterSelectionG(),
                     game.stream(Subsystem.GAME_SHOOTER_SELECTION, "seg:"+period+":"+remaining+":"+side+":"+i));
+                DangerTier tier = danger.sample(new DangerContext(state + "/all", 70, 70, 0, 70, 1),
+                    game.stream(Subsystem.GAME_DANGER_TIER, "seg:"+period+":"+remaining+":"+side+":"+i));
+                long defendingGoalieId = goalieId[1-side];
+                TeamShiftState defendingState = side == 0 ? away : home;
+                double defenceRating = defendingState.decision.defensemen().stream().mapToDouble(ratings::defensiveRating)
+                    .average().orElse(ratings.defenceReference());
+                double goalieRating = shootingAtEmptyNet ? ratings.goalieReference() : ratings.goalieZoneRating(defendingGoalieId, tier);
+                centeringSink.accept(new ShotCenteringSample(ratings.shooterRating(scorer) - ratings.shooterReference(),
+                    goalieRating - ratings.goalieReference(), defenceRating - ratings.defenceReference()));
                 var result = outcome.sample(new ShotContext(state + "/all", 70, 70, 70, 1),
                     game.stream(Subsystem.GAME_ATTEMPT_OUTCOME, "seg:"+period+":"+remaining+":"+side+":"+i));
                 int[] scorerStats = stats.get(scorer);
                 if (result == AttemptOutcome.BLOCKED) { scorerStats[2]++; continue; }
-                DangerTier tier = danger.sample(new DangerContext(state + "/all", 70, 70, 0, 70, 1),
-                    game.stream(Subsystem.GAME_DANGER_TIER, "seg:"+period+":"+remaining+":"+side+":"+i));
                 tierShots.merge(tier, 1, Integer::sum);
                 if (result == AttemptOutcome.MISSED) { scorerStats[1]++; continue; }
                 shots[side]++; scorerStats[0]++;
-                long defendingGoalieId = goalieId[1-side];
                 double p = shootingAtEmptyNet ? emptyNetModel.goalProbability(1) : 0;
-                if (!shootingAtEmptyNet) p = goalModel.probability(new GoalProbabilityContext(state + "/WRIST", tier, 70, 70, 70, 70, 0, 1));
+                if (!shootingAtEmptyNet) p = goalModel.probability(new GoalProbabilityContext(state + "/WRIST", tier,
+                    ratings.shooterRating(scorer), goalieRating, defenceRating, ratings.shooterReference(),
+                    ratings.goalieReference(), ratings.defenceReference(), 0, 1));
                 if (!pulled[1-side]) {
                     goalies.get(defendingGoalieId)[1]++;
                     goalies.get(defendingGoalieId)[4] += p;
