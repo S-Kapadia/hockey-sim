@@ -9,6 +9,10 @@ import org.tomlj.TomlTable;
 
 public record GamePlayParams(
         double alpha,
+        double attemptVolumeMultiplier,
+        double goalLogitBias,
+        double powerPlayGoalLogitBias,
+        double penaltyRateMultiplier,
         double shooterSelectionG,
         double blockedTilt,
         double accuracyTilt,
@@ -41,6 +45,7 @@ public record GamePlayParams(
         double defaultFaceoffOffensiveZoneShare,
         double defaultPenaltiesPer60,
         double defaultPpOpportunitiesPerTeamGame,
+        double defaultPpConversionRate,
         double defaultFightsPerGame,
         double defaultEmptyNetAttemptsPer60,
         double defaultEmptyNetGoalRate,
@@ -60,6 +65,10 @@ public record GamePlayParams(
     public static GamePlayParams fromToml(TomlParseResult toml) {
         return new GamePlayParams(
             require(toml, "alpha", 0, 5),
+            require(toml, "attempt_volume_multiplier", 0.1, 3),
+            require(toml, "goal_logit_bias", -2, 2),
+            require(toml, "power_play_goal_logit_bias", -2, 2),
+            require(toml, "penalty_rate_multiplier", 0.1, 3),
             require(toml, "shooter_selection_g", 0, 5),
             require(toml, "blocked_tilt", 0, 5),
             require(toml, "accuracy_tilt", 0, 5),
@@ -92,6 +101,7 @@ public record GamePlayParams(
             require(toml, "default_faceoff_offensive_zone_share", 0, 1),
             require(toml, "default_penalties_per_60", 0, 20),
             require(toml, "default_pp_opportunities_per_team_game", 0, 20),
+            require(toml, "default_pp_conversion_rate", 0, 1),
             require(toml, "default_fights_per_game", 0, 20),
             require(toml, "default_empty_net_attempts_per_60", 0, 500),
             require(toml, "default_empty_net_goal_rate", 0, 1),

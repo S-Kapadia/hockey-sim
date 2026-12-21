@@ -47,7 +47,7 @@ public final class D2cPenaltyModel implements com.hockeysim.engine.sim.PenaltyMo
     public double chance(PenaltyContext context) {
         double base = FittedRateResolver.resolve("penalties_per_60", context.stateKey(), rates.penaltiesPer60(),
             parentKeys, context.minimumSample(), params.defaultPenaltiesPer60(), warning);
-        double rate = base
+        double rate = params.penaltyRateMultiplier() * base
             * Math.exp(params.penaltyDisciplineCoefficient() * (context.discipline() - context.average()) / 10.0)
             * Math.exp(params.penaltyPhysicalCoefficient() * (context.physicalTendency() - context.average()) / 10.0)
             * (1 + params.agitatorOpponentRateMultiplier() * Math.max(0, context.opponentAgitatorBlendWeight()));

@@ -1,5 +1,9 @@
 # E2 starting values. Tunable effects are calibrated in D3.
 alpha = 0.14
+attempt_volume_multiplier = 0.989
+goal_logit_bias = 0.12
+power_play_goal_logit_bias = -0.10
+penalty_rate_multiplier = 1.03
 shooter_selection_g = 0.10
 blocked_tilt = 0.10
 accuracy_tilt = 0.10
@@ -27,13 +31,14 @@ goalie_form_drift = 0.02
 faceoff_rating_coefficient = 0.08
 faceoff_possession_tilt = 0.05
 penalty_coincidental_share = 0.05
-empty_net_pull_seconds = 100
+empty_net_pull_seconds = 150
 injury_hazard_per_60 = 0.002
 default_assisted_goal_share = 0.9352
 default_faceoffs_per_game = 56.54289
 default_faceoff_offensive_zone_share = 0.35205
 default_penalties_per_60 = 2.5
 default_pp_opportunities_per_team_game = 2.77838
+default_pp_conversion_rate = 0.205
 default_fights_per_game = 0.231
 default_empty_net_attempts_per_60 = 176.1
 default_empty_net_goal_rate = 0.451

@@ -27,6 +27,6 @@ public final class D2cAttemptVolumeModel implements AttemptVolumeModel {
             params.defaultShotAttemptsPer60(), warning);
         double attackEffect = Math.exp(params.alpha() * (context.attack() - context.average()) / 10.0);
         double defenceEffect = Math.exp(-params.alpha() * (context.defence() - context.average()) / 10.0);
-        return base * context.segmentSeconds() / 3600.0 * attackEffect * defenceEffect;
+        return params.attemptVolumeMultiplier() * base * context.segmentSeconds() / 3600.0 * attackEffect * defenceEffect;
     }
 }
