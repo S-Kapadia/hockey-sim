@@ -1,16 +1,10 @@
 package com.hockeysim.engine.sim.shots;
 
-public record DangerContext(double[] baseLogits, double offense, double defence, double risk,
-        double average, double offenseTilt, double defenceTilt, double riskTilt) {
+public record DangerContext(String stateContextKey, double offense, double defence, double risk,
+        double average, long minimumSample) {
     public DangerContext {
-        baseLogits = baseLogits.clone();
-        if (baseLogits.length != DangerTier.values().length) {
-            throw new IllegalArgumentException("exactly five danger tier logits are required");
+        if (stateContextKey == null || stateContextKey.isBlank() || minimumSample < 0) {
+            throw new IllegalArgumentException("invalid danger context");
         }
-    }
-
-    @Override
-    public double[] baseLogits() {
-        return baseLogits.clone();
     }
 }

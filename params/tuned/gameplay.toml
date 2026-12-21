@@ -18,3 +18,9 @@ default_missed_share = 0.22
 
 # Used only when a fitted value and all parent categories are unavailable.
 default_shot_attempts_per_60 = 55.0
+default_danger_tier_share = 0.20
+default_goal_rates_by_danger_tier = [0.01355, 0.02672, 0.06338, 0.12822, 0.25846]
+rebound_control_tilt = 0.10
+default_rebound_rate_after_save = 0.08351
+goalie_form_spread = 0.25
+goalie_form_drift = 0.02

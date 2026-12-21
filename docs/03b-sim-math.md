@@ -80,6 +80,7 @@ logit P(goal) = logit(base_p[danger_tier, shot_type])              [M]
   and .920 save percentage for an elite goalie against a .905 average. Goalie
   form drifts within a game, with smaller swings for high Consistency.
 - **Goalie form drifts within the game**: starts from a per-game draw (spread set by Composure), then moves after events. Goals against (especially soft, low-danger ones) push it down; big saves nudge it up. Size of the drift scaled by Composure and consistency [T]. Enables shaky nights and goalies getting pulled.
+- E2 starting form values in `gameplay.toml`: spread `0.25`, event drift `0.02`. Higher Composure reduces the initial spread; higher Consistency reduces event drift. A soft goal against applies 1.5 times the ordinary negative drift.
 - Rebound after a save: P(rebound) = base_rebound [M] x goalie Rebound Control [T]. A rebound is **not always a shot**: it resolves as an immediate high-danger attempt, a scramble (puck recovered by either team), or a whistle and faceoff [M] mix, [T] effects.
 - Tuning targets: shooter sh% spread and repeatability, goalie sv% spread and repeatability [M].
 
@@ -138,6 +139,10 @@ Hits, hits taken, takeaways, giveaways, blocked shots: base per 60 [M] x exp(coe
 - Other D2c shot-chain fallback defaults are defender attempt share `0.34`,
   blocked share `0.25`, and missed share `0.22`. These are authored catch-all
   values only; fitted state or parent values take precedence.
+- Danger share defaults to `0.20` per tier. Goal-rate defaults by ascending
+  danger tier are `0.01355`, `0.02672`, `0.06338`, `0.12822`, `0.25846`,
+  weighted pooled means from D2c. Rebound fallback is `0.08351`, the fitted
+  D2c all-state rate.
 - Goalie starter plays except for the second game of a back-to-back, with
   additional random rest about 1 in 6 games. Key this draw by game and goalie.
   This is a placeholder until E3.

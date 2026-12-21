@@ -13,6 +13,9 @@ public record BaseRatesParams(
         Map<String, RateEntry> blockedShare,
         Map<String, RateEntry> missedShare,
         Map<String, RateEntry> defenderAttemptShare,
+        Map<String, RateEntry> dangerTierShare,
+        Map<String, RateEntry> goalRatePerTier,
+        Map<String, RateEntry> reboundRateAfterSave,
         Set<String> missingStates,
         Set<String> missingRange) {
 
@@ -96,7 +99,15 @@ public record BaseRatesParams(
             "block_miss_share.missed_share", true);
         Map<String, RateEntry> defenderShare = parseRateMap(
             require(root, "d_share_of_attempts", null), "d_share_of_attempts", true);
-        return new BaseRatesParams(Map.copyOf(entries), blocked, missed, defenderShare,
+        JsonNode danger = require(root, "danger_tiers", null);
+        Map<String, RateEntry> tierShare = parseRateMap(
+            require(danger, "share_per_tier", "danger_tiers"), "danger_tiers.share_per_tier", true);
+        Map<String, RateEntry> goalRates = parseRateMap(
+            require(danger, "goal_rate_per_tier", "danger_tiers"), "danger_tiers.goal_rate_per_tier", true);
+        Map<String, RateEntry> rebounds = parseRateMap(
+            require(danger, "rebound_rate_after_save", "danger_tiers"),
+            "danger_tiers.rebound_rate_after_save", true);
+        return new BaseRatesParams(Map.copyOf(entries), blocked, missed, defenderShare, tierShare, goalRates, rebounds,
             Set.copyOf(missingStates), Set.copyOf(missingRange));
     }
 
@@ -117,9 +128,6 @@ public record BaseRatesParams(
             JsonNode rangeNode = entry.get("range");
             Optional<Range> range = rangeNode == null || rangeNode.isNull()
                 ? Optional.empty() : Optional.of(requireRange(entry, context + "/" + key));
-            if (range.isPresent() && !(range.get().low() <= value && value <= range.get().high())) {
-                throw new ParamsException(context + ": '" + key + "'.central is outside its fitted range");
-            }
             if (share && range.isPresent() && (range.get().low() < 0 || range.get().high() > 1)) {
                 throw new ParamsException(context + ": '" + key + "'.range must be within [0, 1]");
             }

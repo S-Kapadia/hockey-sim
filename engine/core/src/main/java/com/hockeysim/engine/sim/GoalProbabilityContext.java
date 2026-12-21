@@ -1,5 +1,7 @@
 package com.hockeysim.engine.sim;
 
-public record GoalProbabilityContext(double baseProbability, double shooterRating, double goalieZoneRating,
-        double defence, double average, double goalieForm, double shooterCoefficient,
-        double goalieCoefficient, double defenceCoefficient) {}
+import com.hockeysim.engine.sim.shots.DangerTier;
+
+public record GoalProbabilityContext(String stateAndTypeKey, DangerTier dangerTier,
+        double shooterRating, double goalieZoneRating, double defence, double average,
+        double goalieForm, long minimumSample) {}

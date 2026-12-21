@@ -48,5 +48,9 @@ class ParamsLoaderTest {
         assertEquals(0.12, params.gamePlay().shootoutGoalieCoefficient());
         assertEquals(0.34, params.gamePlay().defaultDefenderAttemptShare());
         assertEquals(55.0, params.gamePlay().defaultShotAttemptsPer60());
+        assertEquals(5, params.gamePlay().defaultGoalRatesByDangerTier().size());
+        assertTrue(params.baseRates().dangerTierShare().containsKey("5v5/other/high"));
+        assertTrue(params.baseRates().goalRatePerTier().containsKey("5v5/WRIST/medium"));
+        assertTrue(params.baseRates().reboundRateAfterSave().containsKey("all"));
     }
 }
