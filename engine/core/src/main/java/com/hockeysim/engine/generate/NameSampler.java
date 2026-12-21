@@ -18,8 +18,19 @@ public final class NameSampler {
         if (country == null) {
             throw new IllegalArgumentException("No name data for nationality: " + nationality);
         }
-        return new Name(
-            normalizedToken(weightedPick(country.firstNames(), rng)),
+        if (!country.nameSets().isEmpty()) {
+            int total = country.nameSets().stream().mapToInt(com.hockeysim.engine.params.DemographicsParams.NameSet::weight).sum();
+            int roll = rng.nextInt(total);
+            var chosen = country.nameSets().get(country.nameSets().size() - 1);
+            int cumulative = 0;
+            for (var set : country.nameSets()) {
+                cumulative += set.weight();
+                if (roll < cumulative) { chosen = set; break; }
+            }
+            return new Name(normalizedToken(weightedPick(chosen.firstNames(), rng)),
+                normalizedToken(weightedPick(chosen.lastNames(), rng)));
+        }
+        return new Name(normalizedToken(weightedPick(country.firstNames(), rng)),
             normalizedToken(weightedPick(country.lastNames(), rng)));
     }
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T01:07:01.863159+00:00",
+  "generated_at": "2026-12-21T03:28:09.931344+00:00",
   "season": "2026-27",
   "age_reference_date": "2026-10-01",
   "cap_hit_proxy_note": "not available -- no contracts data source scraped yet (11/13 open item)",
@@ -10091,8 +10091,8 @@
           "data_fallback": true,
           "tier_proxy": "AHL and junior",
           "likely_undervalued_role_player": false,
-          "tier_rank": 24,
-          "tier_rank_percentile": 51.06,
+          "tier_rank": 25,
+          "tier_rank_percentile": 48.94,
           "tier_size": 48,
           "percentile": 9.78,
           "override_note": null
@@ -17436,8 +17436,8 @@
           "data_fallback": true,
           "tier_proxy": "AHL and junior",
           "likely_undervalued_role_player": false,
-          "tier_rank": 23,
-          "tier_rank_percentile": 53.19,
+          "tier_rank": 24,
+          "tier_rank_percentile": 51.06,
           "tier_size": 48,
           "percentile": 9.78,
           "override_note": null
@@ -20660,8 +20660,8 @@
           "data_fallback": true,
           "tier_proxy": "AHL and junior",
           "likely_undervalued_role_player": false,
-          "tier_rank": 25,
-          "tier_rank_percentile": 48.94,
+          "tier_rank": 23,
+          "tier_rank_percentile": 53.19,
           "tier_size": 48,
           "percentile": 9.78,
           "override_note": null

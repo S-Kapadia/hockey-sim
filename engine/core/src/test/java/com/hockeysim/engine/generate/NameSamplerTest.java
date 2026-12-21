@@ -39,6 +39,30 @@ class NameSamplerTest {
     }
 
     @Test
+    void canadianGivenNameAndSurnameComeFromOneLocaleSet() throws Exception {
+        var en = new DemographicsParams.NameSet(70,
+            List.of(new DemographicsParams.WeightedName("EnglishFirst", 1)),
+            List.of(new DemographicsParams.WeightedName("EnglishLast", 1)));
+        var fr = new DemographicsParams.NameSet(30,
+            List.of(new DemographicsParams.WeightedName("FrenchFirst", 1)),
+            List.of(new DemographicsParams.WeightedName("FrenchLast", 1)));
+        var canada = new DemographicsParams.CountryNames(List.of(), List.of(),
+            List.of(new DemographicsParams.Birthplace("Testville", "TT", 1)), List.of(en, fr));
+        var params = new DemographicsParams(Map.of("CAN", 1.0), Map.of(), Map.of(), Map.of(), Map.of(), 0.5,
+            Map.of("CAN", canada));
+        RandomGenerator rng = new java.util.SplittableRandom(700L);
+        int frenchLocaleSamples = 0;
+        for (int i = 0; i < 1000; i++) {
+            var name = NameSampler.sample("CAN", rng, params);
+            String fullName = name.firstName() + " " + name.lastName();
+            assertTrue(fullName.equals("EnglishFirst EnglishLast") || fullName.equals("FrenchFirst FrenchLast"));
+            if (fullName.startsWith("French")) frenchLocaleSamples++;
+        }
+        assertTrue(frenchLocaleSamples >= 200 && frenchLocaleSamples <= 400,
+            "expected roughly 30% fr_CA names, got " + frenchLocaleSamples);
+    }
+
+    @Test
     void sampleExcludingNeverReturnsAnExcludedFullNameWhenAnAlternativeExists() {
         // Tiny country: 2 first names x 1 last name = exactly 2 possible
         // full-name combinations. Exclude one of the two -- sampleExcluding

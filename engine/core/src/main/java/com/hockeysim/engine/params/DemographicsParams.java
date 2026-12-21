@@ -18,7 +18,14 @@ public record DemographicsParams(
 
     public record Birthplace(String city, String stateOrProvince, int count) {}
 
-    public record CountryNames(List<WeightedName> firstNames, List<WeightedName> lastNames, List<Birthplace> birthplaces) {}
+    public record NameSet(int weight, List<WeightedName> firstNames, List<WeightedName> lastNames) {}
+
+    public record CountryNames(List<WeightedName> firstNames, List<WeightedName> lastNames,
+            List<Birthplace> birthplaces, List<NameSet> nameSets) {
+        public CountryNames(List<WeightedName> firstNames, List<WeightedName> lastNames, List<Birthplace> birthplaces) {
+            this(firstNames, lastNames, birthplaces, List.of());
+        }
+    }
 
     public static DemographicsParams fromJson(JsonNode root) {
         Map<String, Double> nationalityShare = centralMapRatio(require(root, "nationality_share"));
@@ -61,10 +68,18 @@ public record DemographicsParams(
             if (countryNode == null || countryNode.isNull() || !countryNode.isObject()) {
                 throw new ParamsException("demographics: country '" + country + "' missing or not an object");
             }
-            names.put(country, new CountryNames(
-                weightedNames(countryNode, "first_names"),
-                weightedNames(countryNode, "last_names"),
-                birthplaces(countryNode)));
+            List<NameSet> nameSets = new ArrayList<>();
+            JsonNode setsNode = countryNode.get("name_sets");
+            if (setsNode != null && setsNode.isArray()) {
+                for (JsonNode setNode : setsNode) {
+                    int setWeight = setNode.path("weight").asInt(0);
+                    if (setWeight <= 0) throw new ParamsException("demographics: name set weight must be positive");
+                    nameSets.add(new NameSet(setWeight, weightedNames(setNode, "first_names"),
+                        weightedNames(setNode, "last_names")));
+                }
+            }
+            names.put(country, new CountryNames(weightedNames(countryNode, "first_names"),
+                weightedNames(countryNode, "last_names"), birthplaces(countryNode), List.copyOf(nameSets)));
         }
 
         return new DemographicsParams(

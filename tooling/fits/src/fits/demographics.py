@@ -15,6 +15,7 @@ Writes params/fitted/demographics.json and docs/reports/d2d-demographics.md.
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -30,8 +31,8 @@ SEASONS_SQL = "(" + ",".join(f"'{s}'" for s in SEASONS) + ")"
 
 MIN_COUNTRY_N_FOR_HANDEDNESS = 30
 TOP_N_COUNTRIES_IN_REPORT = 15
-GENERATED_FIRST_NAMES_PER_COUNTRY = 250
-GENERATED_LAST_NAMES_PER_COUNTRY = 1000
+GENERATED_FIRST_NAMES_PER_COUNTRY = 800
+GENERATED_LAST_NAMES_PER_COUNTRY = 2500
 MAX_BIRTHPLACES_PER_COUNTRY = 100
 
 # Faker locale providers expose male first names in their native script. Keep
@@ -47,36 +48,124 @@ FAKER_LOCALE_BY_COUNTRY = {
     "ZAF": "en_GB",
 }
 
+CANADA_LOCALES = (("en_CA", 70), ("fr_CA", 30))
+ARCHAIC_GIVEN_NAMES = {
+    "ferapont", "mitofan", "varfolomei", "prokl", "seliverst", "avvakum",
+    "bogolep", "efim", "evstafiy", "feofan", "harlampiy", "kuzma",
+    "nikifor", "panteley", "saveliy", "spiridon", "tikhon", "yermolai",
+    "afanasiy", "avdey", "avvakum", "bogdan", "bogolep", "demid", "dosifey",
+    "eustachy", "gavriil", "ignat", "ioann", "isidor", "kapiton", "kondrat",
+    "lavrentiy", "mardariy", "melenty", "nazar", "nikodim", "onisim", "ostap",
+    "parfen", "polikarp", "rodion", "savva", "semyon", "taras", "terentiy",
+    "yakim", "yefim", "yermak",
+}
+FEMININE_SURNAME_ENDINGS = ("ova", "eva", "ina", "aya")
+MODERN_NAMES_BY_LOCALE = {
+    "en": "Aaron Adam Alexander Andrew Anthony Austin Benjamin Blake Brandon Brendan Brian Caleb Cameron Charles Chris Christopher Colin Connor Daniel David Dylan Ethan Evan Jack James Jason John Joseph Joshua Liam Logan Luke Matthew Michael Nathan Noah Oliver Owen Patrick Ryan Samuel Scott Thomas Tyler William",
+    "de": "Adrian Alexander Andreas Anton Benjamin Christian Daniel David Elias Eric Felix Florian Franz Jakob Jan Jonas Julian Kai Leon Lukas Max Maximilian Michael Moritz Niklas Oliver Paul Philipp Simon Stefan Thomas Tobias",
+    "fr": "Adrien Alexandre Antoine Arthur Benjamin Charles Daniel David Émile Étienne Félix Gabriel Hugo Jean Julien Laurent Louis Lucas Marc Mathieu Maxime Nicolas Olivier Pierre Samuel Thomas Victor",
+    "nl": "Aaron Adam Alexander Bram Daan Daniel David Finn Jens Jesse Joris Lars Levi Liam Lucas Luuk Mark Max Milan Noah Sem Thomas Tim Tobias Vince Willem",
+    "sv": "Adam Alexander Anders Anton Axel Benjamin Carl David Elias Emil Erik Filip Gustav Henrik Isak Johan Karl Leo Linus Lukas Marcus Martin Mikael Oscar Simon Viktor William",
+    "fi": "Aleksi Antti Arttu Eetu Elias Emil Henri Jani Jere Joel Joonas Juho Juuso Kasper Lauri Leevi Matias Mikael Oskari Rasmus Teemu Ville",
+    "ru": "Aleksandr Aleksey Andrey Anton Arseniy Artem Danila Daniil Denis Dmitriy Egor Fedor Gleb Igor Ilya Ivan Kirill Konstantin Lev Makar Maksim Matvey Mikhail Nikita Nikolay Pavel Roman Ruslan Sergey Stepan Timur Vadim Viktor Vladimir Vladislav",
+    "uk": "Andriy Arsen Artem Bohdan Danilo Danylo Denys Dmytro Ihor Ivan Kirilo Kyrylo Maksim Maksym Mikhaylo Mykhailo Oleksandr Pavlo Petro Roman Ruslan Serhiy Stepan Taras Vadim Vladislav Vladyslav Volodimir Yaroslav Zakhar",
+    "cs": "Adam Ales Alexander David Denis Dominik Filip Igor Jakub Jan Jiri Jonas Josef Karel Lukas Marek Martin Matej Matyas Michal Ondrej Pavel Petr Radek Samuel Tomas Vaclav Vojtech",
+    "sk": "Adam Adrian Andrej Daniel David Dominik Erik Filip Jakub Juraj Martin Michal Oliver Patrik Pavol Peter Richard Samuel Simon Tomas",
+    "bg": "Aleksandar Borislav Georgi Hristo Ivan Kaloyan Martin Nikolay Petar Stefan Stoyan Viktor Yoan",
+    "zh": "Bo Chen Hao Jie Jun Lei Ming Tao Wei Wen Xin Yang Yi Yifan Yong Yu Zhi",
+    "ja": "Daichi Haruto Hiroki Kenta Koki Kota Riku Ryota Shota Sota Takumi Yuki Yuto",
+    "pl": "Adam Aleksander Andrzej Jakub Jan Kacper Kamil Krzysztof Lukasz Maciej Michal Pawel Piotr Tomasz Wojciech",
+    "hr": "Ante Ivan Josip Luka Marko Matej Nikola Petar Stjepan Tomislav Zoran",
+    "it": "Alessandro Andrea Antonio Davide Federico Francesco Gabriele Giovanni Leonardo Luca Marco Matteo Michele Riccardo Stefano",
+    "da": "Anders Christian Emil Frederik Gustav Jakob Jens Jonas Mads Magnus Mikkel Oliver Oscar Rasmus Thomas William",
+    "no": "Anders Eirik Emil Henrik Jonas Lars Magnus Marius Martin Mathias Ole Oliver Sander Thomas William",
+    "et": "Ander Artur Henri Jaan Karl Markus Martin Rasmus Robin Sander Siim",
+    "lv": "Arturs Edgars Janis Karlis Kristaps Martins Roberts Rihards",
+    "sl": "Anze Blaz Domen Jan Jure Luka Miha Nik Rok Tadej Ziga",
+}
 
-@lru_cache(maxsize=None)
-def _latin_name_pool(country: str) -> tuple[list[str], list[str]]:
+
+def _modern_first_name_filter(country: str, cohort_names: set[str], faker_names: list[str]) -> list[str]:
+    cohort = {name.casefold() for name in cohort_names}
+    matched = [name for name in faker_names if name.casefold() in cohort]
+    if len(matched) >= 8:
+        return matched
     locale = FAKER_LOCALE_BY_COUNTRY.get(country, "en_US")
+    language = locale.split("_")[0]
+    fallback = set(MODERN_NAMES_BY_LOCALE.get(language, MODERN_NAMES_BY_LOCALE["en"]).casefold().split())
+    augmented = [name for name in faker_names if name.casefold() in fallback or name.casefold() in cohort]
+    return augmented if augmented else matched
+
+
+def _latin(value: str, country: str) -> str:
+    # Hockey-style Cyrillic romanization; a soft sign before a vowel supplies
+    # the y in names such as Vasilyev. No apostrophe is emitted.
+    if country in {"RUS", "BLR", "UKR", "KAZ", "UZB"}:
+        cyr = "абвгдеёжзийклмнопрстуфхцчшщъыьэюяАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
+        lat = ["a","b","v","g","d","e","yo","zh","z","i","y","k","l","m","n","o","p","r","s","t","u","f","kh","ts","ch","sh","shch","","y","","e","yu","ya",
+               "A","B","V","G","D","E","Yo","Zh","Z","I","Y","K","L","M","N","O","P","R","S","T","U","F","Kh","Ts","Ch","Sh","Shch","","Y","","E","Yu","Ya"]
+        table = dict(zip(cyr, lat))
+        out = []
+        chars = value
+        for i, ch in enumerate(chars):
+            if ch == "ь" and i + 1 < len(chars) and chars[i + 1].lower() in "еёюя":
+                out.append("y" if ch.islower() else "Y")
+            elif ch == "Ь" and i + 1 < len(chars) and chars[i + 1].lower() in "ЕЁЮЯ":
+                out.append("Y")
+            else:
+                out.append(table.get(ch, ch))
+        value = "".join(out)
+    else:
+        value = unidecode(value)
+    value = value.replace("'", "").replace("’", "")
+    value = " ".join(value.strip().split())
+    # Faker includes a few provider casing variants. Preserve standard
+    # hockey-name capitalization and keep every token clean and one-piece.
+    value = re.sub(r"\bMc([a-z])", lambda m: "Mc" + m.group(1).upper(), value)
+    value = re.sub(r"\bMac([a-z]+)", lambda m: "Mac" + m.group(1).capitalize(), value)
+    return value
+
+
+def _name_pools(country: str, locale: str) -> tuple[list[str], list[str]]:
+    seed = 0x484F434B + sum((i + 1) * ord(ch) for i, ch in enumerate(country + locale))
     fake = Faker(locale)
-    fake.seed_instance(0x484F434B + sum((i + 1) * ord(ch) for i, ch in enumerate(country)))
+    fake.seed_instance(seed)
     first_names: set[str] = set()
     last_names: set[str] = set()
     attempts = 0
+    stagnant = 0
     while (len(first_names) < GENERATED_FIRST_NAMES_PER_COUNTRY
-           or len(last_names) < GENERATED_LAST_NAMES_PER_COUNTRY) and attempts < 20_000:
+           or len(last_names) < GENERATED_LAST_NAMES_PER_COUNTRY) and attempts < 100_000 and stagnant < 1500:
         attempts += 1
-        first = unidecode(fake.first_name_male()).strip()
-        last = unidecode(fake.last_name()).strip()
-        if first and first.isascii() and any(c.isalpha() for c in first):
+        first_raw = fake.first_name_male()
+        surname_method = getattr(fake, "last_name_male", None)
+        last_raw = surname_method() if surname_method else fake.last_name()
+        first = _latin(first_raw, country)
+        last = _latin(last_raw, country)
+        old_counts = (len(first_names), len(last_names))
+        if (first and first.isascii() and first.isalpha()
+                and first.casefold() not in ARCHAIC_GIVEN_NAMES):
             first_names.add(first)
-        if last and last.isascii() and any(c.isalpha() for c in last):
+        if (last and last.isascii() and last.replace("-", "").replace("'", "").isalpha()
+                and not last.casefold().endswith(FEMININE_SURNAME_ENDINGS)):
             last_names.add(last)
-    # Some locale providers have fewer unique male given names. Keep every
-    # distinct result they can supply; other nationalities have much larger
-    # pools and dominate the generated league population.
+        stagnant = stagnant + 1 if old_counts == (len(first_names), len(last_names)) else 0
     if not first_names or not last_names:
-        fallback = Faker("en_US")
-        fallback.seed_instance(0x484F434B + sum((i + 1) * ord(ch) for i, ch in enumerate(country)))
-        for _ in range(20_000):
-            first = unidecode(fallback.first_name_male()).strip()
-            last = unidecode(fallback.last_name()).strip()
-            if first and first.isascii(): first_names.add(first)
-            if last and last.isascii(): last_names.add(last)
+        raise RuntimeError(f"Faker locale {locale} produced no valid male names for {country}")
     return sorted(first_names), sorted(last_names)
+
+
+@lru_cache(maxsize=None)
+def _locale_name_pools(country: str, cohort_names: tuple[str, ...] = ()) -> list[dict]:
+    locales = CANADA_LOCALES if country == "CAN" else ((FAKER_LOCALE_BY_COUNTRY.get(country, "en_US"), 100),)
+    return [
+        {"locale": locale, "weight": weight,
+         "first_names": [{"name": n, "count": 1}
+                         for n in _modern_first_name_filter(country, set(cohort_names), firsts)],
+         "last_names": [{"name": n, "count": 1} for n in lasts]}
+        for locale, weight in locales
+        for firsts, lasts in [_name_pools(country, locale)]
+    ]
 
 
 def build_population_view(con) -> None:
@@ -167,17 +256,24 @@ def handedness_by_nationality(con) -> dict:
 
 def name_and_birthplace_tables(con) -> dict:
     rows = con.execute("""
-        SELECT DISTINCT player_id, birth_country, first_name, last_name, birth_city, birth_state_province
+        SELECT DISTINCT player_id, birth_country, first_name, last_name, birth_city, birth_state_province, birth_date
         FROM pop WHERE birth_country IS NOT NULL
     """).fetchall()
     first_names: dict[str, Counter] = defaultdict(Counter)
     last_names: dict[str, Counter] = defaultdict(Counter)
     birthplaces: dict[str, Counter] = defaultdict(Counter)
+    modern_first_names: dict[str, set[str]] = defaultdict(set)
     totals: Counter = Counter()
-    for _pid, country, first, last, city, state in rows:
+    for _pid, country, first, last, city, state, birth_date in rows:
         totals[country] += 1
         if first:
             first_names[country][first] += 1
+            try:
+                birth_year = int(str(birth_date)[:4])
+            except (TypeError, ValueError):
+                birth_year = 0
+            if 1990 <= birth_year <= 2010:
+                modern_first_names[country].add(_latin(first, country))
         if last:
             last_names[country][last] += 1
         if city or state:
@@ -185,7 +281,9 @@ def name_and_birthplace_tables(con) -> dict:
 
     out = {}
     for country in totals:
-        generated_first, generated_last = _latin_name_pool(country)
+        name_sets = _locale_name_pools(country, tuple(sorted(modern_first_names[country])))
+        generated_first = sorted({entry["name"] for pool in name_sets for entry in pool["first_names"]})
+        generated_last = sorted({entry["name"] for pool in name_sets for entry in pool["last_names"]})
         out[country] = {
             "n_players": totals[country],
             # Both pools come from Faker, not the NHL players table. In
@@ -193,6 +291,7 @@ def name_and_birthplace_tables(con) -> dict:
             # NHL player identities. Every first-name provider is male.
             "first_names": [{"name": n, "count": 1} for n in generated_first],
             "last_names": [{"name": n, "count": 1} for n in generated_last],
+            "name_sets": name_sets,
             "birthplaces": [
                 {"city": city, "state_province": state, "count": c}
                 for (city, state), c in birthplaces[country].most_common(MAX_BIRTHPLACES_PER_COUNTRY)

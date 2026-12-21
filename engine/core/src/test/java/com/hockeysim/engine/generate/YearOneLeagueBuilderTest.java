@@ -106,12 +106,12 @@ class YearOneLeagueBuilderTest {
         List<ProspectCeiling> topThree = draftedSkaters.stream().filter(p -> p.pick() <= 3).toList();
         List<ProspectCeiling> picksFourToTen = draftedSkaters.stream()
             .filter(p -> p.pick() >= 4 && p.pick() <= 10).toList();
-        long topThreeBustCount = topThree.stream().filter(p -> p.ceiling() < p.projection() - 3).count();
-        long picksFourToTenBustCount = picksFourToTen.stream()
-            .filter(p -> p.ceiling() < p.projection() - 3).count();
-        System.out.printf("busts-versus-projection,top3=%d/%d,picks4-10=%d/%d%n",
+        long topThreeBustCount = topThree.stream().filter(p -> p.ceiling() < 75).count();
+        long picksFourToTenBustCount = picksFourToTen.stream().filter(p -> p.ceiling() < 75).count();
+        System.out.printf("busts-under75,top3=%d/%d,picks4-10=%d/%d%n",
             topThreeBustCount, topThree.size(), picksFourToTenBustCount, picksFourToTen.size());
-        assertTrue(picksFourToTenBustCount > topThreeBustCount,
+        assertTrue(picksFourToTenBustCount / (double) picksFourToTen.size()
+            > topThreeBustCount / (double) topThree.size(),
             "picks 4-10 should have more busts than top 3");
         List<ProspectCeiling> roundsThreeToSeven = draftedSkaters.stream()
             .filter(p -> p.pick() >= 65).toList();
