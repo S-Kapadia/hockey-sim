@@ -1,13 +1,13 @@
 # D2d roster templates report (2026-27)
 
-Generated 2026-12-21T03:28:09.931344+00:00. Season: 2026-27. 32 teams, 808 rostered players.
+Generated 2026-12-21T04:17:55.192999+00:00. Season: 2026-27. 32 teams, 808 rostered players.
 
 **Cap-hit proxy:** not available -- no contracts data source scraped yet (11/13 open item).
 **Quality tier proxy:** rank by a multi-season (50/30/20 recency-weighted, last up to 3 seasons) composite value score -- production (points/60), on-ice xG% impact (mostly 5v5), PK TOI share, and TOI/GP (SKATER_INDEX_WEIGHTS, position-specific), shrunk toward the position mean below ~SKATER_SHRINKAGE_K games; GSAx/60 equivalent for goalies (~GOALIE_SHRINKAGE_K). Tier is assigned by FIXED LEAGUE-WIDE COUNTS (SKATER_TIER_SHARES/GOALIE_TIER_SHARES), not a percentile cutoff. NOT a fitted OVR.
 
 Missing a quality-tier proxy entirely (shouldn't happen -- every roster player gets one, even a zero-data fallback): 0/808.
 Zero qualifying MoneyPuck rows in the recency window (shrunk fully to replacement level -- see the list below): 4/808.
-Missing an archetype blend (too few 2026-27 games to classify, see archetypes.py's current-season floor): 18/808.
+Missing an archetype blend (too few 2026-27 games to classify, see archetypes.py's current-season floor): 0/808.
 
 ## Players with no MoneyPuck data (quality proxy fell back to replacement level)
 
@@ -135,7 +135,7 @@ not a strong claim, since tiers are now fixed-count bands rather than a percenti
 | Colton Sissons | C | 32 | Depth (41 pct, 2026-27) | Matchup Forward (62%) / Grinder (38%) |
 | Teddy Blueger | C | 32 | Depth (38 pct, 2026-27) | Speed Checker (58%) / Matchup Forward (42%) |
 | Dakota Joshua | C | 30 | Depth (38 pct, 2026-27) | Power Forward (53%) / Grinder (47%) |
-| Luke Haymes | C | 23 | AHL and junior (14 pct, 2025-26) | n/a (unclassified) |
+| Luke Haymes | C | 23 | AHL and junior (14 pct, 2025-26) | Sniper (80%) / Speed Checker (20%) |
 | Darren Raddysh | D | 30 | Top-four (72 pct, 2026-27) | Offensive Rover (84%) / Point Shooter (16%) |
 | Jake McCabe | D | 32 | Second pair (59 pct, 2026-27) | Shutdown D (58%) / Physical Stay-at-Home (42%) |
 | Nick Blankenburg | D | 28 | Second pair (58 pct, 2026-27) | Offensive Rover (95%) / Puck-Mover (5%) |
@@ -144,9 +144,9 @@ not a strong claim, since tiers are now fixed-count bands rather than a percenti
 | Troy Stecher | D | 32 | Third pair (41 pct, 2026-27) | Shutdown D (66%) / Puck-Mover (34%) |
 | Chris Tanev | D | 36 | Third pair (38 pct, 2026-27) | Shutdown D (97%) / Two-Way D (3%) |
 | Dakota Mermis | D | 32 | Third pair (31 pct, 2026-27) | Point Shooter (74%) / Puck-Mover (26%) |
-| Noah Chadwick | D | 21 | AHL and junior (10 pct, None) | n/a (unclassified) |
-| Cole McWard | D | 25 | AHL and junior (7 pct, 2026-27) | n/a (unclassified) |
-| Marshall Rifai | D | 28 | AHL and junior (6 pct, 2026-27) | n/a (unclassified) |
+| Noah Chadwick | D | 21 | AHL and junior (10 pct, None) | Physical Stay-at-Home (86%) / Shutdown D (14%) |
+| Cole McWard | D | 25 | AHL and junior (7 pct, 2026-27) | Puck-Mover (83%) / Physical Stay-at-Home (17%) |
+| Marshall Rifai | D | 28 | AHL and junior (6 pct, 2026-27) | Physical Stay-at-Home (70%) / Point Shooter (30%) |
 | Anthony Stolarz | G | 32 | Tandem / average starter (64 pct, 2026-27) | Positional (64%) / Hybrid (36%) |
 | Sergei Bobrovsky | G | 38 | Quality backup (34 pct, 2026-27) | Hybrid (72%) / Positional (28%) |
 | Nick Paul | L | 31 | Middle-six (48 pct, 2026-27) | Matchup Forward (56%) / Elite Two-Way (44%) |

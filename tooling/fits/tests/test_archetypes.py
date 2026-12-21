@@ -5,6 +5,7 @@ from fits.archetypes import (
     DOMINANT_AFFINITY_FLOOR,
     _quota_assign,
     _quota_counts,
+    _choose_distinct_secondary,
     _tilt_goalie_shares,
     _zscore_population,
     gate_enforcer_label,
@@ -32,6 +33,16 @@ def test_gate_enforcer_label_defaults_to_grinder_when_rate_unknown():
 def test_gate_enforcer_label_passes_through_non_enforcer_labels_unchanged():
     assert gate_enforcer_label("Grinder", "1", {}) == "Grinder"
     assert gate_enforcer_label("Sniper", "1", {"1": 0.9}) == "Sniper"
+
+
+def test_secondary_selection_skips_a_label_that_collapses_to_the_dominant():
+    labels = ["Grinder", "Enforcer", "Sniper"]
+    probabilities = np.array([0.50, 0.40, 0.10])
+    chosen = _choose_distinct_secondary(
+        labels, probabilities, 0, "Grinder",
+        lambda label: "Grinder" if label == "Enforcer" else label,
+    )
+    assert labels[chosen] == "Sniper"
 
 
 def test_zscore_population_centers_and_scales():

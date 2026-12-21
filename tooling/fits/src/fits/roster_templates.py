@@ -706,6 +706,7 @@ def build_archetype_lookup() -> dict[str, dict]:
     lookup: dict[str, dict] = {}
     for group in ("forwards", "defense", "goalies"):
         lookup.update(data[group]["current_season_player_assignments"])
+    lookup.update(data.get("missing_skaters_filled", {}))
     return lookup
 
 

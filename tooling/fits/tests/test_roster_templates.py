@@ -7,8 +7,26 @@ from fits.roster_templates import (
     _percentile_value,
     _recency_weights,
     _shrink,
+    build_archetype_lookup,
     load_tier_overrides,
 )
+
+
+def test_archetype_lookup_includes_seeded_missing_player_fallbacks(tmp_path, monkeypatch):
+    from fits import roster_templates
+    import json
+
+    monkeypatch.setattr(roster_templates.config, "PARAMS_DIR", tmp_path)
+    (tmp_path / "archetype_clusters.json").write_text(json.dumps({
+        "forwards": {"current_season_player_assignments": {"1": {"dominant": "Sniper"}}},
+        "defense": {"current_season_player_assignments": {}},
+        "goalies": {"current_season_player_assignments": {}},
+        "missing_skaters_filled": {"2": {"dominant": "Grinder", "secondary": "Speed Checker"}},
+    }), encoding="utf-8")
+
+    lookup = build_archetype_lookup()
+    assert lookup["1"]["dominant"] == "Sniper"
+    assert lookup["2"]["dominant"] == "Grinder"
 
 
 def test_percentile_rank_orders_low_to_high():

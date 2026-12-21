@@ -422,14 +422,17 @@ def score_group(con, build_seasons_fn, feature_names: list[str], recipes: dict[s
                 dom_i = int(np.argmax(p))
                 used = p
                 n_floor_fallback += 1
-            remaining = [i for i in range(len(archetypes)) if i != dom_i]
-            sec_i = max(remaining, key=lambda i: used[i])
+            dom_label = gate_enforcer_label(archetypes[dom_i], pid, fight_rates)
+            sec_i = _choose_distinct_secondary(
+                archetypes, used, dom_i, dom_label,
+                lambda label: gate_enforcer_label(label, pid, fight_rates),
+            )
             dom_w, sec_w = float(used[dom_i]), float(used[sec_i])
             total = dom_w + sec_w or 1.0
             b = blended[pid]
             assignments[pid] = {
                 "season": b["production_season"],
-                "dominant": gate_enforcer_label(archetypes[dom_i], pid, fight_rates),
+                "dominant": dom_label,
                 "dominant_weight": round(dom_w / total, 4),
                 "secondary": gate_enforcer_label(archetypes[sec_i], pid, fight_rates),
                 "secondary_weight": round(sec_w / total, 4),
@@ -569,6 +572,16 @@ def _sample_blend(rng: random.Random, dominant: str, secondary_pool: list[str]) 
     secondary = rng.choice(secondary_pool)
     dominant_weight = 0.5 + 0.5 * rng.betavariate(1.8, 2.4)
     return dominant, round(dominant_weight, 4), secondary, round(1 - dominant_weight, 4)
+
+
+def _choose_distinct_secondary(
+        labels: list[str], probabilities: np.ndarray, dominant_index: int,
+        dominant_label: str, gate) -> int:
+    ranked = sorted(
+        (i for i in range(len(labels)) if i != dominant_index),
+        key=lambda i: (-float(probabilities[i]), i),
+    )
+    return next(i for i in ranked if gate(labels[i]) != dominant_label)
 
 
 def fill_missing_skaters(missing: list[tuple[str, str]]) -> dict[str, dict]:

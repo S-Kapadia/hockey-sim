@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T03:28:09.931344+00:00",
+  "generated_at": "2026-12-21T04:17:55.192999+00:00",
   "season": "2026-27",
   "age_reference_date": "2026-10-01",
   "cap_hit_proxy_note": "not available -- no contracts data source scraped yet (11/13 open item)",
@@ -8,7 +8,7 @@
   "n_players_total": 808,
   "n_players_missing_quality_proxy": 0,
   "n_players_data_fallback": 4,
-  "n_players_missing_archetype_blend": 18,
+  "n_players_missing_archetype_blend": 0,
   "validation_checks": [
     {
       "name": "Jaccob Slavin",
@@ -187,7 +187,13 @@
           "percentile": 8.19,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Sniper",
+          "dominant_weight": 0.6744,
+          "secondary": "Grinder",
+          "secondary_weight": 0.3256
+        },
         "cap_hit_proxy": null
       },
       {
@@ -4302,7 +4308,13 @@
           "percentile": 12.92,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Physical Stay-at-Home",
+          "dominant_weight": 0.8501,
+          "secondary": "Two-Way D",
+          "secondary_weight": 0.1499
+        },
         "cap_hit_proxy": null
       },
       {
@@ -4792,7 +4804,13 @@
           "percentile": 7.63,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Cerebral Playmaker",
+          "dominant_weight": 0.5178,
+          "secondary": "Matchup Forward",
+          "secondary_weight": 0.4822
+        },
         "cap_hit_proxy": null
       },
       {
@@ -7107,7 +7125,13 @@
           "percentile": 8.67,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Speed Checker",
+          "dominant_weight": 0.5922,
+          "secondary": "Matchup Forward",
+          "secondary_weight": 0.4078
+        },
         "cap_hit_proxy": null
       },
       {
@@ -7838,9 +7862,9 @@
         "archetype_blend": {
           "season": "2026-27",
           "dominant": "Grinder",
-          "dominant_weight": 0.5658,
-          "secondary": "Grinder",
-          "secondary_weight": 0.4342
+          "dominant_weight": 0.5871,
+          "secondary": "Agitator",
+          "secondary_weight": 0.4129
         },
         "cap_hit_proxy": null
       },
@@ -8539,7 +8563,13 @@
           "percentile": 8.48,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Power Forward",
+          "dominant_weight": 0.8595,
+          "secondary": "Cerebral Playmaker",
+          "secondary_weight": 0.1405
+        },
         "cap_hit_proxy": null
       },
       {
@@ -10091,13 +10121,19 @@
           "data_fallback": true,
           "tier_proxy": "AHL and junior",
           "likely_undervalued_role_player": false,
-          "tier_rank": 25,
-          "tier_rank_percentile": 48.94,
+          "tier_rank": 24,
+          "tier_rank_percentile": 51.06,
           "tier_size": 48,
           "percentile": 9.78,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Point Shooter",
+          "dominant_weight": 0.8484,
+          "secondary": "Shutdown D",
+          "secondary_weight": 0.1516
+        },
         "cap_hit_proxy": null
       },
       {
@@ -10195,7 +10231,13 @@
           "percentile": 6.94,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Elite Two-Way",
+          "dominant_weight": 0.8625,
+          "secondary": "Grinder",
+          "secondary_weight": 0.1375
+        },
         "cap_hit_proxy": null
       },
       {
@@ -11571,7 +11613,13 @@
           "percentile": 8.63,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Dynamic Playmaker",
+          "dominant_weight": 0.6422,
+          "secondary": "Grinder",
+          "secondary_weight": 0.3578
+        },
         "cap_hit_proxy": null
       },
       {
@@ -12061,7 +12109,13 @@
           "percentile": 12.65,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Shutdown D",
+          "dominant_weight": 0.5785,
+          "secondary": "Puck-Mover",
+          "secondary_weight": 0.4215
+        },
         "cap_hit_proxy": null
       },
       {
@@ -12263,7 +12317,13 @@
           "percentile": 5.83,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Power Forward",
+          "dominant_weight": 0.8024,
+          "secondary": "Cerebral Playmaker",
+          "secondary_weight": 0.1976
+        },
         "cap_hit_proxy": null
       },
       {
@@ -12390,9 +12450,9 @@
         "archetype_blend": {
           "season": "2026-27",
           "dominant": "Grinder",
-          "dominant_weight": 0.6818,
-          "secondary": "Grinder",
-          "secondary_weight": 0.3182
+          "dominant_weight": 0.7843,
+          "secondary": "Agitator",
+          "secondary_weight": 0.2157
         },
         "cap_hit_proxy": null
       },
@@ -17214,7 +17274,13 @@
           "percentile": 13.77,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Sniper",
+          "dominant_weight": 0.8024,
+          "secondary": "Speed Checker",
+          "secondary_weight": 0.1976
+        },
         "cap_hit_proxy": null
       },
       {
@@ -17436,13 +17502,19 @@
           "data_fallback": true,
           "tier_proxy": "AHL and junior",
           "likely_undervalued_role_player": false,
-          "tier_rank": 24,
-          "tier_rank_percentile": 51.06,
+          "tier_rank": 23,
+          "tier_rank_percentile": 53.19,
           "tier_size": 48,
           "percentile": 9.78,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Physical Stay-at-Home",
+          "dominant_weight": 0.8636,
+          "secondary": "Shutdown D",
+          "secondary_weight": 0.1364
+        },
         "cap_hit_proxy": null
       },
       {
@@ -17462,7 +17534,13 @@
           "percentile": 6.98,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Puck-Mover",
+          "dominant_weight": 0.8329,
+          "secondary": "Physical Stay-at-Home",
+          "secondary_weight": 0.1671
+        },
         "cap_hit_proxy": null
       },
       {
@@ -17482,7 +17560,13 @@
           "percentile": 6.2,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Physical Stay-at-Home",
+          "dominant_weight": 0.7006,
+          "secondary": "Point Shooter",
+          "secondary_weight": 0.2994
+        },
         "cap_hit_proxy": null
       },
       {
@@ -18572,7 +18656,13 @@
           "percentile": 9.66,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Elite Two-Way",
+          "dominant_weight": 0.5719,
+          "secondary": "Net-Front Grinder",
+          "secondary_weight": 0.4281
+        },
         "cap_hit_proxy": null
       },
       {
@@ -18592,7 +18682,13 @@
           "percentile": 5.14,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Dynamic Playmaker",
+          "dominant_weight": 0.747,
+          "secondary": "Agitator",
+          "secondary_weight": 0.253
+        },
         "cap_hit_proxy": null
       },
       {
@@ -18742,7 +18838,13 @@
           "percentile": 23.3,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Puck-Mover",
+          "dominant_weight": 0.6967,
+          "secondary": "Two-Way D",
+          "secondary_weight": 0.3033
+        },
         "cap_hit_proxy": null
       },
       {
@@ -20660,13 +20762,19 @@
           "data_fallback": true,
           "tier_proxy": "AHL and junior",
           "likely_undervalued_role_player": false,
-          "tier_rank": 23,
-          "tier_rank_percentile": 53.19,
+          "tier_rank": 25,
+          "tier_rank_percentile": 48.94,
           "tier_size": 48,
           "percentile": 9.78,
           "override_note": null
         },
-        "archetype_blend": null,
+        "archetype_blend": {
+          "season": "2026-27",
+          "dominant": "Shutdown D",
+          "dominant_weight": 0.6853,
+          "secondary": "Two-Way D",
+          "secondary_weight": 0.3147
+        },
         "cap_hit_proxy": null
       },
       {
