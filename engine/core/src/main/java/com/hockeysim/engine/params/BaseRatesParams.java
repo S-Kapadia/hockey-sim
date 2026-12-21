@@ -26,10 +26,13 @@ public record BaseRatesParams(
         Map<String, RateEntry> penaltiesPer60,
         Map<String, RateEntry> penaltyTypeMix,
         Map<String, RateEntry> ppOpportunitiesPerTeamGame,
+        Map<String, RateEntry> ppConversionRate,
         Map<String, RateEntry> fightsPerGame,
         Map<String, RateEntry> otherEventsPer60,
         Map<String, RateEntry> emptyNetAttemptsPer60,
         Map<String, RateEntry> emptyNetGoalRate,
+        Map<String, RateEntry> meanShiftSeconds,
+        Map<String, RateEntry> calibrationTargets,
         Set<String> missingStates,
         Set<String> missingRange) {
 
@@ -134,14 +137,22 @@ public record BaseRatesParams(
         Map<String, RateEntry> penaltyRates = parseRateMap(require(penalties, "penalties_per_60_by_state", "penalties"), "penalties.penalties_per_60_by_state", false);
         Map<String, RateEntry> penaltyMix = parseRateMap(require(penalties, "penalty_type_mix", "penalties"), "penalties.penalty_type_mix", true);
         Map<String, RateEntry> ppOps = parseRateMap(require(penalties, "pp_opportunities_per_team_per_game", "penalties"), "penalties.pp_opportunities_per_team_per_game", false);
+        Map<String, RateEntry> ppConversion = penalties.has("pp_conversion_rate")
+            ? parseRateMap(penalties.get("pp_conversion_rate"), "penalties.pp_conversion_rate", true) : Map.of();
         Map<String, RateEntry> fights = parseRateMap(require(penalties, "fights_per_game_league_wide", "penalties"), "penalties.fights_per_game_league_wide", false);
         Map<String, RateEntry> otherEvents = parseRateMap(require(root, "other_events_per_60", null), "other_events_per_60", false);
         JsonNode emptyNet = require(root, "empty_net", null);
         Map<String, RateEntry> enAttempts = parseRateMap(require(emptyNet, "six_v_five_attempts_per_60", "empty_net"), "empty_net.six_v_five_attempts_per_60", false);
         Map<String, RateEntry> enGoals = parseRateMap(require(emptyNet, "en_goal_rate_per_attempt", "empty_net"), "empty_net.en_goal_rate_per_attempt", true);
+        JsonNode shifts = require(root, "shift_lengths", null);
+        Map<String, RateEntry> meanShift = parseRateMap(require(shifts, "mean_shift_seconds", "shift_lengths"),
+            "shift_lengths.mean_shift_seconds", false);
+        JsonNode calibration = root.get("calibration_targets");
+        Map<String, RateEntry> calibrationTargets = calibration == null ? Map.of()
+            : parseRateMap(calibration, "calibration_targets", false);
         return new BaseRatesParams(Map.copyOf(entries), blocked, missed, defenderShare, tierShare, goalRates, rebounds,
             assisted, dPrimary, dSecondary, primaryShare, totalAssists, faceoffCount, zoneMix, penaltyRates, penaltyMix,
-            ppOps, fights, otherEvents, enAttempts, enGoals,
+            ppOps, ppConversion, fights, otherEvents, enAttempts, enGoals, meanShift, calibrationTargets,
             Set.copyOf(missingStates), Set.copyOf(missingRange));
     }
 

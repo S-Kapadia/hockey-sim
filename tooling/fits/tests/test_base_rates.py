@@ -20,15 +20,17 @@ def _con_with_game(events: list[dict]) -> duckdb.DuckDBPyConnection:
     )
     con.execute("""
         CREATE TABLE events (
-            game_id BIGINT, period BIGINT, period_type VARCHAR, time_in_period VARCHAR,
+            game_id BIGINT, season VARCHAR, period BIGINT, period_type VARCHAR, time_in_period VARCHAR,
             sort_order BIGINT, type_desc_key VARCHAR, event_owner_team_id BIGINT,
-            home_skaters BIGINT, away_skaters BIGINT, home_goalie_in BIGINT, away_goalie_in BIGINT
+            home_skaters BIGINT, away_skaters BIGINT, home_goalie_in BIGINT, away_goalie_in BIGINT,
+            penalty_type_code VARCHAR, penalty_desc_key VARCHAR
         )
     """)
     for i, e in enumerate(events):
         con.execute(
-            "INSERT INTO events VALUES (9999, ?, 'REG', ?, ?, ?, ?, 5, 5, 1, 1)",
-            [e["period"], e["time"], i, e["type_desc_key"], e["owner"]],
+            "INSERT INTO events VALUES (9999, ?, ?, 'REG', ?, ?, ?, ?, ?, ?, 1, 1, ?, ?)",
+            [SEASONS[0], e["period"], e["time"], i, e["type_desc_key"], e["owner"],
+             e.get("home_skaters", 5), e.get("away_skaters", 5), e.get("penalty_type_code"), e.get("penalty_desc_key")],
         )
     return con
 
@@ -55,6 +57,24 @@ def test_goal_event_uses_score_before_itself_not_after():
         "SELECT score_state FROM team_ev_state WHERE type_desc_key = 'shot-on-goal'"
     ).fetchone()[0]
     assert shot_score_state == "trailing"
+
+
+def test_pp_conversion_uses_pp_goals_over_netted_opportunities():
+    from fits.base_rates import penalties
+
+    events = [
+        {"period": 1, "time": f"00:{second:02d}", "type_desc_key": "penalty", "owner": HOME,
+         "penalty_type_code": "MIN", "penalty_desc_key": "tripping"}
+        for second in range(1, 101)
+    ]
+    events.append({"period": 1, "time": "01:41", "type_desc_key": "goal", "owner": AWAY,
+                   "home_skaters": 4, "away_skaters": 5})
+    con = _con_with_game(events)
+    build_state_views(con)
+
+    result = penalties(con)
+
+    assert result["pp_conversion_rate"]["all"]["central"] == 0.01
 
 
 def test_toi_interval_after_a_goal_reflects_the_new_score():

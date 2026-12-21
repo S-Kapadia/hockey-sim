@@ -1,6 +1,6 @@
 # D2c base rates report
 
-Generated 2026-12-14T18:28:17.294552+00:00. Seasons: 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (regular season only).
+Generated 2026-12-21T19:15:09.531533+00:00. Seasons: 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (regular season only).
 Every value is **central (pooled across seasons)** with a **range** = min-max of the
 per-season value, per 11's calibration philosophy. `n/a` means too little data in-sample
 to trust a value (see min-sample thresholds in `base_rates.py`).
@@ -131,6 +131,7 @@ of the pie as a season-aggregated PP1-unit stat would suggest. Take this as what
 ## Penalties, fights, PP opportunities
 
 - PP opportunities per team per game: 2.778 (range 2.57-2.93) (reference: ~3.0-3.5/team/game; modern NHL ~20-21%)
+- PP conversion (PP goals / net PP opportunities): 0.2128 (range 0.198-0.222)
 - Fights per game (league-wide): 0.231 (range 0.179-0.255) (reference: modern NHL well under 1 fight per 3 games)
 - Penalty type mix and per-60-by-state: see JSON `penalties.penalty_type_mix`, `penalties.penalties_per_60_by_state`
   (PP opportunities above are netted of coincidental/offsetting minors -- pairs of simultaneous
@@ -140,10 +141,10 @@ of the pie as a season-aggregated PP1-unit stat would suggest. Take this as what
 
 | Event | Per 60 |
 |---|---|
-| takeaway | 6.232 (range 4.55-7.3) |
-| hit | 21.73 (range 20.2-22.7) |
-| giveaway | 10.62 (range 7.63-15.2) |
 | blocked-shot | 14.84 (range 12.8-16.8) |
+| takeaway | 6.232 (range 4.55-7.3) |
+| giveaway | 10.62 (range 7.63-15.2) |
+| hit | 21.73 (range 20.2-22.7) |
 
 ## Empty net / 6v5 / OT / shootout / home ice
 
@@ -177,7 +178,7 @@ allowed) per 60, all situations. Per-goalie b2b-minus-rested difference, average
 -- this is a paired/within-goalie design, not a pooled between-goalie one, so it isn't
 distorted by teams preferentially starting their better goalie on the tired night.
 
-- GSAx/60, b2b minus rested: 0.0121 (range -1.67-0.537)
+- GSAx/60, b2b minus rested: 0.0121 (range -1.88-0.847)
 - Goalies qualifying: 34
 - Back-to-back appearances: 175; rested appearances: 1984
 
@@ -201,3 +202,16 @@ NHL teams manage goalie workload carefully, which would shrink exactly this effe
   **`other`** (e.g. 4v3, 6v5 is broken out separately as its own metric, not folded into `other`).
 - **MoneyPuck shot files exclude blocked shots by design** (11's known gaps) -- danger tiers,
   goal rates, and rebound rates are therefore over unblocked attempts only, consistent with 03b.
+
+## E2 calibration targets (regular season, league game totals)
+
+- Goals/game, both teams, regulation + OT, shootout winner excluded: 6.105
+- Shots on goal/game, both teams: 60.14
+- Shooting percentage: 0.1015
+- Save percentage: 0.9038
+- PP conversion: 0.2128 (range 0.198-0.222); PK rate: 0.7872
+- PP opportunities/team/game: 2.778 (range 2.57-2.93)
+- OT rate: 0.2237; shootout rate: 0.07356
+- Empty-net goals/game: n/a
+- Mean shift seconds F/D: 46.64 (range 45.9-47.4) / 48.54 (range 48.2-49.1)
+- Danger-tier shares and average F/D/top-pair D TOI seconds: see JSON `calibration_targets`.

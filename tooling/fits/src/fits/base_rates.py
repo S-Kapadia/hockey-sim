@@ -651,6 +651,24 @@ def penalties(con) -> dict:
         [(s, total, gcount[s] * 2) for s, total in net_pp_per_season.items()], min_den=100
     )
 
+    # PP conversion uses the same regular-season seasons and the same net
+    # opportunity count above. Count goals scored at an event state where the
+    # scoring side has a skater advantage (excluding empty-net situations).
+    pp_goals = con.execute("""
+        SELECT g_season, COUNT(*) AS goals
+        FROM team_ev
+        WHERE type_desc_key = 'goal'
+          AND own_goalie_in = 1 AND opp_goalie_in = 1
+          AND own_skaters > opp_skaters AND own_skaters >= 4
+        GROUP BY 1
+    """).fetchall()
+    pp_goals_per_season = dict(pp_goals)
+    pp_conversion = agg(
+        [(season, pp_goals_per_season.get(season, 0), opportunities)
+            for season, opportunities in net_pp_per_season.items()],
+        min_den=100,
+    )
+
     fights = con.execute("""
         SELECT season, COUNT(*) / 2.0 AS fights
         FROM team_ev_state
@@ -670,6 +688,7 @@ def penalties(con) -> dict:
     return {
         "penalties_per_60_by_state": pen_per60,
         "pp_opportunities_per_team_per_game": pp_opps_per_team_per_game,
+        "pp_conversion_rate": pp_conversion,
         "fights_per_game_league_wide": fights_per_game,
         "penalty_type_mix": pen_type_mix,
     }
@@ -687,6 +706,96 @@ def other_events(con) -> dict:
     for season, typ, n in counts:
         rows_by_type[typ].append((season, n, toi_map[season]))
     return {typ: agg(rows, scale=3600.0, min_den=3600.0 * 500) for typ, rows in rows_by_type.items()}
+
+
+def calibration_targets(con, penalty_data: dict, ot_data: dict, empty_net_data: dict,
+        danger_data: dict, shift_data: dict) -> dict:
+    """League-level per-game and goalie targets used by the E2 smoke report."""
+    games = dict(con.execute(f"""
+        SELECT season, COUNT(*) FROM games
+        WHERE game_type = 2 AND season IN {SEASONS_SQL} GROUP BY 1
+    """).fetchall())
+    totals = con.execute(f"""
+        SELECT g.season,
+            SUM(CASE WHEN e.type_desc_key = 'goal' AND e.period_type != 'SO' THEN 1 ELSE 0 END) AS goals,
+            SUM(CASE WHEN e.type_desc_key IN ('shot-on-goal', 'goal') THEN 1 ELSE 0 END) AS shots
+        FROM events e JOIN games g ON g.game_id=e.game_id
+        WHERE g.game_type=2 AND g.season IN {SEASONS_SQL} AND e.period_type != 'SO'
+        GROUP BY 1
+    """).fetchall()
+    goals = sum(row[1] or 0 for row in totals)
+    shots = sum(row[2] or 0 for row in totals)
+    game_total = sum(games.values())
+
+    goalie = con.execute(f"""
+        SELECT SUM(gg.shots_against), SUM(gg.goals_against)
+        FROM goalie_game_stats gg JOIN games g ON g.game_id=gg.game_id
+        WHERE g.game_type=2 AND g.season IN {SEASONS_SQL}
+    """).fetchone()
+    shots_against, goals_against = (goalie[0] or 0), (goalie[1] or 0)
+    pp = penalty_data["pp_conversion_rate"].get("all", {})
+    pp_opps = penalty_data["pp_opportunities_per_team_per_game"].get("all", {})
+    frequency = ot_data["ot_so_frequency"]
+    ot_rate = sum(v.get("central", 0) or 0 for k, v in frequency.items() if k in ("OT", "SO"))
+    so_rate = sum(v.get("central", 0) or 0 for k, v in frequency.items() if k == "SO")
+    en_target = empty_net_data["en_goals_per_game"]
+
+    tier_values = defaultdict(list)
+    for key, value in danger_data["share_per_tier"].items():
+        tier = key.rsplit("/", 1)[-1]
+        if value.get("central") is not None:
+            tier_values[tier].append((value["central"], value.get("n", 0)))
+    tier_targets = {}
+    for tier, vals in tier_values.items():
+        denominator = sum(n for _, n in vals)
+        tier_targets[tier] = {"central": round(sum(v*n for v,n in vals)/denominator, 5) if denominator else None,
+            "n": denominator}
+
+    toi_rows = con.execute("""
+        WITH per_player AS (
+            SELECT rs.season, rs.game_id, p.team_id, rs.player_id, rs.position,
+                   SUM(rs.dur_sec) AS toi
+            FROM real_shifts rs JOIN player_game_stats p
+              ON p.game_id=rs.game_id AND p.player_id=rs.player_id
+            GROUP BY 1,2,3,4,5
+        ), ranked AS (
+            SELECT *, ROW_NUMBER() OVER (PARTITION BY season,game_id,team_id,position ORDER BY toi DESC,player_id) AS rank
+            FROM per_player
+        )
+        SELECT season,
+            SUM(CASE WHEN position != 'D' AND position != 'G' THEN toi ELSE 0 END) AS f_toi,
+            SUM(CASE WHEN position != 'D' AND position != 'G' THEN 1 ELSE 0 END) AS f_players,
+            SUM(CASE WHEN position = 'D' THEN toi ELSE 0 END) AS d_toi,
+            SUM(CASE WHEN position = 'D' THEN 1 ELSE 0 END) AS d_players,
+            SUM(CASE WHEN position = 'D' AND rank <= 2 THEN toi ELSE 0 END) AS top_d_toi,
+            SUM(CASE WHEN position = 'D' AND rank <= 2 THEN 1 ELSE 0 END) AS top_d_players
+        FROM ranked GROUP BY 1
+    """).fetchall()
+    toi_targets = {}
+    for numerator_index, name in ((1, "F"), (3, "D"), (5, "top_pair_D")):
+        numerator = sum(row[numerator_index] or 0 for row in toi_rows)
+        player_games = sum(row[numerator_index+1] or 0 for row in toi_rows)
+        toi_targets[name] = {"central": round(numerator/player_games, 3) if player_games else None,
+            "n": player_games}
+
+    return {
+        "goals_per_game_both_teams_regulation_ot": {"central": round(goals / game_total, 5) if game_total else None,
+            "n": game_total},
+        "shots_on_goal_per_game_both_teams": {"central": round(shots / game_total, 5) if game_total else None,
+            "n": game_total},
+        "shooting_percentage": {"central": round(goals / shots, 5) if shots else None, "n": shots},
+        "save_percentage": {"central": round((shots_against-goals_against) / shots_against, 5) if shots_against else None,
+            "n": shots_against},
+        "pp_conversion_rate": pp,
+        "pp_opportunities_per_team_per_game": pp_opps,
+        "pk_rate": {"central": round(1-(pp.get("central") or 0), 5), "n": pp.get("n", 0)},
+        "ot_rate": {"central": round(ot_rate, 5), "n": game_total},
+        "shootout_rate": {"central": round(so_rate, 5), "n": game_total},
+        "empty_net_goals_per_game": en_target,
+        "danger_tier_shares": tier_targets,
+        "average_player_toi_seconds": toi_targets,
+        "mean_shift_seconds": shift_data["mean_shift_seconds"],
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -715,6 +824,9 @@ def empty_net(con) -> dict:
         FROM team_ev_state WHERE state = 'empty_net' GROUP BY 1
     """).fetchall()
     en_goal_rate = agg([(s, g, a) for s, g, a in en_goal], min_den=20)
+    game_counts = dict(con.execute(f"SELECT season, COUNT(*) FROM games WHERE game_type=2 AND season IN {SEASONS_SQL} GROUP BY 1").fetchall())
+    en_by_season = {s: g for s, g, _ in en_goal}
+    en_goals_per_game = agg([(s, en_by_season.get(s, 0), game_counts[s]) for s in game_counts], min_den=1)
 
     # data-based cross-check (replaces a memorized "official season total"
     # reference): count EN goals a second, independent way from MoneyPuck's own
@@ -766,6 +878,7 @@ def empty_net(con) -> dict:
     return {
         "six_v_five_attempts_per_60": six_v_five_rate,
         "en_goal_rate_per_attempt": en_goal_rate,
+        "en_goals_per_game": en_goals_per_game,
         "en_goals_cross_check_nhl_pbp_vs_moneypuck": en_goals_cross_check,
         "pulls_in_3rd_by_deficit_count_per_season": pull_by_deficit_count,
     }
@@ -889,6 +1002,11 @@ REFERENCES = {
 def compute_all() -> dict:
     con = open_con()
     build_state_views(con)
+    penalty_data = penalties(con)
+    empty_net_data = empty_net(con)
+    ot_data = ot_so_home(con)
+    danger_data = danger_tiers(con)
+    shift_data = shift_lengths(con)
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "seasons": SEASONS,
@@ -897,16 +1015,17 @@ def compute_all() -> dict:
         "shot_attempts_per_60": attempts_per_60(con),
         "block_miss_share": block_miss_share(con),
         "d_share_of_attempts": d_vs_f_share(con),
-        "danger_tiers": danger_tiers(con),
+        "danger_tiers": danger_data,
         "assists": assists(con),
-        "shift_lengths": shift_lengths(con),
+        "shift_lengths": shift_data,
         "toi_share_by_rank": toi_share_by_rank(con),
         "faceoffs": faceoffs(con),
-        "penalties": penalties(con),
+        "penalties": penalty_data,
         "other_events_per_60": other_events(con),
-        "empty_net": empty_net(con),
-        "ot_so_home": ot_so_home(con),
+        "empty_net": empty_net_data,
+        "ot_so_home": ot_data,
         "goalie_back_to_back": back_to_back(con),
+        "calibration_targets": calibration_targets(con, penalty_data, ot_data, empty_net_data, danger_data, shift_data),
     }
     con.close()
     return out
@@ -1060,6 +1179,7 @@ def write_report(data: dict) -> None:
         "## Penalties, fights, PP opportunities",
         "",
         f"- PP opportunities per team per game: {_fmt(data['penalties']['pp_opportunities_per_team_per_game'].get('all', list(data['penalties']['pp_opportunities_per_team_per_game'].values())[0] if data['penalties']['pp_opportunities_per_team_per_game'] else None))} (reference: ~3.0-3.5/team/game; {REFERENCES['pp_pct']})",
+        f"- PP conversion (PP goals / net PP opportunities): {_fmt(data['penalties']['pp_conversion_rate'].get('all', list(data['penalties']['pp_conversion_rate'].values())[0] if data['penalties']['pp_conversion_rate'] else None))}",
         f"- Fights per game (league-wide): {_fmt(data['penalties']['fights_per_game_league_wide'].get('all', list(data['penalties']['fights_per_game_league_wide'].values())[0] if data['penalties']['fights_per_game_league_wide'] else None))} (reference: modern NHL well under 1 fight per 3 games)",
         "- Penalty type mix and per-60-by-state: see JSON `penalties.penalty_type_mix`, `penalties.penalties_per_60_by_state`",
         "  (PP opportunities above are netted of coincidental/offsetting minors -- pairs of simultaneous",
@@ -1137,6 +1257,23 @@ def write_report(data: dict) -> None:
         "  **`other`** (e.g. 4v3, 6v5 is broken out separately as its own metric, not folded into `other`).",
         "- **MoneyPuck shot files exclude blocked shots by design** (11's known gaps) -- danger tiers,",
         "  goal rates, and rebound rates are therefore over unblocked attempts only, consistent with 03b.",
+    ]
+
+    targets = data["calibration_targets"]
+    lines += [
+        "",
+        "## E2 calibration targets (regular season, league game totals)",
+        "",
+        f"- Goals/game, both teams, regulation + OT, shootout winner excluded: {_fmt(targets['goals_per_game_both_teams_regulation_ot'])}",
+        f"- Shots on goal/game, both teams: {_fmt(targets['shots_on_goal_per_game_both_teams'])}",
+        f"- Shooting percentage: {_fmt(targets['shooting_percentage'])}",
+        f"- Save percentage: {_fmt(targets['save_percentage'])}",
+        f"- PP conversion: {_fmt(targets['pp_conversion_rate'])}; PK rate: {_fmt(targets['pk_rate'])}",
+        f"- PP opportunities/team/game: {_fmt(targets['pp_opportunities_per_team_per_game'])}",
+        f"- OT rate: {_fmt(targets['ot_rate'])}; shootout rate: {_fmt(targets['shootout_rate'])}",
+        f"- Empty-net goals/game: {_fmt(targets['empty_net_goals_per_game'])}",
+        f"- Mean shift seconds F/D: {_fmt(data['shift_lengths']['mean_shift_seconds'].get('F'))} / {_fmt(data['shift_lengths']['mean_shift_seconds'].get('D'))}",
+        "- Danger-tier shares and average F/D/top-pair D TOI seconds: see JSON `calibration_targets`.",
     ]
 
     config.DEFAULT_REPORT_OUT.parent.mkdir(parents=True, exist_ok=True)
