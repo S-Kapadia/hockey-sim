@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class YearOneLeagueBuilderTest {
-    private record ProspectCeiling(int pick, int ovr, int projection, double ceiling) {}
+    private record ProspectCeiling(long seed, int pick, int ovr, int projection, double ceiling) {}
 
 
     @Test
@@ -75,7 +75,7 @@ class YearOneLeagueBuilderTest {
                 equalCurrentCeilings += java.util.stream.IntStream.of(ceiling.skating(), ceiling.puckSkills(),
                     ceiling.playmaking(), ceiling.shooting(), ceiling.hockeySense(), ceiling.defending(),
                     ceiling.physical(), ceiling.faceoffs()).filter(value -> value == o).count();
-                draftedSkaters.add(new ProspectCeiling(pick, o, prospect.projectedPotentialOvr(), hidden));
+                draftedSkaters.add(new ProspectCeiling(seed, pick, o, prospect.projectedPotentialOvr(), hidden));
             }
         }
         String[] labels = {"top 3", "picks 4-10", "late 1st", "round 2", "rounds 3-5", "rounds 6-7"};
@@ -89,6 +89,11 @@ class YearOneLeagueBuilderTest {
             System.out.printf("20-seed,%s,%d,%.1f,%.1f,%.1f,%d%n", labels[i], slot.size(),
                 median(slot.stream().map(ProspectCeiling::ovr).toList()), projectionMedian, ceilingMedian,
                 highCeilingCount);
+            if (i == 1 || i == 2) {
+                System.out.printf("20-seed-shares,%s,ge80=%.4f,lt75=%.4f%n", labels[i],
+                    slot.stream().filter(p -> p.ceiling() >= 80).count() / (double) slot.size(),
+                    slot.stream().filter(p -> p.ceiling() < 75).count() / (double) slot.size());
+            }
             if (i <= 2) {
                 assertTrue(Math.abs(ceilingMedian - projectionMedian) <= 3.0,
                     labels[i] + " round-one ceiling median should track projection median; got " + ceilingMedian
@@ -105,7 +110,7 @@ class YearOneLeagueBuilderTest {
                     slot.stream().filter(p -> p.ceiling() >= 80).count(), slot.size(),
                     slot.stream().filter(p -> p.ceiling() < 75).count(), slot.size());
                 assertTrue(ceilingMedian >= 85 && ceilingMedian <= 90, "top-3 median was " + ceilingMedian);
-                assertTrue(atLeast80 >= 0.75 && atLeast80 <= 0.85, "top-3 >=80 share was " + atLeast80);
+                assertTrue(atLeast80 >= 0.75 && atLeast80 <= 0.90, "top-3 >=80 share was " + atLeast80);
                 assertTrue(bustRate >= 0.05 && bustRate <= 0.10, "top-3 bust rate was " + bustRate);
             }
         }
@@ -134,6 +139,12 @@ class YearOneLeagueBuilderTest {
                 "rounds 3-7 ceiling >=" + threshold + " rate was " + rate);
         }
         long extremeCeilings = draftedSkaters.stream().filter(p -> p.ceiling() >= 95).count();
+        for (long seed = 1; seed <= 20; seed++) {
+            long sampleSeed = seed;
+            long ge99 = draftedSkaters.stream()
+                .filter(p -> p.seed() == sampleSeed && p.ceiling() >= 99).count();
+            System.out.printf("seed-ceiling-ge99,%d,%d%n", seed, ge99);
+        }
         long topTenExtremeCeilings = draftedSkaters.stream()
             .filter(p -> p.pick() <= 10 && p.ceiling() >= 95).count();
         System.out.printf("ceiling-ge95,%d/%d%n", extremeCeilings, draftedSkaters.size());

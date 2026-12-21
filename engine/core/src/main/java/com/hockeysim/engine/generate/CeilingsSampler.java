@@ -123,13 +123,18 @@ public final class CeilingsSampler {
     // below current ability.
     private static int fatTailedTrueCeiling(
             int projectedPotentialOvr, double spreadSd, int currentOvr, RandomGenerator rng) {
-        // Round one retains a symmetric fat tail around consensus. Later
-        // rounds shift the center down slightly and use a smooth exponential
+        // Round one keeps its downside tail while thinning positive outliers.
+        // Later rounds shift the center down slightly and use a smooth exponential
         // upside tail: roughly 10/3/1.5/0.5 percent at +10/+20/+25/+30.
         if (spreadSd <= 10.0) {
-            double sd = rng.nextDouble() < 0.06 ? spreadSd * 3.0 : spreadSd;
+            double delta;
+            if (rng.nextDouble() < 0.10) {
+                delta = -Math.abs(rng.nextGaussian()) * spreadSd * 3.0;
+            } else {
+                delta = rng.nextGaussian() * Math.min(6.0, spreadSd);
+            }
             return Math.max(currentOvr, Math.min(100,
-                (int) Math.round(projectedPotentialOvr - 2.0 + rng.nextGaussian() * sd)));
+                (int) Math.round(projectedPotentialOvr - 1.5 + delta)));
         }
         if (spreadSd <= 12.0) {
             double delta = -3.0 + rng.nextGaussian() * 4.2;
@@ -142,7 +147,7 @@ public final class CeilingsSampler {
         else if (roll < 0.13) mean = projectedPotentialOvr + 17.0;
         else if (roll < 0.165) mean = projectedPotentialOvr + 23.0;
         else if (roll < 0.17) mean = projectedPotentialOvr + 30.0;
-        else mean = projectedPotentialOvr - 6.0;
+        else mean = projectedPotentialOvr - 5.0;
         double delta = mean - projectedPotentialOvr + rng.nextGaussian() * 5.0;
         return Math.max(currentOvr, Math.min(100,
             (int) Math.round(projectedPotentialOvr + delta)));
