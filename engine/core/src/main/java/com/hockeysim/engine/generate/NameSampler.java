@@ -3,6 +3,7 @@ package com.hockeysim.engine.generate;
 import com.hockeysim.engine.params.DemographicsParams;
 import java.util.List;
 import java.util.Set;
+import com.hockeysim.engine.params.RealPlayerNamesParams;
 import java.util.random.RandomGenerator;
 
 public final class NameSampler {
@@ -18,7 +19,8 @@ public final class NameSampler {
             throw new IllegalArgumentException("No name data for nationality: " + nationality);
         }
         return new Name(
-            weightedPick(country.firstNames(), rng), weightedPick(country.lastNames(), rng));
+            normalizedToken(weightedPick(country.firstNames(), rng)),
+            normalizedToken(weightedPick(country.lastNames(), rng)));
     }
 
     // Guarantees the returned name's "first last" (lowercased) is never in
@@ -32,7 +34,7 @@ public final class NameSampler {
             Set<String> excludedFullNamesLowercase) {
         for (int attempt = 0; attempt < MAX_EXCLUSION_RESAMPLE_ATTEMPTS; attempt++) {
             Name name = sample(nationality, rng, params);
-            String fullName = (name.firstName() + " " + name.lastName()).toLowerCase();
+            String fullName = RealPlayerNamesParams.normalize(name.firstName() + " " + name.lastName());
             if (!excludedFullNamesLowercase.contains(fullName)) {
                 return name;
             }
@@ -54,5 +56,9 @@ public final class NameSampler {
             }
         }
         return names.get(names.size() - 1).name();
+    }
+
+    private static String normalizedToken(String value) {
+        return value.strip().replaceAll("\\s+", " ");
     }
 }

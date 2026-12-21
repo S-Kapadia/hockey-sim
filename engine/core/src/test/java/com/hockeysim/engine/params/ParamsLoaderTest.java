@@ -38,6 +38,7 @@ class ParamsLoaderTest {
 
         assertEquals(32, params.rosterTemplates().teams().size());
         assertEquals(32, params.prospectPools().teams().size());
+        assertTrue(params.realPlayerNames().fullNamesLowercase().size() > 2000);
         assertEquals(32, params.conferenceDivisions().teams().size());
         assertTrue(params.demographics().nationalityShare().containsKey("CAN"));
         assertEquals(32, params.rivalries().rivalries().size());

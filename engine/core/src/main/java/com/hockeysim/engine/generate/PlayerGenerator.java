@@ -61,6 +61,10 @@ public final class PlayerGenerator {
             : DraftInfoGenerator.sample(
                 age, startSeason, SkaterTier.fromOvr(ovr).name().toLowerCase(), startSeason, false, rng,
                 params.draftValueProxy());
+        if (!draftInfo.udfa()) {
+            birthDate = birthDateEligibleForDraft(age, startSeason, draftInfo.draftYear(), rng);
+            identity = withBirthDate(identity, birthDate);
+        }
 
         return new GeneratedPlayer(identity, ratings, blend, traits, tendencies, null, ceilings, draftInfo, ovr);
     }
@@ -123,6 +127,10 @@ public final class PlayerGenerator {
             : DraftInfoGenerator.sample(
                 age, startSeason, GoalieTier.fromOvr(ovr).name().toLowerCase(), startSeason, true, rng,
                 params.draftValueProxy());
+        if (!draftInfo.udfa()) {
+            birthDate = birthDateEligibleForDraft(age, startSeason, draftInfo.draftYear(), rng);
+            identity = withBirthDate(identity, birthDate);
+        }
 
         return new GeneratedPlayer(identity, ratings, blend, traits, null, tendencies, ceilings, draftInfo, ovr);
     }
@@ -152,5 +160,24 @@ public final class PlayerGenerator {
         int month = 1 + rng.nextInt(12);
         int day = 1 + rng.nextInt(28);
         return java.time.LocalDate.of(birthYear, month, day);
+    }
+
+    private static java.time.LocalDate birthDateEligibleForDraft(
+            int currentAge, int currentSeason, int draftYear, RandomGenerator rng) {
+        int birthYear = currentSeason - currentAge;
+        int latestEligibleBirthYear = draftYear - 18;
+        if (birthYear > latestEligibleBirthYear) {
+            throw new IllegalStateException("generated draftee would be under 18 on September 15 of draft year "
+                + draftYear);
+        }
+        int days = birthYear == latestEligibleBirthYear ? 258 : 365;
+        return java.time.LocalDate.of(birthYear, 1, 1).plusDays(rng.nextInt(days));
+    }
+
+    private static PlayerIdentity withBirthDate(PlayerIdentity identity, java.time.LocalDate birthDate) {
+        return new PlayerIdentity(identity.firstName(), identity.lastName(), identity.nationality(), birthDate,
+            identity.birthplaceCity(), identity.birthplaceRegion(), identity.heightCm(), identity.weightKg(),
+            identity.handedness(), identity.primaryPosition(), identity.secondaryPosition(),
+            identity.secondaryPositionFamiliarity(), identity.preferredJerseyNumber());
     }
 }

@@ -17,6 +17,9 @@ from __future__ import annotations
 import json
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from functools import lru_cache
+from faker import Faker
+from unidecode import unidecode
 
 from . import config
 from ._dbutil import open_con
@@ -27,8 +30,53 @@ SEASONS_SQL = "(" + ",".join(f"'{s}'" for s in SEASONS) + ")"
 
 MIN_COUNTRY_N_FOR_HANDEDNESS = 30
 TOP_N_COUNTRIES_IN_REPORT = 15
-MAX_NAMES_PER_COUNTRY = 50
+GENERATED_FIRST_NAMES_PER_COUNTRY = 250
+GENERATED_LAST_NAMES_PER_COUNTRY = 1000
 MAX_BIRTHPLACES_PER_COUNTRY = 100
+
+# Faker locale providers expose male first names in their native script. Keep
+# locale choice explicit so output is stable and each nationality gets a
+# suitable source population.
+FAKER_LOCALE_BY_COUNTRY = {
+    "AUS": "en_AU", "AUT": "de_AT", "BEL": "nl_BE", "BGR": "bg_BG", "BLR": "ru_RU",
+    "CAN": "en_CA", "CHE": "de_CH", "CHN": "zh_CN", "CZE": "cs_CZ", "DEU": "de_DE",
+    "DNK": "da_DK", "EST": "et_EE", "FIN": "fi_FI", "FRA": "fr_FR", "GBR": "en_GB",
+    "HRV": "hr_HR", "ITA": "it_IT", "JPN": "ja_JP", "KAZ": "ru_RU", "LVA": "lv_LV",
+    "NLD": "nl_NL", "NOR": "no_NO", "POL": "pl_PL", "RUS": "ru_RU", "SVK": "sk_SK",
+    "SVN": "sl_SI", "SWE": "sv_SE", "UKR": "uk_UA", "USA": "en_US", "UZB": "ru_RU",
+    "ZAF": "en_GB",
+}
+
+
+@lru_cache(maxsize=None)
+def _latin_name_pool(country: str) -> tuple[list[str], list[str]]:
+    locale = FAKER_LOCALE_BY_COUNTRY.get(country, "en_US")
+    fake = Faker(locale)
+    fake.seed_instance(0x484F434B + sum((i + 1) * ord(ch) for i, ch in enumerate(country)))
+    first_names: set[str] = set()
+    last_names: set[str] = set()
+    attempts = 0
+    while (len(first_names) < GENERATED_FIRST_NAMES_PER_COUNTRY
+           or len(last_names) < GENERATED_LAST_NAMES_PER_COUNTRY) and attempts < 20_000:
+        attempts += 1
+        first = unidecode(fake.first_name_male()).strip()
+        last = unidecode(fake.last_name()).strip()
+        if first and first.isascii() and any(c.isalpha() for c in first):
+            first_names.add(first)
+        if last and last.isascii() and any(c.isalpha() for c in last):
+            last_names.add(last)
+    # Some locale providers have fewer unique male given names. Keep every
+    # distinct result they can supply; other nationalities have much larger
+    # pools and dominate the generated league population.
+    if not first_names or not last_names:
+        fallback = Faker("en_US")
+        fallback.seed_instance(0x484F434B + sum((i + 1) * ord(ch) for i, ch in enumerate(country)))
+        for _ in range(20_000):
+            first = unidecode(fallback.first_name_male()).strip()
+            last = unidecode(fallback.last_name()).strip()
+            if first and first.isascii(): first_names.add(first)
+            if last and last.isascii(): last_names.add(last)
+    return sorted(first_names), sorted(last_names)
 
 
 def build_population_view(con) -> None:
@@ -137,16 +185,32 @@ def name_and_birthplace_tables(con) -> dict:
 
     out = {}
     for country in totals:
+        generated_first, generated_last = _latin_name_pool(country)
         out[country] = {
             "n_players": totals[country],
-            "first_names": [{"name": n, "count": c} for n, c in first_names[country].most_common(MAX_NAMES_PER_COUNTRY)],
-            "last_names": [{"name": n, "count": c} for n, c in last_names[country].most_common(MAX_NAMES_PER_COUNTRY)],
+            # Both pools come from Faker, not the NHL players table. In
+            # particular, surnames are no longer sampled from active/retired
+            # NHL player identities. Every first-name provider is male.
+            "first_names": [{"name": n, "count": 1} for n in generated_first],
+            "last_names": [{"name": n, "count": 1} for n in generated_last],
             "birthplaces": [
                 {"city": city, "state_province": state, "count": c}
                 for (city, state), c in birthplaces[country].most_common(MAX_BIRTHPLACES_PER_COUNTRY)
             ],
         }
     return out
+
+
+def all_reality_player_names(con) -> list[str]:
+    """Every full name in the Reality DB's players table, retired included."""
+    rows = con.execute("""
+        SELECT DISTINCT trim(first_name || ' ' || last_name) AS full_name
+        FROM players
+        WHERE first_name IS NOT NULL AND last_name IS NOT NULL
+          AND trim(first_name) <> '' AND trim(last_name) <> ''
+        ORDER BY full_name
+    """).fetchall()
+    return sorted({" ".join(row[0].split()) for row in rows})
 
 
 def compute_all() -> dict:
@@ -174,6 +238,11 @@ def write_json(data: dict) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, default=str)
+
+
+def write_real_player_names(names: list[str]) -> None:
+    out = config.PARAMS_DIR / "real_player_names.json"
+    out.write_text(json.dumps({"full_names": names}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def _fmt(entry) -> str:
@@ -278,10 +347,11 @@ def write_report(data: dict) -> None:
         "",
         "## Names and birthplaces",
         "",
-        f"Per-country first/last name frequency tables (top {MAX_NAMES_PER_COUNTRY}) and birthplace "
-        f"(city, state/province) frequency tables (top {MAX_BIRTHPLACES_PER_COUNTRY}) are in the JSON "
-        "only (`names_and_birthplaces_by_country`) -- too large for a report table. Intended for 02's "
-        "generation pipeline to sample fictional players' names and birthplaces by nationality.",
+        f"Per-country male first-name and surname pools (Faker locale, transliterated to Latin script; "
+        f"targets {GENERATED_FIRST_NAMES_PER_COUNTRY} first names and {GENERATED_LAST_NAMES_PER_COUNTRY} surnames) "
+        f"and birthplace tables (top {MAX_BIRTHPLACES_PER_COUNTRY}) are in the JSON only "
+        "(`names_and_birthplaces_by_country`) -- too large for a report table. Intended for 02's generation "
+        "pipeline to sample fictional players' names and birthplaces by nationality.",
         "",
         f"Countries covered: {len(data['names_and_birthplaces_by_country'])}.",
         "",
@@ -301,8 +371,12 @@ def write_report(data: dict) -> None:
 def main() -> None:
     data = compute_all()
     write_json(data)
+    con = open_con(["players"])
+    real_names = all_reality_player_names(con)
+    con.close()
+    write_real_player_names(real_names)
     write_report(data)
-    print(f"demographics: {data['n_distinct_players']} players, wrote params/fitted/demographics.json "
+    print(f"demographics: {data['n_distinct_players']} players, {len(real_names)} Reality DB names, wrote params/fitted/demographics.json "
           f"and docs/reports/d2d-demographics.md")
 
 

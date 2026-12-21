@@ -24,9 +24,10 @@ public final class CeilingsSampler {
         double avgHeadroom = average(headrooms);
 
         return new Ceilings(
-            skatingCurrent + headrooms[0], puckSkillsCurrent + headrooms[1], playmakingCurrent + headrooms[2],
-            shootingCurrent + headrooms[3], hockeySenseCurrent + headrooms[4], defendingCurrent + headrooms[5],
-            physicalCurrent + headrooms[6], faceoffsCurrent + headrooms[7],
+            ceiling(skatingCurrent, headrooms[0]), ceiling(puckSkillsCurrent, headrooms[1]),
+            ceiling(playmakingCurrent, headrooms[2]), ceiling(shootingCurrent, headrooms[3]),
+            ceiling(hockeySenseCurrent, headrooms[4]), ceiling(defendingCurrent, headrooms[5]),
+            ceiling(physicalCurrent, headrooms[6]), ceiling(faceoffsCurrent, headrooms[7]),
             null, // decision 23 -- bloom timing open until D2/E4
             projectedPotential(currentOvr, avgHeadroom, rng));
     }
@@ -69,51 +70,33 @@ public final class CeilingsSampler {
     public static Ceilings forSkaterWithProjectedPotential(
             SkaterRatings r, int age, int currentOvr, int projectedPotentialOvr, double ceilingSpreadSd,
             RandomGenerator rng) {
-        int trueCeilingOvr = fatTailedTrueCeiling(projectedPotentialOvr, ceilingSpreadSd, currentOvr, rng);
-        int[] headrooms = eightHeadroomsConsistentWith(age, currentOvr, trueCeilingOvr, rng);
-        // Decision (2026-12-17 review, fifth pass): the average-headroom
-        // scaling above makes the MEAN group ceiling track trueCeilingOvr,
-        // but with 8 independently-noised headroom draws some individual
-        // group can still land above it after scaling. Cap each group
-        // explicitly so EVERY group ceiling is structurally guaranteed at or
-        // below the true ceiling (never below that group's own current
-        // rating either, via the inner max).
+        int[] headrooms = eightHeadrooms(age, rng);
         return new Ceilings(
-            capAtTrueCeiling(avg(r.topSpeed(), r.acceleration(), r.agility(), r.balance(), r.stamina()), headrooms[0], trueCeilingOvr),
-            capAtTrueCeiling(avg(r.stickhandling(), r.puckProtection(), r.handEye()), headrooms[1], trueCeilingOvr),
-            capAtTrueCeiling(avg(r.passingAccuracy(), r.vision()), headrooms[2], trueCeilingOvr),
-            capAtTrueCeiling(avg(r.wristShotAccuracy(), r.release(), r.slapShotPower(), r.slapShotAccuracy()), headrooms[3], trueCeilingOvr),
-            capAtTrueCeiling(avg(r.offensiveAwareness(), r.defensivePositioning(), r.poise()), headrooms[4], trueCeilingOvr),
-            capAtTrueCeiling(avg(r.stickChecking(), r.shotBlocking(), r.gapControl()), headrooms[5], trueCeilingOvr),
-            capAtTrueCeiling(avg(r.strength(), r.bodyChecking(), r.fighting()), headrooms[6], trueCeilingOvr),
-            capAtTrueCeiling(r.faceoffs(), headrooms[7], trueCeilingOvr),
+            ceiling(avg(r.topSpeed(), r.acceleration(), r.agility(), r.balance(), r.stamina()), headrooms[0]),
+            ceiling(avg(r.stickhandling(), r.puckProtection(), r.handEye()), headrooms[1]),
+            ceiling(avg(r.passingAccuracy(), r.vision()), headrooms[2]),
+            ceiling(avg(r.wristShotAccuracy(), r.release(), r.slapShotPower(), r.slapShotAccuracy()), headrooms[3]),
+            ceiling(avg(r.offensiveAwareness(), r.defensivePositioning(), r.poise()), headrooms[4]),
+            ceiling(avg(r.stickChecking(), r.shotBlocking(), r.gapControl()), headrooms[5]),
+            ceiling(avg(r.strength(), r.bodyChecking(), r.fighting()), headrooms[6]),
+            ceiling(r.faceoffs(), headrooms[7]),
             null, projectedPotentialOvr);
     }
 
     public static Ceilings forGoalieWithProjectedPotential(
             GoalieRatings r, int age, int currentOvr, int projectedPotentialOvr, double ceilingSpreadSd,
             RandomGenerator rng) {
-        int trueCeilingOvr = fatTailedTrueCeiling(projectedPotentialOvr, ceilingSpreadSd, currentOvr, rng);
-        int[] headrooms = eightHeadroomsConsistentWith(age, currentOvr, trueCeilingOvr, rng);
+        int[] headrooms = eightHeadrooms(age, rng);
         return new Ceilings(
-            capAtTrueCeiling(avg(r.lateralMovement(), r.recovery()), headrooms[0], trueCeilingOvr),
-            capAtTrueCeiling(r.puckHandling(), headrooms[1], trueCeilingOvr),
-            capAtTrueCeiling(r.reboundControl(), headrooms[2], trueCeilingOvr),
-            capAtTrueCeiling(r.breakaways(), headrooms[3], trueCeilingOvr),
-            capAtTrueCeiling(avg(r.angles(), r.tracking()), headrooms[4], trueCeilingOvr),
-            capAtTrueCeiling(avg(r.gloveHigh(), r.gloveLow(), r.blockerHigh(), r.blockerLow(), r.fiveHole()), headrooms[5], trueCeilingOvr),
-            capAtTrueCeiling(avg(r.stamina(), r.poise()), headrooms[6], trueCeilingOvr),
-            capAtTrueCeiling(currentOvr, headrooms[7], trueCeilingOvr),
+            ceiling(avg(r.lateralMovement(), r.recovery()), headrooms[0]),
+            ceiling(r.puckHandling(), headrooms[1]),
+            ceiling(r.reboundControl(), headrooms[2]),
+            ceiling(r.breakaways(), headrooms[3]),
+            ceiling(avg(r.angles(), r.tracking()), headrooms[4]),
+            ceiling(avg(r.gloveHigh(), r.gloveLow(), r.blockerHigh(), r.blockerLow(), r.fiveHole()), headrooms[5]),
+            ceiling(avg(r.stamina(), r.poise()), headrooms[6]),
+            ceiling(currentOvr, headrooms[7]),
             null, projectedPotentialOvr);
-    }
-
-    // groupCurrent + headroom, capped so it never exceeds the true ceiling --
-    // unless the true ceiling is itself below this group's current rating,
-    // in which case the group's current rating wins (a ceiling can never be
-    // below current ability; see the forSkater/forGoalie "never below
-    // current ratings" invariant this preserves even under the cap).
-    private static int capAtTrueCeiling(int groupCurrent, int headroom, int trueCeilingOvr) {
-        return Math.min(groupCurrent + headroom, Math.max(groupCurrent, trueCeilingOvr));
     }
 
     // Fat tail via a contaminated-normal mixture: 90% of the time a draw at
@@ -129,34 +112,6 @@ public final class CeilingsSampler {
         return Math.max(currentOvr, Math.min(100, (int) Math.round(projectedPotentialOvr + delta)));
     }
 
-    private static int[] eightHeadroomsConsistentWith(
-            int age, int currentOvr, int trueCeilingOvr, RandomGenerator rng) {
-        int[] headrooms = eightHeadrooms(age, rng);
-        double requiredAvgHeadroom = Math.max(0, trueCeilingOvr - currentOvr);
-        double actualAvg = average(headrooms);
-        // Fix (2026-12-17 review, fourth pass): scale in BOTH directions.
-        // The original only scaled UP when required > actual, so a bust (a
-        // low sampled true ceiling, well under a high projection) left every
-        // group's headroom at its full unscaled age-based size -- group
-        // ceilings silently overshot the true ceiling instead of matching
-        // it. Scaling down too makes a bust's group ceilings track the low
-        // true ceiling just as faithfully as a steal's track the high one.
-        if (actualAvg > 0) {
-            double scale = requiredAvgHeadroom / actualAvg;
-            for (int i = 0; i < headrooms.length; i++) {
-                headrooms[i] = (int) Math.round(headrooms[i] * scale);
-            }
-        } else if (requiredAvgHeadroom > 0) {
-            // All 8 unscaled draws happened to round to 0 (possible at old
-            // ages where mean headroom is tiny) -- distribute the required
-            // headroom flatly instead of dividing by zero.
-            for (int i = 0; i < headrooms.length; i++) {
-                headrooms[i] = (int) Math.round(requiredAvgHeadroom);
-            }
-        }
-        return headrooms;
-    }
-
     private static int[] eightHeadrooms(int age, RandomGenerator rng) {
         int[] headrooms = new int[8];
         for (int i = 0; i < 8; i++) {
@@ -167,9 +122,21 @@ public final class CeilingsSampler {
 
     // Headroom shrinks with age: ~20 points at 18, ~0 by the mid-30s.
     private static int headroom(int age, RandomGenerator rng) {
+        // Preserve genuine busts while keeping exact-current ceilings rare:
+        // 1% of groups draw zero growth, while the rest redraw from the same
+        // age-shaped normal distribution until they get positive growth.
+        if (rng.nextDouble() < 0.01) {
+            return 0;
+        }
         double meanHeadroom = Math.max(1.0, 20.0 - (age - 18) * 1.1);
-        double value = meanHeadroom + rng.nextGaussian() * 3.0;
-        return Math.max(0, (int) Math.round(value));
+        for (int attempt = 0; attempt < 100; attempt++) {
+            double value = meanHeadroom + rng.nextGaussian() * 3.0;
+            int growth = (int) Math.round(value);
+            if (growth > 0) {
+                return growth;
+            }
+        }
+        return 1;
     }
 
     // Projected Potential (doc 02): a noisy consensus estimate of future OVR
@@ -186,6 +153,10 @@ public final class CeilingsSampler {
         int sum = 0;
         for (int v : values) { sum += v; }
         return sum / (double) values.length;
+    }
+
+    private static int ceiling(int groupCurrent, int growth) {
+        return Math.min(100, groupCurrent + growth);
     }
 
     private static int avg(int... values) {

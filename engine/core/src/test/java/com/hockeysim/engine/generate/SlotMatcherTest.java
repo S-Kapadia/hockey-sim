@@ -124,5 +124,8 @@ class SlotMatcherTest {
         assertEquals(slot.draftYear(), player.draftInfo().draftYear());
         assertEquals(slot.draftRound(), player.draftInfo().round());
         assertEquals(slot.draftOverallPick(), player.draftInfo().overallPick());
+        assertTrue(!player.identity().birthDate().isAfter(
+            java.time.LocalDate.of(slot.draftYear() - 18, 9, 15)),
+            "draftees must be at least 18 by September 15 of their draft year");
     }
 }

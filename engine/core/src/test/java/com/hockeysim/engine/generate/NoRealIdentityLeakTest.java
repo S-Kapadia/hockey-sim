@@ -35,6 +35,7 @@ class NoRealIdentityLeakTest {
         Params params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
 
         Set<String> realFullNames = new HashSet<>();
+        realFullNames.addAll(params.realPlayerNames().fullNamesLowercase());
         for (var slots : params.rosterTemplates().teams().values()) {
             for (RosterTemplatesParams.RosterSlot slot : slots) {
                 realFullNames.add(slot.name().toLowerCase());
@@ -47,6 +48,7 @@ class NoRealIdentityLeakTest {
         }
 
         Path file = tempDir.resolve("league.sqlite");
+        Set<String> generatedFullNames = new HashSet<>();
         try (Connection connection = Database.open(file)) {
             new MigrationRunner().migrate(connection, Migrations.ALL);
             YearOneLeagueBuilder.build(connection, params, 2026, new RngStreams(SEED));
@@ -54,9 +56,12 @@ class NoRealIdentityLeakTest {
             try (Statement s = connection.createStatement();
                     ResultSet rs = s.executeQuery("SELECT first_name, last_name FROM players")) {
                 while (rs.next()) {
-                    String fullName = (rs.getString("first_name") + " " + rs.getString("last_name")).toLowerCase();
+                    String fullName = com.hockeysim.engine.params.RealPlayerNamesParams.normalize(
+                        rs.getString("first_name") + " " + rs.getString("last_name"));
+                    assertTrue(generatedFullNames.add(fullName),
+                        "generated full name '" + fullName + "' is duplicated in the league");
                     assertTrue(!realFullNames.contains(fullName),
-                        "generated player name '" + fullName + "' collides with a real template/pool name");
+                        "generated player name '" + fullName + "' collides with a Reality DB or template/pool name");
                 }
             }
         }

@@ -20,4 +20,5 @@ public record Params(
         ParodyNamesParams parodyNames,
         RosterTemplatesParams rosterTemplates,
         ProspectPoolsParams prospectPools,
+        RealPlayerNamesParams realPlayerNames,
         ParamsVersion version) {}

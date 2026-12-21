@@ -50,15 +50,15 @@ public final class YearOneLeagueBuilder {
         // pool) so NameSampler.sampleExcluding can make the
         // no-real-identity-leak invariant an actual production guarantee
         // rather than a statistical tolerance.
-        Set<String> excludedFullNamesLowercase = new HashSet<>();
+        Set<String> excludedFullNamesLowercase = new HashSet<>(params.realPlayerNames().fullNamesLowercase());
         for (var slots : params.rosterTemplates().teams().values()) {
             for (RosterTemplatesParams.RosterSlot slot : slots) {
-                excludedFullNamesLowercase.add(slot.name().toLowerCase());
+                excludedFullNamesLowercase.add(RealPlayerNamesParams.normalize(slot.name()));
             }
         }
         for (var slots : params.prospectPools().teams().values()) {
             for (ProspectPoolsParams.ProspectSlot slot : slots) {
-                excludedFullNamesLowercase.add((slot.firstName() + " " + slot.lastName()).toLowerCase());
+                excludedFullNamesLowercase.add(RealPlayerNamesParams.normalize(slot.firstName() + " " + slot.lastName()));
             }
         }
 
@@ -84,8 +84,10 @@ public final class YearOneLeagueBuilder {
             List<RosterTemplatesParams.RosterSlot> slots = params.rosterTemplates().teams().get(abbrev);
             List<GeneratedPlayer> rosterPlayers = new java.util.ArrayList<>();
             for (var slot : slots) {
-                rosterPlayers.add(SlotMatcher.matchRosterSlot(
-                    slot, startSeason, rosterRng, params, excludedFullNamesLowercase));
+                GeneratedPlayer player = SlotMatcher.matchRosterSlot(
+                    slot, startSeason, rosterRng, params, excludedFullNamesLowercase);
+                claimGeneratedName(player, excludedFullNamesLowercase);
+                rosterPlayers.add(player);
             }
             rosterPlayers = resolveJerseyNumberConflicts(rosterPlayers, rosterRng, params.jerseyNumbers());
 
@@ -111,6 +113,7 @@ public final class YearOneLeagueBuilder {
             for (var slot : poolSlots) {
                 GeneratedPlayer prospect = SlotMatcher.matchProspectSlot(
                     slot, startSeason, poolRng, params, excludedFullNamesLowercase);
+                claimGeneratedName(prospect, excludedFullNamesLowercase);
                 long playerId = playerRepository.save(
                     prospect, startSeason, params.compositeWeights(), params.ovrWeights());
                 prospectPoolRepository.add(teamId, playerId);
@@ -151,10 +154,15 @@ public final class YearOneLeagueBuilder {
                 + faRng.nextInt(SkaterTier.valueOf(tier.toUpperCase()).maxOvr()
                     - SkaterTier.valueOf(tier.toUpperCase()).minOvr() + 1);
             int age = fa.minAge() + faRng.nextInt(fa.maxAge() - fa.minAge() + 1);
-            var player = PlayerGenerator.generateSkater(
-                position, age, targetOvr, startSeason, null, null, null, null,
-                excludedFullNamesLowercase, faRng, params);
+            if (age >= 23) targetOvr = Math.max(40, targetOvr);
+            GeneratedPlayer player;
+            do {
+                player = PlayerGenerator.generateSkater(
+                    position, age, targetOvr, startSeason, null, null, null, null,
+                    excludedFullNamesLowercase, faRng, params);
+            } while (age >= 23 && player.ovr() < 40);
             playerRepository.save(player, startSeason, params.compositeWeights(), params.ovrWeights());
+            claimGeneratedName(player, excludedFullNamesLowercase);
             count++;
         }
         for (int i = 0; i < fa.goalieCount(); i++) {
@@ -163,10 +171,15 @@ public final class YearOneLeagueBuilder {
                 + faRng.nextInt(GoalieTier.valueOf(tier.toUpperCase()).maxOvr()
                     - GoalieTier.valueOf(tier.toUpperCase()).minOvr() + 1);
             int age = fa.minAge() + faRng.nextInt(fa.maxAge() - fa.minAge() + 1);
-            var player = PlayerGenerator.generateGoalie(
-                age, targetOvr, startSeason, null, null, null, null,
-                excludedFullNamesLowercase, faRng, params);
+            if (age >= 23) targetOvr = Math.max(45, targetOvr);
+            GeneratedPlayer player;
+            do {
+                player = PlayerGenerator.generateGoalie(
+                    age, targetOvr, startSeason, null, null, null, null,
+                    excludedFullNamesLowercase, faRng, params);
+            } while (age >= 23 && player.ovr() < 45);
             playerRepository.save(player, startSeason, params.compositeWeights(), params.ovrWeights());
+            claimGeneratedName(player, excludedFullNamesLowercase);
             count++;
         }
         return count;
@@ -183,6 +196,14 @@ public final class YearOneLeagueBuilder {
             }
         }
         return weights.keySet().iterator().next();
+    }
+
+    private static void claimGeneratedName(GeneratedPlayer player, Set<String> excludedNames) {
+        String fullName = RealPlayerNamesParams.normalize(
+            player.identity().firstName() + " " + player.identity().lastName());
+        if (!excludedNames.add(fullName)) {
+            throw new IllegalStateException("generated duplicate full name: " + fullName);
+        }
     }
 
     // Doc 07: "conflicts resolved by seniority" -- proxy'd here by OVR rank

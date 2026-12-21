@@ -34,6 +34,7 @@ public final class ParamsLoader {
         Path conferenceDivisionsFile = paramsDir.resolve("fitted/conference_divisions_2026-27.json");
         Path rosterTemplatesFile = paramsDir.resolve("fitted/roster_templates_2026-27.json");
         Path prospectPoolsFile = paramsDir.resolve("fitted/prospect_pools_2026-27.json");
+        Path realPlayerNamesFile = paramsDir.resolve("fitted/real_player_names.json");
         Path versionFile = paramsDir.resolve("VERSION");
 
         LeagueRulesParams leagueRules = LeagueRulesParams.fromToml(parseToml(leagueRulesFile));
@@ -63,18 +64,21 @@ public final class ParamsLoader {
         ParodyNamesParams parodyNames = ParodyNamesParams.fromToml(parseToml(parodyNamesFile), realAbbrevs);
         RosterTemplatesParams rosterTemplates = RosterTemplatesParams.fromJson(parseJson(rosterTemplatesFile));
         ProspectPoolsParams prospectPools = ProspectPoolsParams.fromJson(parseJson(prospectPoolsFile));
+        RealPlayerNamesParams realPlayerNames = RealPlayerNamesParams.fromJson(parseJson(realPlayerNamesFile));
 
         String version = readVersion(versionFile);
         ParamsVersion paramsVersion = ParamsVersion.compute(version, paramsDir, List.of(
             leagueRulesFile, baseRatesFile, archetypeShapesFile, compositeWeightsFile, ovrWeightsFile,
             traitsFile, jerseyNumbersFile, rivalriesFile, draftValueProxyFile, faPoolFile, sizeSpreadFile,
             archetypeSharesFile, tendencyTiltsFile, draftAgeTargetsFile,
-            demographicsFile, conferenceDivisionsFile, parodyNamesFile, rosterTemplatesFile, prospectPoolsFile));
+            demographicsFile, conferenceDivisionsFile, parodyNamesFile, rosterTemplatesFile, prospectPoolsFile,
+            realPlayerNamesFile));
 
         return new Params(
             leagueRules, baseRates, archetypeShapes, compositeWeights, ovrWeights, traits, jerseyNumbers,
             rivalries, draftValueProxy, faPool, sizeSpread, archetypeShares, tendencyTilts, draftAgeTargets,
-            demographics, conferenceDivisions, parodyNames, rosterTemplates, prospectPools, paramsVersion);
+            demographics, conferenceDivisions, parodyNames, rosterTemplates, prospectPools, realPlayerNames,
+            paramsVersion);
     }
 
     private static TomlParseResult parseToml(Path file) {
