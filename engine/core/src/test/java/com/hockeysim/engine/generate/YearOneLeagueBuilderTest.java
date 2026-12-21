@@ -134,7 +134,14 @@ class YearOneLeagueBuilderTest {
                 "rounds 3-7 ceiling >=" + threshold + " rate was " + rate);
         }
         long extremeCeilings = draftedSkaters.stream().filter(p -> p.ceiling() >= 95).count();
+        long topTenExtremeCeilings = draftedSkaters.stream()
+            .filter(p -> p.pick() <= 10 && p.ceiling() >= 95).count();
         System.out.printf("ceiling-ge95,%d/%d%n", extremeCeilings, draftedSkaters.size());
+        System.out.printf("ceiling-ge95-top10,%d/%d%n", topTenExtremeCeilings, extremeCeilings);
+        assertTrue(extremeCeilings / (double) draftedSkaters.size() < 0.02,
+            "ceilings >=95 should remain rare; rate=" + extremeCeilings / (double) draftedSkaters.size());
+        assertTrue(topTenExtremeCeilings >= extremeCeilings / 2,
+            "ceilings >=95 should be concentrated in top-10 picks");
         assertTrue(equalCurrentCeilings < draftedSkaters.size() * 8L / 100,
             "ceilings equal to current ratings should remain rare; count=" + equalCurrentCeilings);
         System.out.printf("equal-current-ceilings=%d/%d%n", equalCurrentCeilings, draftedSkaters.size() * 8L);
