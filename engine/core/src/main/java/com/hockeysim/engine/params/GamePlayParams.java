@@ -1,8 +1,11 @@
 package com.hockeysim.engine.params;
 
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import org.tomlj.TomlArray;
 import org.tomlj.TomlParseResult;
+import org.tomlj.TomlTable;
 
 public record GamePlayParams(
         double alpha,
@@ -27,10 +30,31 @@ public record GamePlayParams(
         double reboundControlTilt,
         double defaultReboundRateAfterSave,
         double goalieFormSpread,
-        double goalieFormDrift) {
+        double goalieFormDrift,
+        double faceoffRatingCoefficient,
+        double faceoffPossessionTilt,
+        double penaltyCoincidentalShare,
+        int emptyNetPullSeconds,
+        double injuryHazardPer60,
+        double defaultAssistedGoalShare,
+        double defaultFaceoffsPerGame,
+        double defaultFaceoffOffensiveZoneShare,
+        double defaultPenaltiesPer60,
+        double defaultPpOpportunitiesPerTeamGame,
+        double defaultFightsPerGame,
+        double defaultEmptyNetAttemptsPer60,
+        double defaultEmptyNetGoalRate,
+        double defaultTakeawayPer60,
+        double defaultHitPer60,
+        double defaultGiveawayPer60,
+        double defaultBlockedShotPer60,
+        double defaultDPrimaryAssistShare,
+        double defaultDSecondaryAssistShare,
+        Map<String, Double> defaultPenaltyTypeMix) {
 
     public GamePlayParams {
         defaultGoalRatesByDangerTier = List.copyOf(defaultGoalRatesByDangerTier);
+        defaultPenaltyTypeMix = Map.copyOf(defaultPenaltyTypeMix);
     }
 
     public static GamePlayParams fromToml(TomlParseResult toml) {
@@ -57,7 +81,40 @@ public record GamePlayParams(
             require(toml, "rebound_control_tilt", 0, 5),
             require(toml, "default_rebound_rate_after_save", 0, 1),
             require(toml, "goalie_form_spread", 0, 5),
-            require(toml, "goalie_form_drift", 0, 1));
+            require(toml, "goalie_form_drift", 0, 1),
+            require(toml, "faceoff_rating_coefficient", 0, 5),
+            require(toml, "faceoff_possession_tilt", 0, 1),
+            require(toml, "penalty_coincidental_share", 0, 1),
+            requireInt(toml, "empty_net_pull_seconds", 1, 600),
+            require(toml, "injury_hazard_per_60", 0, 1),
+            require(toml, "default_assisted_goal_share", 0, 1),
+            require(toml, "default_faceoffs_per_game", 0, 200),
+            require(toml, "default_faceoff_offensive_zone_share", 0, 1),
+            require(toml, "default_penalties_per_60", 0, 20),
+            require(toml, "default_pp_opportunities_per_team_game", 0, 20),
+            require(toml, "default_fights_per_game", 0, 20),
+            require(toml, "default_empty_net_attempts_per_60", 0, 500),
+            require(toml, "default_empty_net_goal_rate", 0, 1),
+            require(toml, "default_takeaway_per_60", 0, 100),
+            require(toml, "default_hit_per_60", 0, 100),
+            require(toml, "default_giveaway_per_60", 0, 100),
+            require(toml, "default_blocked_shot_per_60", 0, 100),
+            require(toml, "default_d_primary_assist_share", 0, 1),
+            require(toml, "default_d_secondary_assist_share", 0, 1),
+            requirePenaltyTypeMix(toml));
+    }
+
+    private static int requireInt(TomlParseResult toml, String key, int min, int max) {
+        final Long value;
+        try {
+            value = toml.getLong(key);
+        } catch (RuntimeException e) {
+            throw new ParamsException("gameplay: '" + key + "' has the wrong type (expected an integer)", e);
+        }
+        if (value == null || value < min || value > max) {
+            throw new ParamsException("gameplay: '" + key + "' must be in [" + min + ", " + max + "], got " + value);
+        }
+        return value.intValue();
     }
 
     private static double require(TomlParseResult toml, String key, double min, double max) {
@@ -100,5 +157,23 @@ public record GamePlayParams(
             result.add(value);
         }
         return List.copyOf(result);
+    }
+
+    private static Map<String, Double> requirePenaltyTypeMix(TomlParseResult toml) {
+        TomlTable table = toml.getTable("default_penalty_type_mix");
+        if (table == null) throw new ParamsException("gameplay: missing 'default_penalty_type_mix'");
+        Map<String, Double> values = new LinkedHashMap<>();
+        for (String key : table.keySet().stream().sorted().toList()) {
+            Double value = table.getDouble(key);
+            if (value == null || !Double.isFinite(value) || value < 0 || value > 1) {
+                throw new ParamsException("gameplay: default penalty type share is invalid for " + key);
+            }
+            values.put(key, value);
+        }
+        double total = values.values().stream().mapToDouble(Double::doubleValue).sum();
+        if (values.isEmpty() || Math.abs(total - 1.0) > 0.01) {
+            throw new ParamsException("gameplay: default penalty type shares must sum to 1");
+        }
+        return Map.copyOf(values);
     }
 }

@@ -143,6 +143,13 @@ Hits, hits taken, takeaways, giveaways, blocked shots: base per 60 [M] x exp(coe
   danger tier are `0.01355`, `0.02672`, `0.06338`, `0.12822`, `0.25846`,
   weighted pooled means from D2c. Rebound fallback is `0.08351`, the fitted
   D2c all-state rate.
+- Additional E2 authored fallbacks/settings: assisted-goal share `0.9352`,
+  faceoffs/game `56.54289`, penalty rate `2.5` per 60, PP opportunities `2.77838`
+  per team/game, fights `0.231` per game, empty-net attempts `176.1` per 60,
+  and empty-net goal rate `0.451`. Faceoff rating coefficient starts at `0.08`,
+  coincidental-minor share at `0.05`, goalie-pull threshold at 100 seconds, and
+  injury hazard at `0.002` per player per 60 seconds. The penalty-type fallback
+  mix uses the fitted D2c type mix.
 - Goalie starter plays except for the second game of a back-to-back, with
   additional random rest about 1 in 6 games. Key this draw by game and goalie.
   This is a placeholder until E3.

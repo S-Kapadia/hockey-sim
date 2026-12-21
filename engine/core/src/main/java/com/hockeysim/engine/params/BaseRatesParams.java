@@ -16,6 +16,20 @@ public record BaseRatesParams(
         Map<String, RateEntry> dangerTierShare,
         Map<String, RateEntry> goalRatePerTier,
         Map<String, RateEntry> reboundRateAfterSave,
+        Map<String, RateEntry> assistedGoalShare,
+        Map<String, RateEntry> defenderPrimaryAssistShare,
+        Map<String, RateEntry> defenderSecondaryAssistShare,
+        Map<String, RateEntry> primaryAssistShare,
+        Map<String, RateEntry> assistsPerGoal,
+        Map<String, RateEntry> faceoffsPerGame,
+        Map<String, RateEntry> faceoffZoneMix,
+        Map<String, RateEntry> penaltiesPer60,
+        Map<String, RateEntry> penaltyTypeMix,
+        Map<String, RateEntry> ppOpportunitiesPerTeamGame,
+        Map<String, RateEntry> fightsPerGame,
+        Map<String, RateEntry> otherEventsPer60,
+        Map<String, RateEntry> emptyNetAttemptsPer60,
+        Map<String, RateEntry> emptyNetGoalRate,
         Set<String> missingStates,
         Set<String> missingRange) {
 
@@ -107,7 +121,27 @@ public record BaseRatesParams(
         Map<String, RateEntry> rebounds = parseRateMap(
             require(danger, "rebound_rate_after_save", "danger_tiers"),
             "danger_tiers.rebound_rate_after_save", true);
+        JsonNode assists = require(root, "assists", null);
+        Map<String, RateEntry> assisted = parseRateMap(require(assists, "assisted_goal_share", "assists"), "assists.assisted_goal_share", true);
+        Map<String, RateEntry> dPrimary = parseRateMap(require(assists, "d_share_of_primary_assists", "assists"), "assists.d_share_of_primary_assists", true);
+        Map<String, RateEntry> dSecondary = parseRateMap(require(assists, "d_share_of_secondary_assists", "assists"), "assists.d_share_of_secondary_assists", true);
+        Map<String, RateEntry> primaryShare = parseRateMap(require(assists, "primary_share_of_assists", "assists"), "assists.primary_share_of_assists", true);
+        Map<String, RateEntry> totalAssists = parseRateMap(require(assists, "assists_per_goal", "assists"), "assists.assists_per_goal", false);
+        JsonNode faceoffs = require(root, "faceoffs", null);
+        Map<String, RateEntry> faceoffCount = parseRateMap(require(faceoffs, "faceoffs_per_game_total", "faceoffs"), "faceoffs.faceoffs_per_game_total", false);
+        Map<String, RateEntry> zoneMix = parseRateMap(require(faceoffs, "zone_mix", "faceoffs"), "faceoffs.zone_mix", true);
+        JsonNode penalties = require(root, "penalties", null);
+        Map<String, RateEntry> penaltyRates = parseRateMap(require(penalties, "penalties_per_60_by_state", "penalties"), "penalties.penalties_per_60_by_state", false);
+        Map<String, RateEntry> penaltyMix = parseRateMap(require(penalties, "penalty_type_mix", "penalties"), "penalties.penalty_type_mix", true);
+        Map<String, RateEntry> ppOps = parseRateMap(require(penalties, "pp_opportunities_per_team_per_game", "penalties"), "penalties.pp_opportunities_per_team_per_game", false);
+        Map<String, RateEntry> fights = parseRateMap(require(penalties, "fights_per_game_league_wide", "penalties"), "penalties.fights_per_game_league_wide", false);
+        Map<String, RateEntry> otherEvents = parseRateMap(require(root, "other_events_per_60", null), "other_events_per_60", false);
+        JsonNode emptyNet = require(root, "empty_net", null);
+        Map<String, RateEntry> enAttempts = parseRateMap(require(emptyNet, "six_v_five_attempts_per_60", "empty_net"), "empty_net.six_v_five_attempts_per_60", false);
+        Map<String, RateEntry> enGoals = parseRateMap(require(emptyNet, "en_goal_rate_per_attempt", "empty_net"), "empty_net.en_goal_rate_per_attempt", true);
         return new BaseRatesParams(Map.copyOf(entries), blocked, missed, defenderShare, tierShare, goalRates, rebounds,
+            assisted, dPrimary, dSecondary, primaryShare, totalAssists, faceoffCount, zoneMix, penaltyRates, penaltyMix,
+            ppOps, fights, otherEvents, enAttempts, enGoals,
             Set.copyOf(missingStates), Set.copyOf(missingRange));
     }
 
