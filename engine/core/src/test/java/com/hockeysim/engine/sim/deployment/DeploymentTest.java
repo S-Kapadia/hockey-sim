@@ -1,6 +1,7 @@
 package com.hockeysim.engine.sim.deployment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.hockeysim.engine.seam.LineAssignment;
@@ -19,6 +20,15 @@ class DeploymentTest {
         var clocks = new SeparateShiftClocks(new ShiftClock(45), new ShiftClock(52));
         assertEquals(45, clocks.nextBoundarySeconds(60));
         assertEquals(45, clocks.nextBoundarySeconds(45));
+        assertEquals(45, clocks.forwards().secondsRemaining());
+        assertEquals(52, clocks.defensemen().secondsRemaining());
+        assertEquals(true, clocks.forwards().advance(45));
+        assertEquals(0, clocks.forwards().secondsRemaining());
+        assertEquals(52, clocks.defensemen().secondsRemaining());
+        assertEquals(false, clocks.defensemen().advance(45));
+        assertEquals(7, clocks.defensemen().secondsRemaining());
+        assertEquals(true, clocks.defensemen().advance(7));
+        assertEquals(0, clocks.defensemen().secondsRemaining());
     }
 
     @Test
@@ -35,6 +45,21 @@ class DeploymentTest {
         var injured = new DeploymentContext(new TeamView(1), new TeamView(2), lines, 0, 0,
             250, 5, 5, Set.of(4L), true);
         assertEquals(0, deployer.deploy(injured).forwardLineIndex());
+    }
+
+    @Test
+    void homeLastChangeMatchesOpponentAtStoppageAndRefillsAroundInjuredLine() {
+        var deployer = new ScoreDrivenLineDeployment();
+        var home = deployer.deploy(new DeploymentContext(new TeamView(1), new TeamView(2), lines, 0, 0,
+            240, 5, 5, Set.of(), true));
+        var away = deployer.deploy(new DeploymentContext(new TeamView(2), new TeamView(1), lines, 0, 0,
+            240, 5, 5, Set.of(), false));
+        assertEquals(1, home.forwardLineIndex());
+        assertEquals(0, away.forwardLineIndex());
+        var refill = deployer.deploy(new DeploymentContext(new TeamView(1), new TeamView(2), lines, 0, 0,
+            240, 5, 5, Set.of(4L), true));
+        assertEquals(0, refill.forwardLineIndex());
+        assertFalse(refill.forwards().contains(4L));
     }
 
     @Test

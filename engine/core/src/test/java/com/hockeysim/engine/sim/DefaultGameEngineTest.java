@@ -9,6 +9,7 @@ import com.hockeysim.engine.sim.shots.DangerTier;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class DefaultGameEngineTest {
@@ -54,6 +55,48 @@ class DefaultGameEngineTest {
             }
         }
         assertTrue(overtimeSeen, "fixed seed sample should exercise a playoff OT");
+    }
+
+    @Test void completedGameWiringRecordsPullsEmptyNetPlusMinusInjuriesAndAssists() {
+        var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
+        boolean sawPull = false, sawEmptyNetGoal = false, sawInjury = false, sawAssist = false;
+        for (int id = 1; id <= 250 && !(sawPull && sawEmptyNetGoal && sawInjury && sawAssist); id++) {
+            var input = new GameInput(id, 2026, LocalDate.of(2026, 10, 1).plusDays(id),
+                new TeamView(1), new TeamView(2), GameMode.REGULAR_SEASON);
+            var result = new DefaultGameEngine(params, new RngStreams(8172)).simulate(input, controller(10), controller(100));
+            sawPull |= result.summary().goaliePulls() > 0;
+            sawInjury |= !result.summary().injuries().isEmpty();
+            for (GoalEvent event : result.goals()) {
+                if (event.primaryAssistId().isPresent()) {
+                    long idWithAssist = event.primaryAssistId().getAsLong();
+                    sawAssist |= result.skaterStats().stream().anyMatch(s -> s.playerId() == idWithAssist && s.primaryAssists() > 0);
+                }
+                if (event.emptyNet()) {
+                    sawEmptyNetGoal = true;
+                    assertTrue(result.summary().goaliePulls() > 0);
+                }
+            }
+        }
+        assertTrue(sawPull, "late trailing teams pull their goalie");
+        assertTrue(sawEmptyNetGoal, "a real goalie pull can produce an empty-net goal");
+        assertTrue(sawInjury, "in-game injuries are reported");
+        assertTrue(sawAssist, "assist attribution is reflected in player game stats");
+    }
+
+    @Test void emptyNetGoalAppliesPlusMinusToBothActiveUnits() {
+        Map<Long, int[]> stats = new java.util.TreeMap<>();
+        stats.put(1L, new int[13]); stats.put(2L, new int[13]); stats.put(3L, new int[13]);
+        DefaultGameEngine.applyPlusMinus(List.of(1L, 2L), List.of(3L), Strength.EMPTY_NET, stats);
+        assertEquals(1, stats.get(1L)[6]);
+        assertEquals(1, stats.get(2L)[6]);
+        assertEquals(-1, stats.get(3L)[6]);
+    }
+
+    @Test void goalieReturnsAfterTheTrailingTeamTiesTheScore() {
+        var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
+        var policy = new GoaliePullPolicy(params.gamePlay());
+        assertTrue(policy.shouldPull(1, params.gamePlay().emptyNetPullSeconds(), false));
+        assertFalse(policy.shouldPull(0, params.gamePlay().emptyNetPullSeconds(), false));
     }
 
     @Test void reportsOneThousandGameLeagueMeansAgainstLoadedD2cRates() {

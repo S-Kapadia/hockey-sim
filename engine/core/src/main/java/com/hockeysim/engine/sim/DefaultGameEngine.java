@@ -286,12 +286,11 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 long team = side == 0 ? input.home().teamId() : input.away().teamId();
                 Strength strength = shootingAtEmptyNet ? Strength.EMPTY_NET : ppRemaining[side] > 0 ? Strength.POWER_PLAY
                     : ppRemaining[1-side] > 0 ? Strength.SHORT_HANDED : Strength.EVEN_STRENGTH;
-                if (strength != Strength.POWER_PLAY) players.forEach(id -> stats.get(id)[6]++);
                 TeamShiftState defendingTeam = side == 0 ? away : home;
                 List<Long> defending = new ArrayList<>(defendingTeam.players());
                 if (pulled[1-side]) defendingTeam.assignment.forwardLines().stream().flatMap(Collection::stream).sorted()
                     .filter(id -> !defending.contains(id) && !defendingTeam.unavailable.contains(id)).findFirst().ifPresent(defending::add);
-                if (strength != Strength.POWER_PLAY) defending.forEach(id -> stats.get(id)[6]--);
+                applyPlusMinus(players, defending, strength, stats);
                 int seq = events.size()+1;
                 GoalEvent event = new GoalEvent(input.gameId(), seq, period, eventRemaining, team, scorer, credited.primary(),
                     credited.secondary(), strength, "WRIST", tier.name(), overtime, shootingAtEmptyNet, false,
@@ -314,6 +313,13 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             if (made) { goals[side]++; score[side]++; }
         }
         return goals;
+    }
+
+    static void applyPlusMinus(List<Long> scoringTeamOnIce, List<Long> defendingTeamOnIce, Strength strength,
+            Map<Long, int[]> stats) {
+        if (strength == Strength.POWER_PLAY) return;
+        scoringTeamOnIce.forEach(id -> stats.get(id)[6]++);
+        defendingTeamOnIce.forEach(id -> stats.get(id)[6]--);
     }
     private void refreshDeployments(GameInput input, TeamShiftState own, TeamShiftState opponent, int[] ownScore,
             int secondsRemaining, boolean refreshForwards, boolean refreshDefense, boolean stoppage) {
