@@ -21,4 +21,5 @@ public record Params(
         RosterTemplatesParams rosterTemplates,
         ProspectPoolsParams prospectPools,
         RealPlayerNamesParams realPlayerNames,
+        GamePlayParams gamePlay,
         ParamsVersion version) {}

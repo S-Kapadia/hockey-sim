@@ -132,6 +132,9 @@ Hits, hits taken, takeaways, giveaways, blocked shots: base per 60 [M] x exp(coe
 - Missing or low-sample D2c values fall back to the parent category, then to
   an authored default in `gameplay.toml`; each fallback logs a warning.
   Validation fails only if no usable fallback exists.
+- The authored catch-all attempt rate default is 55 attempts per 60 minutes;
+  it is used only if the requested D2c value and every parent category are
+  missing or below sample threshold.
 - Goalie starter plays except for the second game of a back-to-back, with
   additional random rest about 1 in 6 games. Key this draw by game and goalie.
   This is a placeholder until E3.

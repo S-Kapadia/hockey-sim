@@ -1,0 +1,17 @@
+# E2 starting values. Tunable effects are calibrated in D3.
+alpha = 0.14
+shooter_selection_g = 0.10
+blocked_tilt = 0.10
+accuracy_tilt = 0.10
+danger_tier_tilt = 0.10
+goal_shooter_coefficient = 0.10
+goalie_coefficient = 0.15
+goal_defence_coefficient = 0.04
+penalty_discipline_coefficient = -0.15
+penalty_physical_coefficient = 0.10
+agitator_opponent_rate_multiplier = 0.15
+shootout_shooter_coefficient = 0.12
+shootout_goalie_coefficient = 0.12
+
+# Used only when a fitted value and all parent categories are unavailable.
+default_shot_attempts_per_60 = 55.0
