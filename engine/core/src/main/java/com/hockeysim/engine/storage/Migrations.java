@@ -188,6 +188,103 @@ public final class Migrations {
                 PRIMARY KEY (team_a_id, team_b_id)
             )
             """
+        )),
+        new Migration(5, "games_and_schedule", List.of(
+            """
+            CREATE TABLE schedule_games (
+                id INTEGER PRIMARY KEY,
+                season INTEGER NOT NULL,
+                game_date TEXT NOT NULL,
+                home_team_id INTEGER NOT NULL REFERENCES teams(id),
+                away_team_id INTEGER NOT NULL REFERENCES teams(id),
+                start_slot TEXT NOT NULL,
+                CHECK (home_team_id <> away_team_id),
+                UNIQUE (season, game_date, home_team_id, away_team_id)
+            )
+            """,
+            "CREATE INDEX schedule_games_by_date ON schedule_games (season, game_date, id)",
+            """
+            CREATE TABLE games (
+                id INTEGER PRIMARY KEY REFERENCES schedule_games(id),
+                game_date TEXT NOT NULL,
+                home_team_id INTEGER NOT NULL REFERENCES teams(id),
+                away_team_id INTEGER NOT NULL REFERENCES teams(id),
+                home_goals INTEGER NOT NULL CHECK (home_goals >= 0),
+                away_goals INTEGER NOT NULL CHECK (away_goals >= 0),
+                went_to_overtime INTEGER NOT NULL CHECK (went_to_overtime IN (0, 1)),
+                went_to_shootout INTEGER NOT NULL CHECK (went_to_shootout IN (0, 1)),
+                shootout_home_goals INTEGER NOT NULL CHECK (shootout_home_goals >= 0),
+                shootout_away_goals INTEGER NOT NULL CHECK (shootout_away_goals >= 0)
+            )
+            """,
+            """
+            CREATE TABLE goal_events (
+                game_id INTEGER NOT NULL REFERENCES games(id),
+                sequence INTEGER NOT NULL CHECK (sequence > 0),
+                period INTEGER NOT NULL CHECK (period > 0),
+                seconds_remaining INTEGER NOT NULL CHECK (seconds_remaining >= 0),
+                scoring_team_id INTEGER NOT NULL REFERENCES teams(id),
+                scorer_id INTEGER NOT NULL REFERENCES players(id),
+                primary_assist_id INTEGER REFERENCES players(id),
+                secondary_assist_id INTEGER REFERENCES players(id),
+                strength TEXT NOT NULL,
+                shot_type TEXT NOT NULL,
+                shot_location TEXT NOT NULL,
+                overtime INTEGER NOT NULL CHECK (overtime IN (0, 1)),
+                empty_net INTEGER NOT NULL CHECK (empty_net IN (0, 1)),
+                game_winning INTEGER NOT NULL CHECK (game_winning IN (0, 1)),
+                game_tying INTEGER NOT NULL CHECK (game_tying IN (0, 1)),
+                go_ahead INTEGER NOT NULL CHECK (go_ahead IN (0, 1)),
+                PRIMARY KEY (game_id, sequence)
+            )
+            """,
+            """
+            CREATE TABLE skater_game_stats (
+                game_id INTEGER NOT NULL REFERENCES games(id),
+                team_id INTEGER NOT NULL REFERENCES teams(id),
+                player_id INTEGER NOT NULL REFERENCES players(id),
+                goals INTEGER NOT NULL, primary_assists INTEGER NOT NULL, secondary_assists INTEGER NOT NULL,
+                shots INTEGER NOT NULL, missed_shots INTEGER NOT NULL, blocked_shots INTEGER NOT NULL,
+                plus_minus INTEGER NOT NULL, total_toi_seconds INTEGER NOT NULL, ev_toi_seconds INTEGER NOT NULL,
+                pp_toi_seconds INTEGER NOT NULL, sh_toi_seconds INTEGER NOT NULL, shifts INTEGER NOT NULL,
+                hits INTEGER NOT NULL, hits_taken INTEGER NOT NULL, blocks INTEGER NOT NULL,
+                takeaways INTEGER NOT NULL, giveaways INTEGER NOT NULL, penalty_minutes INTEGER NOT NULL,
+                penalties_taken INTEGER NOT NULL, penalties_drawn INTEGER NOT NULL,
+                shootout_attempts INTEGER NOT NULL, shootout_goals INTEGER NOT NULL,
+                PRIMARY KEY (game_id, player_id)
+            )
+            """,
+            """
+            CREATE TABLE goalie_game_stats (
+                game_id INTEGER NOT NULL REFERENCES games(id),
+                team_id INTEGER NOT NULL REFERENCES teams(id),
+                player_id INTEGER NOT NULL REFERENCES players(id),
+                started INTEGER NOT NULL CHECK (started IN (0, 1)), toi_seconds INTEGER NOT NULL,
+                shots_against INTEGER NOT NULL, saves INTEGER NOT NULL, goals_against INTEGER NOT NULL,
+                expected_goals_against REAL NOT NULL, rebounds_allowed INTEGER NOT NULL, shutouts INTEGER NOT NULL,
+                shootout_attempts_against INTEGER NOT NULL, shootout_saves INTEGER NOT NULL,
+                PRIMARY KEY (game_id, player_id)
+            )
+            """,
+            """
+            CREATE TABLE team_game_stats (
+                game_id INTEGER NOT NULL REFERENCES games(id), team_id INTEGER NOT NULL REFERENCES teams(id),
+                goals_for INTEGER NOT NULL, goals_against INTEGER NOT NULL, attempts INTEGER NOT NULL, shots INTEGER NOT NULL,
+                expected_goals_for REAL NOT NULL, expected_goals_against REAL NOT NULL,
+                power_play_opportunities INTEGER NOT NULL, power_play_goals INTEGER NOT NULL,
+                penalty_kill_opportunities INTEGER NOT NULL, penalty_kill_goals_against INTEGER NOT NULL,
+                faceoffs_won INTEGER NOT NULL, faceoffs_lost INTEGER NOT NULL, hits INTEGER NOT NULL,
+                blocks INTEGER NOT NULL, penalty_minutes INTEGER NOT NULL,
+                PRIMARY KEY (game_id, team_id)
+            )
+            """,
+            """
+            CREATE TABLE game_three_stars (
+                game_id INTEGER NOT NULL REFERENCES games(id), star INTEGER NOT NULL CHECK (star BETWEEN 1 AND 3),
+                player_id INTEGER NOT NULL REFERENCES players(id), goalie INTEGER NOT NULL CHECK (goalie IN (0, 1)),
+                score REAL NOT NULL, PRIMARY KEY (game_id, star), UNIQUE (game_id, player_id)
+            )
+            """
         ))
     );
 }

@@ -1,0 +1,131 @@
+package com.hockeysim.engine.storage;
+
+import com.hockeysim.engine.sim.GameResult;
+import com.hockeysim.engine.sim.GoalEvent;
+import com.hockeysim.engine.sim.TeamGameStats;
+import com.hockeysim.engine.sim.ThreeStar;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.Optional;
+
+public final class SqliteGameRepository implements GameRepository {
+    private final Connection connection;
+
+    public SqliteGameRepository(Connection connection) {
+        this.connection = connection;
+    }
+
+    @Override
+    public void saveGame(GameRecord game) {
+        String sql = """
+            INSERT INTO games VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET game_date=excluded.game_date, home_team_id=excluded.home_team_id,
+            away_team_id=excluded.away_team_id, home_goals=excluded.home_goals, away_goals=excluded.away_goals,
+            went_to_overtime=excluded.went_to_overtime, went_to_shootout=excluded.went_to_shootout,
+            shootout_home_goals=excluded.shootout_home_goals, shootout_away_goals=excluded.shootout_away_goals
+            """;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, game.id()); statement.setString(2, game.date().toString());
+            statement.setLong(3, game.homeTeamId()); statement.setLong(4, game.awayTeamId());
+            statement.setInt(5, game.homeGoals()); statement.setInt(6, game.awayGoals());
+            statement.setInt(7, game.wentToOvertime() ? 1 : 0); statement.setInt(8, game.wentToShootout() ? 1 : 0);
+            statement.setInt(9, game.shootoutHomeGoals()); statement.setInt(10, game.shootoutAwayGoals());
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new StorageException("failed to save game", e);
+        }
+    }
+
+    @Override
+    public void saveGoalEvents(GameResult result) {
+        execute("DELETE FROM goal_events WHERE game_id = ?", result.gameId());
+        String sql = "INSERT INTO goal_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            for (GoalEvent goal : result.goals()) {
+                int i = 1;
+                statement.setLong(i++, result.gameId()); statement.setInt(i++, goal.sequence());
+                statement.setInt(i++, goal.period()); statement.setInt(i++, goal.secondsRemaining());
+                statement.setLong(i++, goal.scoringTeamId()); statement.setLong(i++, goal.scorerId());
+                if (goal.primaryAssistId().isPresent()) statement.setLong(i, goal.primaryAssistId().getAsLong());
+                else statement.setNull(i, java.sql.Types.INTEGER); i++;
+                if (goal.secondaryAssistId().isPresent()) statement.setLong(i, goal.secondaryAssistId().getAsLong());
+                else statement.setNull(i, java.sql.Types.INTEGER); i++;
+                statement.setString(i++, goal.strength().name()); statement.setString(i++, goal.shotType());
+                statement.setString(i++, goal.shotLocation()); statement.setInt(i++, goal.overtime() ? 1 : 0);
+                statement.setInt(i++, goal.emptyNet() ? 1 : 0); statement.setInt(i++, goal.gameWinning() ? 1 : 0);
+                statement.setInt(i++, goal.gameTying() ? 1 : 0); statement.setInt(i, goal.goAhead() ? 1 : 0);
+                statement.addBatch();
+            }
+            statement.executeBatch();
+        } catch (SQLException e) {
+            throw new StorageException("failed to save goal events", e);
+        }
+    }
+
+    @Override
+    public void saveTeamStats(GameResult result) {
+        execute("DELETE FROM team_game_stats WHERE game_id = ?", result.gameId());
+        String sql = "INSERT INTO team_game_stats VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            for (TeamGameStats stat : result.teamStats()) {
+                statement.setLong(1, result.gameId()); statement.setLong(2, stat.teamId());
+                statement.setInt(3, stat.goalsFor()); statement.setInt(4, stat.goalsAgainst());
+                statement.setInt(5, stat.attempts()); statement.setInt(6, stat.shots());
+                statement.setDouble(7, stat.expectedGoalsFor()); statement.setDouble(8, stat.expectedGoalsAgainst());
+                statement.setInt(9, stat.powerPlayOpportunities()); statement.setInt(10, stat.powerPlayGoals());
+                statement.setInt(11, stat.penaltyKillOpportunities()); statement.setInt(12, stat.penaltyKillGoalsAgainst());
+                statement.setInt(13, stat.faceoffsWon()); statement.setInt(14, stat.faceoffsLost());
+                statement.setInt(15, stat.hits()); statement.setInt(16, stat.blocks());
+                statement.setInt(17, stat.penaltyMinutes()); statement.addBatch();
+            }
+            statement.executeBatch();
+        } catch (SQLException e) {
+            throw new StorageException("failed to save team game stats", e);
+        }
+    }
+
+    @Override
+    public void saveThreeStars(GameResult result) {
+        execute("DELETE FROM game_three_stars WHERE game_id = ?", result.gameId());
+        String sql = "INSERT INTO game_three_stars VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            for (ThreeStar star : result.summary().threeStars()) {
+                statement.setLong(1, result.gameId()); statement.setInt(2, star.star());
+                statement.setLong(3, star.playerId()); statement.setInt(4, star.goalie() ? 1 : 0);
+                statement.setDouble(5, star.score()); statement.addBatch();
+            }
+            statement.executeBatch();
+        } catch (SQLException e) {
+            throw new StorageException("failed to save game three stars", e);
+        }
+    }
+
+    @Override
+    public Optional<GameRecord> findGame(long gameId) {
+        String sql = "SELECT * FROM games WHERE id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, gameId);
+            try (ResultSet row = statement.executeQuery()) {
+                if (!row.next()) return Optional.empty();
+                return Optional.of(new GameRecord(row.getLong("id"), LocalDate.parse(row.getString("game_date")),
+                    row.getLong("home_team_id"), row.getLong("away_team_id"), row.getInt("home_goals"),
+                    row.getInt("away_goals"), row.getInt("went_to_overtime") != 0,
+                    row.getInt("went_to_shootout") != 0, row.getInt("shootout_home_goals"),
+                    row.getInt("shootout_away_goals")));
+            }
+        } catch (SQLException e) {
+            throw new StorageException("failed to find game", e);
+        }
+    }
+
+    private void execute(String sql, long gameId) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, gameId); statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new StorageException("failed to replace game child rows", e);
+        }
+    }
+}

@@ -1,0 +1,110 @@
+package com.hockeysim.engine.storage;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.hockeysim.engine.sim.GameResult;
+import com.hockeysim.engine.sim.GameSummary;
+import com.hockeysim.engine.sim.GoalEvent;
+import com.hockeysim.engine.sim.Strength;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.OptionalLong;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class GameStorageTest {
+    @Test
+    void migrationIsRepeatableAndScheduleRepositorySortsDeterministically(@TempDir Path dir) throws SQLException {
+        try (Connection connection = Database.open(dir.resolve("schedule.sqlite"))) {
+            new MigrationRunner().migrate(connection, Migrations.ALL);
+            new MigrationRunner().migrate(connection, Migrations.ALL);
+            assertEquals(5, scalar(connection, "SELECT COUNT(*) FROM schema_migrations"));
+            new TeamRepositoryFixture(connection).addTeams();
+            var repository = new SqliteScheduleRepository(connection);
+            var schedule = List.of(new ScheduleGameRecord(2026001, 2026,
+                LocalDate.of(2026, 10, 1), 1, 2, "evening"));
+            repository.saveAll(schedule);
+            repository.saveAll(schedule);
+            assertEquals(1, repository.findSeason(2026).size());
+            assertEquals(schedule.get(0), repository.findByDate(2026, schedule.get(0).date()).get(0));
+        }
+    }
+
+    @Test
+    void writesGameAndGoalSummaryAtomically(@TempDir Path dir) throws SQLException {
+        try (Connection connection = Database.open(dir.resolve("game.sqlite"))) {
+            new MigrationRunner().migrate(connection, Migrations.ALL);
+            new TeamRepositoryFixture(connection).addTeams();
+            seedPlayer(connection, 101, "Goal", "Scorer");
+            long home = 1;
+            long away = 2;
+            long gameId = 2026L << 32 | 1;
+            new SqliteScheduleRepository(connection).saveAll(List.of(
+                new ScheduleGameRecord(gameId, 2026, LocalDate.of(2026, 10, 1), home, away, "evening")));
+            GameResult result = new GameResult(gameId, LocalDate.of(2026, 10, 1), home, away, 1, 0, false, false,
+                new GameSummary(List.of(), List.of(), 0, 0), List.of(new GoalEvent(gameId, 1, 1, 1234, home,
+                    101, OptionalLong.empty(), OptionalLong.empty(), Strength.EVEN_STRENGTH, "wrist", "slot",
+                    false, false, true, false, true)), List.of(), List.of(), List.of());
+            new GameResultWriter(connection).write(result);
+            assertEquals(1, new SqliteGameRepository(connection).findGame(gameId).orElseThrow().homeGoals());
+            assertEquals(1, scalar(connection, "SELECT COUNT(*) FROM goal_events WHERE game_id = " + gameId));
+            assertTrue(connection.getAutoCommit());
+        }
+    }
+
+    @Test
+    void rollsBackGameWhenPlayerStatsWriteFails(@TempDir Path dir) throws SQLException {
+        try (Connection connection = Database.open(dir.resolve("rollback.sqlite"))) {
+            new MigrationRunner().migrate(connection, Migrations.ALL);
+            new TeamRepositoryFixture(connection).addTeams();
+            long gameId = 2026L << 32 | 2;
+            new SqliteScheduleRepository(connection).saveAll(List.of(
+                new ScheduleGameRecord(gameId, 2026, LocalDate.of(2026, 10, 1), 1, 2, "evening")));
+            GameResult result = new GameResult(gameId, LocalDate.of(2026, 10, 1), 1, 2, 0, 0, false, false,
+                new GameSummary(List.of(), List.of(), 0, 0), List.of(), List.of(), List.of(), List.of());
+            PlayerGameStatsRepository failing = new PlayerGameStatsRepository() {
+                @Override public void saveSkaterStats(GameResult ignored) { throw new StorageException("test", null); }
+                @Override public void saveGoalieStats(GameResult ignored) {}
+            };
+            assertThrows(StorageException.class, () -> new GameResultWriter(connection,
+                new SqliteGameRepository(connection), failing).write(result));
+            assertFalse(new SqliteGameRepository(connection).findGame(gameId).isPresent());
+            assertTrue(connection.getAutoCommit());
+        }
+    }
+
+    private static void seedPlayer(Connection connection, long id, String first, String last) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement("""
+                INSERT INTO players (id, first_name, last_name, nationality, birth_date, birthplace_city,
+                    birthplace_region, height_cm, weight_kg, handedness, primary_position,
+                    secondary_position_familiarity, preferred_jersey_number, is_udfa)
+                VALUES (?, ?, ?, 'CAN', '2000-01-01', 'Toronto', 'ON', 180, 80, 'L', 'C', 0, 10, 0)
+                """)) {
+            statement.setLong(1, id); statement.setString(2, first); statement.setString(3, last);
+            statement.executeUpdate();
+        }
+    }
+
+    private static long scalar(Connection connection, String sql) throws SQLException {
+        try (var statement = connection.createStatement(); ResultSet row = statement.executeQuery(sql)) {
+            return row.getLong(1);
+        }
+    }
+
+    private static final class TeamRepositoryFixture {
+        private final Connection connection;
+        private TeamRepositoryFixture(Connection connection) { this.connection = connection; }
+        private void addTeams() {
+            new SqliteTeamRepository(connection).saveAll(List.of(
+                new TeamRecord("AAA", "A", "A", "A"), new TeamRecord("BBB", "B", "B", "B")));
+        }
+    }
+}
