@@ -79,7 +79,9 @@ class EventModelsTest {
     @Test
     void emptyNetRatesAreTypedAndSampled() {
         var model = new EmptyNetModel(params.baseRates(), params.gamePlay(), ignored -> {});
-        assertEquals(0.45103, model.goalProbability(100), 0.001);
+        double onNetShare = 1 - params.baseRates().blockedShare().get("empty_net").central()
+            - params.baseRates().missedShare().get("empty_net").central();
+        assertEquals(0.45103, model.goalProbability(100) * onNetShare, 0.001);
         assertTrue(model.sampleAttempts(60, 100, new SplittableRandom(2)) >= 0);
     }
 

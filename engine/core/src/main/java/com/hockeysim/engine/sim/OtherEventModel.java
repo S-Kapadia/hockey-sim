@@ -30,7 +30,7 @@ public final class OtherEventModel {
             case "blocked-shot" -> params.defaultBlockedShotPer60();
             default -> throw new com.hockeysim.engine.params.ParamsException("missing authored event fallback " + event);
         };
-        double rate = FittedRateResolver.resolve("other_events_per_60", event, rates.otherEventsPer60(),
+        double rate = FittedRateResolver.resolve("other_events_per_60", event + "/all", rates.otherEventsPer60(),
             parentKeys, minimumSample, fallback, warning);
         return rate * segmentSeconds / 3600.0;
     }

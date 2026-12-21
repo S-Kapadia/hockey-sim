@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.hockeysim.engine.params.ParamsLoader;
 import com.hockeysim.engine.rng.RngStreams;
 import com.hockeysim.engine.seam.*;
+import com.hockeysim.engine.sim.shots.DangerTier;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
@@ -24,6 +25,15 @@ class DefaultGameEngineTest {
         assertEquals(first.summary().homeShots(), first.teamStats().get(0).shots());
         assertEquals(first.summary().awayShots(), first.teamStats().get(1).shots());
         assertEquals(5, first.summary().shotsByDangerTier().size());
+        var homeF = first.skaterStats().stream().filter(s -> s.teamId() == 1 && s.playerId() >= 10 && s.playerId() < 22).toList();
+        var homeD = first.skaterStats().stream().filter(s -> s.teamId() == 1 && s.playerId() >= 22 && s.playerId() < 28).toList();
+        double fShift = homeF.stream().mapToDouble(s -> (double)s.totalToiSeconds()/Math.max(1,s.shifts())).average().orElseThrow();
+        double dShift = homeD.stream().mapToDouble(s -> (double)s.totalToiSeconds()/Math.max(1,s.shifts())).average().orElseThrow();
+        double topPairDShift = homeD.stream().filter(s -> s.playerId() == 22 || s.playerId() == 23)
+            .mapToDouble(s -> (double)s.totalToiSeconds()/Math.max(1,s.shifts())).average().orElseThrow();
+        assertTrue(fShift >= 38 && fShift <= 55, "forward TOI must come from F shift clocks");
+        assertTrue(dShift >= 40 && dShift <= 60, "defence TOI must come from D shift clocks");
+        assertTrue(topPairDShift >= 40 && topPairDShift <= 60);
         System.out.printf("E2 sample game: %d-%d, SOG %d-%d, attempts %d-%d, PP %d/%d; scoring=%s; danger=%s%n",
             first.homeGoals(), first.awayGoals(), first.summary().homeShots(), first.summary().awayShots(),
             first.summary().homeAttempts(), first.summary().awayAttempts(), first.summary().powerPlayGoals(),
@@ -49,19 +59,56 @@ class DefaultGameEngineTest {
     @Test void reportsOneThousandGameLeagueMeansAgainstLoadedD2cRates() {
         var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
         var engine = new DefaultGameEngine(params, new RngStreams(92317));
-        long goals = 0, shots = 0, ppGoals = 0, ppOps = 0;
+        long goals = 0, shots = 0, ppGoals = 0, ppOps = 0, saves = 0, shotsAgainst = 0, otGames = 0, shootouts = 0, enGoals = 0;
+        long dangerLow = 0, dangerVeryLow = 0, dangerMedium = 0, dangerHigh = 0, dangerVeryHigh = 0;
+        long fToi = 0, fShifts = 0, dToi = 0, dShifts = 0, topDToi = 0, topDShifts = 0;
+        long fPlayersSeen = 0, dPlayersSeen = 0, topDPlayersSeen = 0;
         for (int id=1; id<=1000; id++) {
             var input = new GameInput(id, 2026, LocalDate.of(2026, 10, 1).plusDays(id % 180),
                 new TeamView(1), new TeamView(2), GameMode.REGULAR_SEASON);
             var result = engine.simulate(input, controller(10), controller(100));
-            goals += result.homeGoals() + result.awayGoals();
+            goals += result.goals().size(); // regulation/OT scoring; shootout decision goal is excluded
             shots += result.summary().homeShots() + result.summary().awayShots();
             ppGoals += result.summary().powerPlayGoals(); ppOps += result.summary().powerPlayOpportunities();
+            if (result.wentToOvertime()) otGames++; if (result.wentToShootout()) shootouts++;
+            enGoals += result.summary().emptyNetGoals();
+            dangerVeryLow += result.summary().shotsByDangerTier().getOrDefault(DangerTier.VERY_LOW, 0);
+            dangerLow += result.summary().shotsByDangerTier().getOrDefault(DangerTier.LOW, 0);
+            dangerMedium += result.summary().shotsByDangerTier().getOrDefault(DangerTier.MEDIUM, 0);
+            dangerHigh += result.summary().shotsByDangerTier().getOrDefault(DangerTier.HIGH, 0);
+            dangerVeryHigh += result.summary().shotsByDangerTier().getOrDefault(DangerTier.VERY_HIGH, 0);
+            for (var goalie : result.goalieStats()) { saves += goalie.saves(); shotsAgainst += goalie.shotsAgainst(); }
+            for (var player : result.skaterStats()) if (player.shifts() > 0) {
+                if ((player.playerId() >= 10 && player.playerId() < 22) || (player.playerId() >= 100 && player.playerId() < 112)) {
+                    fToi += player.totalToiSeconds(); fShifts += player.shifts(); fPlayersSeen++; }
+                if ((player.playerId() >= 22 && player.playerId() < 28) || (player.playerId() >= 112 && player.playerId() < 118)) {
+                    dToi += player.totalToiSeconds(); dShifts += player.shifts(); dPlayersSeen++; }
+                if (player.playerId() == 22 || player.playerId() == 23 || player.playerId() == 112 || player.playerId() == 113) {
+                    topDToi += player.totalToiSeconds(); topDShifts += player.shifts(); topDPlayersSeen++; }
+            }
         }
-        System.out.printf("E2 1000 games: goals/game=%.3f shots/game=%.3f PP%%=%.2f%% (D2c 5v5 attempts/60=%.3f, PP opp/team/game=%.3f)%n",
-            goals / 1000.0, shots / 1000.0, 100.0 * ppGoals / ppOps,
-            params.baseRates().shotAttemptsPer60().get("5v5/tied").central(),
-            params.baseRates().ppOpportunitiesPerTeamGame().get("all").central());
+        double goalRate = goals / 1000.0, shotRate = shots / 1000.0, shooting = (double)goals/shots;
+        double savePct = (double)saves/shotsAgainst, ppPct = (double)ppGoals/ppOps, pkPct = 1-ppPct;
+        double dangerDenominator = dangerVeryLow + dangerLow + dangerMedium + dangerHigh + dangerVeryHigh;
+        double[] sim = {goalRate, shotRate, shooting, savePct, ppPct, pkPct, (double)ppOps/2000,
+            dangerVeryLow/dangerDenominator,dangerLow/dangerDenominator,dangerMedium/dangerDenominator,
+            dangerHigh/dangerDenominator,dangerVeryHigh/dangerDenominator,
+            otGames/1000.0,shootouts/1000.0,enGoals/1000.0,fToi/(double)fPlayersSeen,dToi/(double)dPlayersSeen,
+            topDToi/(double)topDPlayersSeen,fToi/(double)fShifts,dToi/(double)dShifts,topDToi/(double)topDShifts};
+        String[] keys = {"goals_per_game_both_teams_regulation_ot","shots_on_goal_per_game_both_teams","shooting_percentage","save_percentage",
+            "pp_conversion_rate","pk_rate","pp_opportunities_per_team_per_game","danger_tier_shares/very_low","danger_tier_shares/low",
+            "danger_tier_shares/medium","danger_tier_shares/high","danger_tier_shares/very_high","ot_rate","shootout_rate",
+            "empty_net_goals_per_game/all","average_player_toi_seconds/F","average_player_toi_seconds/D",
+            "average_player_toi_seconds/top_pair_D","mean_shift_seconds/F","mean_shift_seconds/D","mean_shift_seconds/D"};
+        System.out.println("E2 1000 games (both teams; regulation/OT goals exclude the shootout decision goal):");
+        for (int i=0; i<keys.length; i++) {
+            var target = params.baseRates().calibrationTargets().get(keys[i]);
+            System.out.printf("  %s sim=%.5f D2c=%s delta=%s%n", keys[i], sim[i],
+                target == null ? "pending" : String.format("%.5f", target.central()),
+                target == null ? "pending" : String.format("%+.5f", sim[i]-target.central()));
+        }
+        System.out.printf("  top_pair_D_mean_shift_seconds sim=%.3f D2c=%.3f%n", topDToi/(double)topDShifts,
+            params.baseRates().meanShiftSeconds().get("D").central());
         assertTrue(goals > 0 && shots > 0);
     }
 

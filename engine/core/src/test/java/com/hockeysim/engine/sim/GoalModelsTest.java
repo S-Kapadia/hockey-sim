@@ -49,7 +49,9 @@ class GoalModelsTest {
             70, 80, 70, 70, 0, 100));
         assertTrue(eliteShooter > average);
         assertTrue(eliteGoalie < average);
-        assertEquals(params.baseRates().goalRatePerTier().get("5v5/WRIST/medium").central(), average, 1e-9);
+        double base = params.baseRates().goalRatePerTier().get("5v5/WRIST/medium").central();
+        double expected = 1.0 / (1.0 + Math.exp(-(Math.log(base / (1 - base)) + params.gamePlay().goalLogitBias())));
+        assertEquals(expected, average, 1e-9);
     }
 
     @Test
