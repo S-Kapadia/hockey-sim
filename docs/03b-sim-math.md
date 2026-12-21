@@ -24,6 +24,9 @@ and rates remain starting values for calibration.
 - Who is on ice: TOI share targets by line or pair rank and state [M], adjusted by coach deployment bias, matchups, risk tolerance and injuries [T].
 - **Matchups**: coaches try to put shutdown units against the opponent's top line. The home team has last change, so its matchups land more often [T].
 - **Score-driven deployment**: on top of score effects in base rates, trailing coaches shorten the bench toward top units and high-risk pairings late; leading coaches lean on low-risk units [T].
+- **Controller seam (E2 decision):** `TeamController` stays unchanged and chooses
+  line assignments. The deployment layer owns score, clock, manpower, matchup,
+  injury-availability, and home-last-change context.
 
 ## 2. Shot attempt rate (per team, per segment)
 ```
@@ -36,6 +39,10 @@ Attack is the on-ice offence composite (forwards weighted more); defence is
 the on-ice defence composite (defencemen weighted more). `avg` is the league
 average of on-ice units. Start with alpha about 0.14: a 10-point advantage
 multiplies attempts by about 1.15. Score effects live in the base rate table.
+For E2, sample attempt counts from a Poisson distribution with this expected
+value. Starting tunables in `params/tuned/gameplay.toml`: `alpha = 0.14`,
+`g = 0.10`, `a_block = 0.10`, `a_accuracy = 0.10`, and danger-tier tilt
+`0.10` per 10 rating points.
 
 ## 3. Shooter selection
 ```
@@ -94,6 +101,10 @@ segment_penalty_chance = base_rate[state]                          [M]
                        * player_discipline_and_physical_tendencies [T]
 ```
 Agitators raise opponents' penalty rate.
+- E2 starting penalty effects in `params/tuned/gameplay.toml`: multiply rate
+  by `exp(-0.15 * (discipline - avg) / 10) * exp(0.10 * (physical_tendency -
+  avg) / 10)`. Each on-ice Agitator raises the opponents' rate by about
+  `0.15 * agitator_blend_weight`; sum contributions from on-ice Agitators.
 - Drawn penalties weighted toward skilled, fast and Agitator players [T].
 - Type mix: minor, double minor, major, fights, penalty shots, **coincidental minors (4v4)** [M].
 - **Fights**: can be started by Agitators and Enforcers (temperament, physical play), with the opponent's willingness from his temperament and Fighting. Outcome from Fighting ratings [T]. Fighting majors are coincidental.
@@ -113,7 +124,27 @@ Hits, hits taken, takeaways, giveaways, blocked shots: base per 60 [M] x exp(coe
 - Playoffs: full 20-minute 5v5 periods until a goal.
 - 3v3 base rates [M].
 - Shootout: logit P(goal) = base_so [M] + shooter Breakaway/Finishing vs goalie Breakaway [T].
+- E2 shootout starting coefficients in `params/tuned/gameplay.toml`: shooter
+  `0.12` and goalie `0.12` per 10 rating points.
 - Playoff OT: 5v5 rates.
+
+## E2 implementation decisions
+- Missing or low-sample D2c values fall back to the parent category, then to
+  an authored default in `gameplay.toml`; each fallback logs a warning.
+  Validation fails only if no usable fallback exists.
+- Goalie starter plays except for the second game of a back-to-back, with
+  additional random rest about 1 in 6 games. Key this draw by game and goalie.
+  This is a placeholder until E3.
+- E2 uses a minimal deterministic 84-game placeholder schedule with repository
+  support. It is temporary until E3 replaces it with the settled schedule work.
+- Playoff OT uses continuous 20-minute 5v5 periods and is tested in the game
+  engine; the season runner remains regular-season only.
+- Three Stars score skaters: goals 1.0, primary assists 0.7, secondary assists
+  0.5, shots 0.075, blocks 0.05, plus/minus 0.15. Goalies receive +0.1/save
+  and -0.75/goal against. Add a small winning-team bonus; break ties by player ID.
+- The calibration smoke report shows all metric deltas. Its gate fails when
+  goals/game, shots/game, or save percentage differs from D2c by more than 10%
+  relative, or PP% by more than 5 percentage points.
 
 ## 13. Home ice, fatigue, injuries
 - Home ice term [T], tuned so home win % matches reality [M].
