@@ -70,6 +70,13 @@ Within a tier, OVR follows rank: the best player in a tier sits at its top, the
 last at its bottom. Year 1 slot targets come from rank within tier plus small
 jitter (about ±2), never jumping into the Generational tier.
 
+Year 1 tier overrides are authored in `params/authored/tier_overrides.toml`.
+An override may name any tier and optionally a rank within it (`top`, `middle`,
+or `bottom`). Current anchors are McDavid, Hagel and Kucherov as Generational;
+MacKinnon, Makar and Quinn Hughes at the top of Elite; and Crosby and Bedard at
+the bottom of Star. Goalies with 60 or more games in the window cannot fall
+below Backup. These are starting values and may change with calibration.
+
 ### Goalie tiers
 Same quality-vs-role split as skaters: **starter/backup is a depth-chart role,
 not a tier.** A 78 OVR goalie behind an 89 is a backup by role; the same 78 on a
@@ -148,6 +155,21 @@ D/F swing players (Burns) are handled by the very rare secondary position, not a
 
 Shares v2: partial move toward real data where v1 (per-60) and v2 (composition) clustering agreed;
 authored where they disagreed or style isn't observable. See docs/reports/d2d-archetypes-v2.md.
+
+Real-player archetypes use authored scoring recipes in
+`params/authored/archetype_recipes.toml`, replacing the v1/v2 clustering
+assignment. Recipes score multi-season weighted style features: goals share,
+primary-assist share, shot share, hits, blocks, takeaways, giveaways, PK share,
+and defensive-zone share. Features are z-scored within position and
+unit-normalized; optional biases include −0.6 for Offensive Rover and −0.3 for
+Dynamic Playmaker. O-zone and PP deployment shares are excluded because they
+track player quality. Net-Front Grinder requires physical play. The blend is a
+temperature-softened top two: the median dominant share is about 0.70 and pure
+blends are at most about 20%. Famous-player corrections belong in
+`params/authored/archetype_overrides.toml` (Matthews, Pastrnak, Marchand, Tom
+Wilson, Barkov and Makar). Goalies are assigned to match the 35/20/45 shares
+above, with a small height tilt. Players with too little data sample from
+their position's shares. These values are starting points.
 
 ### Goalies
 | Archetype | Identity | Depth | Variance | Size | Examples | G % |

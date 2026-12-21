@@ -101,3 +101,13 @@ Each is standalone and outputs parameters the engine loads.
 - Injury games lost per team
 - Trade volume per season
 - Retirement age distribution
+
+### E5 calibration targets
+- Across a 20-season sim, skater Elite/Star/Top-line counts and goalie Star+
+  counts should remain within ±15% of Year 1. If counts drift down, raise
+  round-one and goalie ceilings first; do not compensate by raising late-round
+  ceilings.
+- Rounds 3–7 should produce roughly one star per draft class.
+- Against the D2 draft value curve, about 90% of picks 1–5 should reach 200
+  games played, about 60% of first-round picks, and about 10% of round 5+
+  picks. These are calibration targets, not hard guarantees.

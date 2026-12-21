@@ -11,7 +11,7 @@ Everything to plan before building, with status.
 | 0. Foundations | Architecture, stack, repo layout, calendar, state machine, RNG settled. Schema, params format, testing open |
 | 1. League setup | Mostly open |
 | 2. Player model | Ratings, composites, OVR, archetypes, shapes, traits settled. Morale, chemistry, hometown, quick decisions in progress |
-| 3. Game sim | Concept settled. Math deep dive not started |
+| 3. Game sim | E2 math decisions settled; calibration remains |
 | 4. Development | Formula structure, level fit, ceilings settled. Parameters open |
 | 5. Draft and prospects | Pool rules, callups, projected potential, boom/bust settled. Parameters open |
 | 6. Contracts | Rules mostly settled. Models and parameters open |
@@ -19,7 +19,7 @@ Everything to plan before building, with status.
 | 8. Coaches | Concept settled. Parameters open |
 | 9. Front office AI | Concept settled. Trade model open |
 | 10. History | Awards, voting, HoF, recaps settled. Weights open |
-| 11. Data | Sources and enablers listed. Everything else open |
+| 11. Data | Sources and enablers listed. E5 calibration targets set; other work open |
 | 12. App | Stack, DBs, pages settled. Design direction open |
 
 Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining open items below are tagged with the phase that settles them.
@@ -92,7 +92,7 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 - [ ] [P] Composite and OVR weights -> D3
 - [ ] [P] Bloom timing and peak age distributions -> D2
 - [ ] [F] Nationality, height, weight, birth month, handedness, names, birthplaces -> D2
-- [ ] [F] Archetype frequencies from clustering real players -> D2
+- [x] [F] Archetype assignment from authored scoring recipes and weighted style features; position shares remain starting values (02)
 
 ## 3. Game sim
 - [x] [D] Output: scoring summary only, shots and TOI under the hood (03)
@@ -108,14 +108,14 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 - [x] [D] 5 danger tiers; goalie form drifts within games; rebounds can be shots, scrambles or whistles; Agitators can start fights; coincidental minors (03b)
 - [x] [D] Quality of competition: include if easy at build time, else later (03)
 - [ ] [P] GAR/WAR formula -> E2
-- [ ] [P] Line ratings to shot rate function -> E2
+- [x] [P] Line ratings to shot rate function -> E2, tuned in D3 (03b)
 - [x] [P] Danger tiers and base goal rates -> D2c (fit 2026-12-14, `params/fitted/base_rates.json` + `docs/reports/d2c-base-rates.md`)
-- [ ] [P] Shooter and goalie adjustment form -> E2, tuned in D3
+- [x] [P] Shooter and goalie adjustment form -> E2, tuned in D3 (03b)
 - [x] [P] TOI by line, pair, PP and PK units -> D2c (fit 2026-12-14, split by state; PP/PK via exact interval overlap)
-- [ ] [P] Penalty model -> E2, tuned in D3
+- [x] [P] Penalty model -> E2, tuned in D3 (03b)
 - [ ] [P] Score effects, home ice, empty net timing -> E2, tuned in D3
-- [ ] [P] On-ice players per goal (plus/minus) -> E2
-- [ ] [P] 3v3 OT, shootout, playoff OT -> E2, rates from D2c
+- [x] [P] On-ice players per goal (plus/minus) -> E2 (03b)
+- [x] [P] 3v3 OT, shootout, playoff OT -> E2, rates from D2c (03b)
 - [ ] [P] Goalie starts, back-to-backs, fatigue -> E2, tuned in D3
 - [ ] [P] Clutch, consistency, chemistry, coach system, morale effect sizes -> D3
 - [ ] [F] Calibration targets -> D2, used in D3
@@ -148,8 +148,8 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 - [x] [D] Best prospect award per league (05)
 - [x] [D] Pool players unsigned, no cap hit; ELC at callup (06)
 - [x] [D] Pool hard limit 30; 50-contract limit (roster + AHL-stage pool) to test (05)
-- [ ] [P] Draft class size, age, nationality and league mix -> D2, applied in E5
-- [ ] [P] Ceiling distributions, projection noise -> E5, tuned in D3
+- [ ] [P] Draft class size and nationality/league mix -> D2, applied in E5
+- [x] [P] Draft age and ceiling distributions, projection noise -> E5, tuned in D3 (05)
 - [ ] [V] Draft lottery rules -> E5
 - [ ] [F] NHLe factors -> D2
 - [ ] [P] WJC format and effect sizes -> E5, tuned in D3
@@ -212,7 +212,8 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 - [ ] [D] Contracts data source (decide at build time; model in % of cap, recent signings weighted) -> D2
 - [x] [D] No offer sheets (06)
 - [ ] [E] Reality DB schema, params versioning -> D2 (clean-table schema + DuckDB views built 2026-12-13 under `tooling/reality/`, D2a/D2b; first fitted params file (`params/fitted/base_rates.json`) written 2026-12-14 by `tooling/fits/`, D2c base rates -- a real versioning scheme for fitted/tuned outputs is still open)
-- [ ] [P] Calibration metrics, tolerances, tuned parameters -> D3
+- [x] [P] E5 tier stability, late-round conversion and draft success targets (11)
+- [ ] [P] Remaining calibration metrics, tolerances, tuned parameters -> D3
 
 ## 12. App
 - [x] [D] Pages and sim controls (12)

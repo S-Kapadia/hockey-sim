@@ -30,7 +30,27 @@ Goalies start relatively lower and arrive later (23 to 25); goalie floor is 30.
 ## Draft class generation
 - New class each year, large enough for 7 rounds x 32 plus undrafted.
 - Mostly 18-year-olds, some overage 19 and 20.
+- Draft eligibility is age 18 by September 15. Starting class age mix is about
+  85% age 18, 12% age 19 and 3% age 20.
 - Each prospect gets a development league (JR, NCAA, EUR), current ratings, hidden group ceilings from fat-tailed distributions, bloom timing and work ethic.
+
+Hidden ceilings are centred on projected potential. In round 1, the top three
+have a median near 90, about 80% reach 80+, and about 5–10% bust below 75;
+picks 4–10 and the late first sit slightly below projection. Rounds 2–7 have
+medians about 2–4 points below projection. For rounds 3–7, starting tail targets
+are about 9% at 70+, 3% at 80+, 1.5% at 85+ and 0.5% at 90+. The upper tail
+thins smoothly without a pile-up just below the cap; a 99 ceiling appears in
+roughly 30% of seeds (about one per 13 draft classes). Undrafted prospects use
+the round 6–7 distribution; their current ceiling tail is too fat and remains
+an open tuning item. Goalie prospects number 2–5 per team. Adult free agents
+(age 23+) have a floor of 40 OVR for skaters and 45 for goalies. These
+quantities are starting targets for calibration.
+
+Generated names must not match any Reality DB player from any season. Names
+use per-country Faker pools with masculine surname forms, hockey-style Russian
+transliteration without apostrophes, modern first names, and about 30%
+French-Canadian names for Canada. Preserve Mc/Mac and O' casing, reject a first
+name that equals its surname, and prevent duplicate full names within a league.
 
 ## Projected potential
 - Every young player has a visible **Projected Potential**: the league's consensus estimate of his future OVR. True ceilings stay hidden.

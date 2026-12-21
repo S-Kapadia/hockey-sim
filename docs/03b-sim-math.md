@@ -4,7 +4,8 @@ Formulas for the shift-segment sim (03), with every parameter labelled:
 - **[M] measured**: a real-world number taken from the Reality DB (11).
 - **[T] tuned**: cannot be measured (our ratings are fictional); set by calibration so the spread of outcomes matches reality.
 
-No numbers yet. This doc defines what must be scraped and what must be tuned.
+The equations below record the current E2 starting choices. Tunable coefficients
+and rates remain starting values for calibration.
 
 ## Design rules
 1. **Base rate x multipliers**: every rate is a measured league base rate shifted by player effects. Base rates fix the league totals; ratings only decide who gets what.
@@ -26,13 +27,15 @@ No numbers yet. This doc defines what must be scraped and what must be tuned.
 
 ## 2. Shot attempt rate (per team, per segment)
 ```
-rate_A = base_attempts_per60[state, score]                       [M]
-       * exp( b_off * (Off_A - ref) - b_def * (Def_B - ref)        [T]
-              + Chem_O(A) - Chem_D(B)                              [T]
-              + home + morale + fatigue + faceoff_possession )     [T]
-attempts ~ Poisson(rate_A * dt / 3600)
+rate = base_rate(state, score)                                    [M]
+     * exp(alpha * (attack - avg) / 10)                            [T]
+     * exp(-alpha * (defence - avg) / 10)                          [T]
+attempts in roughly 45-second segment ~ distribution around expected rate
 ```
-Score effects live in the base rate table: trailing teams attempt more [M].
+Attack is the on-ice offence composite (forwards weighted more); defence is
+the on-ice defence composite (defencemen weighted more). `avg` is the league
+average of on-ice units. Start with alpha about 0.14: a 10-point advantage
+multiplies attempts by about 1.15. Score effects live in the base rate table.
 
 ## 3. Shooter selection
 ```
@@ -59,13 +62,16 @@ P(tier) = softmax( base_tier_logits[state, context]               [M]
 
 ## 6. Goal probability (on-net shot)
 ```
-logit P(goal) = logit( base_sh[tier, type, state] )               [M]
-              + k_s * (Finishing_shooter - ref)                    [T]
-              - k_g * (Goalie saving composite for tier - ref)     [T]
-              + zone term (shooter zone vs goalie zone rating)     [T]
-              + goalie form (drifts within the game, see below)    [T]
-              + clutch term (late close games, playoffs)           [T]
+logit P(goal) = logit(base_p[danger_tier, shot_type])              [M]
+              + 0.10 * (shooter_rating_for_type - avg) / 10         [T]
+              - 0.15 * (goalie_rating_for_save_zone - avg) / 10     [T]
+              - c * (defence - avg) / 10                            [T]
+              + goalie_form                                        [T]
 ```
+- Shot location selects the goalie save zone. Start with c about 0.04. Targets
+  are about +3 percentage points of shooting percentage for an elite shooter
+  and .920 save percentage for an elite goalie against a .905 average. Goalie
+  form drifts within a game, with smaller swings for high Consistency.
 - **Goalie form drifts within the game**: starts from a per-game draw (spread set by Composure), then moves after events. Goals against (especially soft, low-danger ones) push it down; big saves nudge it up. Size of the drift scaled by Composure and consistency [T]. Enables shaky nights and goalies getting pulled.
 - Rebound after a save: P(rebound) = base_rebound [M] x goalie Rebound Control [T]. A rebound is **not always a shot**: it resolves as an immediate high-danger attempt, a scramble (puck recovered by either team), or a whistle and faceoff [M] mix, [T] effects.
 - Tuning targets: shooter sh% spread and repeatability, goalie sv% spread and repeatability [M].
@@ -84,9 +90,10 @@ P(win) = logistic( p * (Faceoffs_C - Faceoffs_opponent) )   [T]
 
 ## 9. Penalties and fights
 ```
-pen_rate_i = base_pen_per60[state]                                 [M]
-           * exp( t * Temperament_i + q * PhysicalPlay_i )         [T]
+segment_penalty_chance = base_rate[state]                          [M]
+                       * player_discipline_and_physical_tendencies [T]
 ```
+Agitators raise opponents' penalty rate.
 - Drawn penalties weighted toward skilled, fast and Agitator players [T].
 - Type mix: minor, double minor, major, fights, penalty shots, **coincidental minors (4v4)** [M].
 - **Fights**: can be started by Agitators and Enforcers (temperament, physical play), with the opponent's willingness from his temperament and Fighting. Outcome from Fighting ratings [T]. Fighting majors are coincidental.
@@ -100,6 +107,10 @@ Hits, hits taken, takeaways, giveaways, blocked shots: base per 60 [M] x exp(coe
 - 6v5 attempt rates and EN goal rate [M].
 
 ## 12. Overtime and shootout
+- Regular season: five-minute 3v3 sudden death, then a three-round shootout
+  followed by sudden death rounds. Shootout shooter hands and shooting are
+  compared with the goalie's Breakaway rating.
+- Playoffs: full 20-minute 5v5 periods until a goal.
 - 3v3 base rates [M].
 - Shootout: logit P(goal) = base_so [M] + shooter Breakaway/Finishing vs goalie Breakaway [T].
 - Playoff OT: 5v5 rates.
@@ -108,6 +119,13 @@ Hits, hits taken, takeaways, giveaways, blocked shots: base per 60 [M] x exp(coe
 - Home ice term [T], tuned so home win % matches reality [M].
 - Goalie fatigue: back-to-back sv% drop [M], workload threshold [T].
 - In-game injury hazard per segment: base [M] x physical play x age x proneness [T].
+
+## Attribution and random streams
+- Plus/minus follows NHL scoring rules: even-strength, shorthanded and
+  empty-net goals count; power-play goals do not. Credit is determined from
+  the shift segment in which the goal occurs.
+- RNG is keyed by game and by player/subsystem, so changing one sampler does
+  not reshuffle unrelated draws.
 
 ## Data requirements (scraping spec)
 | Parameter | Metric | Likely source |
