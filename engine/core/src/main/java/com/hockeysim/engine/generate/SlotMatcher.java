@@ -39,9 +39,11 @@ public final class SlotMatcher {
         Position position = Position.normalize(slot.position());
         boolean isGoalie = position == Position.G;
 
-        // Decision 14: age from draft_year when present, else uniform [19,21].
+        // Draft class ages are 85/12/3 percent at 18/19/20. Current prospect
+        // age advances with the seasons since draft; it is not inferred as a
+        // single deterministic age from the draft year.
         int age = slot.draftYear() != null
-            ? Math.max(18, startSeason - slot.draftYear() + 18)
+            ? draftAgeAtPick(rng) + Math.max(0, startSeason - slot.draftYear())
             : 19 + rng.nextInt(3);
 
         var prospectOvr = ProspectOvrSampler.sample(
@@ -64,6 +66,13 @@ public final class SlotMatcher {
                 position, age, prospectOvr.currentOvr(), startSeason, null, forcedDraftInfo,
                 prospectOvr.projectedPotentialOvr(), prospectOvr.ceilingSpreadSd(),
                 excludedFullNamesLowercase, rng, params);
+    }
+
+    static int draftAgeAtPick(RandomGenerator rng) {
+        double roll = rng.nextDouble();
+        if (roll < 0.85) return 18;
+        if (roll < 0.97) return 19;
+        return 20;
     }
 
     // Decision (2026-12-17 review): a null tierProxy (9/808 real slots have

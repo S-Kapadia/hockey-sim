@@ -18,6 +18,16 @@ class SlotMatcherTest {
     private final Params params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
 
     @Test
+    void draftAgeDrawKeepsTheRequestedOverageMix() {
+        RandomGenerator rng = new java.util.SplittableRandom(420L);
+        int[] counts = new int[3];
+        for (int i = 0; i < 20_000; i++) counts[SlotMatcher.draftAgeAtPick(rng) - 18]++;
+        assertTrue(counts[0] / 20_000.0 > 0.83 && counts[0] / 20_000.0 < 0.87);
+        assertTrue(counts[1] / 20_000.0 > 0.10 && counts[1] / 20_000.0 < 0.14);
+        assertTrue(counts[2] / 20_000.0 > 0.02 && counts[2] / 20_000.0 < 0.04);
+    }
+
+    @Test
     void positionIsPreservedExactly() {
         RandomGenerator rng = new java.util.SplittableRandom(73L);
         var slot = params.rosterTemplates().teams().get("TOR").stream()
