@@ -9,7 +9,12 @@ import java.util.Optional;
 import java.util.Set;
 
 public record BaseRatesParams(
-        Map<String, RateEntry> shotAttemptsPer60, Set<String> missingStates, Set<String> missingRange) {
+        Map<String, RateEntry> shotAttemptsPer60,
+        Map<String, RateEntry> blockedShare,
+        Map<String, RateEntry> missedShare,
+        Map<String, RateEntry> defenderAttemptShare,
+        Set<String> missingStates,
+        Set<String> missingRange) {
 
     public record Range(double low, double high) {}
 
@@ -84,7 +89,43 @@ public record BaseRatesParams(
 
             entries.put(key, new RateEntry(central, Optional.of(range), n));
         }
-        return new BaseRatesParams(Map.copyOf(entries), Set.copyOf(missingStates), Set.copyOf(missingRange));
+        JsonNode blockMiss = require(root, "block_miss_share", null);
+        Map<String, RateEntry> blocked = parseRateMap(require(blockMiss, "blocked_share", "block_miss_share"),
+            "block_miss_share.blocked_share", true);
+        Map<String, RateEntry> missed = parseRateMap(require(blockMiss, "missed_share", "block_miss_share"),
+            "block_miss_share.missed_share", true);
+        Map<String, RateEntry> defenderShare = parseRateMap(
+            require(root, "d_share_of_attempts", null), "d_share_of_attempts", true);
+        return new BaseRatesParams(Map.copyOf(entries), blocked, missed, defenderShare,
+            Set.copyOf(missingStates), Set.copyOf(missingRange));
+    }
+
+    private static Map<String, RateEntry> parseRateMap(JsonNode node, String context, boolean share) {
+        Map<String, RateEntry> entries = new LinkedHashMap<>();
+        Iterator<String> fields = node.fieldNames();
+        while (fields.hasNext()) {
+            String key = fields.next();
+            JsonNode entry = node.get(key);
+            JsonNode central = entry.get("central");
+            if (central == null || central.isNull()) continue;
+            double value = requireDouble(entry, "central", context + "/" + key);
+            if (value < 0 || (share && value > 1)) {
+                throw new ParamsException(context + ": '" + key + "'.central is out of range: " + value);
+            }
+            long n = requireLong(entry, "n", context + "/" + key);
+            if (n <= 0) throw new ParamsException(context + ": '" + key + "'.n must be positive, got " + n);
+            JsonNode rangeNode = entry.get("range");
+            Optional<Range> range = rangeNode == null || rangeNode.isNull()
+                ? Optional.empty() : Optional.of(requireRange(entry, context + "/" + key));
+            if (range.isPresent() && !(range.get().low() <= value && value <= range.get().high())) {
+                throw new ParamsException(context + ": '" + key + "'.central is outside its fitted range");
+            }
+            if (share && range.isPresent() && (range.get().low() < 0 || range.get().high() > 1)) {
+                throw new ParamsException(context + ": '" + key + "'.range must be within [0, 1]");
+            }
+            entries.put(key, new RateEntry(value, range, n));
+        }
+        return Map.copyOf(entries);
     }
 
     private static Range requireRange(JsonNode entry, String key) {

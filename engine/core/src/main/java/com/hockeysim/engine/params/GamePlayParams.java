@@ -16,6 +16,9 @@ public record GamePlayParams(
         double agitatorOpponentRateMultiplier,
         double shootoutShooterCoefficient,
         double shootoutGoalieCoefficient,
+        double defaultDefenderAttemptShare,
+        double defaultBlockedShare,
+        double defaultMissedShare,
         double defaultShotAttemptsPer60) {
 
     public static GamePlayParams fromToml(TomlParseResult toml) {
@@ -33,6 +36,9 @@ public record GamePlayParams(
             require(toml, "agitator_opponent_rate_multiplier", 0, 5),
             require(toml, "shootout_shooter_coefficient", 0, 5),
             require(toml, "shootout_goalie_coefficient", 0, 5),
+            require(toml, "default_defender_attempt_share", 0, 1),
+            require(toml, "default_blocked_share", 0, 1),
+            require(toml, "default_missed_share", 0, 1),
             require(toml, "default_shot_attempts_per_60", 0, 300));
     }
 

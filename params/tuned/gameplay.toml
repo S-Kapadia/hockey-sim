@@ -12,6 +12,9 @@ penalty_physical_coefficient = 0.10
 agitator_opponent_rate_multiplier = 0.15
 shootout_shooter_coefficient = 0.12
 shootout_goalie_coefficient = 0.12
+default_defender_attempt_share = 0.34
+default_blocked_share = 0.25
+default_missed_share = 0.22
 
 # Used only when a fitted value and all parent categories are unavailable.
 default_shot_attempts_per_60 = 55.0

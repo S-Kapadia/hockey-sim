@@ -46,6 +46,7 @@ class ParamsLoaderTest {
         assertEquals(0.14, params.gamePlay().alpha());
         assertEquals(0.10, params.gamePlay().blockedTilt());
         assertEquals(0.12, params.gamePlay().shootoutGoalieCoefficient());
+        assertEquals(0.34, params.gamePlay().defaultDefenderAttemptShare());
         assertEquals(55.0, params.gamePlay().defaultShotAttemptsPer60());
     }
 }
