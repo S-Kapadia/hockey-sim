@@ -109,6 +109,8 @@ def test_load_archetype_recipes_has_both_groups_with_weights_for_every_archetype
     # Every recipe is a dict of feature -> weight (floats), plus an optional
     # "bias" -- not an empty table.
     assert recipes["F"]["Sniper"]
+    assert recipes["F"]["Net-Front Grinder"]["hits60"] >= 3.0
+    assert recipes["F"]["Net-Front Grinder"]["goals_share"] > 0
     assert recipes["D"]["Offensive Rover"]["bias"] < 0  # tuned negative, 2026-12-19 eighth review
 
 
@@ -137,3 +139,20 @@ def test_dominant_affinity_floor_is_above_chance_but_a_minority_share():
     # Should clear "no better than a uniform guess across 11 forward
     # archetypes" (1/11) but still be well short of a majority.
     assert 1 / 11 < DOMINANT_AFFINITY_FLOOR < 0.5
+
+
+def test_star_plus_net_front_grinder_count_is_at_most_three():
+    import json
+    from fits import config
+
+    data = json.loads((config.PARAMS_DIR / "roster_templates_2026-27.json").read_text(encoding="utf-8"))
+    star_plus = [
+        player
+        for roster in data["teams"].values()
+        for player in roster
+        if player["position"] != "G" and player["quality_tier_proxy"]
+        and player["quality_tier_proxy"]["tier_proxy"] in {"Star", "Elite", "Generational"}
+    ]
+    net_front = sum(player["archetype_blend"]
+                    and player["archetype_blend"]["dominant"] == "Net-Front Grinder" for player in star_plus)
+    assert net_front <= 3

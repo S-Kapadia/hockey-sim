@@ -1,6 +1,6 @@
 # D2d roster templates report (2026-27)
 
-Generated 2026-12-21T04:17:55.192999+00:00. Season: 2026-27. 32 teams, 808 rostered players.
+Generated 2026-12-21T04:21:13.168739+00:00. Season: 2026-27. 32 teams, 808 rostered players.
 
 **Cap-hit proxy:** not available -- no contracts data source scraped yet (11/13 open item).
 **Quality tier proxy:** rank by a multi-season (50/30/20 recency-weighted, last up to 3 seasons) composite value score -- production (points/60), on-ice xG% impact (mostly 5v5), PK TOI share, and TOI/GP (SKATER_INDEX_WEIGHTS, position-specific), shrunk toward the position mean below ~SKATER_SHRINKAGE_K games; GSAx/60 equivalent for goalies (~GOALIE_SHRINKAGE_K). Tier is assigned by FIXED LEAGUE-WIDE COUNTS (SKATER_TIER_SHARES/GOALIE_TIER_SHARES), not a percentile cutoff. NOT a fitted OVR.
@@ -131,10 +131,10 @@ not a strong claim, since tiers are now fixed-count bands rather than a percenti
 |---|---|---|---|---|
 | Auston Matthews | C | 29 | Star (85 pct, 2026-27) | Sniper (70%) / Dynamic Playmaker (30%) |
 | John Tavares | C | 36 | Middle-six (63 pct, 2026-27) | Sniper (68%) / Dynamic Playmaker (32%) |
-| Jack Roslovic | C | 29 | Middle-six (62 pct, 2026-27) | Sniper (87%) / Net-Front Grinder (13%) |
+| Jack Roslovic | C | 29 | Middle-six (62 pct, 2026-27) | Sniper (92%) / Power Forward (8%) |
 | Colton Sissons | C | 32 | Depth (41 pct, 2026-27) | Matchup Forward (62%) / Grinder (38%) |
 | Teddy Blueger | C | 32 | Depth (38 pct, 2026-27) | Speed Checker (58%) / Matchup Forward (42%) |
-| Dakota Joshua | C | 30 | Depth (38 pct, 2026-27) | Power Forward (53%) / Grinder (47%) |
+| Dakota Joshua | C | 30 | Depth (38 pct, 2026-27) | Net-Front Grinder (77%) / Power Forward (23%) |
 | Luke Haymes | C | 23 | AHL and junior (14 pct, 2025-26) | Sniper (80%) / Speed Checker (20%) |
 | Darren Raddysh | D | 30 | Top-four (72 pct, 2026-27) | Offensive Rover (84%) / Point Shooter (16%) |
 | Jake McCabe | D | 32 | Second pair (59 pct, 2026-27) | Shutdown D (58%) / Physical Stay-at-Home (42%) |
@@ -149,14 +149,14 @@ not a strong claim, since tiers are now fixed-count bands rather than a percenti
 | Marshall Rifai | D | 28 | AHL and junior (6 pct, 2026-27) | Physical Stay-at-Home (70%) / Point Shooter (30%) |
 | Anthony Stolarz | G | 32 | Tandem / average starter (64 pct, 2026-27) | Positional (64%) / Hybrid (36%) |
 | Sergei Bobrovsky | G | 38 | Quality backup (34 pct, 2026-27) | Hybrid (72%) / Positional (28%) |
-| Nick Paul | L | 31 | Middle-six (48 pct, 2026-27) | Matchup Forward (56%) / Elite Two-Way (44%) |
+| Nick Paul | L | 31 | Middle-six (48 pct, 2026-27) | Matchup Forward (55%) / Elite Two-Way (45%) |
 | Gavin McKenna | L | 18 | Depth (36 pct, 2026-27) | Dynamic Playmaker (99%) / Sniper (1%) |
-| Miles Wood | L | 31 | Depth (35 pct, 2025-26) | Sniper (66%) / Power Forward (34%) |
+| Miles Wood | L | 31 | Depth (35 pct, 2025-26) | Sniper (64%) / Power Forward (36%) |
 | Brandon Duhaime | L | 29 | Depth (29 pct, 2026-27) | Grinder (59%) / Matchup Forward (41%) |
-| Kirill Marchenko | R | 26 | Star (79 pct, 2026-27) | Dynamic Playmaker (57%) / Net-Front Grinder (43%) |
-| William Nylander | R | 30 | Top-line (74 pct, 2026-27) | Dynamic Playmaker (71%) / Cerebral Playmaker (29%) |
-| Easton Cowan | R | 21 | Middle-six (48 pct, 2026-27) | Agitator (67%) / Net-Front Grinder (33%) |
-| Zack MacEwen | R | 30 | Depth (29 pct, 2026-27) | Power Forward (92%) / Net-Front Grinder (8%) |
+| Kirill Marchenko | R | 26 | Star (79 pct, 2026-27) | Dynamic Playmaker (65%) / Sniper (35%) |
+| William Nylander | R | 30 | Top-line (74 pct, 2026-27) | Dynamic Playmaker (72%) / Cerebral Playmaker (28%) |
+| Easton Cowan | R | 21 | Middle-six (48 pct, 2026-27) | Agitator (84%) / Net-Front Grinder (16%) |
+| Zack MacEwen | R | 30 | Depth (29 pct, 2026-27) | Power Forward (72%) / Net-Front Grinder (28%) |
 
 ## Limitations
 

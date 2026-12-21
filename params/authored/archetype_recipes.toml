@@ -105,15 +105,16 @@ takeaways60 = 0.8
 giveaways60 = -0.5
 
 [F."Net-Front Grinder"]
-# Net-front bruiser -- garbage goals off O-zone deployment, low playmaking, physical.
+# Net-front bruiser -- close-range goals and strong physical presence. Hits are
+# a required discriminator from skilled, high-goal-share Snipers/playmakers.
 goals_share = 0.8
 a1_share = -1.0
-shot_share = -0.3
-hits60 = 0.8
+shot_share = -0.5
+hits60 = 3.0
 blocks60 = 0.0
 pk_share = 0.0
 faceoff_share = 0.0
-ozone_share = 0.8
+ozone_share = 1.0
 takeaways60 = -0.3
 giveaways60 = 0.3
 
