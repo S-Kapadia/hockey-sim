@@ -110,18 +110,9 @@ public final class CeilingsSampler {
         int sampledCeiling = (int) Math.round(trueCeilingOvr + rng.nextGaussian() * 1.5);
         if (sampledCeiling <= groupCurrent) {
             int growth = rng.nextInt(100) == 0 ? 0 : 1 + rng.nextInt(3);
-            return Math.max(groupCurrent, softCap(groupCurrent + growth));
+            return Math.max(groupCurrent, Math.min(100, groupCurrent + growth));
         }
-        return Math.max(groupCurrent, softCap(Math.min(100, sampledCeiling)));
-    }
-
-    // Preserve the distribution through 92, then smoothly compress the upper
-    // tail toward 100. At the input ceiling of 100 this yields about 97, so
-    // values >=97 require a near-maximum raw draw instead of piling up there.
-    private static int softCap(int ceiling) {
-        if (ceiling <= 92) return ceiling;
-        double compressed = 92.0 + 8.0 * (1.0 - Math.exp(-(ceiling - 92.0) / 8.5));
-        return (int) Math.round(compressed);
+        return Math.max(groupCurrent, Math.min(100, sampledCeiling));
     }
 
     // Fat tail via a contaminated-normal mixture: 90% of the time a draw at
@@ -132,12 +123,29 @@ public final class CeilingsSampler {
     // below current ability.
     private static int fatTailedTrueCeiling(
             int projectedPotentialOvr, double spreadSd, int currentOvr, RandomGenerator rng) {
-        double tailProbability = 0.06;
-        double sd = rng.nextDouble() < tailProbability ? spreadSd * 3.0 : spreadSd;
-        double centerAdjustment = spreadSd <= 8.0 ? -2.0 : 0.0;
-        double delta = rng.nextGaussian() * sd;
+        // Round one retains a symmetric fat tail around consensus. Later
+        // rounds shift the center down slightly and use a smooth exponential
+        // upside tail: roughly 10/3/1.5/0.5 percent at +10/+20/+25/+30.
+        if (spreadSd <= 10.0) {
+            double sd = rng.nextDouble() < 0.06 ? spreadSd * 3.0 : spreadSd;
+            return Math.max(currentOvr, Math.min(100,
+                (int) Math.round(projectedPotentialOvr - 2.0 + rng.nextGaussian() * sd)));
+        }
+        if (spreadSd <= 12.0) {
+            double delta = -3.0 + rng.nextGaussian() * 4.2;
+            return Math.max(currentOvr, Math.min(100,
+                (int) Math.round(projectedPotentialOvr + delta)));
+        }
+        double roll = rng.nextDouble();
+        double mean;
+        if (roll < 0.10) mean = projectedPotentialOvr + 8.0;
+        else if (roll < 0.13) mean = projectedPotentialOvr + 17.0;
+        else if (roll < 0.165) mean = projectedPotentialOvr + 23.0;
+        else if (roll < 0.17) mean = projectedPotentialOvr + 30.0;
+        else mean = projectedPotentialOvr - 6.0;
+        double delta = mean - projectedPotentialOvr + rng.nextGaussian() * 5.0;
         return Math.max(currentOvr, Math.min(100,
-            (int) Math.round(projectedPotentialOvr + centerAdjustment + delta)));
+            (int) Math.round(projectedPotentialOvr + delta)));
     }
 
     private static int[] eightHeadrooms(int age, RandomGenerator rng) {

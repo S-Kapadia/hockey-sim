@@ -18,7 +18,7 @@ public final class ProspectOvrSampler {
         "top_3", 8.0,
         "rest_of_top_10", 10.0,
         "late_1st", 8.0,
-        "round_2", 10.0,
+        "round_2", 12.0,
         "rounds_3_to_5", 16.0,
         "rounds_6_to_7", 18.0);
 

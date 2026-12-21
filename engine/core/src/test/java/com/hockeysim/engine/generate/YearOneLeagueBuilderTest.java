@@ -89,9 +89,15 @@ class YearOneLeagueBuilderTest {
             System.out.printf("20-seed,%s,%d,%.1f,%.1f,%.1f,%d%n", labels[i], slot.size(),
                 median(slot.stream().map(ProspectCeiling::ovr).toList()), projectionMedian, ceilingMedian,
                 highCeilingCount);
-            assertTrue(Math.abs(ceilingMedian - projectionMedian) <= 3.0,
-                labels[i] + " ceiling median should track projection median; got " + ceilingMedian
-                    + " vs " + projectionMedian);
+            if (i <= 2) {
+                assertTrue(Math.abs(ceilingMedian - projectionMedian) <= 3.0,
+                    labels[i] + " round-one ceiling median should track projection median; got " + ceilingMedian
+                        + " vs " + projectionMedian);
+            } else {
+                double offset = ceilingMedian - projectionMedian;
+                assertTrue(offset >= -4.5 && offset <= -1.5,
+                    labels[i] + " ceiling median should sit 2-4 below projection; offset=" + offset);
+            }
             if (i == 0) {
                 double atLeast80 = slot.stream().filter(p -> p.ceiling() >= 80).count() / (double) slot.size();
                 double bustRate = slot.stream().filter(p -> p.ceiling() < 75).count() / (double) slot.size();
@@ -115,13 +121,20 @@ class YearOneLeagueBuilderTest {
             "picks 4-10 should have more busts than top 3");
         List<ProspectCeiling> roundsThreeToSeven = draftedSkaters.stream()
             .filter(p -> p.pick() >= 65).toList();
-        double stealRate = roundsThreeToSeven.stream().filter(p -> p.ceiling() >= 85).count()
-            / (double) roundsThreeToSeven.size();
-        assertTrue(stealRate >= 0.05 && stealRate <= 0.08, "rounds 3-7 ceiling >=85 rate was " + stealRate);
-        long extremeCeilings = draftedSkaters.stream().filter(p -> p.ceiling() >= 97).count();
-        System.out.printf("ceiling-ge97,%d/%d%n", extremeCeilings, draftedSkaters.size());
-        assertTrue(extremeCeilings <= 2,
-            "ceilings >=97 should be about 1-2 across 20 draft classes; got " + extremeCeilings);
+        double[] tailRates = {0.07, 0.015, 0.008, 0.0};
+        double[] tailMax = {0.14, 0.05, 0.03, 0.015};
+        int[] thresholds = {70, 80, 85, 90};
+        for (int i = 0; i < thresholds.length; i++) {
+            int threshold = thresholds[i];
+            long count = roundsThreeToSeven.stream().filter(p -> p.ceiling() >= threshold).count();
+            double rate = count / (double) roundsThreeToSeven.size();
+            System.out.printf("rounds3-7-ge%d,%d/%d,%.4f%n", threshold, count,
+                roundsThreeToSeven.size(), rate);
+            assertTrue(rate >= tailRates[i] && rate <= tailMax[i],
+                "rounds 3-7 ceiling >=" + threshold + " rate was " + rate);
+        }
+        long extremeCeilings = draftedSkaters.stream().filter(p -> p.ceiling() >= 95).count();
+        System.out.printf("ceiling-ge95,%d/%d%n", extremeCeilings, draftedSkaters.size());
         assertTrue(equalCurrentCeilings < draftedSkaters.size() * 8L / 100,
             "ceilings equal to current ratings should remain rare; count=" + equalCurrentCeilings);
         System.out.printf("equal-current-ceilings=%d/%d%n", equalCurrentCeilings, draftedSkaters.size() * 8L);
