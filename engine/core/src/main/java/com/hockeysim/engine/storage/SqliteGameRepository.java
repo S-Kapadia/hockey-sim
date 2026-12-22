@@ -66,6 +66,23 @@ public final class SqliteGameRepository implements GameRepository {
     }
 
     @Override
+    public void saveReboundEvents(GameResult result) {
+        execute("DELETE FROM rebound_events WHERE game_id = ?", result.gameId());
+        String sql = "INSERT INTO rebound_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            int sequence = 1;
+            for (var rebound : result.summary().rebounds()) {
+                statement.setLong(1, result.gameId()); statement.setInt(2, sequence++);
+                statement.setInt(3, rebound.period()); statement.setInt(4, rebound.secondsRemaining());
+                statement.setLong(5, rebound.defendingTeamId()); statement.setLong(6, rebound.goalieId());
+                statement.setLong(7, rebound.shooterId()); statement.setString(8, rebound.shotType());
+                statement.setString(9, rebound.shotLocation()); statement.addBatch();
+            }
+            statement.executeBatch();
+        } catch (SQLException e) { throw new StorageException("failed to save rebound events", e); }
+    }
+
+    @Override
     public void saveTeamStats(GameResult result) {
         execute("DELETE FROM team_game_stats WHERE game_id = ?", result.gameId());
         String sql = "INSERT INTO team_game_stats (game_id, team_id, goals_for, goals_against, attempts, shots, "

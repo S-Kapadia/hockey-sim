@@ -14,6 +14,7 @@ public record BaseRatesParams(
         Map<String, RateEntry> missedShare,
         Map<String, RateEntry> defenderAttemptShare,
         Map<String, RateEntry> dangerTierShare,
+        Map<String, RateEntry> shotTypeMix,
         Map<String, RateEntry> goalRatePerTier,
         Map<String, RateEntry> reboundRateAfterSave,
         Map<String, RateEntry> assistedGoalShare,
@@ -110,17 +111,35 @@ public record BaseRatesParams(
             entries.put(key, new RateEntry(central, Optional.of(range), n));
         }
         JsonNode blockMiss = require(root, "block_miss_share", null);
-        Map<String, RateEntry> blocked = parseRateMap(require(blockMiss, "blocked_share", "block_miss_share"),
-            "block_miss_share.blocked_share", true);
-        Map<String, RateEntry> missed = parseRateMap(require(blockMiss, "missed_share", "block_miss_share"),
-            "block_miss_share.missed_share", true);
+        Map<String, RateEntry> blocked = new LinkedHashMap<>(parseRateMap(
+            require(blockMiss, "blocked_share", "block_miss_share"), "block_miss_share.blocked_share", true));
+        Map<String, RateEntry> missed = new LinkedHashMap<>(parseRateMap(
+            require(blockMiss, "missed_share", "block_miss_share"), "block_miss_share.missed_share", true));
+        if (blockMiss.has("blocked_share_by_position")) {
+            mergePositionAttemptShares(blocked, parseRateMap(blockMiss.get("blocked_share_by_position"),
+                "block_miss_share.blocked_share_by_position", true));
+        }
+        if (blockMiss.has("missed_share_by_position")) {
+            mergePositionAttemptShares(missed, parseRateMap(blockMiss.get("missed_share_by_position"),
+                "block_miss_share.missed_share_by_position", true));
+        }
         Map<String, RateEntry> defenderShare = parseRateMap(
             require(root, "d_share_of_attempts", null), "d_share_of_attempts", true);
         JsonNode danger = require(root, "danger_tiers", null);
         Map<String, RateEntry> tierShare = parseRateMap(
             require(danger, "share_per_tier", "danger_tiers"), "danger_tiers.share_per_tier", true);
-        Map<String, RateEntry> goalRates = parseRateMap(
-            require(danger, "goal_rate_per_tier", "danger_tiers"), "danger_tiers.goal_rate_per_tier", true);
+        if (danger.has("share_per_tier_by_position")) {
+            tierShare = new LinkedHashMap<>(tierShare);
+            tierShare.putAll(parseRateMap(danger.get("share_per_tier_by_position"),
+                "danger_tiers.share_per_tier_by_position", true));
+        }
+        Map<String, RateEntry> shotTypeMix = danger.has("shot_type_mix_by_position")
+            ? parseRateMap(danger.get("shot_type_mix_by_position"), "danger_tiers.shot_type_mix_by_position", true)
+            : Map.of();
+        Map<String, RateEntry> goalRates = new LinkedHashMap<>(parseRateMap(
+            require(danger, "goal_rate_per_tier", "danger_tiers"), "danger_tiers.goal_rate_per_tier", true));
+        if (danger.has("goal_rate_per_tier_by_position")) goalRates.putAll(parseRateMap(
+            danger.get("goal_rate_per_tier_by_position"), "danger_tiers.goal_rate_per_tier_by_position", true));
         Map<String, RateEntry> rebounds = parseRateMap(
             require(danger, "rebound_rate_after_save", "danger_tiers"),
             "danger_tiers.rebound_rate_after_save", true);
@@ -151,10 +170,22 @@ public record BaseRatesParams(
         Map<String, RateEntry> calibrationTargets = calibration == null ? new LinkedHashMap<>()
             : new LinkedHashMap<>(parseRateMap(calibration, "calibration_targets", false));
         if (calibration != null) addScalarSpreadTargets(calibration.get("team_game_spread"), calibrationTargets);
-        return new BaseRatesParams(Map.copyOf(entries), blocked, missed, defenderShare, tierShare, goalRates, rebounds,
+        return new BaseRatesParams(Map.copyOf(entries), blocked, missed, defenderShare, tierShare, shotTypeMix, goalRates, rebounds,
             assisted, dPrimary, dSecondary, primaryShare, totalAssists, faceoffCount, zoneMix, penaltyRates, penaltyMix,
             ppOps, ppConversion, fights, otherEvents, enAttempts, enGoals, meanShift, calibrationTargets,
             Set.copyOf(missingStates), Set.copyOf(missingRange));
+    }
+
+    private static void mergePositionAttemptShares(Map<String, RateEntry> destination,
+            Map<String, RateEntry> positionRates) {
+        for (Map.Entry<String, RateEntry> entry : positionRates.entrySet()) {
+            String key = entry.getKey();
+            int split = key.lastIndexOf('/');
+            if (split <= 0 || split == key.length() - 1) continue;
+            String state = key.substring(0, split);
+            destination.put(key, entry.getValue());
+            destination.putIfAbsent(state, destination.get(state));
+        }
     }
 
     private static void addScalarSpreadTargets(JsonNode spread, Map<String, RateEntry> targets) {

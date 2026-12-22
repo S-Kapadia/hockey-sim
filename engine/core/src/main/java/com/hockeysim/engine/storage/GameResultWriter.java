@@ -30,6 +30,7 @@ public final class GameResultWriter {
                     result.homeGoals(), result.awayGoals(), result.wentToOvertime(), result.wentToShootout(),
                     result.summary().shootoutHomeGoals(), result.summary().shootoutAwayGoals()));
                 games.saveGoalEvents(result);
+                games.saveReboundEvents(result);
                 games.saveTeamStats(result);
                 games.saveThreeStars(result);
                 playerStats.saveSkaterStats(result);

@@ -21,7 +21,7 @@ class ShotModelsTest {
     void attemptVolumeAppliesStateBaseRateAndCenteredAttackDefenseEffects() {
         var model = new D2cAttemptVolumeModel(params.baseRates, params.gameplay, Map.of(), ignored -> {});
         double expected = model.expectedAttempts(new AttemptRateContext("5v5/tied", 70, 70, 70, 45, 100));
-        assertEquals(58.08 * 45 / 3600, expected, 0.01);
+        assertEquals(58.08 * params.gameplay.attemptVolumeMultiplier() * 45 / 3600, expected, 0.01);
         double elevated = model.expectedAttempts(new AttemptRateContext("5v5/tied", 80, 70, 70, 45, 100));
         assertTrue(elevated > expected);
     }

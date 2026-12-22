@@ -327,6 +327,9 @@ public final class Migrations {
             "ALTER TABLE team_game_stats ADD COLUMN power_play_shots INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE team_game_stats ADD COLUMN penalty_kill_shots_against INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE team_game_stats ADD COLUMN expected_goals_against_en INTEGER NOT NULL DEFAULT 0"
+        )),
+        new Migration(7, "game_rebound_events", List.of(
+            "CREATE TABLE rebound_events (game_id INTEGER NOT NULL REFERENCES games(id), sequence INTEGER NOT NULL, period INTEGER NOT NULL, seconds_remaining INTEGER NOT NULL, defending_team_id INTEGER NOT NULL REFERENCES teams(id), goalie_id INTEGER NOT NULL REFERENCES players(id), shooter_id INTEGER NOT NULL REFERENCES players(id), shot_type TEXT NOT NULL, shot_location TEXT NOT NULL, PRIMARY KEY(game_id, sequence))"
         ))
     );
 }

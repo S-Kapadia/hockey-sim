@@ -219,3 +219,28 @@ Hits, hits taken, takeaways, giveaways, blocked shots: base per 60 [M] x exp(coe
 | Home ice | Home win % | NHL API |
 | Back-to-backs | Goalie sv% on back-to-backs | NHL API + schedule |
 | Spreads to match | Shooter sh% spread and repeatability, goalie sv% spread, points distributions, FO% spread | Derived from the above |
+# Shot and star calibration details
+
+Danger-tier and on-net goal rates are fitted by shooter position. Defensemen
+therefore use the `state / D / context / tier` distribution and
+`state / D / shot type / tier` goal rate, with pooled state/type values as the
+fallback; their attempts skew toward low danger and point shots. Shot-type
+shares are fitted by shooter position and receive modest authored archetype
+tilts. The save-zone mix is authored in `params/authored/save_zone_mix.toml`
+because the Reality DB records shot origin, not net location. It represents
+P(save zone | shot type, danger tier), with zones glove-high, glove-low,
+blocker-high, blocker-low, and five-hole. Each share is at least 10%. Check
+zone save percentages against overall within about two points, and test that a
+weak glove rating increases goals on glove-zone shots.
+
+Shooter selection, goal scoring, and assist selection use a convex high-end
+rating term above 80, in addition to their per-10-point linear effect. The
+assist playmaking weight is a dimensionless exponent multiplier applied to
+playmaking rating differences measured in 10-point units. At 0.45, a 10-point
+primary-assist advantage multiplies selection weight by exp(0.45), about 1.57,
+before the convex high-end term above 80; secondary assists apply a 0.65 factor.
+The earlier jump from 0.10 to 2.00 compensated for a flat rating response. With
+the explicit high-end curve in shooter selection, goal scoring, and assist
+selection, 2.00 would mean exp(2), about 7.4 times weight per 10-point
+advantage, and would overwhelm TOI. The current 0.45 keeps the linear effect
+modest while the convex term separates elite playmakers.

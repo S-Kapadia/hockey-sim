@@ -28,7 +28,10 @@ public final class SqliteCalibrationRosterRepository implements CalibrationRoste
                 COALESCE(sr.playmaking, 70) playmaking, COALESCE(sr.faceoffs, 70) faceoffs,
                 COALESCE(sr.shot_suppression, 70) defensive_rating,
                 (COALESCE(gr.glove_high,70)+COALESCE(gr.glove_low,70)+COALESCE(gr.blocker_high,70)
-                 +COALESCE(gr.blocker_low,70)+COALESCE(gr.five_hole,70))/5.0 goalie_zone_average
+                 +COALESCE(gr.blocker_low,70)+COALESCE(gr.five_hole,70))/5.0 goalie_zone_average,
+                COALESCE(gr.glove_high,70) glove_high, COALESCE(gr.glove_low,70) glove_low,
+                COALESCE(gr.blocker_high,70) blocker_high, COALESCE(gr.blocker_low,70) blocker_low,
+                COALESCE(gr.five_hole,70) five_hole
             FROM roster_slots rs JOIN players p ON p.id=rs.player_id
             JOIN teams t ON t.id=rs.team_id
             LEFT JOIN player_archetypes pa ON pa.player_id=p.id AND pa.season=(SELECT MAX(a.season) FROM player_archetypes a WHERE a.player_id=p.id)
@@ -52,7 +55,9 @@ public final class SqliteCalibrationRosterRepository implements CalibrationRoste
                         position, ovr, rows.getInt("shot_generation"), rows.getInt("wrist_accuracy"),
                         rows.getInt("defensive_rating"), rows.getDouble("goalie_zone_average"), rows.getDouble("playmaking"),
                         rows.getDouble("faceoffs"), rows.getString("first_name"), rows.getString("last_name"),
-                        rows.getString("team_abbrev"), tier, archetype));
+                        rows.getString("team_abbrev"), tier, archetype, rows.getDouble("glove_high"),
+                        rows.getDouble("glove_low"), rows.getDouble("blocker_high"), rows.getDouble("blocker_low"),
+                        rows.getDouble("five_hole")));
                 }
             }
         } catch (SQLException e) { throw new StorageException("failed to load calibration rosters", e); }

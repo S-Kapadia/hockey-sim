@@ -36,6 +36,7 @@ public final class ParamsLoader {
         Path prospectPoolsFile = paramsDir.resolve("fitted/prospect_pools_2026-27.json");
         Path realPlayerNamesFile = paramsDir.resolve("fitted/real_player_names.json");
         Path gamePlayFile = paramsDir.resolve("tuned/gameplay.toml");
+        Path saveZoneMixFile = paramsDir.resolve("authored/save_zone_mix.toml");
         Path versionFile = paramsDir.resolve("VERSION");
 
         LeagueRulesParams leagueRules = LeagueRulesParams.fromToml(parseToml(leagueRulesFile));
@@ -67,6 +68,7 @@ public final class ParamsLoader {
         ProspectPoolsParams prospectPools = ProspectPoolsParams.fromJson(parseJson(prospectPoolsFile));
         RealPlayerNamesParams realPlayerNames = RealPlayerNamesParams.fromJson(parseJson(realPlayerNamesFile));
         GamePlayParams gamePlay = GamePlayParams.fromToml(parseToml(gamePlayFile));
+        SaveZoneMixParams saveZoneMix = SaveZoneMixParams.fromToml(parseToml(saveZoneMixFile));
 
         String version = readVersion(versionFile);
         ParamsVersion paramsVersion = ParamsVersion.compute(version, paramsDir, List.of(
@@ -74,12 +76,12 @@ public final class ParamsLoader {
             traitsFile, jerseyNumbersFile, rivalriesFile, draftValueProxyFile, faPoolFile, sizeSpreadFile,
             archetypeSharesFile, tendencyTiltsFile, draftAgeTargetsFile,
             demographicsFile, conferenceDivisionsFile, parodyNamesFile, rosterTemplatesFile, prospectPoolsFile,
-            realPlayerNamesFile, gamePlayFile));
+            realPlayerNamesFile, gamePlayFile, saveZoneMixFile));
 
         return new Params(
             leagueRules, baseRates, archetypeShapes, compositeWeights, ovrWeights, traits, jerseyNumbers,
             rivalries, draftValueProxy, faPool, sizeSpread, archetypeShares, tendencyTilts, draftAgeTargets,
-            demographics, conferenceDivisions, parodyNames, rosterTemplates, prospectPools, realPlayerNames, gamePlay,
+            demographics, conferenceDivisions, parodyNames, rosterTemplates, prospectPools, realPlayerNames, saveZoneMix, gamePlay,
             paramsVersion);
     }
 

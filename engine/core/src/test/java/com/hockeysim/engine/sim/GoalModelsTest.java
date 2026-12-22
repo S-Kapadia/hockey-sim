@@ -39,6 +39,18 @@ class GoalModelsTest {
     }
 
     @Test
+    void positionConditionedDangerAndShotTypeFitsAreLoaded() {
+        assertTrue(params.baseRates().dangerTierShare().containsKey("5v5/D/other/low"));
+        assertTrue(params.baseRates().dangerTierShare().containsKey("5v5/F/other/low"));
+        assertTrue(params.baseRates().shotTypeMix().containsKey("D/wrist"));
+        assertTrue(params.baseRates().shotTypeMix().containsKey("F/tip"));
+        assertTrue(params.baseRates().goalRatePerTier().containsKey("5v5/D/WRIST/medium"));
+        String sampled = com.hockeysim.engine.sim.shots.ShotTypeSampler.sample(params.baseRates().shotTypeMix(),
+            "D", "Point Shooter", new SplittableRandom(15));
+        assertTrue(java.util.Set.of("WRIST", "SNAP", "SLAP", "BACK", "TIP").contains(sampled));
+    }
+
+    @Test
     void goalLogOddsIncreaseForShooterAndDecreaseForGoalie() {
         var model = new D2cGoalModel(params.baseRates(), params.gamePlay(), Map.of(), ignored -> {});
         var baseline = new GoalProbabilityContext("5v5/WRIST", DangerTier.MEDIUM, 70, 70, 70, 70, 0, 100);
@@ -52,6 +64,22 @@ class GoalModelsTest {
         double base = params.baseRates().goalRatePerTier().get("5v5/WRIST/medium").central();
         double expected = 1.0 / (1.0 + Math.exp(-(Math.log(base / (1 - base)) + params.gamePlay().goalLogitBias())));
         assertEquals(expected, average, 1e-9);
+    }
+
+    @Test
+    void authoredSaveZonesAreModerateAndWeakGloveIncreasesGoalsOnGloveShots() {
+        for (String type : java.util.List.of("WRIST", "SNAP", "SLAP", "BACK", "TIP")) {
+            for (DangerTier tier : DangerTier.values()) {
+                double[] mix = params.saveZoneMix().forShot(type, tier.name());
+                assertEquals(5, mix.length);
+                assertEquals(1.0, java.util.Arrays.stream(mix).sum(), 0.001);
+                assertTrue(java.util.Arrays.stream(mix).allMatch(value -> value >= 0.10));
+            }
+        }
+        var model = new D2cGoalModel(params.baseRates(), params.gamePlay(), Map.of(), ignored -> {});
+        var average = new GoalProbabilityContext("5v5/WRIST", DangerTier.HIGH, 75, 75, 70, 75, 75, 70, 0, 100);
+        var weakGlove = new GoalProbabilityContext("5v5/WRIST", DangerTier.HIGH, 75, 60, 70, 75, 75, 70, 0, 100);
+        assertTrue(model.probability(weakGlove) > model.probability(average));
     }
 
     @Test

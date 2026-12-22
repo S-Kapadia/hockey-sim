@@ -8,10 +8,14 @@ public interface GameRatingProvider {
     double shotGeneration(long playerId);
     double shooterRating(long playerId);
     double goalieZoneRating(long goalieId, DangerTier tier);
+    default double goalieZoneRating(long goalieId, String zone) {
+        return goalieZoneRating(goalieId, DangerTier.MEDIUM);
+    }
     double defensiveRating(long playerId);
     default double playmakingRating(long playerId) { return 70; }
     default double faceoffRating(long playerId) { return 70; }
     default String position(long playerId) { return "C"; }
+    default String archetype(long playerId) { return ""; }
     double shotGenerationReference();
     double shooterReference();
     double goalieReference();
