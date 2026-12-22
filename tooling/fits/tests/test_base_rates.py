@@ -5,7 +5,8 @@ from __future__ import annotations
 import duckdb
 
 from fits.base_rates import (
-    SEASONS, build_state_views, create_regular_season_games, create_regular_season_view,
+    SEASONS, build_state_views, create_deduped_regular_shifts,
+    create_regular_season_games, create_regular_season_view,
 )
 
 HOME, AWAY = 1, 2
@@ -119,6 +120,30 @@ def test_production_fit_excludes_playoff_game_rows():
 
     assert result["per_season"][0]["points_per_84_games"]["1st"] == 8400.0
     assert result["per_season"][0]["players_100_plus_per_84_games"] == 50
+
+
+def test_regular_shift_cache_filters_playoffs_and_deduplicates_once():
+    con = duckdb.connect(":memory:")
+    con.execute("CREATE TABLE games (game_id BIGINT, season VARCHAR, game_type BIGINT)")
+    con.execute("INSERT INTO games VALUES (1, ?, 2), (2, ?, 3)", [SEASONS[0], SEASONS[0]])
+    create_regular_season_games(con)
+    con.execute("""
+        CREATE TABLE raw_shifts (
+            game_id BIGINT, season VARCHAR, type_code BIGINT, player_id BIGINT,
+            period BIGINT, start_time VARCHAR, end_time VARCHAR, shift_id BIGINT, duration VARCHAR
+        )
+    """)
+    con.executemany("INSERT INTO raw_shifts VALUES (?,?,?,?,?,?,?,?,?)", [
+        (1, SEASONS[0], 517, 10, 1, "00:10", "00:40", 1, "00:30"),
+        (1, SEASONS[0], 517, 10, 1, "00:10", "00:40", 2, "00:30"),
+        (2, SEASONS[0], 517, 10, 1, "00:10", "00:40", 3, "00:30"),
+        (1, SEASONS[0], 505, 10, 1, "00:10", "00:10", 4, "00:00"),
+    ])
+
+    create_deduped_regular_shifts(con, "raw_shifts")
+
+    rows = con.execute("SELECT shift_id FROM regular_shifts_dedup").fetchall()
+    assert rows == [(1,)]
 
 
 def test_toi_interval_after_a_goal_reflects_the_new_score():

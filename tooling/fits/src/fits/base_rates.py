@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 from collections import defaultdict
 from datetime import datetime, timezone
+from time import perf_counter
 
 import duckdb
 
@@ -79,15 +80,37 @@ def create_regular_season_view(con: duckdb.DuckDBPyConnection, view_name: str, s
     """)
 
 
+def create_deduped_regular_shifts(con: duckdb.DuckDBPyConnection, source_name: str = "shifts") -> None:
+    """Cache type-517 regular-season shifts after applying the established identity dedupe."""
+    if not source_name.replace("_", "").isalnum():
+        raise ValueError("source name must be a simple SQL identifier")
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE regular_shifts_dedup AS
+        SELECT sh.* FROM {source_name} sh
+        JOIN regular_season_games rg
+          ON rg.game_id = sh.game_id AND rg.season = sh.season
+        WHERE sh.type_code = 517 AND sh.season IN {SEASONS_SQL}
+        QUALIFY ROW_NUMBER() OVER (
+            PARTITION BY sh.game_id, sh.player_id, sh.period, sh.start_time, sh.end_time
+            ORDER BY sh.shift_id
+        ) = 1
+    """)
+
+
 def open_con() -> duckdb.DuckDBPyConnection:
     con = duckdb.connect(":memory:")
     con.execute(f"CREATE VIEW games AS SELECT * FROM read_parquet('{_glob('games')}', union_by_name=true)")
+    _started = perf_counter()
     create_regular_season_games(con)
     for t in ["events", "shifts", "player_game_stats", "goalie_game_stats"]:
         con.execute(
             f"CREATE VIEW raw_{t} AS SELECT * FROM read_parquet('{_glob(t)}', union_by_name=true)"
         )
         create_regular_season_view(con, t, f"raw_{t}")
+    print(f"[fits] regular-season source views: {perf_counter() - _started:.2f}s", flush=True)
+    _started = perf_counter()
+    create_deduped_regular_shifts(con, "raw_shifts")
+    print(f"[fits] filter/deduplicate regular shifts once: {perf_counter() - _started:.2f}s", flush=True)
     for t in ["moneypuck_shots", "moneypuck_gamelevel_goalies"]:
         con.execute(
             f"CREATE VIEW {t} AS SELECT * FROM read_parquet('{_glob(t)}', union_by_name=true)"
@@ -527,13 +550,9 @@ def shift_lengths(con) -> dict:
             CAST(split_part(sh.duration, ':', 1) AS INT) * 60
               + CAST(split_part(sh.duration, ':', 2) AS INT) AS dur_sec,
             pgs.position
-        FROM shifts sh
+        FROM regular_shifts_dedup sh
         JOIN player_game_stats pgs ON pgs.game_id = sh.game_id AND pgs.player_id = sh.player_id
-        WHERE sh.type_code = 517 AND sh.season IN {seasons}
-        QUALIFY ROW_NUMBER() OVER (
-            PARTITION BY sh.game_id, sh.player_id, sh.period, sh.start_time, sh.end_time
-            ORDER BY sh.shift_id
-        ) = 1
+        WHERE sh.season IN {seasons}
     """.format(seasons=SEASONS_SQL))
 
     rows = con.execute("""
@@ -602,13 +621,9 @@ def toi_share_by_rank(con) -> dict:
             END
             + CAST(split_part(sh.duration, ':', 1) AS INT) * 60
             + CAST(split_part(sh.duration, ':', 2) AS INT) AS end_abs
-        FROM shifts sh
+        FROM regular_shifts_dedup sh
         JOIN player_game_stats pgs ON pgs.game_id = sh.game_id AND pgs.player_id = sh.player_id
-        WHERE sh.type_code = 517 AND sh.season IN {SEASONS_SQL} AND pgs.position != 'G'
-        QUALIFY ROW_NUMBER() OVER (
-            PARTITION BY sh.game_id, sh.player_id, sh.period, sh.start_time, sh.end_time
-            ORDER BY sh.shift_id
-        ) = 1
+        WHERE sh.season IN {SEASONS_SQL} AND pgs.position != 'G'
     """)
 
     con.execute("""
@@ -1057,8 +1072,7 @@ def skater_position_targets(con) -> dict:
             SELECT season, game_id, player_id, SUM(toi_sec) AS toi FROM (
                 SELECT season, game_id, player_id,
                     CAST(split_part(duration, ':', 1) AS INT)*60 + CAST(split_part(duration, ':', 2) AS INT) AS toi_sec
-                FROM shifts WHERE type_code=517 AND season IN {SEASONS_SQL}
-                QUALIFY ROW_NUMBER() OVER (PARTITION BY game_id,player_id,period,start_time,end_time ORDER BY shift_id)=1
+                FROM regular_shifts_dedup WHERE season IN {SEASONS_SQL}
             ) GROUP BY season, game_id, player_id
         ), player_seasons AS (
             SELECT p.season,p.player_id,SUM(p.points) AS points,SUM(t.toi) AS toi,
@@ -1296,32 +1310,39 @@ REFERENCES = {
 
 
 def compute_all() -> dict:
-    con = open_con()
-    build_state_views(con)
-    penalty_data = penalties(con)
-    empty_net_data = empty_net(con)
-    ot_data = ot_so_home(con)
-    danger_data = danger_tiers(con)
-    shift_data = shift_lengths(con)
+    def timed(label, action, *args):
+        started = perf_counter()
+        value = action(*args)
+        print(f"[fits] {label}: {perf_counter() - started:.2f}s", flush=True)
+        return value
+
+    con = timed("open inputs and cache regular shifts", open_con)
+    timed("build game-state views", build_state_views, con)
+    penalty_data = timed("penalties and PP", penalties, con)
+    empty_net_data = timed("empty-net", empty_net, con)
+    ot_data = timed("OT/SO and home ice", ot_so_home, con)
+    danger_data = timed("danger tiers", danger_tiers, con)
+    shift_data = timed("shift lengths", shift_lengths, con)
     out = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "seasons": SEASONS,
         "home_ice_seasons": config.HOME_ICE_SEASONS,
         "scope": "regular season only (game_type=2); playoffs and 2026-27 excluded",
-        "shot_attempts_per_60": attempts_per_60(con),
-        "block_miss_share": block_miss_share(con),
-        "d_share_of_attempts": d_vs_f_share(con),
+        "shot_attempts_per_60": timed("attempt rates", attempts_per_60, con),
+        "block_miss_share": timed("blocked/missed shares", block_miss_share, con),
+        "d_share_of_attempts": timed("D attempt share", d_vs_f_share, con),
         "danger_tiers": danger_data,
-        "assists": assists(con),
+        "assists": timed("assists and assists per goal", assists, con),
         "shift_lengths": shift_data,
-        "toi_share_by_rank": toi_share_by_rank(con),
-        "faceoffs": faceoffs(con),
+        "toi_share_by_rank": timed("TOI share by unit rank", toi_share_by_rank, con),
+        "faceoffs": timed("faceoffs", faceoffs, con),
         "penalties": penalty_data,
-        "other_events_per_60": other_events(con),
+        "other_events_per_60": timed("other events", other_events, con),
         "empty_net": empty_net_data,
         "ot_so_home": ot_data,
-        "goalie_back_to_back": back_to_back(con),
-        "calibration_targets": calibration_targets(con, penalty_data, ot_data, empty_net_data, danger_data, shift_data),
+        "goalie_back_to_back": timed("goalie back-to-back", back_to_back, con),
+        "calibration_targets": timed("calibration targets", calibration_targets, con, penalty_data, ot_data,
+            empty_net_data, danger_data, shift_data),
     }
     con.close()
     return out
