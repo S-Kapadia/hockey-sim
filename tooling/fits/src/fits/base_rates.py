@@ -374,6 +374,24 @@ def danger_tiers(con) -> dict:
         GROUP BY 1, 2, 3, 4 HAVING shot_type IS NOT NULL
     """).fetchall()
     goal_rate = agg([(s, st, typ, tier, g, n) for s, st, typ, tier, g, n in goalrate_rows], min_den=30)
+    goalrate_position_rows = con.execute("""
+        SELECT mp.season, mp.state,
+            CASE WHEN pgs.position='D' THEN 'D' ELSE 'F' END AS position,
+            CASE WHEN UPPER(mp.shotType) LIKE '%WRIST%' THEN 'WRIST'
+                 WHEN UPPER(mp.shotType) LIKE '%SNAP%' THEN 'SNAP'
+                 WHEN UPPER(mp.shotType) LIKE '%SLAP%' THEN 'SLAP'
+                 WHEN UPPER(mp.shotType) LIKE '%BACK%' THEN 'BACK'
+                 WHEN UPPER(mp.shotType) LIKE '%TIP%' OR UPPER(mp.shotType) LIKE '%DEFLECT%' THEN 'TIP'
+                 ELSE NULL END AS shot_type, mp.tier,
+            SUM(mp.goal) AS goals, COUNT(*) AS on_net
+        FROM mp_tier mp JOIN (
+            SELECT season, player_id, position FROM player_game_stats WHERE position != 'G' GROUP BY 1,2,3
+        ) pgs ON pgs.season=mp.season AND pgs.player_id=mp.shooterPlayerId
+        WHERE mp.shotWasOnGoal = 1 AND mp.shotType IS NOT NULL
+        GROUP BY 1,2,3,4,5 HAVING shot_type IS NOT NULL
+    """).fetchall()
+    goal_rate_by_position = agg([(s, st, pos, typ, tier, g, n)
+        for s, st, pos, typ, tier, g, n in goalrate_position_rows], min_den=30)
 
     rebound_rows = con.execute("""
         SELECT season,
@@ -389,6 +407,7 @@ def danger_tiers(con) -> dict:
         "share_per_tier_by_position": share_by_position,
         "shot_type_mix_by_position": type_mix,
         "goal_rate_per_tier": goal_rate,
+        "goal_rate_per_tier_by_position": goal_rate_by_position,
         "rebound_rate_after_save": rebound_rate,
     }
 
