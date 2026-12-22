@@ -62,7 +62,10 @@ public final class D2cScoringAttributionModel {
         double total = 0;
         for (AssistCandidate p : group) {
             double strength = params.assistPlaymakingWeight() * (primary ? 1.0 : 0.65);
-            double weight = p.toiShare() * Math.exp(strength * (p.playmaking() - 70) / 10.0)
+            double highEnd = Math.max(0, (p.playmaking() - 80) / 10.0);
+            double highEndScale = p.defenseman() ? 2.0 : 1.0;
+            double weight = p.toiShare() * Math.exp(strength * ((p.playmaking() - 70) / 10.0 + highEnd * highEnd))
+                * Math.exp(strength * (highEndScale - 1.0) * highEnd * highEnd)
                 * Math.max(0.01, 1 + p.pairChemistry());
             weights.add(weight);
             total += weight;

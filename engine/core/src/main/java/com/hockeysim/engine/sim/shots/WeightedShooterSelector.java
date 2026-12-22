@@ -36,8 +36,11 @@ public final class WeightedShooterSelector implements ShooterSelector {
         double total = 0;
         for (int i = 0; i < group.size(); i++) {
             ShotCandidate candidate = group.get(i);
+            double highEnd = Math.max(0, (candidate.shotGeneration() - reference - 10) / 10.0);
+            double ratingEffect = candidate.defenseman() ? g * 0.35 : g;
             weights[i] = candidate.toiShare() * candidate.shootTendency()
-                * Math.exp(g * (candidate.shotGeneration() - reference));
+                * Math.exp(ratingEffect * (candidate.shotGeneration() - reference) / 10.0
+                    + ratingEffect * highEnd * highEnd);
             total += weights[i];
         }
         if (!(total > 0) || !Double.isFinite(total)) throw new IllegalArgumentException("shooter weights must sum positive");

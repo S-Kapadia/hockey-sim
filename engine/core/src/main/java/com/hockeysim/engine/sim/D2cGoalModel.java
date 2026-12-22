@@ -28,8 +28,14 @@ public final class D2cGoalModel implements GoalModel {
             parentKeys, context.minimumSample(), params.defaultGoalRatesByDangerTier().get(context.dangerTier().ordinal()),
             warning);
         double safeBase = Math.max(1e-9, Math.min(1 - 1e-9, base));
+        double shooterHighEnd = Math.max(0, (context.shooterRating() - 80) / 10.0);
+        boolean defenseman = context.stateAndTypeKey().startsWith("5v5/D/")
+            || context.stateAndTypeKey().contains("/D/");
+        double shooterEffectScale = defenseman ? 0.5 : 1.0;
         double logOdds = Math.log(safeBase / (1 - safeBase))
-            + params.goalShooterCoefficient() * (context.shooterRating() - context.averageShooter()) / 10.0
+            + shooterEffectScale * params.goalShooterCoefficient()
+                * (context.shooterRating() - context.averageShooter()) / 10.0
+            + shooterEffectScale * params.goalShooterCoefficient() * shooterHighEnd * shooterHighEnd
             - params.goalieCoefficient() * (context.goalieZoneRating() - context.averageGoalie()) / 10.0
             - params.goalDefenceCoefficient() * (context.defence() - context.averageDefence()) / 10.0
             + params.goalLogitBias()
