@@ -251,9 +251,22 @@ def block_miss_share(con) -> dict:
     """).fetchall()
     blocked_rows = [(s, state, blocked, total) for s, state, blocked, missed, total in rows]
     missed_rows = [(s, state, missed, total) for s, state, blocked, missed, total in rows]
+    position_rows = con.execute("""
+        SELECT te.g_season AS season, te.state,
+            CASE WHEN pgs.position='D' THEN 'D' ELSE 'F' END AS position,
+            SUM(CASE WHEN te.type_desc_key='blocked-shot' THEN 1 ELSE 0 END) AS blocked,
+            SUM(CASE WHEN te.type_desc_key='missed-shot' THEN 1 ELSE 0 END) AS missed,
+            COUNT(*) AS total
+        FROM team_ev_state te JOIN player_game_stats pgs
+          ON pgs.game_id=te.game_id AND pgs.player_id=te.shooting_player_id
+        WHERE te.type_desc_key IN ('shot-on-goal','missed-shot','blocked-shot','goal') AND pgs.position != 'G'
+        GROUP BY 1,2,3
+    """).fetchall()
     return {
         "blocked_share": agg(blocked_rows, min_den=100),
         "missed_share": agg(missed_rows, min_den=100),
+        "blocked_share_by_position": agg([(s, st, pos, blocked, total) for s, st, pos, blocked, missed, total in position_rows], min_den=100),
+        "missed_share_by_position": agg([(s, st, pos, missed, total) for s, st, pos, blocked, missed, total in position_rows], min_den=100),
     }
 
 
