@@ -30,7 +30,7 @@ class BaseRatesParamsTest {
         assertTrue(entry.range().get().low() <= entry.central() && entry.central() <= entry.range().get().high());
         assertEquals(6.87681, params.calibrationTargets().get("team_game_spread/shots/standard_deviation").central(), 1e-5);
         assertEquals(0.67122, params.calibrationTargets().get("three_v_three_overtime/scoring_rate_per_overtime").central(), 1e-5);
-        assertEquals(151.29, params.calibrationTargets().get(
+        assertEquals(142.14, params.calibrationTargets().get(
             "production_concentration/league_mean_points_per_84_games/1st").central(), 1e-5);
     }
 

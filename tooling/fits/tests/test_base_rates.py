@@ -84,15 +84,17 @@ def test_production_concentration_normalizes_player_totals_to_84_games():
     from fits.base_rates import production_concentration_targets
 
     con = duckdb.connect(":memory:")
-    con.execute("CREATE TABLE player_game_stats (season VARCHAR, player_id BIGINT, points BIGINT)")
-    # Each player has 42 games; rank 1 has 100 points (200 per 84), rank 10
-    # has 91 (182 per 84), and all 50 clear the normalized 100-point line.
+    con.execute("CREATE TABLE player_game_stats (season VARCHAR, game_id BIGINT, team_id BIGINT, player_id BIGINT, points BIGINT)")
+    # 42 league games imply a ceil(40*42/82)=21 GP minimum. The 51st player
+    # has a huge one-game total and must not outrank the 42-GP leaders.
     rows = [
-        (SEASONS[0], player_id, 100 - player_id + 1 if game_index == 0 else 0)
+        (SEASONS[0], game_index + 1, player_id % 2, player_id,
+         100 - player_id + 1 if game_index == 0 else 0)
         for player_id in range(1, 51)
         for game_index in range(42)
     ]
-    con.executemany("INSERT INTO player_game_stats VALUES (?, ?, ?)", rows)
+    rows.append((SEASONS[0], 1, 1, 51, 99))
+    con.executemany("INSERT INTO player_game_stats VALUES (?, ?, ?, ?, ?)", rows)
     result = production_concentration_targets(con)
 
     season = result["per_season"][0]
@@ -110,10 +112,10 @@ def test_production_fit_excludes_playoff_game_rows():
     con.execute("CREATE TABLE games (game_id BIGINT, season VARCHAR, game_type BIGINT)")
     con.execute("INSERT INTO games VALUES (1, ?, 2), (2, ?, 3)", [SEASONS[0], SEASONS[0]])
     create_regular_season_games(con)
-    con.execute("CREATE TABLE raw_player_game_stats (game_id BIGINT, season VARCHAR, player_id BIGINT, points BIGINT)")
-    rows = [(1, SEASONS[0], player_id, 101 - player_id) for player_id in range(1, 51)]
-    rows.append((2, SEASONS[0], 1, 99))
-    con.executemany("INSERT INTO raw_player_game_stats VALUES (?, ?, ?, ?)", rows)
+    con.execute("CREATE TABLE raw_player_game_stats (game_id BIGINT, season VARCHAR, team_id BIGINT, player_id BIGINT, points BIGINT)")
+    rows = [(1, SEASONS[0], player_id % 2, player_id, 101 - player_id) for player_id in range(1, 51)]
+    rows.append((2, SEASONS[0], 0, 1, 99))
+    con.executemany("INSERT INTO raw_player_game_stats VALUES (?, ?, ?, ?, ?)", rows)
     create_regular_season_view(con, "player_game_stats", "raw_player_game_stats")
 
     result = production_concentration_targets(con)

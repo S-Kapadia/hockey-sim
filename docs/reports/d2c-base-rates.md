@@ -1,6 +1,6 @@
 # D2c base rates report
 
-Generated 2026-12-22T17:20:15.214527+00:00. Seasons: 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (regular season only).
+Generated 2026-12-22T17:35:22.034407+00:00. Seasons: 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (regular season only).
 Every value is **central (pooled across seasons)** with a **range** = min-max of the
 per-season value, per 11's calibration philosophy. `n/a` means too little data in-sample
 to trust a value (see min-sample thresholds in `base_rates.py`).
@@ -141,10 +141,10 @@ of the pie as a season-aggregated PP1-unit stat would suggest. Take this as what
 
 | Event | Per 60 |
 |---|---|
+| hit | 21.73 (range 20.2-22.7) |
 | takeaway | 6.232 (range 4.55-7.3) |
 | giveaway | 10.62 (range 7.63-15.2) |
 | blocked-shot | 14.84 (range 12.8-16.8) |
-| hit | 21.73 (range 20.2-22.7) |
 
 ## Empty net / 6v5 / OT / shootout / home ice
 
@@ -178,7 +178,7 @@ allowed) per 60, all situations. Per-goalie b2b-minus-rested difference, average
 -- this is a paired/within-goalie design, not a pooled between-goalie one, so it isn't
 distorted by teams preferentially starting their better goalie on the tired night.
 
-- GSAx/60, b2b minus rested: 0.0121 (range -1.67-0.492)
+- GSAx/60, b2b minus rested: 0.0121 (range -1.88-1.01)
 - Goalies qualifying: 34
 - Back-to-back appearances: 175; rested appearances: 1984
 

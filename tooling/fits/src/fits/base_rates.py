@@ -998,13 +998,27 @@ def calibration_targets(con, penalty_data: dict, ot_data: dict, empty_net_data: 
 
 
 def production_concentration_targets(con) -> dict:
-    """League point leaders and 100-point counts, normalized to 84 games."""
+    """League point leaders and 100-point counts, normalized to 84 games.
+
+    Eligible player-seasons need 40 GP scaled to the season's regular-season
+    games per team (for example, ceil(40 * 56 / 82) = 28 GP in 2020-21).
+    """
     rows = con.execute(f"""
-        WITH player_seasons AS (
-            SELECT season, player_id, SUM(points) * 84.0 / COUNT(*) AS points_per_84
+        WITH season_game_counts AS (
+            SELECT season,
+                   COUNT(DISTINCT game_id) * 2.0 / COUNT(DISTINCT team_id) AS team_games
             FROM player_game_stats
-            WHERE season IN {SEASONS_SQL} AND points IS NOT NULL AND player_id IS NOT NULL
-            GROUP BY season, player_id
+            WHERE season IN {SEASONS_SQL}
+            GROUP BY season
+        ), player_seasons AS (
+            SELECT p.season, p.player_id, SUM(p.points) * 84.0 / COUNT(*) AS points_per_84,
+                   COUNT(DISTINCT p.game_id) AS games_played,
+                   CEIL(40.0 * g.team_games / 82.0) AS minimum_games
+            FROM player_game_stats p
+            JOIN season_game_counts g USING (season)
+            WHERE p.season IN {SEASONS_SQL} AND p.points IS NOT NULL AND p.player_id IS NOT NULL
+            GROUP BY p.season, p.player_id, g.team_games
+            HAVING COUNT(DISTINCT p.game_id) >= CEIL(40.0 * g.team_games / 82.0)
         ), ranked AS (
             SELECT *, ROW_NUMBER() OVER (PARTITION BY season ORDER BY points_per_84 DESC, player_id) AS rank
             FROM player_seasons
@@ -1024,7 +1038,7 @@ def production_concentration_targets(con) -> dict:
         "players_100_plus_per_84_games": int(row[5]),
     } for row in rows]
     return {
-        "method": "player season points / player games * 84; rank and 100-point count within each season",
+        "method": "player season points / player games * 84; minimum GP is ceil(40 * season regular games / 82); rank and 100-point count within each season",
         "league_mean_points_per_84_games": {
             label: round(sum(row[index] for row in rows) / len(rows), 2)
             for label, index in (("1st", 1), ("10th", 2), ("25th", 3), ("50th", 4))
