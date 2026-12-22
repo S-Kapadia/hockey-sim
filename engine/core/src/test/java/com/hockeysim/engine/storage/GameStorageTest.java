@@ -9,6 +9,12 @@ import com.hockeysim.engine.sim.GameResult;
 import com.hockeysim.engine.sim.GameSummary;
 import com.hockeysim.engine.sim.GoalEvent;
 import com.hockeysim.engine.sim.Strength;
+import com.hockeysim.engine.sim.SkaterGameStats;
+import com.hockeysim.engine.sim.SkaterGameComponents;
+import com.hockeysim.engine.sim.GoalieGameStats;
+import com.hockeysim.engine.sim.GoalieGameComponents;
+import com.hockeysim.engine.sim.TeamGameStats;
+import com.hockeysim.engine.sim.TeamGameComponents;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -45,6 +51,7 @@ class GameStorageTest {
             new MigrationRunner().migrate(connection, Migrations.ALL);
             new TeamRepositoryFixture(connection).addTeams();
             seedPlayer(connection, 101, "Goal", "Scorer");
+            seedPlayer(connection, 102, "Goalie", "Keeper");
             long home = 1;
             long away = 2;
             long gameId = 2026L << 32 | 1;
@@ -53,10 +60,27 @@ class GameStorageTest {
             GameResult result = new GameResult(gameId, LocalDate.of(2026, 10, 1), home, away, 1, 0, false, false,
                 new GameSummary(List.of(), List.of(), 0, 0), List.of(new GoalEvent(gameId, 1, 1, 1234, home,
                     101, OptionalLong.empty(), OptionalLong.empty(), Strength.EVEN_STRENGTH, "wrist", "slot",
-                    false, false, true, false, true)), List.of(), List.of(), List.of());
+                    false, false, true, false, true)), List.of(new SkaterGameStats(gameId, home, 101, 1, 0, 0,
+                        2, 1, 0, 1, 900, 800, 100, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                        new SkaterGameComponents(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.4,
+                            java.util.Map.of("wrist", 1), java.util.Map.of("wrist", 2),
+                            2, 1, 2, 1, 0.4, 0.2, 1, 0, 2, 1, 0, 1, 0, 1, 0, 0, 0))),
+                List.of(new GoalieGameStats(gameId, away, 102, true, 3600, 30, 29, 1, 1.5, 2, 0, 0, 0,
+                    new GoalieGameComponents(1, 0, 0, java.util.Map.of("high", 5), java.util.Map.of("high", 6),
+                        java.util.Map.of("glove", 8), java.util.Map.of("glove", 9)))),
+                List.of(new TeamGameStats(gameId, home, 1, 0, 20, 10, 1.4, 1.1, 2, 1, 1, 0, 12, 10, 5, 7, 2,
+                    new TeamGameComponents(4, 3))));
             new GameResultWriter(connection).write(result);
             assertEquals(1, new SqliteGameRepository(connection).findGame(gameId).orElseThrow().homeGoals());
             assertEquals(1, scalar(connection, "SELECT COUNT(*) FROM goal_events WHERE game_id = " + gameId));
+            assertEquals(1, scalar(connection, "SELECT power_play_goals FROM skater_game_stats WHERE game_id = " + gameId));
+            assertEquals(2, scalar(connection, "SELECT five_on_five_attempts_for FROM skater_game_stats WHERE game_id = " + gameId));
+            try (var statement = connection.createStatement(); var row = statement.executeQuery(
+                    "SELECT goals_by_type_json FROM skater_game_stats WHERE game_id = " + gameId)) {
+                row.next(); assertEquals("{\"wrist\":1}", row.getString(1));
+            }
+            assertEquals(1, scalar(connection, "SELECT wins FROM goalie_game_stats WHERE game_id = " + gameId));
+            assertEquals(4, scalar(connection, "SELECT power_play_shots FROM team_game_stats WHERE game_id = " + gameId));
             assertTrue(connection.getAutoCommit());
         }
     }

@@ -71,7 +71,8 @@ public final class SqliteGameRepository implements GameRepository {
         String sql = "INSERT INTO team_game_stats (game_id, team_id, goals_for, goals_against, attempts, shots, "
             + "expected_goals_for, expected_goals_against, power_play_opportunities, power_play_goals, "
             + "penalty_kill_opportunities, penalty_kill_goals_against, faceoffs_won, faceoffs_lost, hits, blocks, "
-            + "penalty_minutes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            + "penalty_minutes, power_play_shots, penalty_kill_shots_against) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             for (TeamGameStats stat : result.teamStats()) {
                 statement.setLong(1, result.gameId()); statement.setLong(2, stat.teamId());
@@ -82,7 +83,9 @@ public final class SqliteGameRepository implements GameRepository {
                 statement.setInt(11, stat.penaltyKillOpportunities()); statement.setInt(12, stat.penaltyKillGoalsAgainst());
                 statement.setInt(13, stat.faceoffsWon()); statement.setInt(14, stat.faceoffsLost());
                 statement.setInt(15, stat.hits()); statement.setInt(16, stat.blocks());
-                statement.setInt(17, stat.penaltyMinutes()); statement.addBatch();
+                statement.setInt(17, stat.penaltyMinutes());
+                statement.setInt(18, stat.components().powerPlayShots());
+                statement.setInt(19, stat.components().penaltyKillShotsAgainst()); statement.addBatch();
             }
             statement.executeBatch();
         } catch (SQLException e) {

@@ -19,11 +19,13 @@ public final class CreateLeagueCommand {
     public static void run(String[] args) {
         Long seed = null;
         Path out = null;
+        Path paramsDir = Path.of("params");
         int startYear = Year.now().getValue();
         for (int i = 0; i < args.length; i++) {
             switch (args[i]) {
                 case "--seed" -> seed = Long.parseLong(args[++i]);
                 case "--out" -> out = Path.of(args[++i]);
+                case "--params" -> paramsDir = Path.of(args[++i]);
                 case "--start-year" -> startYear = Integer.parseInt(args[++i]);
                 default -> {
                     System.err.println("Unknown argument: " + args[i]);
@@ -44,7 +46,7 @@ public final class CreateLeagueCommand {
         }
 
         try {
-            Params params = ParamsLoader.load(Path.of("params"));
+            Params params = ParamsLoader.load(paramsDir);
             LeagueConfig config = new LeagueConfig("New League", seed, startYear, LocalDate.of(startYear, 10, 1));
 
             try (Connection connection = Database.open(out)) {
