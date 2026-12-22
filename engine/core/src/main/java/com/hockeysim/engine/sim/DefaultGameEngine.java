@@ -292,7 +292,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             String state = shootingAtEmptyNet ? "empty_net" : overtime ? "3v3"
                 : (pulled[side] || ppRemaining[side] > 0) ? "5v4" : ppRemaining[1-side] > 0 ? "4v5" : "5v5";
             String scoreState = score[side] > score[1-side] ? "leading" : score[side] < score[1-side] ? "trailing" : "tied";
-            int count = pulled[side]
+            int count = shootingAtEmptyNet
                 ? emptyNetModel.sampleAttempts(dt, 1, own.paceMultiplier, game.stream(Subsystem.GAME_ATTEMPTS, "en:"+period+":"+remaining+":"+side))
                 : PoissonSampler.sample(volume.expectedAttempts(new AttemptRateContext(state + "/" + scoreState, 70, 70, 70, dt, 1))
                         * own.paceMultiplier * (state.equals("3v3") ? params.gamePlay().overtimeAttemptMultiplier() : 1.0),
@@ -367,8 +367,9 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 double goalieRating = shootingAtEmptyNet ? ratings.goalieReference() : ratings.goalieZoneRating(defendingGoalieId, shotZone);
                 centeringSink.accept(new ShotCenteringSample(ratings.shooterRating(scorer) - ratings.shooterReference(),
                     goalieRating - ratings.goalieReference(), defenceRating - ratings.defenceReference()));
-                var result = outcome.sample(new ShotContext(state + "/" + position, 70, 70, 70, 1),
-                    game.stream(Subsystem.GAME_ATTEMPT_OUTCOME, "seg:"+period+":"+remaining+":"+side+":"+i));
+                var result = shootingAtEmptyNet ? AttemptOutcome.ON_NET
+                    : outcome.sample(new ShotContext(state + "/" + position, 70, 70, 70, 1),
+                        game.stream(Subsystem.GAME_ATTEMPT_OUTCOME, "seg:"+period+":"+remaining+":"+side+":"+i));
                 int[] scorerStats = stats.get(scorer);
                 if (result == AttemptOutcome.BLOCKED) { scorerStats[2]++; continue; }
                 if (result == AttemptOutcome.MISSED) { scorerStats[1]++; continue; }

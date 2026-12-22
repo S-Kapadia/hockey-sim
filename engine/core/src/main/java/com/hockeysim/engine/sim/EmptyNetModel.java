@@ -32,11 +32,6 @@ public final class EmptyNetModel {
     public double goalProbability(long minimumSample) {
         double perAttempt = FittedRateResolver.resolve("en_goal_rate_per_attempt", "all", rates.emptyNetGoalRate(),
             Map.of(), minimumSample, params.defaultEmptyNetGoalRate(), warning);
-        Map<String, String> parents = Map.of("empty_net/all", "empty_net");
-        double blocked = FittedRateResolver.resolve("blocked_share", "empty_net/all", rates.blockedShare(),
-            parents, minimumSample, params.defaultBlockedShare(), warning);
-        double missed = FittedRateResolver.resolve("missed_share", "empty_net/all", rates.missedShare(),
-            parents, minimumSample, params.defaultMissedShare(), warning);
-        return Math.min(1, perAttempt / Math.max(0.01, 1 - blocked - missed));
+        return Math.min(1, perAttempt);
     }
 }

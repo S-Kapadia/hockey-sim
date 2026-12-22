@@ -67,9 +67,9 @@ class EventModelsTest {
 
     @Test
     void goaliePullInjuryAndPlusMinusFollowTheirRules() {
-        assertTrue(new GoaliePullPolicy(params.gamePlay()).shouldPull(1, 80, false));
-        assertFalse(new GoaliePullPolicy(params.gamePlay()).shouldPull(3, 80, false));
-        assertFalse(new GoaliePullPolicy(params.gamePlay()).shouldPull(1, 80, true));
+        assertTrue(new GoaliePullPolicy(params.gamePlay()).shouldPull(1, 40, false));
+        assertFalse(new GoaliePullPolicy(params.gamePlay()).shouldPull(3, 40, false));
+        assertFalse(new GoaliePullPolicy(params.gamePlay()).shouldPull(1, 40, true));
         assertTrue(new InGameInjuryModel(params.gamePlay()).injured(45, 1, 1, 1, new FixedRandom(0)));
         assertTrue(PlusMinusAttribution.counts(com.hockeysim.engine.sim.Strength.SHORT_HANDED));
         assertTrue(PlusMinusAttribution.counts(com.hockeysim.engine.sim.Strength.EMPTY_NET));
@@ -79,9 +79,7 @@ class EventModelsTest {
     @Test
     void emptyNetRatesAreTypedAndSampled() {
         var model = new EmptyNetModel(params.baseRates(), params.gamePlay(), ignored -> {});
-        double onNetShare = 1 - params.baseRates().blockedShare().get("empty_net").central()
-            - params.baseRates().missedShare().get("empty_net").central();
-        assertEquals(0.45103, model.goalProbability(100) * onNetShare, 0.001);
+        assertEquals(0.45103, model.goalProbability(100), 0.001);
         assertTrue(model.sampleAttempts(60, 100, new SplittableRandom(2)) >= 0);
     }
 
