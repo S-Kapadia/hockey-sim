@@ -68,7 +68,10 @@ public final class SqliteGameRepository implements GameRepository {
     @Override
     public void saveTeamStats(GameResult result) {
         execute("DELETE FROM team_game_stats WHERE game_id = ?", result.gameId());
-        String sql = "INSERT INTO team_game_stats VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO team_game_stats (game_id, team_id, goals_for, goals_against, attempts, shots, "
+            + "expected_goals_for, expected_goals_against, power_play_opportunities, power_play_goals, "
+            + "penalty_kill_opportunities, penalty_kill_goals_against, faceoffs_won, faceoffs_lost, hits, blocks, "
+            + "penalty_minutes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             for (TeamGameStats stat : result.teamStats()) {
                 statement.setLong(1, result.gameId()); statement.setLong(2, stat.teamId());

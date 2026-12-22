@@ -17,7 +17,11 @@ public final class SqlitePlayerGameStatsRepository implements PlayerGameStatsRep
     @Override
     public void saveSkaterStats(GameResult result) {
         String sql = """
-            INSERT INTO skater_game_stats VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO skater_game_stats (game_id, team_id, player_id, goals, primary_assists, secondary_assists,
+                shots, missed_shots, blocked_shots, plus_minus, total_toi_seconds, ev_toi_seconds, pp_toi_seconds,
+                sh_toi_seconds, shifts, hits, hits_taken, blocks, takeaways, giveaways, penalty_minutes,
+                penalties_taken, penalties_drawn, shootout_attempts, shootout_goals)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(game_id, player_id) DO UPDATE SET team_id=excluded.team_id, goals=excluded.goals,
             primary_assists=excluded.primary_assists, secondary_assists=excluded.secondary_assists, shots=excluded.shots,
             missed_shots=excluded.missed_shots, blocked_shots=excluded.blocked_shots, plus_minus=excluded.plus_minus,
@@ -54,7 +58,9 @@ public final class SqlitePlayerGameStatsRepository implements PlayerGameStatsRep
     @Override
     public void saveGoalieStats(GameResult result) {
         String sql = """
-            INSERT INTO goalie_game_stats VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO goalie_game_stats (game_id, team_id, player_id, started, toi_seconds, shots_against, saves,
+                goals_against, expected_goals_against, rebounds_allowed, shutouts, shootout_attempts_against,
+                shootout_saves) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(game_id, player_id) DO UPDATE SET team_id=excluded.team_id, started=excluded.started,
             toi_seconds=excluded.toi_seconds, shots_against=excluded.shots_against, saves=excluded.saves,
             goals_against=excluded.goals_against, expected_goals_against=excluded.expected_goals_against,

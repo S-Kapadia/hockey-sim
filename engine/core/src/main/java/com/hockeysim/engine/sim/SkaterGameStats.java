@@ -4,8 +4,19 @@ public record SkaterGameStats(long gameId, long teamId, long playerId, int goals
         int secondaryAssists, int shots, int missedShots, int blockedShots, int plusMinus, int totalToiSeconds,
         int evToiSeconds, int ppToiSeconds, int shToiSeconds, int shifts, int hits, int hitsTaken,
         int blocks, int takeaways, int giveaways, int penaltyMinutes, int penaltiesTaken, int penaltiesDrawn,
-        int shootoutAttempts, int shootoutGoals) {
+        int shootoutAttempts, int shootoutGoals, SkaterGameComponents components) {
+    public SkaterGameStats(long gameId, long teamId, long playerId, int goals, int primaryAssists,
+            int secondaryAssists, int shots, int missedShots, int blockedShots, int plusMinus, int totalToiSeconds,
+            int evToiSeconds, int ppToiSeconds, int shToiSeconds, int shifts, int hits, int hitsTaken,
+            int blocks, int takeaways, int giveaways, int penaltyMinutes, int penaltiesTaken, int penaltiesDrawn,
+            int shootoutAttempts, int shootoutGoals) {
+        this(gameId, teamId, playerId, goals, primaryAssists, secondaryAssists, shots, missedShots, blockedShots,
+            plusMinus, totalToiSeconds, evToiSeconds, ppToiSeconds, shToiSeconds, shifts, hits, hitsTaken, blocks,
+            takeaways, giveaways, penaltyMinutes, penaltiesTaken, penaltiesDrawn, shootoutAttempts, shootoutGoals,
+            SkaterGameComponents.empty());
+    }
     public SkaterGameStats {
+        if (components == null) throw new IllegalArgumentException("skater components are required");
         if (gameId <= 0 || teamId <= 0 || playerId <= 0) {
             throw new IllegalArgumentException("stat identifiers must be positive");
         }

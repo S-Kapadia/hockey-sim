@@ -285,6 +285,48 @@ public final class Migrations {
                 score REAL NOT NULL, PRIMARY KEY (game_id, star), UNIQUE (game_id, player_id)
             )
             """
+        )),
+        new Migration(6, "complete_game_stat_components", List.of(
+            "ALTER TABLE skater_game_stats ADD COLUMN power_play_goals INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN power_play_assists INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN short_handed_goals INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN short_handed_assists INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN game_winning_goals INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN overtime_goals INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN empty_net_goals INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN game_tying_goals INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN go_ahead_goals INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN third_period_goals INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN individual_xg REAL NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN goals_by_type_json TEXT NOT NULL DEFAULT '{}'",
+            "ALTER TABLE skater_game_stats ADD COLUMN shots_by_type_json TEXT NOT NULL DEFAULT '{}'",
+            "ALTER TABLE skater_game_stats ADD COLUMN five_on_five_attempts_for INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN five_on_five_attempts_against INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN five_on_five_shots_for INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN five_on_five_shots_against INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN five_on_five_xg_for REAL NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN five_on_five_xg_against REAL NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN five_on_five_goals_for INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN five_on_five_goals_against INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN offensive_zone_starts INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN defensive_zone_starts INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN neutral_zone_starts INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN offensive_faceoffs_won INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN offensive_faceoffs_lost INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN defensive_faceoffs_won INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN defensive_faceoffs_lost INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN neutral_faceoffs_won INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE skater_game_stats ADD COLUMN neutral_faceoffs_lost INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE goalie_game_stats ADD COLUMN wins INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE goalie_game_stats ADD COLUMN losses INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE goalie_game_stats ADD COLUMN overtime_losses INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE goalie_game_stats ADD COLUMN saves_by_danger_json TEXT NOT NULL DEFAULT '{}'",
+            "ALTER TABLE goalie_game_stats ADD COLUMN shots_by_danger_json TEXT NOT NULL DEFAULT '{}'",
+            "ALTER TABLE goalie_game_stats ADD COLUMN saves_by_zone_json TEXT NOT NULL DEFAULT '{}'",
+            "ALTER TABLE goalie_game_stats ADD COLUMN shots_by_zone_json TEXT NOT NULL DEFAULT '{}'",
+            "ALTER TABLE team_game_stats ADD COLUMN power_play_shots INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE team_game_stats ADD COLUMN penalty_kill_shots_against INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE team_game_stats ADD COLUMN expected_goals_against_en INTEGER NOT NULL DEFAULT 0"
         ))
     );
 }
