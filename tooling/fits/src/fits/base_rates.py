@@ -778,6 +778,71 @@ def calibration_targets(con, penalty_data: dict, ot_data: dict, empty_net_data: 
         toi_targets[name] = {"central": round(numerator/player_games, 3) if player_games else None,
             "n": player_games}
 
+    # Per-team-game spread targets. Include zero-event team games so the tail
+    # and standard deviation use the same population as the mean/game metrics.
+    spread_rows = con.execute(f"""
+        WITH team_games AS (
+            SELECT game_id, season, home_team_id AS team_id FROM games
+            WHERE game_type=2 AND season IN {SEASONS_SQL}
+            UNION ALL
+            SELECT game_id, season, away_team_id FROM games
+            WHERE game_type=2 AND season IN {SEASONS_SQL}
+        ), event_totals AS (
+            SELECT g.game_id, e.event_owner_team_id AS team_id,
+                SUM(CASE WHEN e.type_desc_key IN ('shot-on-goal','goal') AND e.period_type != 'SO' THEN 1 ELSE 0 END) AS shots,
+                SUM(CASE WHEN e.type_desc_key='goal' AND e.period_type != 'SO' THEN 1 ELSE 0 END) AS goals
+            FROM events e JOIN games g ON g.game_id=e.game_id
+            WHERE g.game_type=2 AND g.season IN {SEASONS_SQL}
+            GROUP BY 1,2
+        ), penalty_counts AS (
+            SELECT game_id, abs_seconds,
+                SUM(CASE WHEN event_owner_team_id=home_team_id THEN 1 ELSE 0 END) AS hp,
+                SUM(CASE WHEN event_owner_team_id=away_team_id THEN 1 ELSE 0 END) AS ap
+            FROM ev WHERE type_desc_key='penalty' AND penalty_type_code IN ('MIN','MAJ')
+              AND penalty_desc_key != 'fighting'
+            GROUP BY 1,2
+        ), pp_totals AS (
+            SELECT g.game_id, g.home_team_id AS team_id,
+                SUM(GREATEST(p.ap - LEAST(p.hp,p.ap),0)) AS pp
+            FROM games g JOIN penalty_counts p ON p.game_id=g.game_id
+            WHERE g.game_type=2 AND g.season IN {SEASONS_SQL} GROUP BY 1,2
+            UNION ALL
+            SELECT g.game_id, g.away_team_id,
+                SUM(GREATEST(p.hp - LEAST(p.hp,p.ap),0))
+            FROM games g JOIN penalty_counts p ON p.game_id=g.game_id
+            WHERE g.game_type=2 AND g.season IN {SEASONS_SQL} GROUP BY 1,2
+        ), rows AS (
+            SELECT tg.game_id,tg.team_id,COALESCE(et.shots,0) shots,COALESCE(et.goals,0) goals,
+                COALESCE(pt.pp,0) pp
+            FROM team_games tg LEFT JOIN event_totals et USING(game_id,team_id)
+            LEFT JOIN pp_totals pt USING(game_id,team_id)
+        )
+        SELECT 'shots' metric, AVG(shots), STDDEV_SAMP(shots), QUANTILE_CONT(shots,0.05), QUANTILE_CONT(shots,0.95), COUNT(*) FROM rows
+        UNION ALL SELECT 'goals', AVG(goals), STDDEV_SAMP(goals), QUANTILE_CONT(goals,0.05), QUANTILE_CONT(goals,0.95), COUNT(*) FROM rows
+        UNION ALL SELECT 'pp_opportunities', AVG(pp), STDDEV_SAMP(pp), QUANTILE_CONT(pp,0.05), QUANTILE_CONT(pp,0.95), COUNT(*) FROM rows
+    """).fetchall()
+    team_game_spread = {row[0]: {
+        field: {"central": round(value, 5), "n": row[5]}
+        for field, value in (("mean", row[1]), ("standard_deviation", row[2]), ("p05", row[3]), ("p95", row[4]))
+    } for row in spread_rows}
+
+    ot_row = con.execute(f"""
+        WITH ot_seconds AS (
+            SELECT SUM(dt) / 2.0 AS seconds FROM toi_state WHERE state='3v3' AND period >= 4
+        ), ot_goals AS (
+            SELECT COUNT(*) AS goals FROM team_ev WHERE type_desc_key='goal' AND period_type='OT'
+              AND own_skaters=3 AND opp_skaters=3
+        ), ot_games AS (
+            SELECT COUNT(*) AS games FROM games WHERE game_type=2 AND season IN {SEASONS_SQL}
+              AND last_period_type IN ('OT','SO')
+        )
+        SELECT goals, seconds, games FROM ot_goals CROSS JOIN ot_seconds CROSS JOIN ot_games
+    """).fetchone()
+    three_v_three_ot = {
+        "goals_per_5_minutes": {"central": round(ot_row[0] * 300 / ot_row[1], 5) if ot_row[1] else None, "n": round(ot_row[1] or 0)},
+        "scoring_rate_per_overtime": {"central": round(ot_row[0] / ot_row[2], 5) if ot_row[2] else None, "n": ot_row[2] or 0},
+    }
+
     return {
         "goals_per_game_both_teams_regulation_ot": {"central": round(goals / game_total, 5) if game_total else None,
             "n": game_total},
@@ -795,6 +860,8 @@ def calibration_targets(con, penalty_data: dict, ot_data: dict, empty_net_data: 
         "danger_tier_shares": tier_targets,
         "average_player_toi_seconds": toi_targets,
         "mean_shift_seconds": shift_data["mean_shift_seconds"],
+        "team_game_spread": team_game_spread,
+        "three_v_three_overtime": three_v_three_ot,
     }
 
 
@@ -1272,6 +1339,8 @@ def write_report(data: dict) -> None:
         f"- PP opportunities/team/game: {_fmt(targets['pp_opportunities_per_team_per_game'])}",
         f"- OT rate: {_fmt(targets['ot_rate'])}; shootout rate: {_fmt(targets['shootout_rate'])}",
         f"- Empty-net goals/game: {_fmt(targets['empty_net_goals_per_game'])}",
+        f"- 3v3 OT goals per five minutes / OT scoring rate: {_fmt(targets['three_v_three_overtime']['goals_per_5_minutes'])} / {_fmt(targets['three_v_three_overtime']['scoring_rate_per_overtime'])}",
+        "- Per-team-game spread (mean, SD, p05, p95): see JSON `calibration_targets.team_game_spread`.",
         f"- Mean shift seconds F/D: {_fmt(data['shift_lengths']['mean_shift_seconds'].get('F'))} / {_fmt(data['shift_lengths']['mean_shift_seconds'].get('D'))}",
         "- Danger-tier shares and average F/D/top-pair D TOI seconds: see JSON `calibration_targets`.",
     ]
