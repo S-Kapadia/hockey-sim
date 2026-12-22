@@ -92,7 +92,7 @@ final class SimulateSeasonCommand {
         }
         var sorted = standings.entrySet().stream().sorted(Comparator.<Map.Entry<Long,long[]>>comparingLong(e -> e.getValue()[0]).reversed().thenComparingLong(Map.Entry::getKey)).toList();
         System.out.printf("Standings points range %d-%d%n", sorted.get(sorted.size()-1).getValue()[0], sorted.get(0).getValue()[0]);
-        System.out.println("Standings (teamId points W L/OTL): " + sorted.stream().map(e -> e.getKey()+" "+e.getValue()[0]+" "+e.getValue()[1]+"/"+e.getValue()[2]).toList());
+        System.out.println("Standings (teamId points W L): " + sorted.stream().map(e -> e.getKey()+" "+e.getValue()[0]+" "+e.getValue()[1]+"/"+e.getValue()[2]).toList());
         printLeaders(games);
     }
 
