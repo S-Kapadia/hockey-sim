@@ -176,7 +176,9 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             new GoalieGameStats(input.gameId(), input.away().teamId(), awayGoalieId, true,
                 (int) goalies.get(awayGoalieId)[0], (int) goalies.get(awayGoalieId)[1], (int) goalies.get(awayGoalieId)[2],
                 (int) goalies.get(awayGoalieId)[3], goalies.get(awayGoalieId)[4], 0, goalies.get(awayGoalieId)[3] == 0 ? 1 : 0, 0, 0));
-        GameSummary summary = new GameSummary(plays, List.of(), shootoutHomeGoals, shootoutAwayGoals, tierShots, attempts[0], attempts[1], shots[0], shots[1],
+        long winnerId = score[0] > score[1] ? input.home().teamId() : input.away().teamId();
+        List<ThreeStar> threeStars = new ThreeStarSelector().select(winnerId, stats, goalieStats);
+        GameSummary summary = new GameSummary(plays, threeStars, shootoutHomeGoals, shootoutAwayGoals, tierShots, attempts[0], attempts[1], shots[0], shots[1],
             overtimeSeconds, input.mode() == GameMode.PLAYOFF && ot ? 5 : input.mode() == GameMode.REGULAR_SEASON && ot ? 3 : 0,
             ppOps[0] + ppOps[1], ppGoals[0] + ppGoals[1], emptyNetGoals[0], goaliePulls[0], injuryEvents);
         return new GameResult(input.gameId(), input.date(), input.home().teamId(), input.away().teamId(), score[0], score[1], ot, so,
