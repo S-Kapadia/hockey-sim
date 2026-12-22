@@ -2,7 +2,7 @@ package com.hockeysim.engine.sim;
 
 import java.util.Map;
 
-/** Extended per-game skater components not yet populated by the E2 event loop. */
+/** Extended per-game skater components populated from E2 shot, faceoff and goal events. */
 public record SkaterGameComponents(int powerPlayGoals, int powerPlayAssists, int shortHandedGoals,
         int shortHandedAssists, int gameWinningGoals, int overtimeGoals, int emptyNetGoals,
         int gameTyingGoals, int goAheadGoals, int thirdPeriodGoals, double individualXg,

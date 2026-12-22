@@ -61,7 +61,7 @@ public final class D2cScoringAttributionModel {
         List<Double> weights = new ArrayList<>();
         double total = 0;
         for (AssistCandidate p : group) {
-            double strength = primary ? 1.0 : 0.65;
+            double strength = params.assistPlaymakingWeight() * (primary ? 1.0 : 0.65);
             double weight = p.toiShare() * Math.exp(strength * (p.playmaking() - 70) / 10.0)
                 * Math.max(0.01, 1 + p.pairChemistry());
             weights.add(weight);

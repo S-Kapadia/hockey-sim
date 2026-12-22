@@ -9,6 +9,9 @@ public interface GameRatingProvider {
     double shooterRating(long playerId);
     double goalieZoneRating(long goalieId, DangerTier tier);
     double defensiveRating(long playerId);
+    default double playmakingRating(long playerId) { return 70; }
+    default double faceoffRating(long playerId) { return 70; }
+    default String position(long playerId) { return "C"; }
     double shotGenerationReference();
     double shooterReference();
     double goalieReference();

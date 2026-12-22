@@ -57,6 +57,31 @@ class DefaultGameEngineTest {
         assertTrue(overtimeSeen, "fixed seed sample should exercise a playoff OT");
     }
 
+    @Test void recordsShotTypesZoneStartsFaceoffsAndFiveOnFiveOnIceStats() {
+        var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
+        long fiveOnFiveAttempts = 0, faceoffs = 0, zoneStarts = 0;
+        double individualXg = 0, teamXg = 0;
+        for (int id = 1; id <= 12; id++) {
+            var input = new GameInput(id, 2026, LocalDate.of(2026, 10, 1).plusDays(id),
+                new TeamView(1), new TeamView(2), GameMode.REGULAR_SEASON);
+            var result = new DefaultGameEngine(params, new RngStreams(8172)).simulate(input, controller(10), controller(100));
+            fiveOnFiveAttempts += result.skaterStats().stream().mapToLong(s -> s.components().fiveOnFiveAttemptsFor()).sum();
+            faceoffs += result.skaterStats().stream().mapToLong(s -> s.components().offensiveFaceoffsWon()
+                + s.components().offensiveFaceoffsLost() + s.components().defensiveFaceoffsWon()
+                + s.components().defensiveFaceoffsLost() + s.components().neutralFaceoffsWon()
+                + s.components().neutralFaceoffsLost()).sum();
+            zoneStarts += result.skaterStats().stream().mapToLong(s -> s.components().offensiveZoneStarts()
+                + s.components().defensiveZoneStarts() + s.components().neutralZoneStarts()).sum();
+            individualXg += result.skaterStats().stream().mapToDouble(s -> s.components().individualXg()).sum();
+            teamXg += result.teamStats().stream().mapToDouble(TeamGameStats::expectedGoalsFor).sum();
+        }
+        assertTrue(fiveOnFiveAttempts > 0);
+        assertTrue(faceoffs > 0);
+        assertTrue(zoneStarts > 0);
+        assertTrue(individualXg > 0);
+        assertTrue(teamXg > 0);
+    }
+
     @Test void suddenDeathStopsAtTheFirstOvertimeGoal() {
         var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
         for (int id = 1; id <= 100; id++) {
