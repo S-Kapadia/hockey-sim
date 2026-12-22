@@ -58,10 +58,37 @@ def _glob(table: str) -> str:
     return (config.DEFAULT_CLEAN_ROOT / table / "*" / "data.parquet").as_posix()
 
 
+def create_regular_season_games(con: duckdb.DuckDBPyConnection) -> None:
+    """Materialize the shared regular-season game key once (NHL game type 2)."""
+    con.execute("""
+        CREATE OR REPLACE TEMP TABLE regular_season_games AS
+        SELECT game_id, season FROM games WHERE game_type = 2
+    """)
+
+
+def create_regular_season_view(con: duckdb.DuckDBPyConnection, view_name: str, source_name: str) -> None:
+    """Expose game-backed data for regular-season games only (NHL game type 2)."""
+    if not view_name.replace("_", "").isalnum() or not source_name.replace("_", "").isalnum():
+        raise ValueError("view and source names must be simple SQL identifiers")
+    con.execute(f"""
+        CREATE OR REPLACE TEMP VIEW {view_name} AS
+        SELECT source.* FROM {source_name} source
+        JOIN regular_season_games regular_game
+          ON regular_game.game_id = source.game_id
+         AND regular_game.season = source.season
+    """)
+
+
 def open_con() -> duckdb.DuckDBPyConnection:
     con = duckdb.connect(":memory:")
-    for t in ["games", "events", "shifts", "player_game_stats", "goalie_game_stats", "moneypuck_shots",
-              "moneypuck_gamelevel_goalies"]:
+    con.execute(f"CREATE VIEW games AS SELECT * FROM read_parquet('{_glob('games')}', union_by_name=true)")
+    create_regular_season_games(con)
+    for t in ["events", "shifts", "player_game_stats", "goalie_game_stats"]:
+        con.execute(
+            f"CREATE VIEW raw_{t} AS SELECT * FROM read_parquet('{_glob(t)}', union_by_name=true)"
+        )
+        create_regular_season_view(con, t, f"raw_{t}")
+    for t in ["moneypuck_shots", "moneypuck_gamelevel_goalies"]:
         con.execute(
             f"CREATE VIEW {t} AS SELECT * FROM read_parquet('{_glob(t)}', union_by_name=true)"
         )
@@ -1024,6 +1051,7 @@ def skater_position_targets(con) -> dict:
     denom = sum(r[2] for r in d_rows)
     d_goals = sum(r[1] for r in d_rows)
     d_sog = sum(r[3] for r in d_rows)
+    top_d_points_rows = [r for r in d_rows if r[0] != "2020-21"]
     p60_rows = con.execute(f"""
         WITH shift_toi_game AS (
             SELECT season, game_id, player_id, SUM(toi_sec) AS toi FROM (
@@ -1038,6 +1066,7 @@ def skater_position_targets(con) -> dict:
             FROM player_game_stats p JOIN shift_toi_game t ON p.game_id=t.game_id AND p.player_id=t.player_id
             WHERE p.season IN {SEASONS_SQL}
             GROUP BY p.season,p.player_id
+            HAVING SUM(t.toi) >= 800 * 60
         ), ranked AS (
             SELECT *, ROW_NUMBER() OVER (PARTITION BY season ORDER BY p60 DESC,player_id) AS rank
             FROM player_seasons
@@ -1052,8 +1081,9 @@ def skater_position_targets(con) -> dict:
         "d_share_of_goals": {"central": round(d_goals / denom, 5) if denom else None, "n": denom},
         "top_defenseman_goals": {"central": round(sum(r[5] for r in d_rows)/len(d_rows), 2) if d_rows else None,
             "n": len(d_rows), "per_season": [{"season":r[0],"value":r[5]} for r in d_rows]},
-        "top_defenseman_points": {"central": round(sum(r[6] for r in d_rows)/len(d_rows), 2) if d_rows else None,
-            "n": len(d_rows), "per_season": [{"season":r[0],"value":r[6]} for r in d_rows]},
+        "top_defenseman_points": {
+            "central": round(sum(r[6] for r in top_d_points_rows)/len(top_d_points_rows), 2) if top_d_points_rows else None,
+            "n": len(top_d_points_rows), "per_season": [{"season":r[0],"value":r[6]} for r in d_rows]},
         "defensemen_goal_totals_by_season": by_season,
         "points_per_60_all_situations": {
             "top1": {"central": round(sum(r[1] for r in p60_rows)/len(p60_rows), 3) if p60_rows else None,
@@ -1545,6 +1575,8 @@ def write_report(data: dict) -> None:
         f"- D share of attempts / goals: {_fmt(targets['position_and_star_targets']['d_share_of_attempts'].get('all'))} / {_fmt(targets['position_and_star_targets']['d_share_of_goals'])}",
         f"- D shooting percentage: {_fmt(targets['position_and_star_targets']['d_shooting_percentage'])}",
         f"- Top-D goals / points by season and top-1/top-5 points per 60: see JSON `calibration_targets.position_and_star_targets`.",
+        "- Top-D points central mean excludes 2020-21; listed per-season values are raw regular-season totals.",
+        "- P/60 leaders include only player-seasons with at least 800 regular-season all-situations minutes.",
         "- Per-team-game spread (mean, SD, p05, p95): see JSON `calibration_targets.team_game_spread`.",
         f"- Mean shift seconds F/D: {_fmt(data['shift_lengths']['mean_shift_seconds'].get('F'))} / {_fmt(data['shift_lengths']['mean_shift_seconds'].get('D'))}",
         "- Danger-tier shares and average F/D/top-pair D TOI seconds: see JSON `calibration_targets`.",
