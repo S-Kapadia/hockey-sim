@@ -57,6 +57,18 @@ class DefaultGameEngineTest {
         assertTrue(overtimeSeen, "fixed seed sample should exercise a playoff OT");
     }
 
+    @Test void suddenDeathStopsAtTheFirstOvertimeGoal() {
+        var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
+        for (int id = 1; id <= 100; id++) {
+            var input = new GameInput(id, 2026, LocalDate.of(2026, 10, 1).plusDays(id),
+                new TeamView(1), new TeamView(2), GameMode.REGULAR_SEASON);
+            var result = new DefaultGameEngine(params, new RngStreams(7741)).simulate(input, controller(10), controller(100));
+            long overtimeGoals = result.goals().stream().filter(GoalEvent::overtime).count();
+            if (result.wentToShootout()) assertEquals(0, overtimeGoals);
+            else if (result.wentToOvertime()) assertEquals(1, overtimeGoals);
+        }
+    }
+
     @Test void completedGameWiringRecordsPullsEmptyNetPlusMinusInjuriesAndAssists() {
         var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
         boolean sawPull = false, sawEmptyNetGoal = false, sawInjury = false, sawAssist = false;

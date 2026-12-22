@@ -20,9 +20,13 @@ public final class EmptyNetModel {
     }
 
     public int sampleAttempts(int seconds, long minimumSample, RandomGenerator random) {
+        return sampleAttempts(seconds, minimumSample, 1.0, random);
+    }
+
+    public int sampleAttempts(int seconds, long minimumSample, double paceMultiplier, RandomGenerator random) {
         double rate = FittedRateResolver.resolve("six_v_five_attempts_per_60", "all",
             rates.emptyNetAttemptsPer60(), Map.of(), minimumSample, params.defaultEmptyNetAttemptsPer60(), warning);
-        return PoissonSampler.sample(rate * seconds / 3600.0, random);
+        return PoissonSampler.sample(rate * seconds / 3600.0 * paceMultiplier, random);
     }
 
     public double goalProbability(long minimumSample) {

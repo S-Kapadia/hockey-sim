@@ -10,6 +10,11 @@ import org.tomlj.TomlTable;
 public record GamePlayParams(
         double alpha,
         double attemptVolumeMultiplier,
+        double teamGamePaceSigma,
+        double shooterRatingReference,
+        double goalieZoneRatingReference,
+        double defenceRatingReference,
+        double overtimeAttemptMultiplier,
         double goalLogitBias,
         double powerPlayGoalLogitBias,
         double penaltyRateMultiplier,
@@ -66,6 +71,11 @@ public record GamePlayParams(
         return new GamePlayParams(
             require(toml, "alpha", 0, 5),
             require(toml, "attempt_volume_multiplier", 0.1, 3),
+            require(toml, "team_game_pace_sigma", 0, 1),
+            require(toml, "shooter_rating_reference", 0, 100),
+            require(toml, "goalie_zone_rating_reference", 0, 100),
+            require(toml, "defence_rating_reference", 0, 100),
+            require(toml, "overtime_attempt_multiplier", 0.1, 5),
             require(toml, "goal_logit_bias", -2, 2),
             require(toml, "power_play_goal_logit_bias", -2, 2),
             require(toml, "penalty_rate_multiplier", 0.1, 3),

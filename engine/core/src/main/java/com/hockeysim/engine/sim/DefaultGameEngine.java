@@ -27,7 +27,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
 
     public DefaultGameEngine(Params params, RngStreams random) { this(params, random, message -> {}); }
     public DefaultGameEngine(Params params, RngStreams random, Consumer<String> warning) {
-        this(params, random, warning, GameRatingProvider.average70(), sample -> {});
+        this(params, random, warning, GameRatingProvider.average70(params.gamePlay()), sample -> {});
     }
     public DefaultGameEngine(Params params, RngStreams random, Consumer<String> warning,
             GameRatingProvider ratings, Consumer<ShotCenteringSample> centeringSink) {
@@ -78,8 +78,12 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         homePlayers.forEach(id -> skater.put(id, new int[13])); awayPlayers.forEach(id -> skater.put(id, new int[13]));
         Map<Long,double[]> goalies = new TreeMap<>();
         goalies.put(homeGoalieId, new double[5]); goalies.put(awayGoalieId, new double[5]);
-        TeamShiftState homeShift = new TeamShiftState(input.home(), h, homeGoalieId, true, skater);
-        TeamShiftState awayShift = new TeamShiftState(input.away(), a, awayGoalieId, false, skater);
+        double homePace = TeamGamePaceSampler.sample(params.gamePlay().teamGamePaceSigma(),
+            game.stream(Subsystem.GAME_ATTEMPTS, "team-game-pace:" + input.home().teamId()));
+        double awayPace = TeamGamePaceSampler.sample(params.gamePlay().teamGamePaceSigma(),
+            game.stream(Subsystem.GAME_ATTEMPTS, "team-game-pace:" + input.away().teamId()));
+        TeamShiftState homeShift = new TeamShiftState(input.home(), h, homeGoalieId, true, skater, homePace);
+        TeamShiftState awayShift = new TeamShiftState(input.away(), a, awayGoalieId, false, skater, awayPace);
         refreshDeployments(input, awayShift, homeShift, new int[]{score[1], score[0]}, 1200, true, true, false);
         refreshDeployments(input, homeShift, awayShift, score, 1200, true, true, true);
         int totalRegulation = 3600;
@@ -193,6 +197,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         GoaliePullPolicy pullPolicy = new GoaliePullPolicy(params.gamePlay());
         EmptyNetModel emptyNetModel = new EmptyNetModel(params.baseRates(), params.gamePlay(), warning);
         for (int side=0; side<2; side++) {
+            if (overtime && score[0] != score[1]) break;
             if (ppRemaining[side] > 0) ppRemaining[side] = Math.max(0, ppRemaining[side] - dt);
             var penalty = penaltyModel.sample(new PenaltyContext("5v5/all", dt, 70, 70, 70, 0, 1),
                 game.stream(Subsystem.GAME_PENALTIES, "seg:"+period+":"+remaining+":"+side));
@@ -221,8 +226,9 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 : (pulled[side] || ppRemaining[side] > 0) ? "5v4" : ppRemaining[1-side] > 0 ? "4v5" : "5v5";
             String scoreState = score[side] > score[1-side] ? "leading" : score[side] < score[1-side] ? "trailing" : "tied";
             int count = pulled[side]
-                ? emptyNetModel.sampleAttempts(dt, 1, game.stream(Subsystem.GAME_ATTEMPTS, "en:"+period+":"+remaining+":"+side))
-                : PoissonSampler.sample(volume.expectedAttempts(new AttemptRateContext(state + "/" + scoreState, 70, 70, 70, dt, 1)),
+                ? emptyNetModel.sampleAttempts(dt, 1, own.paceMultiplier, game.stream(Subsystem.GAME_ATTEMPTS, "en:"+period+":"+remaining+":"+side))
+                : PoissonSampler.sample(volume.expectedAttempts(new AttemptRateContext(state + "/" + scoreState, 70, 70, 70, dt, 1))
+                        * own.paceMultiplier * (state.equals("3v3") ? params.gamePlay().overtimeAttemptMultiplier() : 1.0),
                     game.stream(Subsystem.GAME_ATTEMPTS, "segment:" + period + ":" + remaining + ":team:" + side));
             List<Long> players = new ArrayList<>(own.players());
             if (pulled[side]) own.assignment.forwardLines().stream().flatMap(Collection::stream).sorted()
@@ -313,6 +319,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                     score[side] == score[1-side], score[side] > score[1-side]);
                 events.add(event); plays.add(new ScoringPlay(period, eventRemaining, team, scorer, credited.primary(), credited.secondary(),
                     strength, tier.name()+" wrist shot"));
+                if (overtime) break;
             }
         }
         return stoppage;
@@ -383,14 +390,16 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         final LineAssignment assignment;
         final long goalieId;
         final boolean home;
+        final double paceMultiplier;
         boolean goaliePulled;
         final Set<Long> unavailable = new HashSet<>();
         final Map<Long,int[]> stats = new TreeMap<>();
         DeploymentDecision decision;
         ShiftClock forwardClock, defenseClock;
         TeamShiftState(com.hockeysim.engine.seam.TeamView view, LineAssignment assignment, long goalieId, boolean home,
-                Map<Long,int[]> allStats) {
+                Map<Long,int[]> allStats, double paceMultiplier) {
             this.view = view; this.assignment = assignment; this.goalieId = goalieId; this.home = home;
+            this.paceMultiplier = paceMultiplier;
             skaters(assignment).forEach(id -> stats.put(id, allStats.get(id)));
         }
         int secondsToBoundary() { return Math.min(forwardClock.secondsRemaining(), defenseClock.secondsRemaining()); }

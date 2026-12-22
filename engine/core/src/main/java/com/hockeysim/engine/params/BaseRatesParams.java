@@ -148,12 +148,32 @@ public record BaseRatesParams(
         Map<String, RateEntry> meanShift = parseRateMap(require(shifts, "mean_shift_seconds", "shift_lengths"),
             "shift_lengths.mean_shift_seconds", false);
         JsonNode calibration = root.get("calibration_targets");
-        Map<String, RateEntry> calibrationTargets = calibration == null ? Map.of()
-            : parseRateMap(calibration, "calibration_targets", false);
+        Map<String, RateEntry> calibrationTargets = calibration == null ? new LinkedHashMap<>()
+            : new LinkedHashMap<>(parseRateMap(calibration, "calibration_targets", false));
+        if (calibration != null) addScalarSpreadTargets(calibration.get("team_game_spread"), calibrationTargets);
         return new BaseRatesParams(Map.copyOf(entries), blocked, missed, defenderShare, tierShare, goalRates, rebounds,
             assisted, dPrimary, dSecondary, primaryShare, totalAssists, faceoffCount, zoneMix, penaltyRates, penaltyMix,
             ppOps, ppConversion, fights, otherEvents, enAttempts, enGoals, meanShift, calibrationTargets,
             Set.copyOf(missingStates), Set.copyOf(missingRange));
+    }
+
+    private static void addScalarSpreadTargets(JsonNode spread, Map<String, RateEntry> targets) {
+        if (spread == null || !spread.isObject()) return;
+        Iterator<String> metrics = spread.fieldNames();
+        while (metrics.hasNext()) {
+            String metric = metrics.next();
+            JsonNode fields = spread.get(metric);
+            if (fields == null || !fields.isObject()) continue;
+            Iterator<String> names = fields.fieldNames();
+            while (names.hasNext()) {
+                String name = names.next();
+                JsonNode value = fields.get(name);
+                if (value.isNumber()) {
+                    targets.put("team_game_spread/" + metric + "/" + name,
+                        new RateEntry(value.asDouble(), Optional.empty(), 1));
+                }
+            }
+        }
     }
 
     private static Map<String, RateEntry> parseRateMap(JsonNode node, String context, boolean share) {

@@ -28,6 +28,7 @@ class BaseRatesParamsTest {
         assertTrue(entry.central() > 0);
         assertTrue(entry.range().isPresent());
         assertTrue(entry.range().get().low() <= entry.central() && entry.central() <= entry.range().get().high());
+        assertEquals(6.87681, params.calibrationTargets().get("team_game_spread/shots/standard_deviation").central(), 1e-5);
     }
 
     @Test

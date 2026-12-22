@@ -20,7 +20,7 @@ final class RosterCalibrationHarness {
     private final List<Long> teams;
     private final GameRatingProvider ratingProvider;
 
-    private RosterCalibrationHarness(Path database) throws SQLException {
+    private RosterCalibrationHarness(Path database, Params params) throws SQLException {
         try (var connection = Database.open(database)) {
             CalibrationRosterRepository rosterRepository = new SqliteCalibrationRosterRepository(connection);
             TeamRepository teamRepository = new SqliteTeamRepository(connection);
@@ -32,11 +32,11 @@ final class RosterCalibrationHarness {
             for (long teamId : teams) assignments.put(teamId, buildLines(rosterRepository.findByTeam(teamId)));
             lines = Map.copyOf(assignments);
         }
-        ratingProvider = ratings(players.values());
+        ratingProvider = ratings(players.values(), params);
     }
 
     static String report(Path database, Params params) throws SQLException {
-        return new RosterCalibrationHarness(database).run(params);
+        return new RosterCalibrationHarness(database, params).run(params);
     }
 
     private String run(Params params) {
@@ -47,6 +47,7 @@ final class RosterCalibrationHarness {
         List<Long> teamIds = teams.stream().sorted().toList();
         List<Integer> shotsByTeamGame = new ArrayList<>(), goalsByTeamGame = new ArrayList<>(), ppByTeamGame = new ArrayList<>();
         long goals = 0, shots = 0, ppGoals = 0, ppOps = 0, saves = 0, shotsAgainst = 0, ot = 0, so = 0, en = 0;
+        long overtimeGoals = 0, overtimeSeconds = 0;
         long[] tiers = new long[DangerTier.values().length];
         long fToi = 0, fShifts = 0, fN = 0, dToi = 0, dShifts = 0, dN = 0, topToi = 0, topShifts = 0, topN = 0;
         RngStreams pairingRandom = new RngStreams(42);
@@ -61,6 +62,8 @@ final class RosterCalibrationHarness {
             goals += result.goals().size(); shots += result.summary().homeShots() + result.summary().awayShots();
             ppGoals += result.summary().powerPlayGoals(); ppOps += result.summary().powerPlayOpportunities();
             if (result.wentToOvertime()) ot++; if (result.wentToShootout()) so++;
+            overtimeGoals += result.goals().stream().filter(GoalEvent::overtime).count();
+            overtimeSeconds += result.summary().overtimeSeconds();
             en += result.summary().emptyNetGoals();
             for (var tier : DangerTier.values()) tiers[tier.ordinal()] += result.summary().shotsByDangerTier().getOrDefault(tier, 0);
             for (var team : result.teamStats()) {
@@ -106,6 +109,9 @@ final class RosterCalibrationHarness {
         metric(out, params, "pp_opportunities_per_team_per_game", (double) ppOps / (2 * GAMES));
         metric(out, params, "ot_rate", ot / (double) GAMES); metric(out, params, "shootout_rate", so / (double) GAMES);
         metric(out, params, "empty_net_goals_per_game/all", en / (double) GAMES);
+        metric(out, params, "three_v_three_overtime/goals_per_5_minutes",
+            overtimeSeconds == 0 ? 0 : overtimeGoals * 300.0 / overtimeSeconds);
+        metric(out, params, "three_v_three_overtime/scoring_rate_per_overtime", ot == 0 ? 0 : (double) overtimeGoals / ot);
         out.append("Danger-tier shares:");
         long dangerTotal = Arrays.stream(tiers).sum();
         for (DangerTier tier : DangerTier.values()) metric(out, params, "danger_tier_shares/" + tier.name().toLowerCase(Locale.ROOT),
@@ -175,12 +181,12 @@ final class RosterCalibrationHarness {
         return new LineAssignment(fLines, dPairs, goalies.get(0), goalies.get(1));
     }
 
-    private static GameRatingProvider ratings(Collection<CalibrationRosterPlayer> players) {
+    private static GameRatingProvider ratings(Collection<CalibrationRosterPlayer> players, Params params) {
         List<CalibrationRosterPlayer> all = players.stream().toList();
-        double shooterRef = avg(all, p -> Position.normalize(p.position()).group() != com.hockeysim.engine.model.PlayerGroup.GOALIE, CalibrationRosterPlayer::wristShotAccuracy);
         double shotGenRef = avg(all, p -> Position.normalize(p.position()).group() != com.hockeysim.engine.model.PlayerGroup.GOALIE, CalibrationRosterPlayer::shotGeneration);
-        double defenceRef = avg(all, p -> Position.normalize(p.position()) == Position.D, CalibrationRosterPlayer::defensiveRating);
-        double goalieRef = avg(all, p -> Position.normalize(p.position()) == Position.G, CalibrationRosterPlayer::goalieZoneAverage);
+        double shooterRef = params.gamePlay().shooterRatingReference();
+        double defenceRef = params.gamePlay().defenceRatingReference();
+        double goalieRef = params.gamePlay().goalieZoneRatingReference();
         Map<Long, CalibrationRosterPlayer> byId = new TreeMap<>(); all.forEach(p -> byId.put(p.playerId(), p));
         return new GameRatingProvider() {
             public double shotGeneration(long id) { return byId.get(id).shotGeneration(); }

@@ -11,6 +11,9 @@ and rates remain starting values for calibration.
 1. **Base rate x multipliers**: every rate is a measured league base rate shifted by player effects. Base rates fix the league totals; ratings only decide who gets what.
 2. **Multiplicative (log or logit scale)**: effects combine cleanly and rates can never go negative.
 3. **Centered on a reference**: composites enter as (value minus league reference). An average player leaves the base rate unchanged.
+   Rating refs are the shot-weighted means of the initial generated league and
+   are frozen in `params/tuned/gameplay.toml` for the save: “refs = shot-weighted
+   means of the initial generated league, frozen”.
 4. **Situation first**: base rates are looked up by game state (5v5, 5v4, 4v5, 4v4, 3v3, 5v3, empty net) and score state (leading, tied, trailing).
 
 ## Notation
