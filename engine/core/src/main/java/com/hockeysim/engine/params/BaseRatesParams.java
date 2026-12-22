@@ -208,6 +208,8 @@ public record BaseRatesParams(
                 String child = fields.next();
                 flattenRateMap(node.get(child), path.isEmpty() ? child : path + "/" + child, context, share, entries);
             }
+        } else if (node.isNumber()) {
+            entries.put(path, new RateEntry(node.asDouble(), Optional.empty(), 1));
         }
     }
 
