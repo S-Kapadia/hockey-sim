@@ -136,6 +136,16 @@ Hits, hits taken, takeaways, giveaways, blocked shots: base per 60 [M] x exp(coe
   compared with the goalie's Breakaway rating.
 - Playoffs: full 20-minute 5v5 periods until a goal.
 - 3v3 base rates [M].
+- **Per-OT scoring rate** means OTs decided before a shootout divided by all
+  regular-season games reaching OT. A 3v3 goal per five minutes remains a
+  separate even-strength 3v3 rate [M]; the per-OT rate also counts an OT winner
+  scored on a power play.
+- Shooter, goalie-zone and defence references are the shot-weighted means of
+  the initial generated league, frozen in `gameplay.toml` rather than recomputed
+  for later seasons.
+- `goal_logit_bias`, `power_play_goal_logit_bias`, `penalty_rate_multiplier`
+  and `attempt_volume_multiplier` are calibration offsets. Revisit and retune
+  them against D2c after engine/model changes in D3.
 - Shootout: logit P(goal) = base_so [M] + shooter Breakaway/Finishing vs goalie Breakaway [T].
 - E2 shootout starting coefficients in `params/tuned/gameplay.toml`: shooter
   `0.12` and goalie `0.12` per 10 rating points.

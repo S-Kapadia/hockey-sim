@@ -35,6 +35,7 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 - [x] [E] Time model: real calendar with weekdays and start slots, no time zones (14)
 - [x] [E] Phase state machine and daily loop (14)
 - [x] [E] Batching: all games on a date in one batch (14)
+- [ ] [E3] Wire scheduled game simulation into `League.advance` date transitions; E2's `simulate season` CLI entry point is standalone
 - [x] [E] Save/load: one SQLite file per league + seed (12)
 - [x] [E] Schema design: table groups, snapshots, stored composites, wide ratings, stat components, game log retention, generated players as UDFA, deaths, league and team history, news feed, notable performances, power rankings, earnings (00)
 - [ ] [E] Exact SQL, indexes, migrations (at build time) -> E0
