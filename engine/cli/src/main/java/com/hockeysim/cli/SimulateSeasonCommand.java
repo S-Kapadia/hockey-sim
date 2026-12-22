@@ -152,7 +152,13 @@ final class SimulateSeasonCommand {
                     g.summary().overtimeSkatersPerSide()+"|"+g.summary().powerPlayOpportunities()+"|"+g.summary().powerPlayGoals()+"|"+
                     g.summary().emptyNetGoals()+"|"+g.summary().goaliePulls()+"|"+g.summary().injuries()+"|goals:"+g.goals()+"|skaters:"+
                     g.skaterStats().stream().sorted(Comparator.comparingLong(com.hockeysim.engine.sim.SkaterGameStats::playerId)).toList()+
-                    "|goalies:"+g.goalieStats().stream().sorted(Comparator.comparingLong(com.hockeysim.engine.sim.GoalieGameStats::playerId)).toList()+
+                    "|goalies:"+g.goalieStats().stream().sorted(Comparator.comparingLong(com.hockeysim.engine.sim.GoalieGameStats::playerId))
+                        .map(x -> x.gameId()+":"+x.teamId()+":"+x.playerId()+":"+x.started()+":"+x.toiSeconds()+":"+x.shotsAgainst()+
+                            ":"+x.saves()+":"+x.goalsAgainst()+":"+x.expectedGoalsAgainst()+":"+x.reboundsAllowed()+":"+x.shutouts()+
+                            ":"+x.shootoutAttemptsAgainst()+":"+x.shootoutSaves()+":"+x.components().wins()+":"+x.components().losses()+
+                            ":"+x.components().overtimeLosses()+":"+new TreeMap<>(x.components().savesByDangerTier())+":"+
+                            new TreeMap<>(x.components().shotsByDangerTier())+":"+new TreeMap<>(x.components().savesByZone())+":"+
+                            new TreeMap<>(x.components().shotsByZone())).toList()+
                     "|teams:"+g.teamStats().stream().sorted(Comparator.comparingLong(com.hockeysim.engine.sim.TeamGameStats::teamId)).toList()+"\n";
                 md.update(line.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             }

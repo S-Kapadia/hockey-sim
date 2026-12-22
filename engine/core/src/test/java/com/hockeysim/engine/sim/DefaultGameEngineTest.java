@@ -74,6 +74,11 @@ class DefaultGameEngineTest {
                 + s.components().defensiveZoneStarts() + s.components().neutralZoneStarts()).sum();
             individualXg += result.skaterStats().stream().mapToDouble(s -> s.components().individualXg()).sum();
             teamXg += result.teamStats().stream().mapToDouble(TeamGameStats::expectedGoalsFor).sum();
+            for (GoalieGameStats goalie : result.goalieStats()) {
+                assertEquals(goalie.shotsAgainst(), goalie.components().shotsByDangerTier().values().stream().mapToInt(Integer::intValue).sum());
+                assertEquals(goalie.saves(), goalie.components().savesByDangerTier().values().stream().mapToInt(Integer::intValue).sum());
+                assertEquals(1, goalie.components().wins() + goalie.components().losses() + goalie.components().overtimeLosses());
+            }
         }
         assertTrue(fiveOnFiveAttempts > 0);
         assertTrue(faceoffs > 0);
