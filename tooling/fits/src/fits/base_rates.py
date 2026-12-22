@@ -835,13 +835,21 @@ def calibration_targets(con, penalty_data: dict, ot_data: dict, empty_net_data: 
         ), ot_games AS (
             SELECT COUNT(*) AS games FROM games WHERE game_type=2 AND season IN {SEASONS_SQL}
               AND last_period_type IN ('OT','SO')
+        ), ot_decisions AS (
+            SELECT COUNT(*) AS games FROM games WHERE game_type=2 AND season IN {SEASONS_SQL}
+              AND last_period_type='OT'
         )
-        SELECT goals, seconds, games FROM ot_goals CROSS JOIN ot_seconds CROSS JOIN ot_games
+        SELECT ot_goals.goals, ot_seconds.seconds, ot_games.games, ot_decisions.games
+        FROM ot_goals CROSS JOIN ot_seconds CROSS JOIN ot_games CROSS JOIN ot_decisions
     """).fetchone()
     three_v_three_ot = {
         "goals_per_5_minutes": {"central": round(ot_row[0] * 300 / ot_row[1], 5) if ot_row[1] else None, "n": round(ot_row[1] or 0)},
-        "scoring_rate_per_overtime": {"central": round(ot_row[0] / ot_row[2], 5) if ot_row[2] else None, "n": ot_row[2] or 0},
+        # Per-OT scoring rate means OTs decided before shootout / games reaching OT.
+        # This includes OT-deciding goals scored on a power play, while the distinct
+        # goals-per-five-minutes fit above remains restricted to 3v3 skater states.
+        "scoring_rate_per_overtime": {"central": round(ot_row[3] / ot_row[2], 5) if ot_row[2] else None, "n": ot_row[2] or 0},
     }
+    production_concentration = production_concentration_targets(con)
 
     return {
         "goals_per_game_both_teams_regulation_ot": {"central": round(goals / game_total, 5) if game_total else None,
@@ -862,6 +870,45 @@ def calibration_targets(con, penalty_data: dict, ot_data: dict, empty_net_data: 
         "mean_shift_seconds": shift_data["mean_shift_seconds"],
         "team_game_spread": team_game_spread,
         "three_v_three_overtime": three_v_three_ot,
+        "production_concentration": production_concentration,
+    }
+
+
+def production_concentration_targets(con) -> dict:
+    """League point leaders and 100-point counts, normalized to 84 games."""
+    rows = con.execute(f"""
+        WITH player_seasons AS (
+            SELECT season, player_id, SUM(points) * 84.0 / COUNT(*) AS points_per_84
+            FROM player_game_stats
+            WHERE season IN {SEASONS_SQL} AND points IS NOT NULL AND player_id IS NOT NULL
+            GROUP BY season, player_id
+        ), ranked AS (
+            SELECT *, ROW_NUMBER() OVER (PARTITION BY season ORDER BY points_per_84 DESC, player_id) AS rank
+            FROM player_seasons
+        )
+        SELECT season,
+            MAX(CASE WHEN rank=1 THEN points_per_84 END) AS p1,
+            MAX(CASE WHEN rank=10 THEN points_per_84 END) AS p10,
+            MAX(CASE WHEN rank=25 THEN points_per_84 END) AS p25,
+            MAX(CASE WHEN rank=50 THEN points_per_84 END) AS p50,
+            SUM(CASE WHEN points_per_84 >= 100 THEN 1 ELSE 0 END) AS players_100_plus
+        FROM ranked GROUP BY season ORDER BY season
+    """).fetchall()
+    per_season = [{
+        "season": row[0],
+        "points_per_84_games": {"1st": round(row[1], 2), "10th": round(row[2], 2),
+            "25th": round(row[3], 2), "50th": round(row[4], 2)},
+        "players_100_plus_per_84_games": int(row[5]),
+    } for row in rows]
+    return {
+        "method": "player season points / player games * 84; rank and 100-point count within each season",
+        "league_mean_points_per_84_games": {
+            label: round(sum(row[index] for row in rows) / len(rows), 2)
+            for label, index in (("1st", 1), ("10th", 2), ("25th", 3), ("50th", 4))
+        } if rows else {},
+        "league_mean_players_100_plus_per_84_games": round(sum(row[5] for row in rows) / len(rows), 2) if rows else None,
+        "n_seasons": len(rows),
+        "per_season": per_season,
     }
 
 
@@ -1340,6 +1387,9 @@ def write_report(data: dict) -> None:
         f"- OT rate: {_fmt(targets['ot_rate'])}; shootout rate: {_fmt(targets['shootout_rate'])}",
         f"- Empty-net goals/game: {_fmt(targets['empty_net_goals_per_game'])}",
         f"- 3v3 OT goals per five minutes / OT scoring rate: {_fmt(targets['three_v_three_overtime']['goals_per_5_minutes'])} / {_fmt(targets['three_v_three_overtime']['scoring_rate_per_overtime'])}",
+        f"- OT scoring rate is OTs decided before a shootout divided by all games reaching OT: {_fmt(targets['three_v_three_overtime']['scoring_rate_per_overtime'])}",
+        f"- 84-game point concentration and 100-point player counts by season: see JSON `calibration_targets.production_concentration` ({targets['production_concentration']['n_seasons']} seasons).",
+        f"- League-wide assists per goal: {_fmt(data['assists']['assists_per_goal'].get('all', list(data['assists']['assists_per_goal'].values())[0] if data['assists']['assists_per_goal'] else None))}",
         "- Per-team-game spread (mean, SD, p05, p95): see JSON `calibration_targets.team_game_spread`.",
         f"- Mean shift seconds F/D: {_fmt(data['shift_lengths']['mean_shift_seconds'].get('F'))} / {_fmt(data['shift_lengths']['mean_shift_seconds'].get('D'))}",
         "- Danger-tier shares and average F/D/top-pair D TOI seconds: see JSON `calibration_targets`.",

@@ -77,6 +77,29 @@ def test_pp_conversion_uses_pp_goals_over_netted_opportunities():
     assert result["pp_conversion_rate"]["all"]["central"] == 0.01
 
 
+def test_production_concentration_normalizes_player_totals_to_84_games():
+    from fits.base_rates import production_concentration_targets
+
+    con = duckdb.connect(":memory:")
+    con.execute("CREATE TABLE player_game_stats (season VARCHAR, player_id BIGINT, points BIGINT)")
+    # Each player has 42 games; rank 1 has 100 points (200 per 84), rank 10
+    # has 91 (182 per 84), and all 50 clear the normalized 100-point line.
+    rows = [
+        (SEASONS[0], player_id, 100 - player_id + 1 if game_index == 0 else 0)
+        for player_id in range(1, 51)
+        for game_index in range(42)
+    ]
+    con.executemany("INSERT INTO player_game_stats VALUES (?, ?, ?)", rows)
+    result = production_concentration_targets(con)
+
+    season = result["per_season"][0]
+    assert season["points_per_84_games"]["1st"] == 200.0
+    assert season["points_per_84_games"]["10th"] == 182.0
+    assert season["points_per_84_games"]["25th"] == 152.0
+    assert season["points_per_84_games"]["50th"] == 102.0
+    assert season["players_100_plus_per_84_games"] == 50
+
+
 def test_toi_interval_after_a_goal_reflects_the_new_score():
     """The TOI interval that runs *from* the goal event *to* the next event
     belongs to the post-goal score -- unlike the goal event's own classification,

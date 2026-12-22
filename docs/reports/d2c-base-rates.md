@@ -1,6 +1,6 @@
 # D2c base rates report
 
-Generated 2026-12-22T00:32:45.666326+00:00. Seasons: 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (regular season only).
+Generated 2026-12-22T01:34:29.830933+00:00. Seasons: 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (regular season only).
 Every value is **central (pooled across seasons)** with a **range** = min-max of the
 per-season value, per 11's calibration philosophy. `n/a` means too little data in-sample
 to trust a value (see min-sample thresholds in `base_rates.py`).
@@ -141,10 +141,10 @@ of the pie as a season-aggregated PP1-unit stat would suggest. Take this as what
 
 | Event | Per 60 |
 |---|---|
-| takeaway | 6.232 (range 4.55-7.3) |
-| blocked-shot | 14.84 (range 12.8-16.8) |
 | hit | 21.73 (range 20.2-22.7) |
 | giveaway | 10.62 (range 7.63-15.2) |
+| takeaway | 6.232 (range 4.55-7.3) |
+| blocked-shot | 14.84 (range 12.8-16.8) |
 
 ## Empty net / 6v5 / OT / shootout / home ice
 
@@ -213,7 +213,10 @@ NHL teams manage goalie workload carefully, which would shrink exactly this effe
 - PP opportunities/team/game: 2.778 (range 2.57-2.93)
 - OT rate: 0.2237; shootout rate: 0.07356
 - Empty-net goals/game: n/a
-- 3v3 OT goals per five minutes / OT scoring rate: 1.03053 / 0.5646
+- 3v3 OT goals per five minutes / OT scoring rate: 1.031 / 0.6712
+- OT scoring rate is OTs decided before a shootout divided by all games reaching OT: 0.6712
+- 84-game point concentration and 100-point player counts by season: see JSON `calibration_targets.production_concentration` (7 seasons).
+- League-wide assists per goal: 1.691 (range 1.68-1.7)
 - Per-team-game spread (mean, SD, p05, p95): see JSON `calibration_targets.team_game_spread`.
 - Mean shift seconds F/D: 46.64 (range 45.9-47.4) / 48.54 (range 48.2-49.1)
 - Danger-tier shares and average F/D/top-pair D TOI seconds: see JSON `calibration_targets`.
