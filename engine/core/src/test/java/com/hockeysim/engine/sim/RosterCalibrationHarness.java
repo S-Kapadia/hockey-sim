@@ -62,7 +62,8 @@ final class RosterCalibrationHarness {
             goals += result.goals().size(); shots += result.summary().homeShots() + result.summary().awayShots();
             ppGoals += result.summary().powerPlayGoals(); ppOps += result.summary().powerPlayOpportunities();
             if (result.wentToOvertime()) ot++; if (result.wentToShootout()) so++;
-            overtimeGoals += result.goals().stream().filter(GoalEvent::overtime).count();
+            overtimeGoals += result.goals().stream().filter(GoalEvent::overtime)
+                .filter(goal -> goal.strength() == Strength.EVEN_STRENGTH).count();
             overtimeSeconds += result.summary().overtimeSeconds();
             en += result.summary().emptyNetGoals();
             for (var tier : DangerTier.values()) tiers[tier.ordinal()] += result.summary().shotsByDangerTier().getOrDefault(tier, 0);
