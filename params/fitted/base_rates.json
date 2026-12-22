@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T01:34:29.830933+00:00",
+  "generated_at": "2026-12-22T02:39:28.716643+00:00",
   "seasons": [
     "2019-20",
     "2020-21",
@@ -19,43 +19,23 @@
   ],
   "scope": "regular season only (game_type=2); playoffs and 2026-27 excluded",
   "shot_attempts_per_60": {
-    "4v4/tied": {
-      "central": 43.06581,
+    "empty_net/leading": {
+      "central": 52.46843,
       "range": [
-        41.67322,
-        47.79049
+        46.31055,
+        63.82069
       ],
-      "n": 286306,
+      "n": 449962,
       "n_seasons": 7,
       "n_seasons_total": 7
     },
-    "5v3/tied": {
-      "central": 141.97522,
+    "5v3/trailing": {
+      "central": 147.34503,
       "range": [
-        97.266,
-        161.30813
+        110.35787,
+        184.69431
       ],
-      "n": 26954,
-      "n_seasons": 3,
-      "n_seasons_total": 7
-    },
-    "5v5/tied": {
-      "central": 58.07959,
-      "range": [
-        54.61248,
-        60.70678
-      ],
-      "n": 17244233,
-      "n_seasons": 7,
-      "n_seasons_total": 7
-    },
-    "other/tied": {
-      "central": 86.16487,
-      "range": [
-        78.53716,
-        95.07943
-      ],
-      "n": 134491,
+      "n": 38701,
       "n_seasons": 7,
       "n_seasons_total": 7
     },
@@ -69,33 +49,53 @@
       "n_seasons": 7,
       "n_seasons_total": 7
     },
-    "other/trailing": {
-      "central": 154.90665,
+    "5v5/trailing": {
+      "central": 61.68773,
       "range": [
-        139.57269,
-        168.39599
+        56.85617,
+        65.07626
       ],
-      "n": 493962,
+      "n": 15814380,
       "n_seasons": 7,
       "n_seasons_total": 7
     },
-    "empty_net/leading": {
-      "central": 52.46843,
+    "5v4/tied": {
+      "central": 91.15443,
       "range": [
-        46.31055,
-        63.82069
+        84.68726,
+        99.00024
       ],
-      "n": 449962,
+      "n": 1662357,
       "n_seasons": 7,
       "n_seasons_total": 7
     },
-    "4v4/leading": {
-      "central": 36.04187,
+    "4v5/tied": {
+      "central": 14.36531,
       "range": [
-        33.63714,
-        37.97069
+        12.61988,
+        18.6797
       ],
-      "n": 328418,
+      "n": 1662254,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "other/tied": {
+      "central": 86.16487,
+      "range": [
+        78.53716,
+        95.07943
+      ],
+      "n": 134491,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "5v4/leading": {
+      "central": 87.92221,
+      "range": [
+        80.48296,
+        94.38918
+      ],
+      "n": 1573814,
       "n_seasons": 7,
       "n_seasons_total": 7
     },
@@ -109,6 +109,56 @@
       "n_seasons": 7,
       "n_seasons_total": 7
     },
+    "other/trailing": {
+      "central": 154.90665,
+      "range": [
+        139.57269,
+        168.39599
+      ],
+      "n": 493962,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "3v3/tied": {
+      "central": 54.93638,
+      "range": [
+        50.93591,
+        57.76368
+      ],
+      "n": 626208,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "4v4/tied": {
+      "central": 43.06581,
+      "range": [
+        41.67322,
+        47.79049
+      ],
+      "n": 286306,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "other/leading": {
+      "central": 72.92416,
+      "range": [
+        64.31504,
+        93.42051
+      ],
+      "n": 69261,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
+    "4v4/leading": {
+      "central": 36.04187,
+      "range": [
+        33.63714,
+        37.97069
+      ],
+      "n": 328418,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
     "4v5/trailing": {
       "central": 15.61487,
       "range": [
@@ -119,13 +169,13 @@
       "n_seasons": 7,
       "n_seasons_total": 7
     },
-    "5v4/leading": {
-      "central": 87.92221,
+    "5v5/leading": {
+      "central": 52.70298,
       "range": [
-        80.48296,
-        94.38918
+        49.86381,
+        54.9128
       ],
-      "n": 1573814,
+      "n": 15811098,
       "n_seasons": 7,
       "n_seasons_total": 7
     },
@@ -149,61 +199,14 @@
       "n_seasons": 7,
       "n_seasons_total": 7
     },
-    "empty_net/tied": {
-      "central": 5.90206,
-      "range": null,
-      "n": 14029,
-      "n_seasons": 0,
-      "n_seasons_total": 7
-    },
-    "4v5/tied": {
-      "central": 14.36531,
+    "5v3/tied": {
+      "central": 141.97522,
       "range": [
-        12.61988,
-        18.6797
+        97.266,
+        161.30813
       ],
-      "n": 1662254,
-      "n_seasons": 7,
-      "n_seasons_total": 7
-    },
-    "5v5/leading": {
-      "central": 52.70298,
-      "range": [
-        49.86381,
-        54.9128
-      ],
-      "n": 15811098,
-      "n_seasons": 7,
-      "n_seasons_total": 7
-    },
-    "3v3/tied": {
-      "central": 54.93638,
-      "range": [
-        50.93591,
-        57.76368
-      ],
-      "n": 626208,
-      "n_seasons": 7,
-      "n_seasons_total": 7
-    },
-    "other/leading": {
-      "central": 72.92416,
-      "range": [
-        64.31504,
-        93.42051
-      ],
-      "n": 69261,
-      "n_seasons": 7,
-      "n_seasons_total": 7
-    },
-    "5v3/trailing": {
-      "central": 147.34503,
-      "range": [
-        110.35787,
-        184.69431
-      ],
-      "n": 38701,
-      "n_seasons": 7,
+      "n": 26954,
+      "n_seasons": 3,
       "n_seasons_total": 7
     },
     "empty_net/trailing": {
@@ -213,32 +216,29 @@
       "n_seasons": 0,
       "n_seasons_total": 7
     },
+    "empty_net/tied": {
+      "central": 5.90206,
+      "range": null,
+      "n": 14029,
+      "n_seasons": 0,
+      "n_seasons_total": 7
+    },
+    "5v5/tied": {
+      "central": 58.07959,
+      "range": [
+        54.61248,
+        60.70678
+      ],
+      "n": 17244233,
+      "n_seasons": 7,
+      "n_seasons_total": 7
+    },
     "3v3/leading": {
       "central": null,
       "range": null,
       "n": 345,
       "n_seasons": 0,
       "n_seasons_total": 4
-    },
-    "5v4/tied": {
-      "central": 91.15443,
-      "range": [
-        84.68726,
-        99.00024
-      ],
-      "n": 1662357,
-      "n_seasons": 7,
-      "n_seasons_total": 7
-    },
-    "5v5/trailing": {
-      "central": 61.68773,
-      "range": [
-        56.85617,
-        65.07626
-      ],
-      "n": 15814380,
-      "n_seasons": 7,
-      "n_seasons_total": 7
     },
     "3v3/trailing": {
       "central": null,
@@ -250,13 +250,13 @@
   },
   "block_miss_share": {
     "blocked_share": {
-      "4v5": {
-        "central": 0.1246,
+      "5v4": {
+        "central": 0.24431,
         "range": [
-          0.10941,
-          0.15683
+          0.22855,
+          0.26872
         ],
-        "n": 20538,
+        "n": 129099,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -270,13 +270,43 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v4": {
-        "central": 0.24431,
+      "3v3": {
+        "central": 0.15475,
         "range": [
-          0.22855,
-          0.26872
+          0.14028,
+          0.1757
         ],
-        "n": 129099,
+        "n": 9570,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other": {
+        "central": 0.30065,
+        "range": [
+          0.26989,
+          0.33108
+        ],
+        "n": 25877,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3": {
+        "central": 0.20052,
+        "range": [
+          0.16013,
+          0.22742
+        ],
+        "n": 3870,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5": {
+        "central": 0.1246,
+        "range": [
+          0.10941,
+          0.15683
+        ],
+        "n": 20538,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -299,46 +329,16 @@
         "n": 6596,
         "n_seasons": 7,
         "n_seasons_total": 7
-      },
-      "other": {
-        "central": 0.30065,
-        "range": [
-          0.26989,
-          0.33108
-        ],
-        "n": 25877,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3": {
-        "central": 0.15475,
-        "range": [
-          0.14028,
-          0.1757
-        ],
-        "n": 9570,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3": {
-        "central": 0.20052,
-        "range": [
-          0.16013,
-          0.22742
-        ],
-        "n": 3870,
-        "n_seasons": 7,
-        "n_seasons_total": 7
       }
     },
     "missed_share": {
-      "4v5": {
-        "central": 0.16623,
+      "5v4": {
+        "central": 0.22266,
         "range": [
-          0.15173,
-          0.1849
+          0.20462,
+          0.25495
         ],
-        "n": 20538,
+        "n": 129099,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -352,13 +352,43 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v4": {
-        "central": 0.22266,
+      "3v3": {
+        "central": 0.20543,
         "range": [
-          0.20462,
-          0.25495
+          0.18804,
+          0.22589
         ],
-        "n": 129099,
+        "n": 9570,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other": {
+        "central": 0.21938,
+        "range": [
+          0.19311,
+          0.25447
+        ],
+        "n": 25877,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3": {
+        "central": 0.23566,
+        "range": [
+          0.20652,
+          0.27316
+        ],
+        "n": 3870,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5": {
+        "central": 0.16623,
+        "range": [
+          0.15173,
+          0.1849
+        ],
+        "n": 20538,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -379,36 +409,6 @@
           0.35958
         ],
         "n": 6596,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "other": {
-        "central": 0.21938,
-        "range": [
-          0.19311,
-          0.25447
-        ],
-        "n": 25877,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3": {
-        "central": 0.20543,
-        "range": [
-          0.18804,
-          0.22589
-        ],
-        "n": 9570,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3": {
-        "central": 0.23566,
-        "range": [
-          0.20652,
-          0.27316
-        ],
-        "n": 3870,
         "n_seasons": 7,
         "n_seasons_total": 7
       }
@@ -434,103 +434,6 @@
       "high_lt": 0.10231420000000008
     },
     "share_per_tier": {
-      "5v5/other/very_high": {
-        "central": 0.13708,
-        "range": [
-          0.12688,
-          0.15751
-        ],
-        "n": 534731,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/rebound/high": {
-        "central": 0.08256,
-        "range": [
-          0.07795,
-          0.08815
-        ],
-        "n": 37780,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/other/very_high": {
-        "central": 0.2766,
-        "range": [
-          0.22358,
-          0.31553
-        ],
-        "n": 7726,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3/other/high": {
-        "central": 0.16997,
-        "range": [
-          0.13035,
-          0.23438
-        ],
-        "n": 2777,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "empty_net/rebound/medium": {
-        "central": 0.03427,
-        "range": [
-          0.01948,
-          0.05357
-        ],
-        "n": 1605,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/rush/very_high": {
-        "central": 0.42615,
-        "range": [
-          0.38462,
-          0.5119
-        ],
-        "n": 650,
-        "n_seasons": 5,
-        "n_seasons_total": 7
-      },
-      "empty_net/rebound/low": {
-        "central": 0.01745,
-        "range": [
-          0.0042,
-          0.04464
-        ],
-        "n": 1605,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/rush/very_high": {
-        "central": null,
-        "range": null,
-        "n": 3,
-        "n_seasons": 0,
-        "n_seasons_total": 3
-      },
-      "5v4/rebound/very_high": {
-        "central": 0.5937,
-        "range": [
-          0.57514,
-          0.61905
-        ],
-        "n": 7839,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/other/high": {
-        "central": 0.26282,
-        "range": [
-          0.20923,
-          0.28918
-        ],
-        "n": 7545,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
       "5v4/other/high": {
         "central": 0.20546,
         "range": [
@@ -541,49 +444,32 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "4v4/rebound/medium": {
-        "central": 0.02083,
-        "range": [
-          0.01333,
-          0.01515
-        ],
-        "n": 240,
-        "n_seasons": 3,
-        "n_seasons_total": 4
-      },
-      "5v5/other/high": {
-        "central": 0.20594,
-        "range": [
-          0.18991,
-          0.21951
-        ],
-        "n": 534731,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3/rebound/low": {
-        "central": 0.12667,
+      "5v4/rush/very_high": {
+        "central": null,
         "range": null,
-        "n": 150,
-        "n_seasons": 0,
-        "n_seasons_total": 4
-      },
-      "5v3/rebound/medium": {
-        "central": 0.1729,
-        "range": null,
-        "n": 214,
+        "n": 14,
         "n_seasons": 0,
         "n_seasons_total": 6
       },
-      "4v4/rebound/low": {
-        "central": 0.0155,
+      "4v5/other/high": {
+        "central": 0.18666,
         "range": [
-          0.01515,
-          0.01587
+          0.16659,
+          0.20942
         ],
-        "n": 129,
-        "n_seasons": 2,
-        "n_seasons_total": 2
+        "n": 16651,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/other/very_high": {
+        "central": 0.20517,
+        "range": [
+          0.17337,
+          0.23117
+        ],
+        "n": 7545,
+        "n_seasons": 7,
+        "n_seasons_total": 7
       },
       "5v4/other/very_high": {
         "central": 0.20388,
@@ -595,13 +481,57 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v4/rebound/very_low": {
-        "central": 0.04975,
+      "5v5/rebound/very_high": {
+        "central": 0.75903,
         "range": [
-          0.04327,
-          0.06459
+          0.75068,
+          0.77552
         ],
-        "n": 7839,
+        "n": 37780,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/rebound/low": {
+        "central": 0.12667,
+        "range": null,
+        "n": 150,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "4v5/rebound/very_high": {
+        "central": 0.79355,
+        "range": [
+          0.74,
+          0.84932
+        ],
+        "n": 620,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "5v3/rebound/medium": {
+        "central": 0.1729,
+        "range": null,
+        "n": 214,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
+      "5v5/rush/low": {
+        "central": 0.22615,
+        "range": [
+          0.1745,
+          0.25899
+        ],
+        "n": 650,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "4v4/other/high": {
+        "central": 0.26282,
+        "range": [
+          0.20923,
+          0.28918
+        ],
+        "n": 7545,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -615,61 +545,51 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "empty_net/other/very_low": {
-        "central": 0.04388,
+      "4v5/rebound/high": {
+        "central": 0.08065,
         "range": [
-          0.0404,
-          0.05111
+          0.05195,
+          0.10435
         ],
-        "n": 19395,
-        "n_seasons": 7,
+        "n": 620,
+        "n_seasons": 6,
         "n_seasons_total": 7
       },
-      "other/other/very_low": {
-        "central": 0.15306,
-        "range": [
-          0.10482,
-          0.20814
-        ],
-        "n": 2241,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/rush/high": {
-        "central": 0.12462,
-        "range": [
-          0.07692,
-          0.13423
-        ],
-        "n": 650,
-        "n_seasons": 5,
-        "n_seasons_total": 7
-      },
-      "5v5/other/very_low": {
-        "central": 0.20785,
-        "range": [
-          0.18607,
-          0.22859
-        ],
-        "n": 534731,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3/rebound/high": {
-        "central": 0.07619,
+      "4v5/rush/high": {
+        "central": null,
         "range": null,
-        "n": 210,
+        "n": 39,
         "n_seasons": 0,
-        "n_seasons_total": 6
+        "n_seasons_total": 5
       },
-      "4v4/rebound/high": {
-        "central": 0.08312,
+      "4v4/rebound/very_low": {
+        "central": 0.04167,
         "range": [
-          0.04762,
-          0.09859
+          0.0303,
+          0.06667
         ],
-        "n": 385,
+        "n": 312,
         "n_seasons": 4,
+        "n_seasons_total": 5
+      },
+      "4v5/other/very_low": {
+        "central": 0.21608,
+        "range": [
+          0.19545,
+          0.23332
+        ],
+        "n": 16651,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/other/high": {
+        "central": 0.35944,
+        "range": [
+          0.33466,
+          0.39642
+        ],
+        "n": 7726,
+        "n_seasons": 7,
         "n_seasons_total": 7
       },
       "5v5/rush/very_low": {
@@ -682,13 +602,255 @@
         "n_seasons": 5,
         "n_seasons_total": 7
       },
-      "5v5/rebound/medium": {
-        "central": 0.08486,
+      "other/rebound/very_low": {
+        "central": 0.06579,
+        "range": null,
+        "n": 76,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "5v4/other/medium": {
+        "central": 0.16736,
         "range": [
-          0.07121,
-          0.10768
+          0.14623,
+          0.19081
         ],
-        "n": 37780,
+        "n": 89485,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/other/low": {
+        "central": 0.11968,
+        "range": [
+          0.11329,
+          0.12537
+        ],
+        "n": 89485,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/other/medium": {
+        "central": 0.26767,
+        "range": [
+          0.23205,
+          0.32292
+        ],
+        "n": 7726,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/other/very_low": {
+        "central": 0.12027,
+        "range": [
+          0.08654,
+          0.16102
+        ],
+        "n": 2777,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/other/very_low": {
+        "central": 0.04388,
+        "range": [
+          0.0404,
+          0.05111
+        ],
+        "n": 19395,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/other/low": {
+        "central": 0.08141,
+        "range": [
+          0.04361,
+          0.13585
+        ],
+        "n": 7726,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/rush/very_high": {
+        "central": null,
+        "range": null,
+        "n": 9,
+        "n_seasons": 0,
+        "n_seasons_total": 5
+      },
+      "4v5/rush/very_high": {
+        "central": null,
+        "range": null,
+        "n": 40,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
+      "other/other/very_low": {
+        "central": 0.15306,
+        "range": [
+          0.10482,
+          0.20814
+        ],
+        "n": 2241,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/rebound/low": {
+        "central": 0.02234,
+        "range": [
+          0.01,
+          0.03896
+        ],
+        "n": 582,
+        "n_seasons": 6,
+        "n_seasons_total": 6
+      },
+      "4v5/rebound/medium": {
+        "central": 0.04516,
+        "range": [
+          0.03419,
+          0.06494
+        ],
+        "n": 620,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "other/other/very_high": {
+        "central": 0.41142,
+        "range": [
+          0.31674,
+          0.48207
+        ],
+        "n": 2241,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/other/very_high": {
+        "central": 0.22383,
+        "range": [
+          0.19358,
+          0.24171
+        ],
+        "n": 16651,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/rush/high": {
+        "central": null,
+        "range": null,
+        "n": 29,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "5v4/rebound/high": {
+        "central": 0.07208,
+        "range": [
+          0.06274,
+          0.09031
+        ],
+        "n": 7839,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/rebound/very_high": {
+        "central": 0.84361,
+        "range": [
+          0.78205,
+          0.88673
+        ],
+        "n": 1605,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/rebound/very_low": {
+        "central": 0.04046,
+        "range": [
+          0.01333,
+          0.06061
+        ],
+        "n": 346,
+        "n_seasons": 5,
+        "n_seasons_total": 6
+      },
+      "other/rebound/high": {
+        "central": 0.08,
+        "range": null,
+        "n": 100,
+        "n_seasons": 0,
+        "n_seasons_total": 5
+      },
+      "5v4/rebound/very_high": {
+        "central": 0.5937,
+        "range": [
+          0.57514,
+          0.61905
+        ],
+        "n": 7839,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/other/very_high": {
+        "central": 0.13708,
+        "range": [
+          0.12688,
+          0.15751
+        ],
+        "n": 534731,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/other/low": {
+        "central": 0.17669,
+        "range": [
+          0.14628,
+          0.20068
+        ],
+        "n": 16651,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/other/medium": {
+        "central": 0.19674,
+        "range": [
+          0.17803,
+          0.2053
+        ],
+        "n": 16651,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/rush/medium": {
+        "central": 0.1853,
+        "range": [
+          0.14388,
+          0.22293
+        ],
+        "n": 626,
+        "n_seasons": 5,
+        "n_seasons_total": 6
+      },
+      "4v4/rebound/high": {
+        "central": 0.08312,
+        "range": [
+          0.04762,
+          0.09859
+        ],
+        "n": 385,
+        "n_seasons": 4,
+        "n_seasons_total": 7
+      },
+      "other/rebound/low": {
+        "central": 0.10588,
+        "range": null,
+        "n": 85,
+        "n_seasons": 0,
+        "n_seasons_total": 5
+      },
+      "5v4/other/very_low": {
+        "central": 0.30362,
+        "range": [
+          0.27927,
+          0.34221
+        ],
+        "n": 89485,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -702,16 +864,6 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v5/rebound/low": {
-        "central": 0.03399,
-        "range": [
-          0.02733,
-          0.03972
-        ],
-        "n": 37780,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
       "empty_net/other/low": {
         "central": 0.08348,
         "range": [
@@ -722,66 +874,72 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "3v3/rush/medium": {
-        "central": null,
-        "range": null,
-        "n": 4,
-        "n_seasons": 0,
-        "n_seasons_total": 1
-      },
-      "empty_net/other/high": {
-        "central": 0.23702,
+      "5v3/other/low": {
+        "central": 0.19517,
         "range": [
-          0.22324,
-          0.24571
+          0.12329,
+          0.24847
         ],
-        "n": 19395,
+        "n": 2777,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "other/other/high": {
-        "central": 0.26194,
+      "5v3/other/medium": {
+        "central": 0.04969,
         "range": [
-          0.20724,
-          0.32471
+          0.02613,
+          0.08438
+        ],
+        "n": 2777,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/rebound/very_low": {
+        "central": 0.06357,
+        "range": [
+          0.0274,
+          0.11
+        ],
+        "n": 582,
+        "n_seasons": 6,
+        "n_seasons_total": 6
+      },
+      "other/other/medium": {
+        "central": 0.08612,
+        "range": [
+          0.04885,
+          0.15837
         ],
         "n": 2241,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "4v5/rush/low": {
-        "central": null,
-        "range": null,
-        "n": 35,
-        "n_seasons": 0,
-        "n_seasons_total": 4
-      },
-      "4v5/rush/medium": {
-        "central": null,
-        "range": null,
-        "n": 35,
-        "n_seasons": 0,
-        "n_seasons_total": 4
-      },
-      "3v3/other/medium": {
-        "central": 0.26767,
+      "empty_net/rebound/high": {
+        "central": 0.07165,
         "range": [
-          0.23205,
-          0.32292
+          0.03883,
+          0.12179
         ],
-        "n": 7726,
+        "n": 1605,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "3v3/other/low": {
-        "central": 0.08141,
+      "other/other/low": {
+        "central": 0.08746,
         "range": [
-          0.04361,
-          0.13585
+          0.06332,
+          0.1086
         ],
-        "n": 7726,
+        "n": 2241,
         "n_seasons": 7,
         "n_seasons_total": 7
+      },
+      "empty_net/rush/medium": {
+        "central": null,
+        "range": null,
+        "n": 5,
+        "n_seasons": 0,
+        "n_seasons_total": 1
       },
       "5v4/rebound/medium": {
         "central": 0.12923,
@@ -803,13 +961,174 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v4/other/very_low": {
-        "central": 0.30362,
+      "empty_net/rush/very_high": {
+        "central": 0.90476,
+        "range": null,
+        "n": 63,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v4/other/very_low": {
+        "central": 0.0615,
         "range": [
-          0.27927,
-          0.34221
+          0.03972,
+          0.0805
         ],
-        "n": 89485,
+        "n": 7545,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/rush/very_high": {
+        "central": 0.42615,
+        "range": [
+          0.38462,
+          0.5119
+        ],
+        "n": 650,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "5v5/rush/high": {
+        "central": 0.12462,
+        "range": [
+          0.07692,
+          0.13423
+        ],
+        "n": 650,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "4v4/rebound/low": {
+        "central": 0.0155,
+        "range": [
+          0.01515,
+          0.01587
+        ],
+        "n": 129,
+        "n_seasons": 2,
+        "n_seasons_total": 2
+      },
+      "empty_net/other/high": {
+        "central": 0.23702,
+        "range": [
+          0.22324,
+          0.24571
+        ],
+        "n": 19395,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/other/high": {
+        "central": 0.16997,
+        "range": [
+          0.13035,
+          0.23438
+        ],
+        "n": 2777,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/other/high": {
+        "central": 0.26194,
+        "range": [
+          0.20724,
+          0.32471
+        ],
+        "n": 2241,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/rebound/medium": {
+        "central": null,
+        "range": null,
+        "n": 38,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "empty_net/rebound/low": {
+        "central": 0.01745,
+        "range": [
+          0.0042,
+          0.04464
+        ],
+        "n": 1605,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/rebound/medium": {
+        "central": 0.03427,
+        "range": [
+          0.01948,
+          0.05357
+        ],
+        "n": 1605,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/rebound/medium": {
+        "central": 0.02083,
+        "range": [
+          0.01333,
+          0.01515
+        ],
+        "n": 240,
+        "n_seasons": 3,
+        "n_seasons_total": 4
+      },
+      "5v5/rebound/medium": {
+        "central": 0.08486,
+        "range": [
+          0.07121,
+          0.10768
+        ],
+        "n": 37780,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/rebound/low": {
+        "central": 0.03399,
+        "range": [
+          0.02733,
+          0.03972
+        ],
+        "n": 37780,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/rush/very_low": {
+        "central": null,
+        "range": null,
+        "n": 27,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "4v4/other/medium": {
+        "central": 0.28575,
+        "range": [
+          0.24651,
+          0.32642
+        ],
+        "n": 7545,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/other/low": {
+        "central": 0.18476,
+        "range": [
+          0.15152,
+          0.23282
+        ],
+        "n": 7545,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/other/very_low": {
+        "central": 0.20785,
+        "range": [
+          0.18607,
+          0.22859
+        ],
+        "n": 534731,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -833,6 +1152,13 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
+      "5v3/rebound/high": {
+        "central": 0.07619,
+        "range": null,
+        "n": 210,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
       "empty_net/other/very_high": {
         "central": 0.43326,
         "range": [
@@ -843,324 +1169,11 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "other/other/very_high": {
-        "central": 0.41142,
-        "range": [
-          0.31674,
-          0.48207
-        ],
-        "n": 2241,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
       "5v3/rebound/very_high": {
         "central": 0.66372,
         "range": null,
         "n": 226,
         "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/rebound/high": {
-        "central": 0.07165,
-        "range": [
-          0.03883,
-          0.12179
-        ],
-        "n": 1605,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "other/other/medium": {
-        "central": 0.08612,
-        "range": [
-          0.04885,
-          0.15837
-        ],
-        "n": 2241,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/other/very_low": {
-        "central": 0.0615,
-        "range": [
-          0.03972,
-          0.0805
-        ],
-        "n": 7545,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/rebound/high": {
-        "central": 0.08065,
-        "range": [
-          0.05195,
-          0.10435
-        ],
-        "n": 620,
-        "n_seasons": 6,
-        "n_seasons_total": 7
-      },
-      "other/other/low": {
-        "central": 0.08746,
-        "range": [
-          0.06332,
-          0.1086
-        ],
-        "n": 2241,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/rebound/very_high": {
-        "central": 0.86494,
-        "range": [
-          0.82667,
-          0.90476
-        ],
-        "n": 385,
-        "n_seasons": 4,
-        "n_seasons_total": 7
-      },
-      "4v5/other/very_high": {
-        "central": 0.22383,
-        "range": [
-          0.19358,
-          0.24171
-        ],
-        "n": 16651,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "empty_net/rush/very_high": {
-        "central": 0.90476,
-        "range": null,
-        "n": 63,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "other/rebound/very_high": {
-        "central": 0.80315,
-        "range": null,
-        "n": 127,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v5/rebound/very_low": {
-        "central": 0.03957,
-        "range": [
-          0.01707,
-          0.05918
-        ],
-        "n": 37780,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/rebound/very_low": {
-        "central": 0.06357,
-        "range": [
-          0.0274,
-          0.11
-        ],
-        "n": 582,
-        "n_seasons": 6,
-        "n_seasons_total": 6
-      },
-      "empty_net/rush/high": {
-        "central": null,
-        "range": null,
-        "n": 29,
-        "n_seasons": 0,
-        "n_seasons_total": 3
-      },
-      "5v3/other/very_high": {
-        "central": 0.46489,
-        "range": [
-          0.36562,
-          0.51826
-        ],
-        "n": 2777,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/rush/very_low": {
-        "central": null,
-        "range": null,
-        "n": 27,
-        "n_seasons": 0,
-        "n_seasons_total": 3
-      },
-      "4v5/rebound/low": {
-        "central": 0.02234,
-        "range": [
-          0.01,
-          0.03896
-        ],
-        "n": 582,
-        "n_seasons": 6,
-        "n_seasons_total": 6
-      },
-      "4v5/rebound/medium": {
-        "central": 0.04516,
-        "range": [
-          0.03419,
-          0.06494
-        ],
-        "n": 620,
-        "n_seasons": 6,
-        "n_seasons_total": 7
-      },
-      "4v5/other/low": {
-        "central": 0.17669,
-        "range": [
-          0.14628,
-          0.20068
-        ],
-        "n": 16651,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/other/medium": {
-        "central": 0.19674,
-        "range": [
-          0.17803,
-          0.2053
-        ],
-        "n": 16651,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/rush/very_high": {
-        "central": null,
-        "range": null,
-        "n": 40,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "5v4/rush/very_low": {
-        "central": null,
-        "range": null,
-        "n": 1,
-        "n_seasons": 0,
-        "n_seasons_total": 1
-      },
-      "5v3/other/medium": {
-        "central": 0.04969,
-        "range": [
-          0.02613,
-          0.08438
-        ],
-        "n": 2777,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3/other/low": {
-        "central": 0.19517,
-        "range": [
-          0.12329,
-          0.24847
-        ],
-        "n": 2777,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/rebound/very_low": {
-        "central": 0.04046,
-        "range": [
-          0.01333,
-          0.06061
-        ],
-        "n": 346,
-        "n_seasons": 5,
-        "n_seasons_total": 6
-      },
-      "other/rebound/low": {
-        "central": 0.10588,
-        "range": null,
-        "n": 85,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "5v3/other/very_low": {
-        "central": 0.12027,
-        "range": [
-          0.08654,
-          0.16102
-        ],
-        "n": 2777,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "other/rebound/very_low": {
-        "central": 0.06579,
-        "range": null,
-        "n": 76,
-        "n_seasons": 0,
-        "n_seasons_total": 4
-      },
-      "4v4/other/low": {
-        "central": 0.18476,
-        "range": [
-          0.15152,
-          0.23282
-        ],
-        "n": 7545,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/other/medium": {
-        "central": 0.28575,
-        "range": [
-          0.24651,
-          0.32642
-        ],
-        "n": 7545,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/rebound/very_high": {
-        "central": 0.79355,
-        "range": [
-          0.74,
-          0.84932
-        ],
-        "n": 620,
-        "n_seasons": 6,
-        "n_seasons_total": 7
-      },
-      "3v3/rush/very_high": {
-        "central": null,
-        "range": null,
-        "n": 9,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "5v4/other/low": {
-        "central": 0.11968,
-        "range": [
-          0.11329,
-          0.12537
-        ],
-        "n": 89485,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/other/medium": {
-        "central": 0.16736,
-        "range": [
-          0.14623,
-          0.19081
-        ],
-        "n": 89485,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/other/very_high": {
-        "central": 0.20517,
-        "range": [
-          0.17337,
-          0.23117
-        ],
-        "n": 7545,
-        "n_seasons": 7,
         "n_seasons_total": 7
       },
       "3v3/rebound/high": {
@@ -1173,67 +1186,33 @@
         "n_seasons": 5,
         "n_seasons_total": 7
       },
-      "5v5/rush/low": {
-        "central": 0.22615,
+      "4v4/rebound/very_high": {
+        "central": 0.86494,
         "range": [
-          0.1745,
-          0.25899
+          0.82667,
+          0.90476
         ],
-        "n": 650,
-        "n_seasons": 5,
+        "n": 385,
+        "n_seasons": 4,
         "n_seasons_total": 7
       },
-      "5v5/rush/medium": {
-        "central": 0.1853,
+      "5v5/rebound/very_low": {
+        "central": 0.03957,
         "range": [
-          0.14388,
-          0.22293
+          0.01707,
+          0.05918
         ],
-        "n": 626,
-        "n_seasons": 5,
-        "n_seasons_total": 6
+        "n": 37780,
+        "n_seasons": 7,
+        "n_seasons_total": 7
       },
-      "other/rebound/medium": {
-        "central": null,
-        "range": null,
-        "n": 38,
-        "n_seasons": 0,
-        "n_seasons_total": 2
-      },
-      "5v4/rebound/high": {
-        "central": 0.07208,
+      "5v4/rebound/very_low": {
+        "central": 0.04975,
         "range": [
-          0.06274,
-          0.09031
+          0.04327,
+          0.06459
         ],
         "n": 7839,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/other/high": {
-        "central": 0.35944,
-        "range": [
-          0.33466,
-          0.39642
-        ],
-        "n": 7726,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/rush/low": {
-        "central": null,
-        "range": null,
-        "n": 5,
-        "n_seasons": 0,
-        "n_seasons_total": 2
-      },
-      "empty_net/rebound/very_high": {
-        "central": 0.84361,
-        "range": [
-          0.78205,
-          0.88673
-        ],
-        "n": 1605,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -1247,57 +1226,6 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v5/rebound/very_high": {
-        "central": 0.75903,
-        "range": [
-          0.75068,
-          0.77552
-        ],
-        "n": 37780,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "other/rebound/high": {
-        "central": 0.08,
-        "range": null,
-        "n": 100,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "4v4/rebound/very_low": {
-        "central": 0.04167,
-        "range": [
-          0.0303,
-          0.06667
-        ],
-        "n": 312,
-        "n_seasons": 4,
-        "n_seasons_total": 5
-      },
-      "5v3/rebound/very_low": {
-        "central": 0.04938,
-        "range": null,
-        "n": 81,
-        "n_seasons": 0,
-        "n_seasons_total": 2
-      },
-      "4v5/rush/high": {
-        "central": null,
-        "range": null,
-        "n": 39,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "4v5/other/high": {
-        "central": 0.18666,
-        "range": [
-          0.16659,
-          0.20942
-        ],
-        "n": 16651,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
       "3v3/rebound/very_high": {
         "central": 0.90355,
         "range": [
@@ -1308,22 +1236,39 @@
         "n_seasons": 5,
         "n_seasons_total": 7
       },
-      "4v5/other/very_low": {
-        "central": 0.21608,
+      "5v5/other/high": {
+        "central": 0.20594,
         "range": [
-          0.19545,
-          0.23332
+          0.18991,
+          0.21951
         ],
-        "n": 16651,
+        "n": 534731,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v4/rush/very_high": {
+      "5v3/other/very_high": {
+        "central": 0.46489,
+        "range": [
+          0.36562,
+          0.51826
+        ],
+        "n": 2777,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/rebound/very_high": {
+        "central": 0.80315,
+        "range": null,
+        "n": 127,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v4/rush/very_high": {
         "central": null,
         "range": null,
-        "n": 14,
+        "n": 3,
         "n_seasons": 0,
-        "n_seasons_total": 6
+        "n_seasons_total": 3
       },
       "4v4/rush/high": {
         "central": null,
@@ -1339,12 +1284,60 @@
         "n_seasons": 0,
         "n_seasons_total": 1
       },
-      "empty_net/rush/medium": {
+      "3v3/other/very_high": {
+        "central": 0.2766,
+        "range": [
+          0.22358,
+          0.31553
+        ],
+        "n": 7726,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/rebound/high": {
+        "central": 0.08256,
+        "range": [
+          0.07795,
+          0.08815
+        ],
+        "n": 37780,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/rebound/very_low": {
+        "central": 0.04938,
+        "range": null,
+        "n": 81,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "3v3/rush/medium": {
+        "central": null,
+        "range": null,
+        "n": 4,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "4v5/rush/low": {
+        "central": null,
+        "range": null,
+        "n": 35,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "4v5/rush/medium": {
+        "central": null,
+        "range": null,
+        "n": 35,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "5v4/rush/low": {
         "central": null,
         "range": null,
         "n": 5,
         "n_seasons": 0,
-        "n_seasons_total": 1
+        "n_seasons_total": 2
       },
       "other/rush/very_high": {
         "central": null,
@@ -1352,1049 +1345,1805 @@
         "n": 1,
         "n_seasons": 0,
         "n_seasons_total": 1
+      },
+      "5v4/rush/very_low": {
+        "central": null,
+        "range": null,
+        "n": 1,
+        "n_seasons": 0,
+        "n_seasons_total": 1
       }
     },
-    "goal_rate_per_tier": {
-      "5v4/WRIST/very_low": {
-        "central": 0.00497,
+    "share_per_tier_by_position": {
+      "5v5/F/other/high": {
+        "central": 0.26754,
         "range": [
-          0.00124,
-          0.00916
+          0.24315,
+          0.28447
         ],
-        "n": 9052,
+        "n": 364259,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v4/SNAP/very_high": {
-        "central": 0.40585,
+      "5v5/F/other/medium": {
+        "central": 0.22967,
         "range": [
-          0.37259,
-          0.44444
+          0.21823,
+          0.25946
         ],
-        "n": 3760,
+        "n": 364259,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "4v4/BACK/high": {
-        "central": 0.15238,
+      "5v5/F/other/low": {
+        "central": 0.1654,
+        "range": [
+          0.14914,
+          0.17694
+        ],
+        "n": 364259,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/F/other/very_high": {
+        "central": 0.18836,
+        "range": [
+          0.17262,
+          0.21432
+        ],
+        "n": 364259,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/F/other/very_low": {
+        "central": 0.14903,
+        "range": [
+          0.13495,
+          0.17371
+        ],
+        "n": 364259,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/D/rebound/high": {
+        "central": 0.17763,
         "range": null,
-        "n": 105,
+        "n": 152,
         "n_seasons": 0,
         "n_seasons_total": 7
       },
-      "3v3/SNAP/very_high": {
-        "central": 0.33753,
-        "range": [
-          0.27778,
-          0.4127
-        ],
-        "n": 397,
-        "n_seasons": 6,
+      "empty_net/D/rebound/medium": {
+        "central": 0.09211,
+        "range": null,
+        "n": 152,
+        "n_seasons": 0,
         "n_seasons_total": 7
       },
-      "5v4/WRAP/very_high": {
-        "central": 0.23333,
+      "empty_net/D/rebound/low": {
+        "central": 0.06154,
         "range": null,
-        "n": 30,
+        "n": 65,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "empty_net/D/rebound/very_high": {
+        "central": 0.69079,
+        "range": null,
+        "n": 152,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "3v3/D/rebound/very_high": {
+        "central": 0.86275,
+        "range": null,
+        "n": 102,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "3v3/D/rebound/high": {
+        "central": 0.10465,
+        "range": null,
+        "n": 86,
         "n_seasons": 0,
         "n_seasons_total": 6
       },
-      "5v4/TIP/low": {
-        "central": 0.0024,
+      "4v4/D/other/high": {
+        "central": 0.21937,
         "range": [
-          0.0,
-          0.0137
+          0.18377,
+          0.23465
         ],
-        "n": 834,
+        "n": 3036,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v4/BACK/very_low": {
-        "central": 0.0078,
+      "4v4/D/other/very_low": {
+        "central": 0.07773,
         "range": [
-          0.0,
-          0.01538
+          0.04825,
+          0.12
         ],
-        "n": 641,
+        "n": 3036,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "3v3/WRIST/very_low": {
-        "central": 0.04688,
-        "range": null,
-        "n": 64,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v4/TIP/medium": {
-        "central": 0.01633,
+      "4v4/D/other/low": {
+        "central": 0.25758,
         "range": [
-          0.0,
-          0.06122
+          0.22678,
+          0.31265
         ],
-        "n": 245,
-        "n_seasons": 4,
+        "n": 3036,
+        "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "other/WRIST/high": {
-        "central": 0.15508,
+      "4v4/D/other/medium": {
+        "central": 0.3083,
         "range": [
-          0.12903,
-          0.15625
+          0.27757,
+          0.35965
         ],
-        "n": 187,
-        "n_seasons": 2,
+        "n": 3036,
+        "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "other/SNAP/high": {
-        "central": 0.06667,
+      "4v4/D/other/very_high": {
+        "central": 0.13702,
+        "range": [
+          0.10501,
+          0.18575
+        ],
+        "n": 3036,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/F/rush/very_high": {
+        "central": 0.95,
         "range": null,
         "n": 60,
         "n_seasons": 0,
         "n_seasons_total": 7
       },
-      "other/DEFL/very_high": {
-        "central": null,
-        "range": null,
-        "n": 20,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "5v3/TIP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 2,
-        "n_seasons": 0,
-        "n_seasons_total": 2
-      },
-      "4v4/WRAP/medium": {
-        "central": null,
-        "range": null,
-        "n": 3,
-        "n_seasons": 0,
-        "n_seasons_total": 2
-      },
-      "5v4/SNAP/medium": {
-        "central": 0.06738,
-        "range": [
-          0.04622,
-          0.0915
-        ],
-        "n": 1499,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/SNAP/low": {
-        "central": 0.00915,
-        "range": [
-          0.00415,
-          0.02128
-        ],
-        "n": 1639,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/DEFL/medium": {
-        "central": 0.10685,
-        "range": [
-          0.06289,
-          0.12791
-        ],
-        "n": 992,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/DEFL/low": {
-        "central": 0.07128,
-        "range": [
-          0.0,
-          0.17808
-        ],
-        "n": 491,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/DEFL/high": {
-        "central": 0.19283,
-        "range": [
-          0.11628,
-          0.21154
-        ],
-        "n": 223,
-        "n_seasons": 2,
-        "n_seasons_total": 7
-      },
-      "4v4/WRIST/very_low": {
-        "central": 0.01444,
-        "range": [
-          0.0,
-          0.03846
-        ],
-        "n": 277,
-        "n_seasons": 5,
-        "n_seasons_total": 7
-      },
-      "5v3/SNAP/very_high": {
-        "central": 0.42982,
-        "range": [
-          0.3,
-          0.63636
-        ],
-        "n": 228,
-        "n_seasons": 5,
-        "n_seasons_total": 7
-      },
-      "empty_net/SLAP/very_high": {
-        "central": 0.27964,
-        "range": [
-          0.17241,
-          0.46
-        ],
-        "n": 329,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3/SLAP/high": {
-        "central": 0.17647,
-        "range": null,
-        "n": 119,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v5/DEFL/very_high": {
-        "central": 0.13333,
-        "range": null,
-        "n": 45,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v4/WRAP/high": {
-        "central": null,
-        "range": null,
-        "n": 17,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v5/WRAP/high": {
-        "central": null,
-        "range": null,
-        "n": 19,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v5/WRIST/low": {
-        "central": 0.02721,
-        "range": [
-          0.02473,
-          0.03137
-        ],
-        "n": 45053,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/WRIST/medium": {
-        "central": 0.06307,
-        "range": [
-          0.04733,
-          0.07971
-        ],
-        "n": 43352,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/DEFL/very_high": {
-        "central": 0.18237,
-        "range": [
-          0.17006,
-          0.19762
-        ],
-        "n": 3449,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "empty_net/WRIST/very_high": {
-        "central": 0.66649,
-        "range": [
-          0.65232,
-          0.68876
-        ],
-        "n": 3772,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3/WRIST/high": {
-        "central": 0.12865,
-        "range": [
-          0.11111,
-          0.11111
-        ],
-        "n": 171,
-        "n_seasons": 1,
-        "n_seasons_total": 7
-      },
-      "empty_net/SLAP/high": {
-        "central": 0.09271,
-        "range": [
-          0.06349,
-          0.14286
-        ],
-        "n": 809,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/WRIST/high": {
-        "central": 0.13504,
-        "range": [
-          0.0873,
-          0.19149
-        ],
-        "n": 1170,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "other/BACK/very_high": {
-        "central": 0.22414,
-        "range": null,
-        "n": 58,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/DEFL/high": {
-        "central": 0.17949,
-        "range": null,
-        "n": 39,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "other/SLAP/very_low": {
-        "central": 0.01408,
-        "range": null,
-        "n": 71,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/BACK/high": {
-        "central": 0.12381,
-        "range": null,
-        "n": 105,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/TIP/very_high": {
-        "central": 0.25,
-        "range": [
-          0.175,
-          0.37209
-        ],
-        "n": 580,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3/SLAP/very_low": {
-        "central": 0.0,
-        "range": null,
-        "n": 75,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v4/WRIST/very_high": {
-        "central": 0.20828,
-        "range": [
-          0.17901,
-          0.25
-        ],
-        "n": 725,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/WRIST/very_low": {
-        "central": 0.00462,
-        "range": [
-          0.0,
-          0.00809
-        ],
-        "n": 2379,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/BACK/low": {
-        "central": 0.0,
-        "range": null,
-        "n": 67,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v4/SNAP/high": {
-        "central": 0.1396,
-        "range": [
-          0.08163,
-          0.17021
-        ],
-        "n": 351,
-        "n_seasons": 5,
-        "n_seasons_total": 7
-      },
-      "4v5/SNAP/very_low": {
-        "central": 0.0093,
-        "range": [
-          0.0,
-          0.02703
-        ],
-        "n": 215,
-        "n_seasons": 4,
-        "n_seasons_total": 7
-      },
-      "5v3/WRIST/very_low": {
-        "central": 0.00893,
-        "range": [
-          0.0,
-          0.0
-        ],
-        "n": 112,
-        "n_seasons": 1,
-        "n_seasons_total": 7
-      },
-      "4v4/BACK/medium": {
-        "central": 0.01087,
-        "range": null,
-        "n": 92,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v5/TIP/very_low": {
-        "central": 0.00535,
-        "range": [
-          0.0,
-          0.02632
-        ],
-        "n": 935,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/WRAP/very_low": {
-        "central": 0.05769,
-        "range": null,
-        "n": 52,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v3/TIP/high": {
-        "central": null,
-        "range": null,
-        "n": 3,
-        "n_seasons": 0,
-        "n_seasons_total": 3
-      },
-      "5v5/WRIST/very_high": {
-        "central": 0.2044,
-        "range": [
-          0.19781,
-          0.21552
-        ],
-        "n": 37054,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/WRIST/high": {
-        "central": 0.09626,
-        "range": [
-          0.07229,
-          0.12162
-        ],
-        "n": 748,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/SLAP/medium": {
-        "central": 0.05128,
-        "range": [
-          0.04348,
-          0.07317
-        ],
-        "n": 234,
-        "n_seasons": 3,
-        "n_seasons_total": 7
-      },
-      "5v5/SLAP/very_high": {
-        "central": 0.23338,
-        "range": [
-          0.1871,
-          0.26515
-        ],
-        "n": 1504,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/SLAP/very_low": {
-        "central": 0.00067,
-        "range": [
-          0.0,
-          0.00196
-        ],
-        "n": 4493,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/SNAP/very_low": {
-        "central": 0.01431,
-        "range": [
-          0.00539,
-          0.01936
-        ],
-        "n": 6849,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/SNAP/very_high": {
-        "central": 0.23875,
-        "range": [
-          0.12121,
-          0.37209
-        ],
-        "n": 289,
-        "n_seasons": 6,
-        "n_seasons_total": 7
-      },
-      "4v5/SNAP/high": {
-        "central": 0.17002,
-        "range": [
-          0.11842,
-          0.25
-        ],
-        "n": 547,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/WRIST/very_high": {
-        "central": 0.25066,
-        "range": [
-          0.2156,
-          0.28829
-        ],
-        "n": 1137,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/SLAP/low": {
-        "central": 0.0223,
-        "range": [
-          0.0,
-          0.04545
-        ],
-        "n": 269,
-        "n_seasons": 5,
-        "n_seasons_total": 7
-      },
-      "5v3/WRIST/very_high": {
-        "central": 0.29508,
-        "range": [
-          0.23256,
-          0.38462
-        ],
-        "n": 366,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/WRAP/very_high": {
-        "central": null,
-        "range": null,
-        "n": 10,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "other/WRAP/high": {
+      "other/F/rush/low": {
         "central": null,
         "range": null,
         "n": 1,
         "n_seasons": 0,
         "n_seasons_total": 1
       },
-      "4v5/TIP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 6,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "5v5/TIP/very_high": {
-        "central": 0.17813,
-        "range": [
-          0.14118,
-          0.21875
-        ],
-        "n": 10161,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3/SNAP/high": {
-        "central": 0.13158,
-        "range": null,
-        "n": 38,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v5/DEFL/high": {
-        "central": 0.13273,
-        "range": [
-          0.08676,
-          0.18396
-        ],
-        "n": 1778,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/BACK/very_high": {
-        "central": 0.20179,
-        "range": [
-          0.10811,
-          0.36364
-        ],
-        "n": 223,
-        "n_seasons": 5,
-        "n_seasons_total": 7
-      },
-      "other/SNAP/very_low": {
-        "central": 0.0303,
-        "range": null,
-        "n": 33,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v3/DEFL/medium": {
-        "central": null,
-        "range": null,
-        "n": 1,
-        "n_seasons": 0,
-        "n_seasons_total": 1
-      },
-      "5v3/DEFL/low": {
-        "central": null,
-        "range": null,
-        "n": 4,
-        "n_seasons": 0,
-        "n_seasons_total": 4
-      },
-      "5v5/SLAP/high": {
-        "central": 0.15516,
-        "range": [
-          0.13245,
-          0.17608
-        ],
-        "n": 4202,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/WRIST/low": {
-        "central": 0.01322,
-        "range": [
-          0.00372,
-          0.02128
-        ],
-        "n": 1588,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/SNAP/medium": {
-        "central": 0.05489,
-        "range": [
-          0.02174,
-          0.11688
-        ],
-        "n": 419,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/WRIST/medium": {
-        "central": 0.04281,
-        "range": [
-          0.03077,
-          0.06343
-        ],
-        "n": 1682,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/SLAP/medium": {
-        "central": 0.05804,
-        "range": [
-          0.02381,
-          0.06667
-        ],
-        "n": 224,
-        "n_seasons": 5,
-        "n_seasons_total": 7
-      },
-      "empty_net/SNAP/very_high": {
-        "central": 0.48538,
-        "range": [
-          0.38356,
-          0.55422
-        ],
-        "n": 855,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/SNAP/low": {
-        "central": 0.01678,
-        "range": [
-          0.0,
-          0.06349
-        ],
-        "n": 298,
-        "n_seasons": 6,
-        "n_seasons_total": 7
-      },
-      "4v4/SLAP/low": {
-        "central": 0.02685,
-        "range": [
-          0.0,
-          0.0
-        ],
-        "n": 149,
-        "n_seasons": 1,
-        "n_seasons_total": 7
-      },
-      "4v5/BACK/high": {
-        "central": 0.10849,
-        "range": [
-          0.03226,
-          0.175
-        ],
-        "n": 212,
-        "n_seasons": 5,
-        "n_seasons_total": 7
-      },
-      "5v4/SLAP/high": {
-        "central": 0.11933,
-        "range": [
-          0.1039,
-          0.13619
-        ],
-        "n": 3109,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/BACK/very_high": {
-        "central": 0.25182,
-        "range": [
-          0.21239,
-          0.31343
-        ],
-        "n": 687,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "other/SLAP/high": {
-        "central": 0.11852,
-        "range": [
-          0.09091,
-          0.09091
-        ],
-        "n": 135,
-        "n_seasons": 1,
-        "n_seasons_total": 7
-      },
-      "other/TIP/very_high": {
-        "central": 0.29787,
+      "4v5/D/rebound/very_high": {
+        "central": 0.6383,
         "range": null,
         "n": 94,
         "n_seasons": 0,
         "n_seasons_total": 7
       },
-      "empty_net/SNAP/high": {
-        "central": 0.13091,
-        "range": [
-          0.08163,
-          0.15957
-        ],
-        "n": 550,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/TIP/very_high": {
-        "central": 0.15607,
-        "range": [
-          0.16667,
-          0.26316
-        ],
-        "n": 173,
-        "n_seasons": 2,
-        "n_seasons_total": 7
-      },
-      "4v4/TIP/high": {
-        "central": 0.15152,
+      "4v5/D/rebound/very_low": {
+        "central": 0.09459,
         "range": null,
-        "n": 66,
+        "n": 74,
         "n_seasons": 0,
-        "n_seasons_total": 7
+        "n_seasons_total": 4
       },
-      "other/BACK/medium": {
-        "central": null,
+      "4v5/D/rebound/high": {
+        "central": 0.14286,
         "range": null,
-        "n": 6,
-        "n_seasons": 0,
-        "n_seasons_total": 3
-      },
-      "other/BACK/low": {
-        "central": null,
-        "range": null,
-        "n": 9,
+        "n": 91,
         "n_seasons": 0,
         "n_seasons_total": 6
       },
-      "empty_net/DEFL/very_low": {
-        "central": null,
+      "4v5/D/rebound/low": {
+        "central": 0.11864,
         "range": null,
-        "n": 5,
+        "n": 59,
         "n_seasons": 0,
         "n_seasons_total": 4
       },
-      "5v5/BACK/very_high": {
-        "central": 0.19606,
-        "range": [
-          0.17433,
-          0.21949
-        ],
-        "n": 11481,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3/TIP/very_high": {
-        "central": 0.40206,
-        "range": null,
-        "n": 97,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v5/WRAP/medium": {
-        "central": 0.04048,
-        "range": [
-          0.0098,
-          0.08333
-        ],
-        "n": 1087,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/SNAP/high": {
-        "central": 0.20386,
-        "range": [
-          0.08475,
-          0.35556
-        ],
-        "n": 466,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/TIP/very_high": {
-        "central": 0.30435,
-        "range": null,
-        "n": 115,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v4/BACK/high": {
-        "central": 0.13272,
-        "range": [
-          0.11111,
-          0.17808
-        ],
-        "n": 437,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/SLAP/very_high": {
-        "central": 0.17391,
-        "range": null,
-        "n": 69,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/BACK/very_low": {
-        "central": 0.09615,
-        "range": null,
-        "n": 52,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "other/SNAP/medium": {
+      "4v4/D/rebound/medium": {
         "central": null,
         "range": null,
-        "n": 14,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/TIP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 5,
-        "n_seasons": 0,
-        "n_seasons_total": 4
-      },
-      "other/SNAP/low": {
-        "central": null,
-        "range": null,
-        "n": 29,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/WRAP/medium": {
-        "central": null,
-        "range": null,
-        "n": 3,
+        "n": 28,
         "n_seasons": 0,
         "n_seasons_total": 2
       },
-      "5v5/WRAP/low": {
-        "central": 0.04895,
+      "4v4/D/rebound/very_high": {
+        "central": 0.78899,
+        "range": null,
+        "n": 109,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v4/D/rebound/high": {
+        "central": 0.14679,
+        "range": null,
+        "n": 109,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v4/D/rebound/very_low": {
+        "central": 0.05769,
+        "range": null,
+        "n": 52,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "4v4/F/rebound/very_high": {
+        "central": 0.89493,
         "range": [
-          0.05556,
-          0.05556
+          0.86275,
+          0.87273
         ],
-        "n": 143,
+        "n": 276,
+        "n_seasons": 2,
+        "n_seasons_total": 7
+      },
+      "4v4/F/rebound/medium": {
+        "central": 0.0202,
+        "range": [
+          0.01961,
+          0.01961
+        ],
+        "n": 99,
         "n_seasons": 1,
+        "n_seasons_total": 2
+      },
+      "4v4/F/rebound/high": {
+        "central": 0.05797,
+        "range": [
+          0.05455,
+          0.07843
+        ],
+        "n": 276,
+        "n_seasons": 2,
+        "n_seasons_total": 7
+      },
+      "4v4/F/rebound/very_low": {
+        "central": 0.04484,
+        "range": [
+          0.01961,
+          0.07273
+        ],
+        "n": 223,
+        "n_seasons": 2,
         "n_seasons_total": 5
       },
-      "5v5/BACK/high": {
-        "central": 0.09774,
+      "5v4/D/other/high": {
+        "central": 0.13027,
         "range": [
-          0.0788,
-          0.13475
+          0.10955,
+          0.16301
+        ],
+        "n": 18324,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/D/other/medium": {
+        "central": 0.32198,
+        "range": [
+          0.30656,
+          0.34165
+        ],
+        "n": 18324,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/D/other/low": {
+        "central": 0.08175,
+        "range": [
+          0.06997,
+          0.0905
+        ],
+        "n": 18324,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/D/other/very_high": {
+        "central": 0.07045,
+        "range": [
+          0.06038,
+          0.08113
+        ],
+        "n": 18324,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/D/other/very_low": {
+        "central": 0.39555,
+        "range": [
+          0.37138,
+          0.42802
+        ],
+        "n": 18324,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/F/rebound/very_high": {
+        "central": 0.60245,
+        "range": [
+          0.5807,
+          0.63304
+        ],
+        "n": 7433,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/F/rebound/very_low": {
+        "central": 0.04372,
+        "range": [
+          0.03234,
+          0.06162
+        ],
+        "n": 7433,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/F/rebound/medium": {
+        "central": 0.12915,
+        "range": [
+          0.10718,
+          0.14797
+        ],
+        "n": 7433,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/F/rebound/low": {
+        "central": 0.15754,
+        "range": [
+          0.13885,
+          0.1797
+        ],
+        "n": 7433,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/F/rebound/high": {
+        "central": 0.06713,
+        "range": [
+          0.05359,
+          0.08348
+        ],
+        "n": 7433,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/D/rebound/very_high": {
+        "central": 0.35959,
+        "range": [
+          0.31844,
+          0.39668
         ],
         "n": 6374,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "4v4/SNAP/medium": {
-        "central": 0.04811,
+      "5v5/D/rebound/very_low": {
+        "central": 0.02291,
         "range": [
-          0.0,
-          0.06667
+          0.00698,
+          0.03662
         ],
-        "n": 291,
-        "n_seasons": 6,
-        "n_seasons_total": 7
-      },
-      "other/WRIST/very_high": {
-        "central": 0.23875,
-        "range": [
-          0.15625,
-          0.3
-        ],
-        "n": 289,
-        "n_seasons": 5,
-        "n_seasons_total": 7
-      },
-      "4v5/TIP/high": {
-        "central": 0.08333,
-        "range": null,
-        "n": 48,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v4/SNAP/low": {
-        "central": 0.03125,
-        "range": null,
-        "n": 128,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "3v3/TIP/high": {
-        "central": 0.2807,
-        "range": null,
-        "n": 57,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v4/BACK/very_low": {
-        "central": null,
-        "range": null,
-        "n": 19,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v4/BACK/low": {
-        "central": 0.00371,
-        "range": [
-          0.0,
-          0.01087
-        ],
-        "n": 539,
+        "n": 6374,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v4/BACK/medium": {
-        "central": 0.02168,
+      "5v5/D/rebound/low": {
+        "central": 0.15093,
         "range": [
-          0.0,
-          0.05
+          0.12069,
+          0.1831
         ],
-        "n": 369,
-        "n_seasons": 6,
+        "n": 6374,
+        "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "3v3/SNAP/very_low": {
+      "5v5/D/rebound/medium": {
+        "central": 0.33433,
+        "range": [
+          0.29577,
+          0.38547
+        ],
+        "n": 6374,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/D/rebound/high": {
+        "central": 0.13226,
+        "range": [
+          0.11869,
+          0.14114
+        ],
+        "n": 6374,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/F/rush/high": {
         "central": null,
         "range": null,
-        "n": 5,
+        "n": 16,
         "n_seasons": 0,
         "n_seasons_total": 2
       },
-      "empty_net/WRAP/high": {
+      "5v5/D/rush/very_low": {
         "central": null,
         "range": null,
-        "n": 18,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/SLAP/very_low": {
-        "central": 0.0202,
-        "range": null,
-        "n": 99,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v4/TIP/high": {
-        "central": 0.18261,
-        "range": [
-          0.14286,
-          0.24576
-        ],
-        "n": 1035,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/WRAP/very_low": {
-        "central": 0.04635,
-        "range": [
-          0.0,
-          0.1
-        ],
-        "n": 561,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/DEFL/medium": {
-        "central": null,
-        "range": null,
-        "n": 9,
+        "n": 48,
         "n_seasons": 0,
         "n_seasons_total": 4
       },
-      "4v4/SLAP/high": {
-        "central": 0.17424,
+      "5v5/D/rush/medium": {
+        "central": 0.24719,
         "range": null,
-        "n": 132,
+        "n": 89,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
+      "5v5/D/rush/low": {
+        "central": 0.40217,
+        "range": null,
+        "n": 92,
         "n_seasons": 0,
         "n_seasons_total": 7
       },
-      "3v3/BACK/very_low": {
+      "5v5/D/rush/very_high": {
+        "central": 0.20225,
+        "range": null,
+        "n": 89,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
+      "5v5/D/rush/high": {
+        "central": 0.09589,
+        "range": null,
+        "n": 73,
+        "n_seasons": 0,
+        "n_seasons_total": 5
+      },
+      "5v5/F/rush/very_low": {
+        "central": 0.0377,
+        "range": [
+          0.01389,
+          0.06
+        ],
+        "n": 557,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "5v5/F/rush/medium": {
+        "central": 0.17537,
+        "range": [
+          0.11382,
+          0.22
+        ],
+        "n": 536,
+        "n_seasons": 5,
+        "n_seasons_total": 6
+      },
+      "5v5/F/rush/low": {
+        "central": 0.19749,
+        "range": [
+          0.15038,
+          0.24
+        ],
+        "n": 557,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "5v5/F/rush/high": {
+        "central": 0.13106,
+        "range": [
+          0.08,
+          0.14815
+        ],
+        "n": 557,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "5v5/F/rush/very_high": {
+        "central": 0.46499,
+        "range": [
+          0.4,
+          0.54167
+        ],
+        "n": 557,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "other/D/other/medium": {
+        "central": 0.16396,
+        "range": [
+          0.08537,
+          0.29231
+        ],
+        "n": 555,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/D/other/low": {
+        "central": 0.08829,
+        "range": [
+          0.04,
+          0.13846
+        ],
+        "n": 555,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/D/other/very_low": {
+        "central": 0.18919,
+        "range": [
+          0.03896,
+          0.28
+        ],
+        "n": 555,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/D/other/high": {
+        "central": 0.31712,
+        "range": [
+          0.21538,
+          0.44118
+        ],
+        "n": 555,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/D/other/very_high": {
+        "central": 0.24144,
+        "range": [
+          0.13846,
+          0.36364
+        ],
+        "n": 555,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/D/other/medium": {
+        "central": 0.05584,
+        "range": [
+          0.01282,
+          0.12987
+        ],
+        "n": 591,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/D/other/high": {
+        "central": 0.26904,
+        "range": [
+          0.1875,
+          0.36364
+        ],
+        "n": 591,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/D/other/very_low": {
+        "central": 0.18443,
+        "range": [
+          0.12329,
+          0.23377
+        ],
+        "n": 591,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/D/other/very_high": {
+        "central": 0.3181,
+        "range": [
+          0.22078,
+          0.41096
+        ],
+        "n": 591,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/D/other/low": {
+        "central": 0.17259,
+        "range": [
+          0.05195,
+          0.23077
+        ],
+        "n": 591,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/D/rebound/very_high": {
+        "central": null,
+        "range": null,
+        "n": 13,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "other/D/rebound/high": {
         "central": null,
         "range": null,
         "n": 11,
         "n_seasons": 0,
         "n_seasons_total": 4
       },
+      "5v3/F/other/very_low": {
+        "central": 0.10293,
+        "range": [
+          0.07872,
+          0.15761
+        ],
+        "n": 2186,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/F/other/medium": {
+        "central": 0.04803,
+        "range": [
+          0.02915,
+          0.07831
+        ],
+        "n": 2186,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/F/other/low": {
+        "central": 0.20128,
+        "range": [
+          0.10843,
+          0.25594
+        ],
+        "n": 2186,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/F/other/very_high": {
+        "central": 0.50457,
+        "range": [
+          0.41152,
+          0.58721
+        ],
+        "n": 2186,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/F/other/high": {
+        "central": 0.14318,
+        "range": [
+          0.11346,
+          0.21084
+        ],
+        "n": 2186,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/D/other/medium": {
+        "central": 0.31549,
+        "range": [
+          0.27624,
+          0.35135
+        ],
+        "n": 4073,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/D/other/low": {
+        "central": 0.12571,
+        "range": [
+          0.08657,
+          0.15474
+        ],
+        "n": 4073,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/D/other/very_low": {
+        "central": 0.07636,
+        "range": [
+          0.07164,
+          0.08153
+        ],
+        "n": 4073,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/D/other/very_high": {
+        "central": 0.20967,
+        "range": [
+          0.16462,
+          0.23433
+        ],
+        "n": 4073,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/D/other/high": {
+        "central": 0.27277,
+        "range": [
+          0.23902,
+          0.32044
+        ],
+        "n": 4073,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/D/rebound/very_low": {
+        "central": 0.09091,
+        "range": null,
+        "n": 55,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "5v4/D/rebound/medium": {
+        "central": 0.13086,
+        "range": [
+          0.06349,
+          0.23077
+        ],
+        "n": 405,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "5v4/D/rebound/low": {
+        "central": 0.11358,
+        "range": [
+          0.06452,
+          0.15873
+        ],
+        "n": 405,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "5v4/D/rebound/very_low": {
+        "central": 0.16049,
+        "range": [
+          0.11594,
+          0.20968
+        ],
+        "n": 405,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "5v4/D/rebound/high": {
+        "central": 0.16049,
+        "range": [
+          0.10145,
+          0.20635
+        ],
+        "n": 405,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "5v4/D/rebound/very_high": {
+        "central": 0.43457,
+        "range": [
+          0.36508,
+          0.47887
+        ],
+        "n": 405,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "4v5/F/other/very_low": {
+        "central": 0.16097,
+        "range": [
+          0.14512,
+          0.18247
+        ],
+        "n": 12114,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/F/other/very_high": {
+        "central": 0.27489,
+        "range": [
+          0.23725,
+          0.30796
+        ],
+        "n": 12114,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/F/other/medium": {
+        "central": 0.19927,
+        "range": [
+          0.18734,
+          0.21056
+        ],
+        "n": 12114,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/F/other/low": {
+        "central": 0.1561,
+        "range": [
+          0.12188,
+          0.18247
+        ],
+        "n": 12114,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/F/other/high": {
+        "central": 0.20877,
+        "range": [
+          0.18606,
+          0.22394
+        ],
+        "n": 12114,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/D/rebound/very_low": {
+        "central": 0.03846,
+        "range": null,
+        "n": 52,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "4v5/D/rebound/medium": {
+        "central": 0.11475,
+        "range": null,
+        "n": 61,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "empty_net/F/other/high": {
+        "central": 0.22754,
+        "range": [
+          0.21699,
+          0.24281
+        ],
+        "n": 15281,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/F/other/very_low": {
+        "central": 0.03488,
+        "range": [
+          0.03042,
+          0.04281
+        ],
+        "n": 15281,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/F/other/low": {
+        "central": 0.07244,
+        "range": [
+          0.06625,
+          0.08135
+        ],
+        "n": 15281,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/F/other/very_high": {
+        "central": 0.49238,
+        "range": [
+          0.45688,
+          0.50668
+        ],
+        "n": 15281,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/F/other/medium": {
+        "central": 0.17276,
+        "range": [
+          0.16029,
+          0.18431
+        ],
+        "n": 15281,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/F/other/high": {
+        "central": 0.24347,
+        "range": [
+          0.17749,
+          0.29643
+        ],
+        "n": 1684,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/F/other/very_low": {
+        "central": 0.14133,
+        "range": [
+          0.12319,
+          0.20645
+        ],
+        "n": 1684,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/F/other/medium": {
+        "central": 0.06057,
+        "range": [
+          0.03571,
+          0.10323
+        ],
+        "n": 1684,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/F/other/low": {
+        "central": 0.0867,
+        "range": [
+          0.05724,
+          0.10714
+        ],
+        "n": 1684,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/F/other/very_high": {
+        "central": 0.46793,
+        "range": [
+          0.39355,
+          0.52736
+        ],
+        "n": 1684,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/F/rebound/very_high": {
+        "central": 0.6619,
+        "range": null,
+        "n": 210,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v3/F/rebound/low": {
+        "central": 0.12857,
+        "range": null,
+        "n": 140,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "5v3/F/rebound/medium": {
+        "central": 0.17677,
+        "range": null,
+        "n": 198,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
+      "5v3/F/rebound/high": {
+        "central": 0.08917,
+        "range": null,
+        "n": 157,
+        "n_seasons": 0,
+        "n_seasons_total": 5
+      },
+      "3v3/F/rebound/high": {
+        "central": 0.05137,
+        "range": [
+          0.05172,
+          0.05769
+        ],
+        "n": 292,
+        "n_seasons": 2,
+        "n_seasons_total": 7
+      },
+      "3v3/F/rebound/very_high": {
+        "central": 0.91781,
+        "range": [
+          0.88462,
+          0.93103
+        ],
+        "n": 292,
+        "n_seasons": 2,
+        "n_seasons_total": 7
+      },
+      "3v3/F/rebound/very_low": {
+        "central": 0.04147,
+        "range": [
+          0.01724,
+          0.05769
+        ],
+        "n": 217,
+        "n_seasons": 2,
+        "n_seasons_total": 5
+      },
+      "4v4/F/other/very_low": {
+        "central": 0.05057,
+        "range": [
+          0.03419,
+          0.06655
+        ],
+        "n": 4509,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/F/other/medium": {
+        "central": 0.27057,
+        "range": [
+          0.22513,
+          0.30484
+        ],
+        "n": 4509,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/F/other/low": {
+        "central": 0.13573,
+        "range": [
+          0.10116,
+          0.17266
+        ],
+        "n": 4509,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/F/other/high": {
+        "central": 0.29208,
+        "range": [
+          0.22842,
+          0.33092
+        ],
+        "n": 4509,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/F/other/very_high": {
+        "central": 0.25105,
+        "range": [
+          0.2096,
+          0.28403
+        ],
+        "n": 4509,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/F/rush/very_high": {
+        "central": null,
+        "range": null,
+        "n": 31,
+        "n_seasons": 0,
+        "n_seasons_total": 5
+      },
+      "4v5/F/rush/medium": {
+        "central": null,
+        "range": null,
+        "n": 29,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "4v5/F/rush/low": {
+        "central": null,
+        "range": null,
+        "n": 22,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "4v5/F/rush/high": {
+        "central": null,
+        "range": null,
+        "n": 27,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "4v5/F/rush/very_low": {
+        "central": null,
+        "range": null,
+        "n": 20,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "3v3/F/rush/very_high": {
+        "central": null,
+        "range": null,
+        "n": 7,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "3v3/D/other/low": {
+        "central": 0.10521,
+        "range": [
+          0.04225,
+          0.18966
+        ],
+        "n": 1825,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/D/other/high": {
+        "central": 0.33918,
+        "range": [
+          0.28621,
+          0.39789
+        ],
+        "n": 1825,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/D/other/very_low": {
+        "central": 0.02027,
+        "range": [
+          0.00395,
+          0.03793
+        ],
+        "n": 1825,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/D/other/very_high": {
+        "central": 0.23562,
+        "range": [
+          0.16461,
+          0.31183
+        ],
+        "n": 1825,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/D/other/medium": {
+        "central": 0.29973,
+        "range": [
+          0.21864,
+          0.36759
+        ],
+        "n": 1825,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/F/other/low": {
+        "central": 0.07394,
+        "range": [
+          0.04404,
+          0.11558
+        ],
+        "n": 5897,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/F/other/high": {
+        "central": 0.36595,
+        "range": [
+          0.33005,
+          0.3964
+        ],
+        "n": 5897,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/F/other/medium": {
+        "central": 0.25776,
+        "range": [
+          0.21466,
+          0.31527
+        ],
+        "n": 5897,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/F/other/very_low": {
+        "central": 0.01323,
+        "range": [
+          0.00475,
+          0.01741
+        ],
+        "n": 5897,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/F/other/very_high": {
+        "central": 0.28913,
+        "range": [
+          0.24026,
+          0.3267
+        ],
+        "n": 5897,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/F/rebound/very_low": {
+        "central": 0.05634,
+        "range": null,
+        "n": 71,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "5v3/D/rebound/low": {
+        "central": null,
+        "range": null,
+        "n": 5,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "5v3/D/rebound/medium": {
+        "central": null,
+        "range": null,
+        "n": 10,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "5v3/D/rebound/very_high": {
+        "central": null,
+        "range": null,
+        "n": 15,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "3v3/F/rush/medium": {
+        "central": null,
+        "range": null,
+        "n": 4,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "4v5/D/rush/high": {
+        "central": null,
+        "range": null,
+        "n": 7,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "4v5/D/rush/low": {
+        "central": null,
+        "range": null,
+        "n": 3,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "4v5/F/rebound/very_high": {
+        "central": 0.82129,
+        "range": [
+          0.76136,
+          0.8806
+        ],
+        "n": 526,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "4v5/F/rebound/high": {
+        "central": 0.07034,
+        "range": [
+          0.01515,
+          0.0989
+        ],
+        "n": 526,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "4v5/F/rebound/medium": {
+        "central": 0.03992,
+        "range": [
+          0.025,
+          0.04545
+        ],
+        "n": 526,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "5v4/F/rush/very_low": {
+        "central": null,
+        "range": null,
+        "n": 1,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "other/F/rebound/very_high": {
+        "central": 0.83929,
+        "range": null,
+        "n": 112,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v4/F/other/medium": {
+        "central": 0.12754,
+        "range": [
+          0.10746,
+          0.14259
+        ],
+        "n": 71145,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/F/other/low": {
+        "central": 0.12944,
+        "range": [
+          0.123,
+          0.13413
+        ],
+        "n": 71145,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/F/other/very_low": {
+        "central": 0.27999,
+        "range": [
+          0.25716,
+          0.31631
+        ],
+        "n": 71145,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/F/other/very_high": {
+        "central": 0.23823,
+        "range": [
+          0.21152,
+          0.25059
+        ],
+        "n": 71145,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/F/other/high": {
+        "central": 0.22479,
+        "range": [
+          0.21107,
+          0.24453
+        ],
+        "n": 71145,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/F/rebound/medium": {
+        "central": 0.03424,
+        "range": [
+          0.02808,
+          0.0469
+        ],
+        "n": 31398,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/F/rebound/very_low": {
+        "central": 0.04296,
+        "range": [
+          0.01931,
+          0.06347
+        ],
+        "n": 31398,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/F/rebound/very_high": {
+        "central": 0.84028,
+        "range": [
+          0.82455,
+          0.8596
+        ],
+        "n": 31398,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/F/rebound/high": {
+        "central": 0.07227,
+        "range": [
+          0.06723,
+          0.07828
+        ],
+        "n": 31398,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/F/rebound/low": {
+        "central": 0.01026,
+        "range": [
+          0.00755,
+          0.01211
+        ],
+        "n": 31398,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/F/rebound/very_high": {
+        "central": 0.86197,
+        "range": [
+          0.8125,
+          0.89726
+        ],
+        "n": 1449,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/F/rebound/very_low": {
+        "central": 0.0352,
+        "range": [
+          0.01724,
+          0.05694
+        ],
+        "n": 1449,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/F/rebound/high": {
+        "central": 0.05797,
+        "range": [
+          0.03425,
+          0.08594
+        ],
+        "n": 1449,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/F/rebound/medium": {
+        "central": 0.0283,
+        "range": [
+          0.01779,
+          0.04902
+        ],
+        "n": 1449,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/F/rebound/low": {
+        "central": 0.01656,
+        "range": [
+          0.00394,
+          0.03906
+        ],
+        "n": 1449,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/D/rush/very_high": {
+        "central": null,
+        "range": null,
+        "n": 3,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "4v5/D/other/medium": {
+        "central": 0.19071,
+        "range": [
+          0.15638,
+          0.20905
+        ],
+        "n": 4520,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/D/other/high": {
+        "central": 0.12788,
+        "range": [
+          0.0885,
+          0.16724
+        ],
+        "n": 4520,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/D/other/very_low": {
+        "central": 0.3635,
+        "range": [
+          0.30887,
+          0.42773
+        ],
+        "n": 4520,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/D/other/very_high": {
+        "central": 0.0854,
+        "range": [
+          0.06584,
+          0.09854
+        ],
+        "n": 4520,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/D/other/low": {
+        "central": 0.23252,
+        "range": [
+          0.20796,
+          0.28247
+        ],
+        "n": 4520,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/D/other/very_low": {
+        "central": 0.33362,
+        "range": [
+          0.29017,
+          0.35841
+        ],
+        "n": 170379,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/D/other/very_high": {
+        "central": 0.02742,
+        "range": [
+          0.02299,
+          0.03319
+        ],
+        "n": 170379,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/D/other/high": {
+        "central": 0.0741,
+        "range": [
+          0.06708,
+          0.08414
+        ],
+        "n": 170379,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/D/other/medium": {
+        "central": 0.18307,
+        "range": [
+          0.15888,
+          0.21084
+        ],
+        "n": 170379,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/D/other/low": {
+        "central": 0.38179,
+        "range": [
+          0.36981,
+          0.3975
+        ],
+        "n": 170379,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/F/rush/very_high": {
+        "central": null,
+        "range": null,
+        "n": 12,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
+      "5v4/F/rush/low": {
+        "central": null,
+        "range": null,
+        "n": 5,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "other/D/rebound/low": {
+        "central": null,
+        "range": null,
+        "n": 4,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "other/D/rebound/medium": {
+        "central": null,
+        "range": null,
+        "n": 6,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "4v5/F/rebound/very_low": {
+        "central": 0.0611,
+        "range": [
+          0.025,
+          0.10227
+        ],
+        "n": 491,
+        "n_seasons": 6,
+        "n_seasons_total": 6
+      },
+      "4v4/D/rush/high": {
+        "central": null,
+        "range": null,
+        "n": 1,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "4v4/F/rush/very_high": {
+        "central": null,
+        "range": null,
+        "n": 3,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "other/F/rebound/medium": {
+        "central": null,
+        "range": null,
+        "n": 14,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "other/F/rebound/low": {
+        "central": 0.1039,
+        "range": null,
+        "n": 77,
+        "n_seasons": 0,
+        "n_seasons_total": 5
+      },
+      "4v5/F/rebound/low": {
+        "central": 0.01802,
+        "range": [
+          0.0125,
+          0.02273
+        ],
+        "n": 333,
+        "n_seasons": 4,
+        "n_seasons_total": 4
+      },
+      "other/D/rush/very_high": {
+        "central": null,
+        "range": null,
+        "n": 1,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "other/F/rebound/very_low": {
+        "central": 0.07353,
+        "range": null,
+        "n": 68,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "5v4/D/rush/very_high": {
+        "central": null,
+        "range": null,
+        "n": 2,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "other/F/rebound/high": {
+        "central": null,
+        "range": null,
+        "n": 23,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "empty_net/D/rush/high": {
+        "central": null,
+        "range": null,
+        "n": 3,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "3v3/D/rush/very_high": {
+        "central": null,
+        "range": null,
+        "n": 2,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "5v3/D/rebound/high": {
+        "central": null,
+        "range": null,
+        "n": 6,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "4v5/D/rush/very_low": {
+        "central": null,
+        "range": null,
+        "n": 2,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "4v4/D/rebound/low": {
+        "central": null,
+        "range": null,
+        "n": 17,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "4v4/F/rebound/low": {
+        "central": 0.01961,
+        "range": [
+          0.01961,
+          0.01961
+        ],
+        "n": 51,
+        "n_seasons": 1,
+        "n_seasons_total": 1
+      },
+      "empty_net/F/rush/medium": {
+        "central": null,
+        "range": null,
+        "n": 5,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      }
+    },
+    "shot_type_mix_by_position": {
+      "F/wrist": {
+        "central": 0.53964,
+        "range": [
+          0.44353,
+          0.58801
+        ],
+        "n": 496074,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "F/backhand": {
+        "central": 0.09465,
+        "range": [
+          0.09206,
+          0.09693
+        ],
+        "n": 496074,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "D/wrist": {
+        "central": 0.53332,
+        "range": [
+          0.46131,
+          0.57987
+        ],
+        "n": 208890,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "F/snap": {
+        "central": 0.17343,
+        "range": [
+          0.13467,
+          0.25729
+        ],
+        "n": 496074,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "F/slap": {
+        "central": 0.0786,
+        "range": [
+          0.07115,
+          0.08816
+        ],
+        "n": 496074,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "F/tip": {
+        "central": 0.11368,
+        "range": [
+          0.08954,
+          0.13213
+        ],
+        "n": 496074,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "D/backhand": {
+        "central": 0.02786,
+        "range": [
+          0.02472,
+          0.02999
+        ],
+        "n": 208890,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "D/tip": {
+        "central": 0.01184,
+        "range": [
+          0.00802,
+          0.01426
+        ],
+        "n": 208890,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "D/slap": {
+        "central": 0.26332,
+        "range": [
+          0.23718,
+          0.32104
+        ],
+        "n": 208890,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "D/snap": {
+        "central": 0.16366,
+        "range": [
+          0.12329,
+          0.2545
+        ],
+        "n": 208890,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      }
+    },
+    "goal_rate_per_tier": {
       "5v4/WRIST/very_high": {
         "central": 0.3793,
         "range": [
@@ -2405,603 +3154,13 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "3v3/WRIST/medium": {
-        "central": 0.07469,
+      "5v5/WRIST/very_high": {
+        "central": 0.2044,
         "range": [
-          0.03817,
-          0.12766
+          0.19781,
+          0.21552
         ],
-        "n": 964,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/WRIST/low": {
-        "central": 0.04667,
-        "range": [
-          0.0,
-          0.08333
-        ],
-        "n": 300,
-        "n_seasons": 6,
-        "n_seasons_total": 7
-      },
-      "4v5/SLAP/very_low": {
-        "central": 0.00772,
-        "range": [
-          0.0,
-          0.03226
-        ],
-        "n": 259,
-        "n_seasons": 4,
-        "n_seasons_total": 7
-      },
-      "3v3/SLAP/very_high": {
-        "central": 0.41935,
-        "range": null,
-        "n": 31,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v5/SNAP/low": {
-        "central": 0.02398,
-        "range": [
-          0.01752,
-          0.02848
-        ],
-        "n": 14890,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "empty_net/WRIST/high": {
-        "central": 0.08423,
-        "range": [
-          0.07424,
-          0.09524
-        ],
-        "n": 1294,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/SNAP/medium": {
-        "central": 0.0647,
-        "range": [
-          0.05561,
-          0.07394
-        ],
-        "n": 16414,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "empty_net/BACK/low": {
-        "central": 0.01695,
-        "range": null,
-        "n": 59,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v3/SLAP/low": {
-        "central": 0.00826,
-        "range": null,
-        "n": 121,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v3/BACK/medium": {
-        "central": null,
-        "range": null,
-        "n": 7,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "4v4/TIP/very_high": {
-        "central": 0.21831,
-        "range": [
-          0.32258,
-          0.32258
-        ],
-        "n": 142,
-        "n_seasons": 1,
-        "n_seasons_total": 7
-      },
-      "5v3/SNAP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 24,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/BACK/medium": {
-        "central": 0.03529,
-        "range": null,
-        "n": 85,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v3/SLAP/medium": {
-        "central": null,
-        "range": null,
-        "n": 24,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "3v3/SLAP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 3,
-        "n_seasons": 0,
-        "n_seasons_total": 2
-      },
-      "empty_net/BACK/very_high": {
-        "central": 0.52236,
-        "range": [
-          0.40351,
-          0.58065
-        ],
-        "n": 559,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/WRIST/high": {
-        "central": 0.10816,
-        "range": [
-          0.06494,
-          0.13942
-        ],
-        "n": 1507,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "empty_net/TIP/high": {
-        "central": 0.133,
-        "range": [
-          0.06122,
-          0.14286
-        ],
-        "n": 203,
-        "n_seasons": 2,
-        "n_seasons_total": 7
-      },
-      "5v3/SNAP/medium": {
-        "central": null,
-        "range": null,
-        "n": 29,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "3v3/BACK/medium": {
-        "central": 0.05714,
-        "range": null,
-        "n": 140,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "3v3/BACK/low": {
-        "central": 0.04651,
-        "range": null,
-        "n": 43,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v3/BACK/very_high": {
-        "central": null,
-        "range": null,
-        "n": 29,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "5v3/SNAP/low": {
-        "central": 0.0,
-        "range": null,
-        "n": 65,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v5/SLAP/low": {
-        "central": 0.03532,
-        "range": [
-          0.02844,
-          0.04105
-        ],
-        "n": 19934,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/WRIST/low": {
-        "central": 0.01306,
-        "range": [
-          0.00697,
-          0.02144
-        ],
-        "n": 3982,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/SLAP/medium": {
-        "central": 0.06307,
-        "range": [
-          0.05556,
-          0.07107
-        ],
-        "n": 11352,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/WRIST/medium": {
-        "central": 0.05342,
-        "range": [
-          0.03867,
-          0.06526
-        ],
-        "n": 5747,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/SLAP/high": {
-        "central": 0.28448,
-        "range": null,
-        "n": 116,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "other/WRIST/very_low": {
-        "central": 0.0,
-        "range": null,
-        "n": 100,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v5/BACK/low": {
-        "central": 0.02336,
-        "range": [
-          0.0,
-          0.0303
-        ],
-        "n": 214,
-        "n_seasons": 4,
-        "n_seasons_total": 7
-      },
-      "4v5/BACK/medium": {
-        "central": 0.05181,
-        "range": [
-          0.0,
-          0.1
-        ],
-        "n": 193,
-        "n_seasons": 3,
-        "n_seasons_total": 7
-      },
-      "other/TIP/high": {
-        "central": null,
-        "range": null,
-        "n": 13,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "5v5/TIP/high": {
-        "central": 0.13203,
-        "range": [
-          0.11512,
-          0.14556
-        ],
-        "n": 9786,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/WRIST/low": {
-        "central": 0.03443,
-        "range": [
-          0.01031,
-          0.06667
-        ],
-        "n": 639,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/WRIST/medium": {
-        "central": 0.06311,
-        "range": [
-          0.04255,
-          0.08276
-        ],
-        "n": 919,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v5/WRAP/very_high": {
-        "central": null,
-        "range": null,
-        "n": 9,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "4v4/DEFL/high": {
-        "central": null,
-        "range": null,
-        "n": 20,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "5v5/WRAP/high": {
-        "central": 0.05894,
-        "range": [
-          0.04044,
-          0.1
-        ],
-        "n": 1476,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/BACK/high": {
-        "central": 0.17576,
-        "range": [
-          0.15625,
-          0.15625
-        ],
-        "n": 165,
-        "n_seasons": 1,
-        "n_seasons_total": 7
-      },
-      "5v5/DEFL/very_low": {
-        "central": 0.02913,
-        "range": [
-          0.0,
-          0.06849
-        ],
-        "n": 515,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "empty_net/DEFL/medium": {
-        "central": null,
-        "range": null,
-        "n": 16,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "empty_net/SNAP/very_low": {
-        "central": 0.08163,
-        "range": null,
-        "n": 49,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/DEFL/low": {
-        "central": null,
-        "range": null,
-        "n": 5,
-        "n_seasons": 0,
-        "n_seasons_total": 3
-      },
-      "other/BACK/high": {
-        "central": null,
-        "range": null,
-        "n": 17,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "empty_net/SNAP/medium": {
-        "central": 0.05362,
-        "range": [
-          0.0,
-          0.11111
-        ],
-        "n": 373,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/SNAP/high": {
-        "central": 0.13763,
-        "range": [
-          0.09709,
-          0.16564
-        ],
-        "n": 2514,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "empty_net/SNAP/low": {
-        "central": 0.02128,
-        "range": null,
-        "n": 94,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v5/BACK/very_low": {
-        "central": 0.00429,
-        "range": [
-          0.0,
-          0.03333
-        ],
-        "n": 233,
-        "n_seasons": 6,
-        "n_seasons_total": 7
-      },
-      "empty_net/WRIST/very_low": {
-        "central": 0.21239,
-        "range": [
-          0.15217,
-          0.25397
-        ],
-        "n": 339,
-        "n_seasons": 6,
-        "n_seasons_total": 7
-      },
-      "4v4/DEFL/medium": {
-        "central": null,
-        "range": null,
-        "n": 9,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "3v3/WRAP/very_high": {
-        "central": null,
-        "range": null,
-        "n": 4,
-        "n_seasons": 0,
-        "n_seasons_total": 3
-      },
-      "other/TIP/medium": {
-        "central": null,
-        "range": null,
-        "n": 4,
-        "n_seasons": 0,
-        "n_seasons_total": 4
-      },
-      "other/TIP/low": {
-        "central": null,
-        "range": null,
-        "n": 8,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v3/BACK/high": {
-        "central": null,
-        "range": null,
-        "n": 5,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "5v4/WRAP/high": {
-        "central": 0.15,
-        "range": null,
-        "n": 40,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "3v3/WRAP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 2,
-        "n_seasons": 0,
-        "n_seasons_total": 2
-      },
-      "4v5/DEFL/low": {
-        "central": null,
-        "range": null,
-        "n": 12,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "5v4/BACK/very_high": {
-        "central": 0.3214,
-        "range": [
-          0.26512,
-          0.39583
-        ],
-        "n": 1369,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "other/SNAP/very_high": {
-        "central": 0.30469,
-        "range": null,
-        "n": 128,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "other/SLAP/medium": {
-        "central": 0.0,
-        "range": null,
-        "n": 31,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "other/SLAP/low": {
-        "central": 0.0,
-        "range": null,
-        "n": 39,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "other/WRIST/medium": {
-        "central": 0.03846,
-        "range": null,
-        "n": 78,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v5/SNAP/very_high": {
-        "central": 0.25355,
-        "range": [
-          0.17647,
-          0.35593
-        ],
-        "n": 564,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3/SLAP/very_high": {
-        "central": 0.41748,
-        "range": [
-          0.2807,
-          0.5098
-        ],
-        "n": 309,
-        "n_seasons": 5,
-        "n_seasons_total": 7
-      },
-      "other/WRIST/low": {
-        "central": 0.03226,
-        "range": null,
-        "n": 62,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "3v3/WRAP/high": {
-        "central": 0.16667,
-        "range": null,
-        "n": 36,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v5/SNAP/very_high": {
-        "central": 0.24013,
-        "range": [
-          0.22473,
-          0.25587
-        ],
-        "n": 12514,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/DEFL/low": {
-        "central": 0.00855,
-        "range": [
-          0.0,
-          0.0625
-        ],
-        "n": 234,
-        "n_seasons": 6,
-        "n_seasons_total": 7
-      },
-      "3v3/DEFL/high": {
-        "central": null,
-        "range": null,
-        "n": 14,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v4/DEFL/medium": {
-        "central": 0.08654,
-        "range": null,
-        "n": 104,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v5/WRAP/medium": {
-        "central": null,
-        "range": null,
-        "n": 5,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "5v5/WRIST/high": {
-        "central": 0.12401,
-        "range": [
-          0.10386,
-          0.15753
-        ],
-        "n": 35375,
+        "n": 37054,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -3015,21 +3174,274 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v3/WRIST/low": {
-        "central": 0.00763,
+      "5v5/SNAP/very_low": {
+        "central": 0.01431,
         "range": [
-          0.0,
-          0.0
+          0.00539,
+          0.01936
         ],
-        "n": 131,
-        "n_seasons": 1,
+        "n": 6849,
+        "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v3/WRIST/medium": {
-        "central": 0.01493,
+      "3v3/SNAP/very_high": {
+        "central": 0.33753,
+        "range": [
+          0.27778,
+          0.4127
+        ],
+        "n": 397,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "4v4/SLAP/very_high": {
+        "central": 0.14286,
         "range": null,
-        "n": 67,
+        "n": 35,
         "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "empty_net/BACK/medium": {
+        "central": 0.03529,
+        "range": null,
+        "n": 85,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "empty_net/BACK/low": {
+        "central": 0.01695,
+        "range": null,
+        "n": 59,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v3/WRIST/very_high": {
+        "central": 0.29508,
+        "range": [
+          0.23256,
+          0.38462
+        ],
+        "n": 366,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/SLAP/low": {
+        "central": 0.0,
+        "range": null,
+        "n": 39,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "other/SLAP/medium": {
+        "central": 0.0,
+        "range": null,
+        "n": 31,
+        "n_seasons": 0,
+        "n_seasons_total": 5
+      },
+      "5v5/WRIST/medium": {
+        "central": 0.06307,
+        "range": [
+          0.04733,
+          0.07971
+        ],
+        "n": 43352,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/WRIST/low": {
+        "central": 0.02721,
+        "range": [
+          0.02473,
+          0.03137
+        ],
+        "n": 45053,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/SLAP/very_high": {
+        "central": 0.45267,
+        "range": [
+          0.42205,
+          0.47934
+        ],
+        "n": 1891,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/BACK/high": {
+        "central": 0.09774,
+        "range": [
+          0.0788,
+          0.13475
+        ],
+        "n": 6374,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/BACK/low": {
+        "central": 0.00371,
+        "range": [
+          0.0,
+          0.01087
+        ],
+        "n": 539,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/WRIST/very_high": {
+        "central": 0.66649,
+        "range": [
+          0.65232,
+          0.68876
+        ],
+        "n": 3772,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/SNAP/very_high": {
+        "central": 0.48538,
+        "range": [
+          0.38356,
+          0.55422
+        ],
+        "n": 855,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/BACK/medium": {
+        "central": 0.02168,
+        "range": [
+          0.0,
+          0.05
+        ],
+        "n": 369,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "empty_net/TIP/very_high": {
+        "central": 0.25,
+        "range": [
+          0.175,
+          0.37209
+        ],
+        "n": 580,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/BACK/high": {
+        "central": 0.10849,
+        "range": [
+          0.03226,
+          0.175
+        ],
+        "n": 212,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "3v3/BACK/very_high": {
+        "central": 0.28923,
+        "range": [
+          0.21212,
+          0.40909
+        ],
+        "n": 325,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/SNAP/very_low": {
+        "central": 0.0303,
+        "range": null,
+        "n": 33,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v5/TIP/medium": {
+        "central": null,
+        "range": null,
+        "n": 20,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
+      "other/BACK/low": {
+        "central": null,
+        "range": null,
+        "n": 9,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
+      "4v5/TIP/low": {
+        "central": null,
+        "range": null,
+        "n": 13,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
+      "5v5/SLAP/high": {
+        "central": 0.15516,
+        "range": [
+          0.13245,
+          0.17608
+        ],
+        "n": 4202,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/TIP/high": {
+        "central": 0.18261,
+        "range": [
+          0.14286,
+          0.24576
+        ],
+        "n": 1035,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/SLAP/high": {
+        "central": 0.15126,
+        "range": null,
+        "n": 119,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "empty_net/SNAP/medium": {
+        "central": 0.05362,
+        "range": [
+          0.0,
+          0.11111
+        ],
+        "n": 373,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/SLAP/low": {
+        "central": 0.03922,
+        "range": [
+          0.0303,
+          0.06667
+        ],
+        "n": 153,
+        "n_seasons": 2,
+        "n_seasons_total": 7
+      },
+      "other/WRIST/very_high": {
+        "central": 0.23875,
+        "range": [
+          0.15625,
+          0.3
+        ],
+        "n": 289,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "5v3/SNAP/very_high": {
+        "central": 0.42982,
+        "range": [
+          0.3,
+          0.63636
+        ],
+        "n": 228,
+        "n_seasons": 5,
         "n_seasons_total": 7
       },
       "empty_net/SLAP/medium": {
@@ -3042,51 +3454,329 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "4v5/WRAP/very_low": {
+      "4v5/TIP/very_low": {
         "central": null,
         "range": null,
-        "n": 10,
+        "n": 6,
         "n_seasons": 0,
-        "n_seasons_total": 6
+        "n_seasons_total": 5
       },
-      "empty_net/SLAP/low": {
-        "central": 0.03922,
-        "range": [
-          0.0303,
-          0.06667
-        ],
-        "n": 153,
-        "n_seasons": 2,
+      "empty_net/SNAP/low": {
+        "central": 0.02128,
+        "range": null,
+        "n": 94,
+        "n_seasons": 0,
         "n_seasons_total": 7
       },
-      "4v5/DEFL/very_low": {
+      "3v3/BACK/medium": {
+        "central": 0.05714,
+        "range": null,
+        "n": 140,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "other/SLAP/high": {
+        "central": 0.11852,
+        "range": [
+          0.09091,
+          0.09091
+        ],
+        "n": 135,
+        "n_seasons": 1,
+        "n_seasons_total": 7
+      },
+      "3v3/BACK/low": {
+        "central": 0.04651,
+        "range": null,
+        "n": 43,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "other/TIP/high": {
         "central": null,
         "range": null,
-        "n": 12,
+        "n": 13,
         "n_seasons": 0,
-        "n_seasons_total": 6
+        "n_seasons_total": 5
       },
-      "5v5/WRIST/very_low": {
-        "central": 0.01483,
+      "5v5/BACK/very_high": {
+        "central": 0.19606,
         "range": [
-          0.01289,
-          0.02063
+          0.17433,
+          0.21949
         ],
-        "n": 58039,
+        "n": 11481,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v3/TIP/low": {
+      "5v4/TIP/very_high": {
+        "central": 0.38069,
+        "range": [
+          0.3519,
+          0.4121
+        ],
+        "n": 2766,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/SNAP/very_high": {
+        "central": 0.40585,
+        "range": [
+          0.37259,
+          0.44444
+        ],
+        "n": 3760,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/WRIST/medium": {
+        "central": 0.07469,
+        "range": [
+          0.03817,
+          0.12766
+        ],
+        "n": 964,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/WRIST/very_low": {
+        "central": 0.01444,
+        "range": [
+          0.0,
+          0.03846
+        ],
+        "n": 277,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "3v3/WRIST/low": {
+        "central": 0.04667,
+        "range": [
+          0.0,
+          0.08333
+        ],
+        "n": 300,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "5v3/BACK/very_high": {
         "central": null,
         "range": null,
-        "n": 22,
+        "n": 29,
         "n_seasons": 0,
         "n_seasons_total": 6
       },
-      "4v5/SLAP/high": {
-        "central": 0.15126,
+      "empty_net/TIP/low": {
+        "central": null,
         "range": null,
-        "n": 119,
+        "n": 26,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v5/SNAP/very_low": {
+        "central": 0.0093,
+        "range": [
+          0.0,
+          0.02703
+        ],
+        "n": 215,
+        "n_seasons": 4,
+        "n_seasons_total": 7
+      },
+      "other/SLAP/very_low": {
+        "central": 0.01408,
+        "range": null,
+        "n": 71,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v5/SLAP/very_high": {
+        "central": 0.17391,
+        "range": null,
+        "n": 69,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "empty_net/SNAP/very_low": {
+        "central": 0.08163,
+        "range": null,
+        "n": 49,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "empty_net/TIP/medium": {
+        "central": 0.19444,
+        "range": null,
+        "n": 36,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v5/TIP/high": {
+        "central": 0.13203,
+        "range": [
+          0.11512,
+          0.14556
+        ],
+        "n": 9786,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/SNAP/low": {
+        "central": 0.02398,
+        "range": [
+          0.01752,
+          0.02848
+        ],
+        "n": 14890,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/SLAP/medium": {
+        "central": 0.06307,
+        "range": [
+          0.05556,
+          0.07107
+        ],
+        "n": 11352,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/SLAP/low": {
+        "central": 0.03532,
+        "range": [
+          0.02844,
+          0.04105
+        ],
+        "n": 19934,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/SNAP/medium": {
+        "central": 0.0647,
+        "range": [
+          0.05561,
+          0.07394
+        ],
+        "n": 16414,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "3v3/WRIST/high": {
+        "central": 0.13504,
+        "range": [
+          0.0873,
+          0.19149
+        ],
+        "n": 1170,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/WRIST/very_low": {
+        "central": 0.21239,
+        "range": [
+          0.15217,
+          0.25397
+        ],
+        "n": 339,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "3v3/SLAP/very_high": {
+        "central": 0.41935,
+        "range": null,
+        "n": 31,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "other/TIP/very_low": {
+        "central": null,
+        "range": null,
+        "n": 11,
+        "n_seasons": 0,
+        "n_seasons_total": 5
+      },
+      "empty_net/BACK/high": {
+        "central": 0.12381,
+        "range": null,
+        "n": 105,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "other/SNAP/high": {
+        "central": 0.06667,
+        "range": null,
+        "n": 60,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v5/SNAP/very_high": {
+        "central": 0.24013,
+        "range": [
+          0.22473,
+          0.25587
+        ],
+        "n": 12514,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/WRIST/medium": {
+        "central": 0.03846,
+        "range": null,
+        "n": 78,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "other/WRIST/low": {
+        "central": 0.03226,
+        "range": null,
+        "n": 62,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v4/WRIST/high": {
+        "central": 0.11515,
+        "range": [
+          0.09913,
+          0.15021
+        ],
+        "n": 5480,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/WRIST/medium": {
+        "central": 0.06311,
+        "range": [
+          0.04255,
+          0.08276
+        ],
+        "n": 919,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/WRIST/low": {
+        "central": 0.03443,
+        "range": [
+          0.01031,
+          0.06667
+        ],
+        "n": 639,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/SNAP/medium": {
+        "central": 0.04811,
+        "range": [
+          0.0,
+          0.06667
+        ],
+        "n": 291,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "4v4/SNAP/low": {
+        "central": 0.03125,
+        "range": null,
+        "n": 128,
         "n_seasons": 0,
         "n_seasons_total": 7
       },
@@ -3100,61 +3790,13 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "4v5/WRIST/very_high": {
-        "central": 0.20083,
+      "4v5/WRIST/very_low": {
+        "central": 0.00462,
         "range": [
-          0.15865,
-          0.24232
+          0.0,
+          0.00809
         ],
-        "n": 1927,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v3/DEFL/very_high": {
-        "central": null,
-        "range": null,
-        "n": 24,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v5/DEFL/high": {
-        "central": null,
-        "range": null,
-        "n": 16,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "4v5/TIP/medium": {
-        "central": null,
-        "range": null,
-        "n": 20,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "4v5/TIP/low": {
-        "central": null,
-        "range": null,
-        "n": 13,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "5v5/BACK/low": {
-        "central": 0.0232,
-        "range": [
-          0.01004,
-          0.03385
-        ],
-        "n": 4267,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/BACK/medium": {
-        "central": 0.05814,
-        "range": [
-          0.04315,
-          0.08082
-        ],
-        "n": 4816,
+        "n": 2379,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -3178,73 +3820,73 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v5/WRAP/very_high": {
-        "central": 0.16117,
-        "range": [
-          0.13043,
-          0.18667
-        ],
-        "n": 546,
-        "n_seasons": 6,
-        "n_seasons_total": 7
-      },
-      "3v3/TIP/medium": {
-        "central": null,
-        "range": null,
-        "n": 9,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "empty_net/WRAP/very_high": {
-        "central": 0.29412,
-        "range": null,
-        "n": 34,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "5v5/SNAP/high": {
-        "central": 0.14641,
-        "range": [
-          0.12202,
-          0.17949
-        ],
-        "n": 16809,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v5/SLAP/very_low": {
-        "central": 0.01867,
-        "range": [
-          0.00668,
-          0.03606
-        ],
-        "n": 5891,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/DEFL/very_low": {
-        "central": 0.01288,
+      "5v4/TIP/low": {
+        "central": 0.0024,
         "range": [
           0.0,
-          0.03333
+          0.0137
         ],
-        "n": 233,
-        "n_seasons": 5,
+        "n": 834,
+        "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "4v4/SLAP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 10,
-        "n_seasons": 0,
-        "n_seasons_total": 5
+      "5v4/TIP/medium": {
+        "central": 0.01633,
+        "range": [
+          0.0,
+          0.06122
+        ],
+        "n": 245,
+        "n_seasons": 4,
+        "n_seasons_total": 7
       },
-      "5v3/DEFL/very_low": {
+      "other/SNAP/very_high": {
+        "central": 0.30469,
+        "range": null,
+        "n": 128,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "3v3/TIP/high": {
+        "central": 0.2807,
+        "range": null,
+        "n": 57,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v3/BACK/medium": {
         "central": null,
         "range": null,
-        "n": 5,
+        "n": 7,
         "n_seasons": 0,
-        "n_seasons_total": 3
+        "n_seasons_total": 6
+      },
+      "5v3/BACK/low": {
+        "central": null,
+        "range": null,
+        "n": 6,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "4v5/SNAP/high": {
+        "central": 0.17002,
+        "range": [
+          0.11842,
+          0.25
+        ],
+        "n": 547,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/WRIST/very_high": {
+        "central": 0.20828,
+        "range": [
+          0.17901,
+          0.25
+        ],
+        "n": 725,
+        "n_seasons": 7,
+        "n_seasons_total": 7
       },
       "3v3/SLAP/medium": {
         "central": 0.10526,
@@ -3256,10 +3898,20 @@
         "n_seasons": 2,
         "n_seasons_total": 7
       },
-      "4v4/SLAP/very_high": {
-        "central": 0.14286,
+      "5v3/WRIST/very_low": {
+        "central": 0.00893,
+        "range": [
+          0.0,
+          0.0
+        ],
+        "n": 112,
+        "n_seasons": 1,
+        "n_seasons_total": 7
+      },
+      "empty_net/SLAP/very_low": {
+        "central": 0.0202,
         "range": null,
-        "n": 35,
+        "n": 99,
         "n_seasons": 0,
         "n_seasons_total": 7
       },
@@ -3270,238 +3922,12 @@
         "n_seasons": 0,
         "n_seasons_total": 6
       },
-      "4v4/SNAP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 19,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v4/DEFL/very_low": {
-        "central": null,
-        "range": null,
-        "n": 2,
-        "n_seasons": 0,
-        "n_seasons_total": 2
-      },
-      "4v4/TIP/low": {
-        "central": null,
-        "range": null,
-        "n": 4,
-        "n_seasons": 0,
-        "n_seasons_total": 3
-      },
-      "3v3/DEFL/very_high": {
-        "central": 0.26316,
-        "range": null,
-        "n": 38,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/WRAP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 8,
-        "n_seasons": 0,
-        "n_seasons_total": 6
-      },
-      "empty_net/WRIST/medium": {
-        "central": 0.05102,
-        "range": [
-          0.04428,
-          0.06716
-        ],
-        "n": 1470,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "empty_net/WRIST/low": {
-        "central": 0.0283,
-        "range": [
-          0.01429,
-          0.06579
-        ],
-        "n": 742,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/DEFL/very_low": {
-        "central": null,
-        "range": null,
-        "n": 1,
-        "n_seasons": 0,
-        "n_seasons_total": 1
-      },
-      "5v4/WRIST/high": {
-        "central": 0.11515,
-        "range": [
-          0.09913,
-          0.15021
-        ],
-        "n": 5480,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "5v4/TIP/very_low": {
-        "central": 0.0041,
-        "range": [
-          0.0,
-          0.01653
-        ],
-        "n": 976,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "other/DEFL/medium": {
-        "central": null,
-        "range": null,
-        "n": 2,
-        "n_seasons": 0,
-        "n_seasons_total": 2
-      },
-      "other/TIP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 11,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "other/BACK/very_low": {
-        "central": null,
-        "range": null,
-        "n": 8,
-        "n_seasons": 0,
-        "n_seasons_total": 4
-      },
-      "empty_net/TIP/medium": {
-        "central": 0.19444,
-        "range": null,
-        "n": 36,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/TIP/low": {
-        "central": null,
-        "range": null,
-        "n": 26,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "5v4/SLAP/very_high": {
-        "central": 0.45267,
-        "range": [
-          0.42205,
-          0.47934
-        ],
-        "n": 1891,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/BACK/very_high": {
-        "central": 0.28923,
-        "range": [
-          0.21212,
-          0.40909
-        ],
-        "n": 325,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "4v4/WRAP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 7,
-        "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "5v4/DEFL/very_high": {
-        "central": 0.37608,
-        "range": [
-          0.30769,
-          0.45238
-        ],
-        "n": 694,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "3v3/SNAP/medium": {
-        "central": 0.10879,
-        "range": [
-          0.02941,
-          0.18182
-        ],
-        "n": 239,
-        "n_seasons": 4,
-        "n_seasons_total": 7
-      },
-      "3v3/SNAP/low": {
-        "central": 0.05769,
-        "range": null,
-        "n": 52,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "4v4/DEFL/very_high": {
-        "central": 0.17073,
-        "range": null,
-        "n": 41,
-        "n_seasons": 0,
-        "n_seasons_total": 7
-      },
-      "empty_net/DEFL/very_high": {
-        "central": 0.25,
-        "range": [
-          0.14706,
-          0.16667
-        ],
-        "n": 168,
-        "n_seasons": 2,
-        "n_seasons_total": 7
-      },
-      "5v3/BACK/very_low": {
-        "central": null,
-        "range": null,
-        "n": 1,
-        "n_seasons": 0,
-        "n_seasons_total": 1
-      },
-      "other/WRAP/very_high": {
-        "central": null,
-        "range": null,
-        "n": 2,
-        "n_seasons": 0,
-        "n_seasons_total": 2
-      },
-      "other/DEFL/high": {
+      "5v3/TIP/high": {
         "central": null,
         "range": null,
         "n": 3,
         "n_seasons": 0,
-        "n_seasons_total": 2
-      },
-      "4v4/TIP/medium": {
-        "central": null,
-        "range": null,
-        "n": 10,
-        "n_seasons": 0,
-        "n_seasons_total": 4
-      },
-      "3v3/WRAP/medium": {
-        "central": null,
-        "range": null,
-        "n": 1,
-        "n_seasons": 0,
-        "n_seasons_total": 1
-      },
-      "other/SLAP/very_high": {
-        "central": 0.26404,
-        "range": [
-          0.17949,
-          0.17949
-        ],
-        "n": 178,
-        "n_seasons": 1,
-        "n_seasons_total": 7
+        "n_seasons_total": 3
       },
       "5v4/SLAP/low": {
         "central": 0.01418,
@@ -3523,71 +3949,899 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "3v3/DEFL/medium": {
+      "empty_net/TIP/high": {
+        "central": 0.133,
+        "range": [
+          0.06122,
+          0.14286
+        ],
+        "n": 203,
+        "n_seasons": 2,
+        "n_seasons_total": 7
+      },
+      "3v3/TIP/very_high": {
+        "central": 0.30435,
+        "range": null,
+        "n": 115,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v4/BACK/high": {
+        "central": 0.15238,
+        "range": null,
+        "n": 105,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v4/TIP/low": {
         "central": null,
         "range": null,
-        "n": 6,
+        "n": 4,
+        "n_seasons": 0,
+        "n_seasons_total": 3
+      },
+      "5v3/WRIST/high": {
+        "central": 0.12865,
+        "range": [
+          0.11111,
+          0.11111
+        ],
+        "n": 171,
+        "n_seasons": 1,
+        "n_seasons_total": 7
+      },
+      "5v3/TIP/low": {
+        "central": null,
+        "range": null,
+        "n": 22,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
+      "5v4/WRIST/medium": {
+        "central": 0.05342,
+        "range": [
+          0.03867,
+          0.06526
+        ],
+        "n": 5747,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/WRIST/low": {
+        "central": 0.01322,
+        "range": [
+          0.00372,
+          0.02128
+        ],
+        "n": 1588,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/WRIST/low": {
+        "central": 0.01306,
+        "range": [
+          0.00697,
+          0.02144
+        ],
+        "n": 3982,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/BACK/very_high": {
+        "central": 0.3214,
+        "range": [
+          0.26512,
+          0.39583
+        ],
+        "n": 1369,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/WRIST/very_low": {
+        "central": 0.0,
+        "range": null,
+        "n": 100,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v5/WRIST/medium": {
+        "central": 0.04281,
+        "range": [
+          0.03077,
+          0.06343
+        ],
+        "n": 1682,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/BACK/low": {
+        "central": 0.0,
+        "range": null,
+        "n": 67,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "empty_net/SLAP/very_high": {
+        "central": 0.27964,
+        "range": [
+          0.17241,
+          0.46
+        ],
+        "n": 329,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/BACK/medium": {
+        "central": 0.01087,
+        "range": null,
+        "n": 92,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v4/SNAP/very_low": {
+        "central": null,
+        "range": null,
+        "n": 19,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v4/BACK/high": {
+        "central": 0.13272,
+        "range": [
+          0.11111,
+          0.17808
+        ],
+        "n": 437,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/BACK/very_high": {
+        "central": 0.22414,
+        "range": null,
+        "n": 58,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "3v3/SNAP/medium": {
+        "central": 0.10879,
+        "range": [
+          0.02941,
+          0.18182
+        ],
+        "n": 239,
+        "n_seasons": 4,
+        "n_seasons_total": 7
+      },
+      "4v4/SLAP/medium": {
+        "central": 0.05804,
+        "range": [
+          0.02381,
+          0.06667
+        ],
+        "n": 224,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "5v3/SLAP/low": {
+        "central": 0.00826,
+        "range": null,
+        "n": 121,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v5/SNAP/very_high": {
+        "central": 0.25355,
+        "range": [
+          0.17647,
+          0.35593
+        ],
+        "n": 564,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/SLAP/medium": {
+        "central": null,
+        "range": null,
+        "n": 24,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v4/SLAP/low": {
+        "central": 0.02685,
+        "range": [
+          0.0,
+          0.0
+        ],
+        "n": 149,
+        "n_seasons": 1,
+        "n_seasons_total": 7
+      },
+      "5v3/SNAP/very_low": {
+        "central": null,
+        "range": null,
+        "n": 24,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "3v3/SNAP/low": {
+        "central": 0.05769,
+        "range": null,
+        "n": 52,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v3/BACK/high": {
+        "central": null,
+        "range": null,
+        "n": 5,
+        "n_seasons": 0,
+        "n_seasons_total": 5
+      },
+      "5v5/TIP/very_high": {
+        "central": 0.17813,
+        "range": [
+          0.14118,
+          0.21875
+        ],
+        "n": 10161,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/SLAP/very_low": {
+        "central": 0.01867,
+        "range": [
+          0.00668,
+          0.03606
+        ],
+        "n": 5891,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/BACK/very_high": {
+        "central": 0.20179,
+        "range": [
+          0.10811,
+          0.36364
+        ],
+        "n": 223,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "4v5/TIP/very_high": {
+        "central": 0.15607,
+        "range": [
+          0.16667,
+          0.26316
+        ],
+        "n": 173,
+        "n_seasons": 2,
+        "n_seasons_total": 7
+      },
+      "5v3/SLAP/very_low": {
+        "central": 0.0,
+        "range": null,
+        "n": 75,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "other/WRIST/high": {
+        "central": 0.15508,
+        "range": [
+          0.12903,
+          0.15625
+        ],
+        "n": 187,
+        "n_seasons": 2,
+        "n_seasons_total": 7
+      },
+      "other/BACK/high": {
+        "central": null,
+        "range": null,
+        "n": 17,
+        "n_seasons": 0,
+        "n_seasons_total": 6
+      },
+      "5v4/SLAP/high": {
+        "central": 0.11933,
+        "range": [
+          0.1039,
+          0.13619
+        ],
+        "n": 3109,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/TIP/very_low": {
+        "central": 0.00535,
+        "range": [
+          0.0,
+          0.02632
+        ],
+        "n": 935,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/BACK/medium": {
+        "central": 0.05814,
+        "range": [
+          0.04315,
+          0.08082
+        ],
+        "n": 4816,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/BACK/low": {
+        "central": 0.0232,
+        "range": [
+          0.01004,
+          0.03385
+        ],
+        "n": 4267,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/TIP/very_low": {
+        "central": 0.0041,
+        "range": [
+          0.0,
+          0.01653
+        ],
+        "n": 976,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/BACK/very_low": {
+        "central": 0.0078,
+        "range": [
+          0.0,
+          0.01538
+        ],
+        "n": 641,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/WRIST/medium": {
+        "central": 0.01493,
+        "range": null,
+        "n": 67,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v3/WRIST/low": {
+        "central": 0.00763,
+        "range": [
+          0.0,
+          0.0
+        ],
+        "n": 131,
+        "n_seasons": 1,
+        "n_seasons_total": 7
+      },
+      "5v4/SLAP/very_low": {
+        "central": 0.00067,
+        "range": [
+          0.0,
+          0.00196
+        ],
+        "n": 4493,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/SLAP/very_high": {
+        "central": 0.41748,
+        "range": [
+          0.2807,
+          0.5098
+        ],
+        "n": 309,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "4v4/SNAP/very_high": {
+        "central": 0.23875,
+        "range": [
+          0.12121,
+          0.37209
+        ],
+        "n": 289,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "empty_net/WRIST/low": {
+        "central": 0.0283,
+        "range": [
+          0.01429,
+          0.06579
+        ],
+        "n": 742,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/WRIST/medium": {
+        "central": 0.05102,
+        "range": [
+          0.04428,
+          0.06716
+        ],
+        "n": 1470,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/TIP/low": {
+        "central": null,
+        "range": null,
+        "n": 8,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v5/WRIST/very_low": {
+        "central": 0.01483,
+        "range": [
+          0.01289,
+          0.02063
+        ],
+        "n": 58039,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/WRIST/very_low": {
+        "central": 0.00497,
+        "range": [
+          0.00124,
+          0.00916
+        ],
+        "n": 9052,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v3/TIP/very_high": {
+        "central": 0.40206,
+        "range": null,
+        "n": 97,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v5/TIP/high": {
+        "central": 0.08333,
+        "range": null,
+        "n": 48,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v4/BACK/very_low": {
+        "central": null,
+        "range": null,
+        "n": 19,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v5/WRIST/high": {
+        "central": 0.12401,
+        "range": [
+          0.10386,
+          0.15753
+        ],
+        "n": 35375,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/SNAP/low": {
+        "central": 0.00915,
+        "range": [
+          0.00415,
+          0.02128
+        ],
+        "n": 1639,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v5/SLAP/very_high": {
+        "central": 0.23338,
+        "range": [
+          0.1871,
+          0.26515
+        ],
+        "n": 1504,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/SNAP/medium": {
+        "central": 0.06738,
+        "range": [
+          0.04622,
+          0.0915
+        ],
+        "n": 1499,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/WRIST/high": {
+        "central": 0.10816,
+        "range": [
+          0.06494,
+          0.13942
+        ],
+        "n": 1507,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/SNAP/high": {
+        "central": 0.1396,
+        "range": [
+          0.08163,
+          0.17021
+        ],
+        "n": 351,
+        "n_seasons": 5,
+        "n_seasons_total": 7
+      },
+      "3v3/BACK/high": {
+        "central": 0.17576,
+        "range": [
+          0.15625,
+          0.15625
+        ],
+        "n": 165,
+        "n_seasons": 1,
+        "n_seasons_total": 7
+      },
+      "5v3/SNAP/medium": {
+        "central": null,
+        "range": null,
+        "n": 29,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "5v3/SNAP/low": {
+        "central": 0.0,
+        "range": null,
+        "n": 65,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "empty_net/WRIST/high": {
+        "central": 0.08423,
+        "range": [
+          0.07424,
+          0.09524
+        ],
+        "n": 1294,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/TIP/medium": {
+        "central": null,
+        "range": null,
+        "n": 10,
         "n_seasons": 0,
         "n_seasons_total": 4
       },
-      "4v4/WRAP/low": {
+      "4v5/BACK/low": {
+        "central": 0.02336,
+        "range": [
+          0.0,
+          0.0303
+        ],
+        "n": 214,
+        "n_seasons": 4,
+        "n_seasons_total": 7
+      },
+      "4v5/BACK/medium": {
+        "central": 0.05181,
+        "range": [
+          0.0,
+          0.1
+        ],
+        "n": 193,
+        "n_seasons": 3,
+        "n_seasons_total": 7
+      },
+      "3v3/SNAP/very_low": {
         "central": null,
         "range": null,
-        "n": 1,
+        "n": 5,
         "n_seasons": 0,
-        "n_seasons_total": 1
+        "n_seasons_total": 2
       },
-      "4v4/DEFL/low": {
+      "4v4/SLAP/very_low": {
+        "central": null,
+        "range": null,
+        "n": 10,
+        "n_seasons": 0,
+        "n_seasons_total": 5
+      },
+      "3v3/SLAP/high": {
+        "central": 0.28448,
+        "range": null,
+        "n": 116,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v4/TIP/high": {
+        "central": 0.15152,
+        "range": null,
+        "n": 66,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "3v3/BACK/very_low": {
+        "central": null,
+        "range": null,
+        "n": 11,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "empty_net/TIP/very_low": {
+        "central": null,
+        "range": null,
+        "n": 5,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "5v5/SNAP/high": {
+        "central": 0.14641,
+        "range": [
+          0.12202,
+          0.17949
+        ],
+        "n": 16809,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/SLAP/very_low": {
+        "central": 0.00772,
+        "range": [
+          0.0,
+          0.03226
+        ],
+        "n": 259,
+        "n_seasons": 4,
+        "n_seasons_total": 7
+      },
+      "other/SLAP/very_high": {
+        "central": 0.26404,
+        "range": [
+          0.17949,
+          0.17949
+        ],
+        "n": 178,
+        "n_seasons": 1,
+        "n_seasons_total": 7
+      },
+      "3v3/SNAP/high": {
+        "central": 0.20386,
+        "range": [
+          0.08475,
+          0.35556
+        ],
+        "n": 466,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/TIP/very_high": {
+        "central": 0.29787,
+        "range": null,
+        "n": 94,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "3v3/SLAP/very_low": {
         "central": null,
         "range": null,
         "n": 3,
         "n_seasons": 0,
         "n_seasons_total": 2
       },
-      "5v4/TIP/very_high": {
-        "central": 0.38069,
-        "range": [
-          0.3519,
-          0.4121
-        ],
-        "n": 2766,
-        "n_seasons": 7,
+      "other/SNAP/low": {
+        "central": null,
+        "range": null,
+        "n": 29,
+        "n_seasons": 0,
         "n_seasons_total": 7
       },
-      "5v3/WRAP/very_high": {
+      "other/SNAP/medium": {
         "central": null,
         "range": null,
-        "n": 3,
+        "n": 14,
         "n_seasons": 0,
-        "n_seasons_total": 3
+        "n_seasons_total": 7
       },
-      "5v3/WRAP/low": {
+      "other/TIP/medium": {
         "central": null,
         "range": null,
-        "n": 2,
-        "n_seasons": 0,
-        "n_seasons_total": 1
-      },
-      "5v3/BACK/low": {
-        "central": null,
-        "range": null,
-        "n": 6,
+        "n": 4,
         "n_seasons": 0,
         "n_seasons_total": 4
       },
-      "3v3/TIP/low": {
-        "central": null,
+      "5v3/SNAP/high": {
+        "central": 0.13158,
         "range": null,
-        "n": 1,
+        "n": 38,
         "n_seasons": 0,
-        "n_seasons_total": 1
+        "n_seasons_total": 7
       },
-      "5v3/DEFL/high": {
+      "5v3/SLAP/high": {
+        "central": 0.17647,
+        "range": null,
+        "n": 119,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v4/WRIST/high": {
+        "central": 0.09626,
+        "range": [
+          0.07229,
+          0.12162
+        ],
+        "n": 748,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/TIP/very_high": {
+        "central": 0.21831,
+        "range": [
+          0.32258,
+          0.32258
+        ],
+        "n": 142,
+        "n_seasons": 1,
+        "n_seasons_total": 7
+      },
+      "3v3/TIP/medium": {
         "central": null,
         "range": null,
-        "n": 1,
+        "n": 9,
         "n_seasons": 0,
-        "n_seasons_total": 1
+        "n_seasons_total": 6
+      },
+      "empty_net/SLAP/high": {
+        "central": 0.09271,
+        "range": [
+          0.06349,
+          0.14286
+        ],
+        "n": 809,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/WRIST/very_high": {
+        "central": 0.20083,
+        "range": [
+          0.15865,
+          0.24232
+        ],
+        "n": 1927,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v4/SLAP/high": {
+        "central": 0.17424,
+        "range": null,
+        "n": 132,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v5/SNAP/medium": {
+        "central": 0.05489,
+        "range": [
+          0.02174,
+          0.11688
+        ],
+        "n": 419,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/SNAP/low": {
+        "central": 0.01678,
+        "range": [
+          0.0,
+          0.06349
+        ],
+        "n": 298,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "4v5/BACK/very_high": {
+        "central": 0.25182,
+        "range": [
+          0.21239,
+          0.31343
+        ],
+        "n": 687,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/BACK/very_low": {
+        "central": 0.09615,
+        "range": null,
+        "n": 52,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "other/BACK/very_low": {
+        "central": null,
+        "range": null,
+        "n": 8,
+        "n_seasons": 0,
+        "n_seasons_total": 4
+      },
+      "3v3/WRIST/very_low": {
+        "central": 0.04688,
+        "range": null,
+        "n": 64,
+        "n_seasons": 0,
+        "n_seasons_total": 7
+      },
+      "4v5/BACK/very_low": {
+        "central": 0.00429,
+        "range": [
+          0.0,
+          0.03333
+        ],
+        "n": 233,
+        "n_seasons": 6,
+        "n_seasons_total": 7
+      },
+      "empty_net/BACK/very_high": {
+        "central": 0.52236,
+        "range": [
+          0.40351,
+          0.58065
+        ],
+        "n": 559,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "empty_net/SNAP/high": {
+        "central": 0.13091,
+        "range": [
+          0.08163,
+          0.15957
+        ],
+        "n": 550,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "5v4/SNAP/high": {
+        "central": 0.13763,
+        "range": [
+          0.09709,
+          0.16564
+        ],
+        "n": 2514,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/SLAP/medium": {
+        "central": 0.05128,
+        "range": [
+          0.04348,
+          0.07317
+        ],
+        "n": 234,
+        "n_seasons": 3,
+        "n_seasons_total": 7
+      },
+      "3v3/WRIST/very_high": {
+        "central": 0.25066,
+        "range": [
+          0.2156,
+          0.28829
+        ],
+        "n": 1137,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "4v5/SLAP/low": {
+        "central": 0.0223,
+        "range": [
+          0.0,
+          0.04545
+        ],
+        "n": 269,
+        "n_seasons": 5,
+        "n_seasons_total": 7
       },
       "5v3/TIP/medium": {
         "central": null,
@@ -3596,35 +4850,35 @@
         "n_seasons": 0,
         "n_seasons_total": 2
       },
-      "5v4/WRAP/low": {
+      "5v3/TIP/very_low": {
+        "central": null,
+        "range": null,
+        "n": 2,
+        "n_seasons": 0,
+        "n_seasons_total": 2
+      },
+      "other/BACK/medium": {
         "central": null,
         "range": null,
         "n": 6,
         "n_seasons": 0,
-        "n_seasons_total": 5
-      },
-      "other/DEFL/low": {
-        "central": null,
-        "range": null,
-        "n": 1,
-        "n_seasons": 0,
-        "n_seasons_total": 1
-      },
-      "other/WRAP/very_low": {
-        "central": null,
-        "range": null,
-        "n": 1,
-        "n_seasons": 0,
-        "n_seasons_total": 1
-      },
-      "5v4/WRAP/medium": {
-        "central": null,
-        "range": null,
-        "n": 5,
-        "n_seasons": 0,
         "n_seasons_total": 3
       },
+      "3v3/TIP/low": {
+        "central": null,
+        "range": null,
+        "n": 1,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
       "4v4/TIP/very_low": {
+        "central": null,
+        "range": null,
+        "n": 1,
+        "n_seasons": 0,
+        "n_seasons_total": 1
+      },
+      "5v3/BACK/very_low": {
         "central": null,
         "range": null,
         "n": 1,
@@ -3709,16 +4963,6 @@
   },
   "shift_lengths": {
     "mean_shift_seconds": {
-      "D": {
-        "central": 48.53869,
-        "range": [
-          48.18263,
-          49.06576
-        ],
-        "n": 2633370,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
       "F": {
         "central": 46.64311,
         "range": [
@@ -3726,6 +4970,16 @@
           47.39569
         ],
         "n": 4235825,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "D": {
+        "central": 48.53869,
+        "range": [
+          48.18263,
+          49.06576
+        ],
+        "n": 2633370,
         "n_seasons": 7,
         "n_seasons_total": 7
       }
@@ -3755,16 +5009,6 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "F/4": {
-        "central": 0.05886,
-        "range": [
-          0.05804,
-          0.06004
-        ],
-        "n": 428023626,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
       "F/3": {
         "central": 0.07743,
         "range": [
@@ -3785,13 +5029,13 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "D/1": {
-        "central": 0.19786,
+      "F/4": {
+        "central": 0.05886,
         "range": [
-          0.19723,
-          0.19877
+          0.05804,
+          0.06004
         ],
-        "n": 193623787,
+        "n": 428023626,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -3802,6 +5046,16 @@
           0.10803
         ],
         "n": 440759330,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "D/1": {
+        "central": 0.19786,
+        "range": [
+          0.19723,
+          0.19877
+        ],
+        "n": 193623787,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -3883,6 +5137,16 @@
       }
     },
     "zone_mix": {
+      "D": {
+        "central": 0.34533,
+        "range": [
+          0.34006,
+          0.34929
+        ],
+        "n": 481180,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
       "N": {
         "central": 0.30261,
         "range": [
@@ -3902,31 +5166,11 @@
         "n": 481180,
         "n_seasons": 7,
         "n_seasons_total": 7
-      },
-      "D": {
-        "central": 0.34533,
-        "range": [
-          0.34006,
-          0.34929
-        ],
-        "n": 481180,
-        "n_seasons": 7,
-        "n_seasons_total": 7
       }
     }
   },
   "penalties": {
     "penalties_per_60_by_state": {
-      "4v5/all": {
-        "central": 1.26199,
-        "range": [
-          1.04745,
-          1.52116
-        ],
-        "n": 5143292,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
       "3v3/all": {
         "central": 1.64812,
         "range": [
@@ -3934,6 +5178,16 @@
           1.90646
         ],
         "n": 626898,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "other/all": {
+        "central": 2.72433,
+        "range": [
+          2.31308,
+          3.24892
+        ],
+        "n": 697714,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -3947,6 +5201,16 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
+      "5v4/all": {
+        "central": 2.86562,
+        "range": [
+          1.87657,
+          4.27817
+        ],
+        "n": 5149461,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
       "4v4/all": {
         "central": 2.89328,
         "range": [
@@ -3957,13 +5221,13 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v5/all": {
-        "central": 3.00657,
+      "4v5/all": {
+        "central": 1.26199,
         "range": [
-          2.83413,
-          3.2361
+          1.04745,
+          1.52116
         ],
-        "n": 48869711,
+        "n": 5143292,
         "n_seasons": 7,
         "n_seasons_total": 7
       },
@@ -3977,23 +5241,13 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
-      "5v4/all": {
-        "central": 2.86562,
+      "5v5/all": {
+        "central": 3.00657,
         "range": [
-          1.87657,
-          4.27817
+          2.83413,
+          3.2361
         ],
-        "n": 5149461,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "other/all": {
-        "central": 2.72433,
-        "range": [
-          2.31308,
-          3.24892
-        ],
-        "n": 697714,
+        "n": 48869711,
         "n_seasons": 7,
         "n_seasons_total": 7
       }
@@ -4035,51 +5289,11 @@
       }
     },
     "penalty_type_mix": {
-      "BEN": {
-        "central": 0.03042,
-        "range": [
-          0.02723,
-          0.0397
-        ],
-        "n": 62288,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "MAT": {
-        "central": 0.00092,
-        "range": [
-          0.00026,
-          0.0016
-        ],
-        "n": 62288,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "MIN": {
-        "central": 0.87638,
-        "range": [
-          0.871,
-          0.88155
-        ],
-        "n": 62288,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
       "MIS": {
         "central": 0.01883,
         "range": [
           0.01398,
           0.02394
-        ],
-        "n": 62288,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "PS": {
-        "central": 0.00441,
-        "range": [
-          0.00351,
-          0.00589
         ],
         "n": 62288,
         "n_seasons": 7,
@@ -4095,6 +5309,16 @@
         "n_seasons": 7,
         "n_seasons_total": 7
       },
+      "BEN": {
+        "central": 0.03042,
+        "range": [
+          0.02723,
+          0.0397
+        ],
+        "n": 62288,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
       "MAJ": {
         "central": 0.06518,
         "range": [
@@ -4104,10 +5328,52 @@
         "n": 62288,
         "n_seasons": 7,
         "n_seasons_total": 7
+      },
+      "MIN": {
+        "central": 0.87638,
+        "range": [
+          0.871,
+          0.88155
+        ],
+        "n": 62288,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "PS": {
+        "central": 0.00441,
+        "range": [
+          0.00351,
+          0.00589
+        ],
+        "n": 62288,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "MAT": {
+        "central": 0.00092,
+        "range": [
+          0.00026,
+          0.0016
+        ],
+        "n": 62288,
+        "n_seasons": 7,
+        "n_seasons_total": 7
       }
     }
   },
   "other_events_per_60": {
+    "takeaway": {
+      "all": {
+        "central": 6.23214,
+        "range": [
+          4.54754,
+          7.29809
+        ],
+        "n": 62003846,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      }
+    },
     "hit": {
       "all": {
         "central": 21.7275,
@@ -4126,18 +5392,6 @@
         "range": [
           7.62786,
           15.172
-        ],
-        "n": 62003846,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      }
-    },
-    "takeaway": {
-      "all": {
-        "central": 6.23214,
-        "range": [
-          4.54754,
-          7.29809
         ],
         "n": 62003846,
         "n_seasons": 7,
@@ -4195,6 +5449,11 @@
       }
     },
     "en_goals_cross_check_nhl_pbp_vs_moneypuck": {
+      "2020-21": {
+        "nhl_pbp": 262,
+        "moneypuck": 262,
+        "ratio": 1.0
+      },
       "2023-24": {
         "nhl_pbp": 447,
         "moneypuck": 447,
@@ -4215,11 +5474,6 @@
         "moneypuck": 303,
         "ratio": 1.0561
       },
-      "2020-21": {
-        "nhl_pbp": 262,
-        "moneypuck": 262,
-        "ratio": 1.0
-      },
       "2025-26": {
         "nhl_pbp": 508,
         "moneypuck": 471,
@@ -4232,89 +5486,99 @@
       }
     },
     "pulls_in_3rd_by_deficit_count_per_season": {
-      "2023-24": {
-        "3+": 91,
-        "-2": 16,
-        "-1": 16,
-        "-3": 8,
+      "2019-20": {
+        "3+": 65,
+        "1": 345,
+        "-4": 2,
+        "-1": 17,
+        "-2": 14,
+        "2": 217,
         "-5": 1,
+        "-3": 8,
+        "0": 24
+      },
+      "2020-21": {
+        "2": 210,
+        "-5": 1,
+        "0": 21,
+        "-1": 11,
+        "3+": 46,
+        "-3": 9,
+        "1": 267,
+        "-4": 2,
+        "-2": 7,
+        "-7": 1
+      },
+      "2025-26": {
+        "-5": 1,
+        "2": 281,
+        "-7": 1,
+        "1": 447,
+        "-4": 3,
+        "3+": 106,
+        "0": 37,
+        "-1": 13,
+        "-3": 2,
+        "-2": 9
+      },
+      "2023-24": {
         "0": 35,
+        "3+": 91,
+        "-5": 1,
+        "-2": 16,
+        "-3": 8,
         "2": 308,
         "-6": 1,
+        "-1": 16,
         "1": 397,
         "-4": 7
       },
-      "2019-20": {
-        "-2": 14,
-        "3+": 64,
-        "-3": 8,
-        "-1": 17,
-        "1": 346,
-        "-4": 2,
-        "-5": 1,
-        "0": 24,
-        "2": 217
-      },
-      "2020-21": {
-        "-3": 9,
-        "-1": 11,
-        "-2": 7,
-        "3+": 46,
-        "0": 21,
-        "-5": 1,
-        "1": 267,
-        "-4": 2,
-        "-7": 1,
-        "2": 210
-      },
       "2021-22": {
-        "-5": 1,
-        "2": 295,
-        "1": 411,
-        "-4": 5,
-        "0": 37,
-        "3+": 82,
         "-3": 6,
+        "3+": 82,
+        "0": 37,
+        "-5": 1,
         "-2": 12,
+        "2": 295,
+        "-4": 5,
+        "1": 411,
         "-1": 20
       },
       "2022-23": {
         "-5": 1,
-        "-1": 23,
-        "-2": 12,
         "3+": 94,
+        "-2": 12,
+        "0": 31,
         "1": 396,
         "-4": 7,
-        "2": 272,
-        "0": 31,
-        "-3": 8
-      },
-      "2025-26": {
-        "-7": 1,
-        "-3": 2,
-        "3+": 106,
-        "2": 281,
-        "-2": 9,
-        "0": 37,
-        "-5": 1,
-        "1": 447,
-        "-4": 3,
-        "-1": 13
+        "-3": 8,
+        "-1": 23,
+        "2": 272
       },
       "2024-25": {
-        "-1": 13,
+        "3+": 106,
         "-2": 7,
-        "3+": 107,
+        "0": 18,
         "1": 451,
         "-4": 2,
-        "2": 314,
-        "0": 18,
-        "-3": 6
+        "-3": 6,
+        "-1": 13,
+        "2": 315
       }
     }
   },
   "ot_so_home": {
     "ot_so_frequency": {
+      "REG": {
+        "central": 0.77626,
+        "range": [
+          0.75152,
+          0.79345
+        ],
+        "n": 8510,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
       "SO": {
         "central": 0.07356,
         "range": [
@@ -4330,16 +5594,6 @@
         "range": [
           0.14177,
           0.15777
-        ],
-        "n": 8510,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
-      "REG": {
-        "central": 0.77626,
-        "range": [
-          0.75152,
-          0.79345
         ],
         "n": 8510,
         "n_seasons": 7,
@@ -4376,8 +5630,8 @@
       "all": {
         "central": 0.0121,
         "range": [
-          -0.38899,
-          1.96992
+          -1.66621,
+          0.9682
         ],
         "n": 566978,
         "n_seasons": 7,
@@ -4451,21 +5705,21 @@
       }
     },
     "danger_tier_shares": {
-      "very_high": {
-        "central": 0.19997,
-        "n": 730240
-      },
       "high": {
         "central": 0.20002,
         "n": 730134
       },
-      "medium": {
-        "central": 0.20022,
-        "n": 729475
+      "very_high": {
+        "central": 0.19997,
+        "n": 730240
       },
       "low": {
         "central": 0.20025,
         "n": 729371
+      },
+      "medium": {
+        "central": 0.20022,
+        "n": 729475
       },
       "very_low": {
         "central": 0.20013,
@@ -4487,16 +5741,6 @@
       }
     },
     "mean_shift_seconds": {
-      "D": {
-        "central": 48.53869,
-        "range": [
-          48.18263,
-          49.06576
-        ],
-        "n": 2633370,
-        "n_seasons": 7,
-        "n_seasons_total": 7
-      },
       "F": {
         "central": 46.64311,
         "range": [
@@ -4504,6 +5748,16 @@
           47.39569
         ],
         "n": 4235825,
+        "n_seasons": 7,
+        "n_seasons_total": 7
+      },
+      "D": {
+        "central": 48.53869,
+        "range": [
+          48.18263,
+          49.06576
+        ],
+        "n": 2633370,
         "n_seasons": 7,
         "n_seasons_total": 7
       }
@@ -4656,6 +5910,231 @@
           "players_100_plus_per_84_games": 11
         }
       ]
+    },
+    "position_and_star_targets": {
+      "d_share_of_attempts": {
+        "all": {
+          "central": 0.33699,
+          "range": [
+            0.32686,
+            0.35236
+          ],
+          "n": 934529,
+          "n_seasons": 7,
+          "n_seasons_total": 7
+        }
+      },
+      "d_shooting_percentage": {
+        "central": 0.05252,
+        "n": 155517
+      },
+      "d_share_of_goals": {
+        "central": 0.14651,
+        "n": 55752
+      },
+      "top_defenseman_goals": {
+        "central": 26.14,
+        "n": 7,
+        "per_season": [
+          {
+            "season": "2019-20",
+            "value": 21
+          },
+          {
+            "season": "2020-21",
+            "value": 18
+          },
+          {
+            "season": "2021-22",
+            "value": 36
+          },
+          {
+            "season": "2022-23",
+            "value": 25
+          },
+          {
+            "season": "2023-24",
+            "value": 26
+          },
+          {
+            "season": "2024-25",
+            "value": 31
+          },
+          {
+            "season": "2025-26",
+            "value": 26
+          }
+        ]
+      },
+      "top_defenseman_points": {
+        "central": 96.14,
+        "n": 7,
+        "per_season": [
+          {
+            "season": "2019-20",
+            "value": 81
+          },
+          {
+            "season": "2020-21",
+            "value": 63
+          },
+          {
+            "season": "2021-22",
+            "value": 115
+          },
+          {
+            "season": "2022-23",
+            "value": 101
+          },
+          {
+            "season": "2023-24",
+            "value": 114
+          },
+          {
+            "season": "2024-25",
+            "value": 97
+          },
+          {
+            "season": "2025-26",
+            "value": 102
+          }
+        ]
+      },
+      "defensemen_goal_totals_by_season": [
+        {
+          "season": "2019-20",
+          "defensemen_goals": 1102,
+          "all_goals": 7156,
+          "defensemen_sog": 22708,
+          "defensemen_player_games": 14696,
+          "top_defenseman_goals": 21,
+          "top_defenseman_points": 81
+        },
+        {
+          "season": "2020-21",
+          "defensemen_goals": 772,
+          "all_goals": 5491,
+          "defensemen_sog": 17009,
+          "defensemen_player_games": 11494,
+          "top_defenseman_goals": 18,
+          "top_defenseman_points": 63
+        },
+        {
+          "season": "2021-22",
+          "defensemen_goals": 1249,
+          "all_goals": 8712,
+          "defensemen_sog": 25235,
+          "defensemen_player_games": 16915,
+          "top_defenseman_goals": 36,
+          "top_defenseman_points": 115
+        },
+        {
+          "season": "2022-23",
+          "defensemen_goals": 1276,
+          "all_goals": 8800,
+          "defensemen_sog": 24246,
+          "defensemen_player_games": 17001,
+          "top_defenseman_goals": 25,
+          "top_defenseman_points": 101
+        },
+        {
+          "season": "2023-24",
+          "defensemen_goals": 1243,
+          "all_goals": 8589,
+          "defensemen_sog": 22735,
+          "defensemen_player_games": 16987,
+          "top_defenseman_goals": 26,
+          "top_defenseman_points": 114
+        },
+        {
+          "season": "2024-25",
+          "defensemen_goals": 1226,
+          "all_goals": 8432,
+          "defensemen_sog": 22168,
+          "defensemen_player_games": 16926,
+          "top_defenseman_goals": 31,
+          "top_defenseman_points": 97
+        },
+        {
+          "season": "2025-26",
+          "defensemen_goals": 1300,
+          "all_goals": 8572,
+          "defensemen_sog": 21416,
+          "defensemen_player_games": 16852,
+          "top_defenseman_goals": 26,
+          "top_defenseman_points": 102
+        }
+      ],
+      "points_per_60_all_situations": {
+        "top1": {
+          "central": 7.151,
+          "n": 7,
+          "per_season": [
+            {
+              "season": "2019-20",
+              "value": 6.742
+            },
+            {
+              "season": "2020-21",
+              "value": 7.965
+            },
+            {
+              "season": "2021-22",
+              "value": 9.89
+            },
+            {
+              "season": "2022-23",
+              "value": 6.685
+            },
+            {
+              "season": "2023-24",
+              "value": 6.261
+            },
+            {
+              "season": "2024-25",
+              "value": 6.349
+            },
+            {
+              "season": "2025-26",
+              "value": 6.164
+            }
+          ]
+        },
+        "top5_mean": {
+          "central": 5.808,
+          "n": 7,
+          "per_season": [
+            {
+              "season": "2019-20",
+              "value": 5.799
+            },
+            {
+              "season": "2020-21",
+              "value": 5.853
+            },
+            {
+              "season": "2021-22",
+              "value": 7.779
+            },
+            {
+              "season": "2022-23",
+              "value": 5.372
+            },
+            {
+              "season": "2023-24",
+              "value": 5.573
+            },
+            {
+              "season": "2024-25",
+              "value": 5.024
+            },
+            {
+              "season": "2025-26",
+              "value": 5.258
+            }
+          ]
+        }
+      }
     }
   }
 }

@@ -321,12 +321,57 @@ def danger_tiers(con) -> dict:
     """).fetchall()
     share = agg([(s, st, ctx, tier, n, tot) for s, st, ctx, tier, n, tot in share_rows], min_den=50)
 
+    position_rows = con.execute(f"""
+        SELECT mp.season, mp.state, CASE WHEN pgs.position='D' THEN 'D' ELSE 'F' END AS position,
+            CASE WHEN mp.shotRebound = 1 THEN 'rebound'
+                 WHEN mp.shotRush = 1 THEN 'rush' ELSE 'other' END AS context,
+            CASE WHEN mp.xGoal < {e1} THEN 'very_low'
+                 WHEN mp.xGoal < {e2} THEN 'low'
+                 WHEN mp.xGoal < {e3} THEN 'medium'
+                 WHEN mp.xGoal < {e4} THEN 'high' ELSE 'very_high' END AS tier,
+            COUNT(*) AS n,
+            SUM(COUNT(*)) OVER (PARTITION BY mp.season, mp.state, CASE WHEN pgs.position='D' THEN 'D' ELSE 'F' END,
+                CASE WHEN mp.shotRebound = 1 THEN 'rebound' WHEN mp.shotRush = 1 THEN 'rush' ELSE 'other' END) AS total
+        FROM mp
+        JOIN (SELECT season, player_id, CASE WHEN position='D' THEN 'D' ELSE 'F' END AS position
+              FROM player_game_stats WHERE position != 'G' GROUP BY 1,2,3) pgs
+          ON pgs.season=mp.season AND pgs.player_id=mp.shooterPlayerId
+        WHERE pgs.position != 'G'
+        GROUP BY 1,2,3,4,5
+    """).fetchall()
+    share_by_position = agg([(s, st, pos, ctx, tier, n, total)
+        for s, st, pos, ctx, tier, n, total in position_rows], min_den=50)
+
+    shot_type_rows = con.execute(f"""
+        SELECT mp.season, CASE WHEN pgs.position='D' THEN 'D' ELSE 'F' END AS position,
+            CASE WHEN UPPER(mp.shotType) LIKE '%WRIST%' THEN 'wrist'
+                 WHEN UPPER(mp.shotType) LIKE '%SNAP%' THEN 'snap'
+                 WHEN UPPER(mp.shotType) LIKE '%SLAP%' THEN 'slap'
+                 WHEN UPPER(mp.shotType) LIKE '%BACK%' THEN 'backhand'
+                 WHEN UPPER(mp.shotType) LIKE '%TIP%' OR UPPER(mp.shotType) LIKE '%DEFLECT%' THEN 'tip'
+                 ELSE NULL END AS shot_type,
+            COUNT(*) AS n
+        FROM mp JOIN (SELECT season, player_id, CASE WHEN position='D' THEN 'D' ELSE 'F' END AS position
+              FROM player_game_stats WHERE position != 'G' GROUP BY 1,2,3) pgs
+          ON pgs.season=mp.season AND pgs.player_id=mp.shooterPlayerId
+        WHERE pgs.position != 'G' AND mp.shotType IS NOT NULL
+        GROUP BY 1,2,3 HAVING shot_type IS NOT NULL
+    """).fetchall()
+    type_mix = agg([(s, pos, typ, n, sum(x[3] for x in shot_type_rows if x[0] == s and x[1] == pos))
+        for s, pos, typ, n in shot_type_rows], min_den=50)
+
     goalrate_rows = con.execute("""
-        SELECT season, state, shotType, tier,
+        SELECT season, state,
+            CASE WHEN UPPER(shotType) LIKE '%WRIST%' THEN 'WRIST'
+                 WHEN UPPER(shotType) LIKE '%SNAP%' THEN 'SNAP'
+                 WHEN UPPER(shotType) LIKE '%SLAP%' THEN 'SLAP'
+                 WHEN UPPER(shotType) LIKE '%BACK%' THEN 'BACK'
+                 WHEN UPPER(shotType) LIKE '%TIP%' OR UPPER(shotType) LIKE '%DEFLECT%' THEN 'TIP'
+                 ELSE NULL END AS shot_type, tier,
             SUM(goal) AS goals, COUNT(*) AS on_net
         FROM mp_tier
         WHERE shotWasOnGoal = 1 AND shotType IS NOT NULL
-        GROUP BY 1, 2, 3, 4
+        GROUP BY 1, 2, 3, 4 HAVING shot_type IS NOT NULL
     """).fetchall()
     goal_rate = agg([(s, st, typ, tier, g, n) for s, st, typ, tier, g, n in goalrate_rows], min_den=30)
 
@@ -341,6 +386,8 @@ def danger_tiers(con) -> dict:
     return {
         "tier_edges_xg": {"very_low_lt": e1, "low_lt": e2, "medium_lt": e3, "high_lt": e4},
         "share_per_tier": share,
+        "share_per_tier_by_position": share_by_position,
+        "shot_type_mix_by_position": type_mix,
         "goal_rate_per_tier": goal_rate,
         "rebound_rate_after_save": rebound_rate,
     }
@@ -850,6 +897,7 @@ def calibration_targets(con, penalty_data: dict, ot_data: dict, empty_net_data: 
         "scoring_rate_per_overtime": {"central": round(ot_row[3] / ot_row[2], 5) if ot_row[2] else None, "n": ot_row[2] or 0},
     }
     production_concentration = production_concentration_targets(con)
+    position_targets = skater_position_targets(con)
 
     return {
         "goals_per_game_both_teams_regulation_ot": {"central": round(goals / game_total, 5) if game_total else None,
@@ -871,6 +919,7 @@ def calibration_targets(con, penalty_data: dict, ot_data: dict, empty_net_data: 
         "team_game_spread": team_game_spread,
         "three_v_three_overtime": three_v_three_ot,
         "production_concentration": production_concentration,
+        "position_and_star_targets": position_targets,
     }
 
 
@@ -909,6 +958,77 @@ def production_concentration_targets(con) -> dict:
         "league_mean_players_100_plus_per_84_games": round(sum(row[5] for row in rows) / len(rows), 2) if rows else None,
         "n_seasons": len(rows),
         "per_season": per_season,
+    }
+
+
+def skater_position_targets(con) -> dict:
+    """Position and star-production targets from the same regular seasons as D2c."""
+    d_rows = con.execute(f"""
+        WITH season_totals AS (
+            SELECT season,
+                SUM(CASE WHEN position='D' THEN goals ELSE 0 END) AS d_goals,
+                SUM(goals) AS goals,
+                SUM(CASE WHEN position='D' THEN sog ELSE 0 END) AS d_sog,
+                SUM(CASE WHEN position='D' THEN 1 ELSE 0 END) AS d_player_games
+            FROM player_game_stats WHERE season IN {SEASONS_SQL}
+            GROUP BY season
+        ), player_totals AS (
+            SELECT season, player_id, position, SUM(goals) AS goals, SUM(points) AS points
+            FROM player_game_stats WHERE season IN {SEASONS_SQL}
+            GROUP BY season, player_id, position
+        ), leaders AS (
+            SELECT season,
+                MAX(CASE WHEN position='D' THEN goals END) AS top_d_goals,
+                MAX(CASE WHEN position='D' THEN points END) AS top_d_points
+            FROM player_totals GROUP BY season
+        )
+        SELECT s.season, s.d_goals, s.goals, s.d_sog, s.d_player_games,
+            l.top_d_goals, l.top_d_points
+        FROM season_totals s JOIN leaders l USING (season) ORDER BY s.season
+    """).fetchall()
+    by_season = [{"season": r[0], "defensemen_goals": int(r[1] or 0), "all_goals": int(r[2] or 0),
+        "defensemen_sog": int(r[3] or 0), "defensemen_player_games": int(r[4] or 0),
+        "top_defenseman_goals": int(r[5] or 0), "top_defenseman_points": int(r[6] or 0)} for r in d_rows]
+    denom = sum(r[2] for r in d_rows)
+    d_goals = sum(r[1] for r in d_rows)
+    d_sog = sum(r[3] for r in d_rows)
+    p60_rows = con.execute(f"""
+        WITH shift_toi_game AS (
+            SELECT season, game_id, player_id, SUM(toi_sec) AS toi FROM (
+                SELECT season, game_id, player_id,
+                    CAST(split_part(duration, ':', 1) AS INT)*60 + CAST(split_part(duration, ':', 2) AS INT) AS toi_sec
+                FROM shifts WHERE type_code=517 AND season IN {SEASONS_SQL}
+                QUALIFY ROW_NUMBER() OVER (PARTITION BY game_id,player_id,period,start_time,end_time ORDER BY shift_id)=1
+            ) GROUP BY season, game_id, player_id
+        ), player_seasons AS (
+            SELECT p.season,p.player_id,SUM(p.points) AS points,SUM(t.toi) AS toi,
+                SUM(p.points)*3600.0/NULLIF(SUM(t.toi),0) AS p60
+            FROM player_game_stats p JOIN shift_toi_game t ON p.game_id=t.game_id AND p.player_id=t.player_id
+            WHERE p.season IN {SEASONS_SQL}
+            GROUP BY p.season,p.player_id
+        ), ranked AS (
+            SELECT *, ROW_NUMBER() OVER (PARTITION BY season ORDER BY p60 DESC,player_id) AS rank
+            FROM player_seasons
+        )
+        SELECT season, MAX(CASE WHEN rank=1 THEN p60 END) AS top1,
+            AVG(CASE WHEN rank<=5 THEN p60 END) AS top5_mean
+        FROM ranked GROUP BY season ORDER BY season
+    """).fetchall()
+    return {
+        "d_share_of_attempts": d_vs_f_share(con),
+        "d_shooting_percentage": {"central": round(d_goals / d_sog, 5) if d_sog else None, "n": d_sog},
+        "d_share_of_goals": {"central": round(d_goals / denom, 5) if denom else None, "n": denom},
+        "top_defenseman_goals": {"central": round(sum(r[5] for r in d_rows)/len(d_rows), 2) if d_rows else None,
+            "n": len(d_rows), "per_season": [{"season":r[0],"value":r[5]} for r in d_rows]},
+        "top_defenseman_points": {"central": round(sum(r[6] for r in d_rows)/len(d_rows), 2) if d_rows else None,
+            "n": len(d_rows), "per_season": [{"season":r[0],"value":r[6]} for r in d_rows]},
+        "defensemen_goal_totals_by_season": by_season,
+        "points_per_60_all_situations": {
+            "top1": {"central": round(sum(r[1] for r in p60_rows)/len(p60_rows), 3) if p60_rows else None,
+                "n":len(p60_rows), "per_season":[{"season":r[0],"value":round(r[1],3)} for r in p60_rows]},
+            "top5_mean": {"central": round(sum(r[2] for r in p60_rows)/len(p60_rows), 3) if p60_rows else None,
+                "n":len(p60_rows), "per_season":[{"season":r[0],"value":round(r[2],3)} for r in p60_rows]},
+        },
     }
 
 
@@ -1390,6 +1510,9 @@ def write_report(data: dict) -> None:
         f"- OT scoring rate is OTs decided before a shootout divided by all games reaching OT: {_fmt(targets['three_v_three_overtime']['scoring_rate_per_overtime'])}",
         f"- 84-game point concentration and 100-point player counts by season: see JSON `calibration_targets.production_concentration` ({targets['production_concentration']['n_seasons']} seasons).",
         f"- League-wide assists per goal: {_fmt(data['assists']['assists_per_goal'].get('all', list(data['assists']['assists_per_goal'].values())[0] if data['assists']['assists_per_goal'] else None))}",
+        f"- D share of attempts / goals: {_fmt(targets['position_and_star_targets']['d_share_of_attempts'].get('all'))} / {_fmt(targets['position_and_star_targets']['d_share_of_goals'])}",
+        f"- D shooting percentage: {_fmt(targets['position_and_star_targets']['d_shooting_percentage'])}",
+        f"- Top-D goals / points by season and top-1/top-5 points per 60: see JSON `calibration_targets.position_and_star_targets`.",
         "- Per-team-game spread (mean, SD, p05, p95): see JSON `calibration_targets.team_game_spread`.",
         f"- Mean shift seconds F/D: {_fmt(data['shift_lengths']['mean_shift_seconds'].get('F'))} / {_fmt(data['shift_lengths']['mean_shift_seconds'].get('D'))}",
         "- Danger-tier shares and average F/D/top-pair D TOI seconds: see JSON `calibration_targets`.",

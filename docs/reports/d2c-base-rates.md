@@ -1,6 +1,6 @@
 # D2c base rates report
 
-Generated 2026-12-22T01:34:29.830933+00:00. Seasons: 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (regular season only).
+Generated 2026-12-22T02:39:28.716643+00:00. Seasons: 2019-20, 2020-21, 2021-22, 2022-23, 2023-24, 2024-25, 2025-26 (regular season only).
 Every value is **central (pooled across seasons)** with a **range** = min-max of the
 per-season value, per 11's calibration philosophy. `n/a` means too little data in-sample
 to trust a value (see min-sample thresholds in `base_rates.py`).
@@ -141,9 +141,9 @@ of the pie as a season-aggregated PP1-unit stat would suggest. Take this as what
 
 | Event | Per 60 |
 |---|---|
+| takeaway | 6.232 (range 4.55-7.3) |
 | hit | 21.73 (range 20.2-22.7) |
 | giveaway | 10.62 (range 7.63-15.2) |
-| takeaway | 6.232 (range 4.55-7.3) |
 | blocked-shot | 14.84 (range 12.8-16.8) |
 
 ## Empty net / 6v5 / OT / shootout / home ice
@@ -178,7 +178,7 @@ allowed) per 60, all situations. Per-goalie b2b-minus-rested difference, average
 -- this is a paired/within-goalie design, not a pooled between-goalie one, so it isn't
 distorted by teams preferentially starting their better goalie on the tired night.
 
-- GSAx/60, b2b minus rested: 0.0121 (range -0.389-1.97)
+- GSAx/60, b2b minus rested: 0.0121 (range -1.67-0.968)
 - Goalies qualifying: 34
 - Back-to-back appearances: 175; rested appearances: 1984
 
@@ -217,6 +217,9 @@ NHL teams manage goalie workload carefully, which would shrink exactly this effe
 - OT scoring rate is OTs decided before a shootout divided by all games reaching OT: 0.6712
 - 84-game point concentration and 100-point player counts by season: see JSON `calibration_targets.production_concentration` (7 seasons).
 - League-wide assists per goal: 1.691 (range 1.68-1.7)
+- D share of attempts / goals: 0.337 (range 0.327-0.352) / 0.1465
+- D shooting percentage: 0.05252
+- Top-D goals / points by season and top-1/top-5 points per 60: see JSON `calibration_targets.position_and_star_targets`.
 - Per-team-game spread (mean, SD, p05, p95): see JSON `calibration_targets.team_game_spread`.
 - Mean shift seconds F/D: 46.64 (range 45.9-47.4) / 48.54 (range 48.2-49.1)
 - Danger-tier shares and average F/D/top-pair D TOI seconds: see JSON `calibration_targets`.
