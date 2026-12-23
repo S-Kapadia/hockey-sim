@@ -22,7 +22,8 @@ final class SimulateSeasonCommand {
         double pointsPer60() { return toi == 0 ? 0 : points() * 3600.0 / toi; }
     }
     private SimulateSeasonCommand() {}
-    static void run(Path save, Path paramsDir) {
+    static void run(Path save, Path paramsDir) { run(save, paramsDir, false); }
+    static void run(Path save, Path paramsDir, boolean reportOnly) {
         Params params = ParamsLoader.load(paramsDir);
         try (var connection = Database.open(save)) {
             new MigrationRunner().migrate(connection, Migrations.ALL);
@@ -45,14 +46,14 @@ final class SimulateSeasonCommand {
             var runner = new RegularSeasonRunner(schedules, engine, controllers::get,
                 result -> new GameResultWriter(connection).write(result), event -> {});
             List<com.hockeysim.engine.sim.GameResult> results = runner.runSeason(league.startSeason());
-            printReport(results, params, teams.findAllIds(), allPlayers, controllers);
+            printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly);
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException("season simulation failed", e);
         }
     }
 
     private static void printReport(List<com.hockeysim.engine.sim.GameResult> games, Params params, List<Long> teamIds,
-            List<CalibrationRosterPlayer> players, Map<Long, TeamController> controllers) {
+            List<CalibrationRosterPlayer> players, Map<Long, TeamController> controllers, boolean reportOnly) {
         int goals = games.stream().mapToInt(g -> g.goals().size()).sum();
         int shots = games.stream().mapToInt(g -> g.summary().homeShots() + g.summary().awayShots()).sum();
         int ppOps = games.stream().mapToInt(g -> g.summary().powerPlayOpportunities()).sum();
@@ -78,7 +79,7 @@ final class SimulateSeasonCommand {
         Map<Long, String> positions = new HashMap<>(); players.forEach(p -> positions.put(p.playerId(), p.position()));
         Set<Long> topPair = new HashSet<>();
         for (long teamId : teamIds) topPair.addAll(controllers.get(teamId).chooseLines(new TeamView(teamId)).defensePairs().get(0));
-        printIceTime(games, positions, topPair, params);
+        printIceTime(games, positions, topPair, params, players);
         printDangerShares(games, params);
         long otEvGoals = games.stream().flatMap(g -> g.goals().stream()).filter(com.hockeysim.engine.sim.GoalEvent::overtime)
             .filter(g -> g.strength() == com.hockeysim.engine.sim.Strength.EVEN_STRENGTH).count();
@@ -111,7 +112,8 @@ final class SimulateSeasonCommand {
         checkGate(failures, "PP %", pp, target(params, "pp_conversion_rate"), 0.05);
         checkGate(failures, "OT rate", (double) ot / games.size(), target(params, "ot_rate"), 0.02);
         checkGate(failures, "shootout rate", (double) so / games.size(), target(params, "shootout_rate"), 0.02);
-        if (failures.isEmpty()) System.out.println("Calibration smoke gate: PASS");
+        if (reportOnly) System.out.println("Calibration smoke gate: SKIPPED (report-only)");
+        else if (failures.isEmpty()) System.out.println("Calibration smoke gate: PASS");
         else {
             System.out.println("Calibration smoke gate: FAIL " + String.join("; ", failures));
             throw new IllegalStateException("calibration smoke gate failed");
@@ -137,7 +139,7 @@ final class SimulateSeasonCommand {
     }
 
     private static void printIceTime(List<com.hockeysim.engine.sim.GameResult> games, Map<Long, String> positions,
-            Set<Long> topPair, Params params) {
+            Set<Long> topPair, Params params, List<CalibrationRosterPlayer> players) {
         for (String label : List.of("F", "D", "top-pair D")) {
             long toi = 0, shifts = 0, appearances = 0;
             for (var game : games) for (var s : game.skaterStats()) {
@@ -151,10 +153,44 @@ final class SimulateSeasonCommand {
             double shiftLength = shifts == 0 ? 0 : (double) toi / shifts;
             String targetKey = label.equals("top-pair D") ? "top_pair_D" : label;
             String shiftTargetKey = label.equals("top-pair D") ? "D" : targetKey;
-            System.out.printf(Locale.ROOT, "%s average player TOI %.1f sec (D2c %.3f); mean shift %.2f sec (D2c %.5f)%n",
+            System.out.printf(Locale.ROOT, "%s average player TOI %.1f sec (D2c %.3f); mean shift %.2f sec (D2c %.5f); shifts/game %.2f%n",
                 label, averageToi, target(params, "average_player_toi_seconds/" + targetKey),
-                shiftLength, target(params, "mean_shift_seconds/" + shiftTargetKey));
+                shiftLength, target(params, "mean_shift_seconds/" + shiftTargetKey), (double) shifts / games.size());
         }
+        Map<String, long[]> strength = new TreeMap<>();
+        for (var game : games) game.summary().shiftLengths().forEach((key, value) -> {
+            long[] total = strength.computeIfAbsent(key, ignored -> new long[2]);
+            total[0] += value.shifts(); total[1] += value.seconds();
+        });
+        System.out.println("Mean shift by strength (all skaters; not a gate): " + List.of("EV", "PP", "PK").stream()
+            .map(key -> { long[] total = key.equals("PP")
+                    ? new long[]{strength.getOrDefault("PP1", new long[2])[0] + strength.getOrDefault("PP2", new long[2])[0],
+                        strength.getOrDefault("PP1", new long[2])[1] + strength.getOrDefault("PP2", new long[2])[1]}
+                    : strength.getOrDefault(key, new long[2]);
+                return key + " shifts/game=" + String.format(Locale.ROOT, "%.2f", (double) total[0] / games.size())
+                    + " mean=" + String.format(Locale.ROOT, "%.2f", total[0] == 0 ? 0 : (double) total[1] / total[0]) + "s"; }).toList());
+        long ppToi = games.stream().flatMap(game -> game.skaterStats().stream())
+            .mapToLong(com.hockeysim.engine.sim.SkaterGameStats::ppToiSeconds).sum();
+        System.out.printf(Locale.ROOT, "Team PP minutes/game %.3f%n", (double) ppToi / (10.0 * games.size() * 60.0));
+        long pp1Seconds = strength.getOrDefault("PP1", new long[2])[1];
+        long pp2Seconds = strength.getOrDefault("PP2", new long[2])[1];
+        long ppSeconds = pp1Seconds + pp2Seconds;
+        long allSkaterToi = games.stream().flatMap(game -> game.skaterStats().stream())
+            .mapToLong(com.hockeysim.engine.sim.SkaterGameStats::totalToiSeconds).sum();
+        System.out.printf(Locale.ROOT, "PP1/PP2 share of team skater TOI %.4f / %.4f (fitted targets 0.1240 / 0.0634); share of PP shifts %.3f / %.3f%n",
+            allSkaterToi == 0 ? 0 : (double) pp1Seconds / allSkaterToi,
+            allSkaterToi == 0 ? 0 : (double) pp2Seconds / allSkaterToi,
+            ppSeconds == 0 ? 0 : (double) pp1Seconds / ppSeconds,
+            ppSeconds == 0 ? 0 : (double) pp2Seconds / ppSeconds);
+        Map<Long, Long> ppToiByPlayer = new TreeMap<>();
+        games.stream().flatMap(game -> game.skaterStats().stream()).forEach(stat ->
+            ppToiByPlayer.merge(stat.playerId(), (long) stat.ppToiSeconds(), Long::sum));
+        Map<Long, CalibrationRosterPlayer> byId = new HashMap<>(); players.forEach(player -> byId.put(player.playerId(), player));
+        System.out.println("Top PP players (name, team, PP TOI minutes): " + ppToiByPlayer.entrySet().stream()
+            .sorted(Map.Entry.<Long, Long>comparingByValue().reversed().thenComparing(Map.Entry::getKey))
+            .limit(10).map(entry -> { var player = byId.get(entry.getKey());
+                return player.firstName() + " " + player.lastName() + " " + player.teamAbbrev() + " "
+                    + String.format(Locale.ROOT, "%.1f", entry.getValue() / 60.0); }).toList());
     }
     private static void printDangerShares(List<com.hockeysim.engine.sim.GameResult> games, Params params) {
         Map<String, Long> totals = new TreeMap<>(), byPosition = new TreeMap<>(); long count = 0;
@@ -200,6 +236,7 @@ final class SimulateSeasonCommand {
                     g.summary().overtimeSkatersPerSide()+"|"+g.summary().powerPlayOpportunities()+"|"+g.summary().powerPlayGoals()+"|"+
                     g.summary().emptyNetGoals()+"|"+g.summary().goaliePulls()+"|"+g.summary().injuries()+"|rebounds:"+g.summary().rebounds()+"|goals:"+g.goals()+"|skaters:"+
                     g.skaterStats().stream().sorted(Comparator.comparingLong(com.hockeysim.engine.sim.SkaterGameStats::playerId)).toList()+
+                    "|shiftLengths:" + new TreeMap<>(g.summary().shiftLengths()) +
                     "|goalies:"+g.goalieStats().stream().sorted(Comparator.comparingLong(com.hockeysim.engine.sim.GoalieGameStats::playerId))
                         .map(x -> x.gameId()+":"+x.teamId()+":"+x.playerId()+":"+x.started()+":"+x.toiSeconds()+":"+x.shotsAgainst()+
                             ":"+x.saves()+":"+x.goalsAgainst()+":"+x.expectedGoalsAgainst()+":"+x.reboundsAllowed()+":"+x.shutouts()+
