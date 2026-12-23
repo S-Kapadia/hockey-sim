@@ -352,7 +352,8 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             if (pulled[side]) own.assignment.forwardLines().stream().flatMap(Collection::stream).sorted()
                 .filter(id -> !players.contains(id) && !own.unavailable.contains(id)).findFirst().ifPresent(players::add);
             players.sort(Long::compareTo);
-            String shiftKind = state.equals("5v4") || state.equals("5v3") ? "PP"
+            String shiftKind = state.equals("5v4") || state.equals("5v3")
+                ? own.powerPlayForwardLineIndex == 0 ? "PP1" : "PP2"
                 : state.equals("4v5") ? "PK" : "EV";
             updateOnIce(own, players, shiftKind);
             int strengthToiSlot = ppRemaining[side] > 0 ? 14 : ppRemaining[1-side] > 0 ? 15 : 13;
