@@ -34,6 +34,7 @@ public final class RegularSeasonRunner implements AutoCloseable {
     private final ExecutorService workers;
     private final int parallelism;
     private final boolean forceSequential;
+    private final java.util.Map<Long, List<LocalDate>> goalieStartDates = new java.util.TreeMap<>();
 
     /** Compatibility constructor; writes results one by one in stable order. */
     public RegularSeasonRunner(ScheduleRepository schedules, GameEngine engine,
@@ -62,9 +63,11 @@ public final class RegularSeasonRunner implements AutoCloseable {
     }
 
     public List<GameResult> runDate(int season, LocalDate date, Consumer<DomainEvent> eventPublisher) {
+        List<ScheduleGameRecord> seasonSchedule = schedules.findSeason(season).stream()
+            .sorted(Comparator.comparing(ScheduleGameRecord::date).thenComparingLong(ScheduleGameRecord::id)).toList();
         List<ScheduleGameRecord> games = schedules.findByDate(season, date).stream()
             .sorted(Comparator.comparingLong(ScheduleGameRecord::id)).toList();
-        return simulate(games, eventPublisher);
+        return simulate(games, seasonSchedule, eventPublisher);
     }
 
     public List<GameResult> runSeason(int season) {
@@ -76,7 +79,7 @@ public final class RegularSeasonRunner implements AutoCloseable {
             LocalDate date = games.get(index).date();
             int end = index + 1;
             while (end < games.size() && games.get(end).date().equals(date)) end++;
-            all.addAll(simulate(games.subList(index, end), defaultEventPublisher));
+            all.addAll(simulate(games.subList(index, end), games, defaultEventPublisher));
             index = end;
         }
         return List.copyOf(all);
@@ -85,9 +88,15 @@ public final class RegularSeasonRunner implements AutoCloseable {
     public boolean parallelEnabled() { return !forceSequential && parallelism > 1; }
     public int parallelism() { return parallelism; }
 
-    private List<GameResult> simulate(List<ScheduleGameRecord> games, Consumer<DomainEvent> eventPublisher) {
-        List<GameResult> completed = parallelEnabled() ? simulateParallel(games) : simulateSequential(games);
+    private List<GameResult> simulate(List<ScheduleGameRecord> games, List<ScheduleGameRecord> seasonSchedule,
+            Consumer<DomainEvent> eventPublisher) {
+        java.util.Map<Long, List<LocalDate>> starts = goalieStartDates.entrySet().stream().collect(
+            java.util.stream.Collectors.toUnmodifiableMap(java.util.Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
+        List<GameResult> completed = parallelEnabled() ? simulateParallel(games, seasonSchedule, starts)
+            : simulateSequential(games, seasonSchedule, starts);
         List<GameResult> ordered = completed.stream().sorted(Comparator.comparingLong(GameResult::gameId)).toList();
+        ordered.forEach(result -> result.goalieStats().stream().filter(stat -> stat.started())
+            .forEach(stat -> goalieStartDates.computeIfAbsent(stat.playerId(), ignored -> new ArrayList<>()).add(result.date())));
         if (!ordered.isEmpty()) resultWriter.writeBatch(ordered);
         for (GameResult result : ordered) {
             eventPublisher.accept(new DomainEvent.GameFinal(result.gameId(), result.homeGoals(), result.awayGoals()));
@@ -95,15 +104,17 @@ public final class RegularSeasonRunner implements AutoCloseable {
         return ordered;
     }
 
-    private List<GameResult> simulateSequential(List<ScheduleGameRecord> games) {
+    private List<GameResult> simulateSequential(List<ScheduleGameRecord> games, List<ScheduleGameRecord> seasonSchedule,
+            java.util.Map<Long, List<LocalDate>> goalieStarts) {
         List<GameResult> results = new ArrayList<>(games.size());
-        for (ScheduleGameRecord game : games) results.add(simulateOne(game));
+        for (ScheduleGameRecord game : games) results.add(simulateOne(game, seasonSchedule, goalieStarts));
         return results;
     }
 
-    private List<GameResult> simulateParallel(List<ScheduleGameRecord> games) {
+    private List<GameResult> simulateParallel(List<ScheduleGameRecord> games, List<ScheduleGameRecord> seasonSchedule,
+            java.util.Map<Long, List<LocalDate>> goalieStarts) {
         List<Callable<GameResult>> tasks = games.stream().sorted(Comparator.comparingLong(ScheduleGameRecord::id))
-            .<Callable<GameResult>>map(game -> () -> simulateOne(game)).toList();
+            .<Callable<GameResult>>map(game -> () -> simulateOne(game, seasonSchedule, goalieStarts)).toList();
         try {
             List<Future<GameResult>> futures = workers.invokeAll(tasks);
             List<GameResult> results = new ArrayList<>(futures.size());
@@ -119,11 +130,13 @@ public final class RegularSeasonRunner implements AutoCloseable {
         }
     }
 
-    private GameResult simulateOne(ScheduleGameRecord game) {
+    private GameResult simulateOne(ScheduleGameRecord game, List<ScheduleGameRecord> seasonSchedule,
+            java.util.Map<Long, List<LocalDate>> goalieStarts) {
         TeamController home = Objects.requireNonNull(controllers.apply(game.homeTeamId()), "home controller");
         TeamController away = Objects.requireNonNull(controllers.apply(game.awayTeamId()), "away controller");
         return engine.simulate(new GameInput(game.id(), game.season(), game.date(),
-            new TeamView(game.homeTeamId()), new TeamView(game.awayTeamId()), GameMode.REGULAR_SEASON), home, away);
+            new TeamView(game.homeTeamId()), new TeamView(game.awayTeamId()), GameMode.REGULAR_SEASON,
+            seasonSchedule, goalieStarts), home, away);
     }
 
     private ThreadFactory daemonThreadFactory() {

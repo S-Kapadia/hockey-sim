@@ -12,6 +12,7 @@ import com.hockeysim.engine.seam.LineAssignment;
 import com.hockeysim.engine.seam.TeamController;
 import com.hockeysim.engine.sim.deployment.DeploymentContext;
 import com.hockeysim.engine.sim.deployment.DeploymentDecision;
+import com.hockeysim.engine.sim.deployment.GoalieStartPolicy;
 import com.hockeysim.engine.sim.deployment.ScoreDrivenLineDeployment;
 import com.hockeysim.engine.sim.deployment.ShiftClock;
 import com.hockeysim.engine.sim.shots.*;
@@ -41,10 +42,14 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
     @Override public GameResult simulate(GameInput input, TeamController home, TeamController away) {
         LineAssignment h = home.chooseLines(input.home()), a = away.chooseLines(input.away());
         GameRandom game = random.game(input.season(), input.gameId());
-        long homeGoalieId = game.stream(Subsystem.GAME_GOALIE_STARTS, h.startingGoalieId()).nextDouble() < params.gamePlay().goalieBackupStartProbability()
-            ? h.backupGoalieId() : h.startingGoalieId();
-        long awayGoalieId = game.stream(Subsystem.GAME_GOALIE_STARTS, a.startingGoalieId()).nextDouble() < params.gamePlay().goalieBackupStartProbability()
-            ? a.backupGoalieId() : a.startingGoalieId();
+        var scheduledGame = input.seasonSchedule().stream().filter(item -> item.id() == input.gameId()).findFirst()
+            .orElseGet(() -> new com.hockeysim.engine.storage.ScheduleGameRecord(input.gameId(), input.season(),
+                input.date(), input.home().teamId(), input.away().teamId(), "evening"));
+        var goaliePolicy = new GoalieStartPolicy();
+        long homeGoalieId = goaliePolicy.chooseStarter(input.home().teamId(), scheduledGame, h.startingGoalieId(),
+            h.backupGoalieId(), input.seasonSchedule(), input.goalieStartDates(), params.seasonSchedule(), game);
+        long awayGoalieId = goaliePolicy.chooseStarter(input.away().teamId(), scheduledGame, a.startingGoalieId(),
+            a.backupGoalieId(), input.seasonSchedule(), input.goalieStartDates(), params.seasonSchedule(), game);
         D2cAttemptVolumeModel volume = new D2cAttemptVolumeModel(params.baseRates(), params.gamePlay(), Map.of(), warning);
         Map<String,String> shareParents = Map.of("5v5/all", "5v5", "5v4/all", "5v4", "4v5/all", "4v5",
             "4v4/all", "4v4", "3v3/all", "3v3", "empty_net/all", "empty_net");
@@ -230,6 +235,12 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             tierShotsByPosition, shiftLengths);
         return new GameResult(input.gameId(), input.date(), input.home().teamId(), input.away().teamId(), score[0], score[1], ot, so,
             summary, events, stats, goalieStats, teamStats);
+    }
+
+    private static double goalieWasStartedYesterday(long goalieId, GameInput input, double fatigueShift) {
+        boolean startedYesterday = input.goalieStartDates().getOrDefault(goalieId, List.of()).stream()
+            .anyMatch(date -> java.time.temporal.ChronoUnit.DAYS.between(date, input.date()) == 1);
+        return startedYesterday ? fatigueShift : 0.0;
     }
 
     private static void guardGameProgress(int iteration, int dt, int period, int remaining,
@@ -441,7 +452,8 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 double p = shootingAtEmptyNet ? emptyNetModel.goalProbability(1) : 0;
                 if (!shootingAtEmptyNet) p = goalModel.probability(new GoalProbabilityContext(state + "/" + position + "/" + shotType, tier,
                     ratings.shooterRating(scorer), goalieRating, defenceRating, ratings.shooterReference(),
-                    ratings.goalieReference(), ratings.defenceReference(), 0, 1));
+                    ratings.goalieReference(), ratings.defenceReference(), goalieWasStartedYesterday(defendingGoalieId,
+                        input, params.seasonSchedule().backToBackGoalieFatigueLogitShift()), 1));
                 if (!pulled[1-side]) {
                     goalies.get(defendingGoalieId)[1]++;
                     goalies.get(defendingGoalieId)[4] += p;
