@@ -20,13 +20,15 @@ Full state machine and calendar model in 14.
 Every game gets a real date (with weekday) and a start time slot (afternoon or evening). No time zones.
 
 Constraints:
-- Division, conference and inter-conference game counts (verify the 84-game split).
+- Division: each of 7 opponents 4 times (2 home, 2 away), 28 games.
+- Same-conference, outside-division: each of 8 opponents 3 times, 24 games. Each team has 12 home and 12 away games across these opponents. For each pair, deterministically choose which team hosts twice; reverse that choice the next season.
+- Inter-conference: each of 16 opponents twice (1 home, 1 away), 32 games.
 - 42 home and 42 away per team.
 - No team plays twice in a day.
-- Back-to-back limits, realistic count per team per season.
-- Weekday density like the real NHL: heavy Tuesday, Thursday and Saturday, light Monday and Wednesday, some Sunday matinees.
-- Home stands and road trips of realistic length.
-- Breaks: holiday break (Dec 24 to 26), Olympic break.
+- 12–16 back-to-backs per team; hard maximum 18. Never 3 games in 3 days.
+- Home stands and road trips up to 7 games.
+- Weekday shares: Tuesday, Thursday and Saturday heavy; Monday and Wednesday light; some Sunday and Monday matinees. Each weekday share must be within ±3 percentage points of its authored target.
+- Breaks: no games December 23–25; configurable February midseason and Olympic breaks below.
 
 Approach: heuristic generator first (fill weeks with target daily game counts, repair constraint violations). It improves over time. Optional MIP version later (same type of model as the FIFA scheduling project).
 
@@ -44,13 +46,19 @@ the engine does not receive prior game dates and therefore does not yet adjust
 for the second night of a back-to-back. E3 supplies schedule/rest context, after
 which the goalie-rest rule can use actual back-to-backs.
 
-Playoff scheduling: series games every other day or so, with occasional back-to-backs, dates generated per round.
+Playoff scheduling: series games every other day or so, with occasional back-to-backs, dates generated per round. Series are best-of-7 with a 2-2-1-1-1 home pattern. Playoff games use continuous 20-minute 5v5 sudden-death overtime periods; no shootout.
 
 ## Standings
-W-L-OTL, points, last 10 games (L10), standard NHL tiebreakers (regulation wins, then regulation + OT wins, then goal differential). No streak tracking.
+W-L-OTL, points, last 10 games (L10), and no streak tracking. Tiebreakers, in order: points; fewer games played (mid-season); regulation wins; regulation + OT wins (shootout wins excluded); total wins; head-to-head points (for odd-numbered series, exclude the extra home game of the team that had more); goal differential; goals for; then a deterministic final key.
+
+## Default season calendar and configurable windows
+For 2026–27, the regular season starts Tuesday September 29 and ends Saturday April 10. There are no games December 23–25, and a configurable midseason break runs February 4–7. The trade deadline is 40 days before the season ends, moved to a weekday if it falls on a weekend (March 1, 2027). Playoffs start the following week. Later regular seasons start on the last Tuesday of September and retain the same calendar structure.
+
+The schedule generator accepts blocked date ranges from params. The holiday and midseason breaks are enabled by default. Reserve a WJC event window around December 26–January 5 with no NHL pause; E5 fills it. Reserve an Olympic break window in February, enabled only in Olympic years and off by default; E7 fills it. Neither future event should require schedule-generator code changes.
 
 ## Trades calendar
 - Season 1: no trades until game 20.
+- Deadline: 40 days before regular-season end, moved to a weekday if it falls on a weekend.
 - After that: sparse early, spike before the deadline (buyers vs sellers by team state), draft-day trades, offseason moves.
 - Total volume calibrated against real seasons.
 - Trade logic lives in 09.
