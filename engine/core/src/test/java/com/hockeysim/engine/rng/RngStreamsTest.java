@@ -90,10 +90,8 @@ class RngStreamsTest {
 
     @Test
     void gameKeyDerivationMatchesAcrossSeparateJvmProcesses() throws Exception {
-        String testClasses = Path.of(RngProbe.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString();
-        String mainClasses = Path.of(RngStreams.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString();
-        String classpath = testClasses + java.io.File.pathSeparator + mainClasses;
-        String javaExecutable = Path.of(System.getProperty("java.home"), "bin", "java.exe").toString();
+        String classpath = System.getProperty("java.class.path");
+        String javaExecutable = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         String first = probe(javaExecutable, classpath);
         String second = probe(javaExecutable, classpath);
         assertEquals(first, second);
