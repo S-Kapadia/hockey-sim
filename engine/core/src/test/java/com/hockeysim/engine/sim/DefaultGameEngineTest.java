@@ -28,6 +28,63 @@ class DefaultGameEngineTest {
         assertTrue(totalGoals > 100 && totalGoals < 500, "50-game scoring smoke should remain plausible");
     }
 
+    @Test void pkUnitsRotateOnFortySecondClocksAndLimitPerPlayerPkTime() {
+        var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
+        var engine = new DefaultGameEngine(params, new RngStreams(45051));
+        Map<Long, Long> pkSeconds = new java.util.TreeMap<>();
+        long pkShifts = 0, pkShiftSeconds = 0;
+        int games = 100;
+        for (int id = 1; id <= games; id++) {
+            var game = engine.simulate(new GameInput(id, 2026, LocalDate.of(2026, 10, 1).plusDays(id),
+                new TeamView(1), new TeamView(2), GameMode.REGULAR_SEASON), controller(10), controller(100));
+            game.skaterStats().forEach(stat -> pkSeconds.merge(stat.playerId(), (long) stat.shToiSeconds(), Long::sum));
+            for (String unit : List.of("PK1", "PK2")) {
+                var shifts = game.summary().shiftLengths().get(unit);
+                if (shifts != null) { pkShifts += shifts.shifts(); pkShiftSeconds += shifts.seconds(); }
+            }
+        }
+        assertTrue(pkShifts > 0, "PK rotations should produce measured PK shifts");
+        double meanPkShift = (double) pkShiftSeconds / pkShifts;
+        assertTrue(meanPkShift >= 35 && meanPkShift <= 45, "PK shift length should be about 40s: " + meanPkShift);
+        double maxPlayerPkMinutesPerGame = pkSeconds.values().stream().mapToLong(Long::longValue).max().orElse(0)
+            / 60.0 / games;
+        assertTrue(maxPlayerPkMinutesPerGame < 3.5,
+            "PK units should rotate before one player's workload exceeds 3.5 min/game: " + maxPlayerPkMinutesPerGame);
+    }
+
+    @Test void differentSeedsProduceDifferentValuesForEveryReportedSeasonTableRow() {
+        var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
+        double[] first = aggregateReportRows(params, 2026, 41001);
+        double[] second = aggregateReportRows(params, 2026, 41002);
+        String[] rows = {"goals/game", "shots/game", "shooting %", "save %", "PP %", "PK %",
+            "PP opportunities/team/game", "OT rate", "shootout rate", "empty-net goals/game"};
+        for (int index = 0; index < rows.length; index++) {
+            assertNotEquals(first[index], second[index], 1e-12,
+                rows[index] + " should be computed from each seed's own results");
+        }
+    }
+
+    private static double[] aggregateReportRows(com.hockeysim.engine.params.Params params, int season, long seed) {
+        var engine = new DefaultGameEngine(params, new RngStreams(seed));
+        long goals = 0, shots = 0, goalieShots = 0, saves = 0, ppOps = 0, ppGoals = 0, ot = 0, so = 0, emptyNet = 0;
+        int games = 500;
+        for (int id = 1; id <= games; id++) {
+            var game = engine.simulate(new GameInput(id, season, LocalDate.of(season, 10, 1).plusDays(id),
+                new TeamView(1), new TeamView(2), GameMode.REGULAR_SEASON), controller(10), controller(100));
+            goals += game.goals().size();
+            shots += game.summary().homeShots() + game.summary().awayShots();
+            ppOps += game.summary().powerPlayOpportunities(); ppGoals += game.summary().powerPlayGoals();
+            ot += game.wentToOvertime() ? 1 : 0; so += game.wentToShootout() ? 1 : 0;
+            emptyNet += game.summary().emptyNetGoals();
+            goalieShots += game.goalieStats().stream().mapToLong(GoalieGameStats::shotsAgainst).sum();
+            saves += game.goalieStats().stream().mapToLong(GoalieGameStats::saves).sum();
+        }
+        double pp = (double) ppGoals / ppOps;
+        return new double[]{(double) goals / games, (double) shots / games, (double) goals / shots,
+            (double) saves / goalieShots, pp, 1 - pp, (double) ppOps / (2 * games),
+            (double) ot / games, (double) so / games, (double) emptyNet / games};
+    }
+
     @Test void simulatesACompleteDeterministicGameWithValidSummary() {
         var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
         var engine = new DefaultGameEngine(params, new RngStreams(12345));

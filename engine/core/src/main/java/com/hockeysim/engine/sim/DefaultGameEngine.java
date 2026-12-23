@@ -244,7 +244,6 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
     private void refreshIfClockExpired(GameInput input, TeamShiftState own, TeamShiftState opponent,
             int[] score, int remaining) {
         boolean forwards = own.hasExpiredForwardClock(), defense = own.hasExpiredDefenseClock();
-        if (own.penaltyKillActive && (forwards || defense)) own.pkUnitIndex = 1 - own.pkUnitIndex;
         if (forwards || defense) refreshDeployments(input, own, opponent, score, remaining, forwards, defense, false);
     }
 
@@ -586,6 +585,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             && own.shiftClocks.get(id) != null && own.shiftClocks.get(id).secondsRemaining() == 0);
         boolean expiredDefense = own.onIce.stream().anyMatch(id -> !own.isForward(id)
             && own.shiftClocks.get(id) != null && own.shiftClocks.get(id).secondsRemaining() == 0);
+        if (own.penaltyKillActive && (expiredForward || expiredDefense)) own.pkUnitIndex = 1 - own.pkUnitIndex;
         if (own.powerPlayActive && (expiredForward || expiredDefense)) {
             int nextUnit = weightedAvailableIndex(own.assignment.forwardLines().subList(0, 2),
                 new double[]{0.12404, 0.06343}, own.ppForwardRotationCredits, own.unavailable,
@@ -627,6 +627,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             int duration = own.isForward(id) ? shiftSeconds("F") : shiftSeconds("D");
             if ("PP1".equals(shiftKind)) duration = (int) Math.round(duration * 1.15);
             else if ("PP2".equals(shiftKind)) duration = (int) Math.round(duration * 0.85);
+            else if (shiftKind.startsWith("PK")) duration = 48;
             own.shiftClocks.put(id, new ShiftClock(duration)); own.shiftInitialSeconds.put(id, duration);
             own.shiftKinds.put(id, shiftKind);
             own.stats.get(id)[5]++;
