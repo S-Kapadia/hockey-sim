@@ -27,8 +27,15 @@ class SeasonScheduleGeneratorTest {
         List<com.hockeysim.engine.storage.ScheduleGameRecord> first = generator.generate(teams, 2026, params,
             new RngStreams(88123));
         double generationMs = (System.nanoTime() - started) / 1_000_000.0;
-        List<com.hockeysim.engine.storage.ScheduleGameRecord> second = generator.generate(teams, 2026, params,
-            new RngStreams(88123));
+        var executor = java.util.concurrent.Executors.newSingleThreadExecutor();
+        List<com.hockeysim.engine.storage.ScheduleGameRecord> second;
+        try {
+            second = executor.submit(() -> generator.generate(teams, 2026, params, new RngStreams(88123))).get();
+        } catch (Exception exception) {
+            throw new AssertionError("background schedule generation failed", exception);
+        } finally {
+            executor.shutdownNow();
+        }
         System.clearProperty("hockeysim.schedule.timing");
 
         assertEquals(first, second);

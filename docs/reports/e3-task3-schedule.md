@@ -21,7 +21,8 @@ Seed: `88123`, synthetic 32-team alignment, 2026–27 calendar.
 - Back-to-backs per team: 14–16.
 - Largest games-played gap at quarter-season calendar cutoffs: 6 games on Nov 14; 8 games on Jan 3; 6 games on Feb 22.
 - Longest road trip: 7 games. Longest home stand: 7 games.
-- Repair budget: 4.5 seconds. A focused run evaluated about 1.47 million candidate dates in 105,118 repair moves. The paced initialization and final validation bring measured end-to-end generation to 4,603 ms, below the 5-second budget by 397 ms. This is close to the cap and can vary by machine.
+- Repair budget: fixed at 105,000 keyed moves (never wall-clock terminated). A focused run evaluated 1,469,954 candidate dates in 3,949 ms; full generation including pacing and validation took 4,035 ms. A second run from a separate executor thread produced the identical ordered schedule.
+- Soft D3 follow-up: the generated daily count range is 3–11, while NHL nights can range from 1–16. Calibration should add some 1–2 game nights and a few 12+ game nights (including a possible final day) while retaining weekday shares and team constraints.
 
 ## Verification
 

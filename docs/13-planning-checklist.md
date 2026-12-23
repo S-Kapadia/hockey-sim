@@ -217,6 +217,7 @@ Current position: E2 (game simulation) done; E3 (league advancement and schedule
 - [ ] [E] Reality DB schema, params versioning -> D2 (clean-table schema + DuckDB views built 2026-12-13 under `tooling/reality/`, D2a/D2b; first fitted params file (`params/fitted/base_rates.json`) written 2026-12-14 by `tooling/fits/`, D2c base rates -- a real versioning scheme for fitted/tuned outputs is still open)
 - [x] [P] E5 tier stability, late-round conversion and draft success targets (11)
 - [ ] [P] Remaining calibration metrics, tolerances, tuned parameters -> D3
+- [ ] [P] Tune the schedule daily game-count spread from the current 3–11 range toward realistic 1–16 game nights, retaining weekday shares and team rest constraints -> D3
 
 ## 12. App
 - [x] [D] Pages and sim controls (12)

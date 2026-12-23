@@ -22,7 +22,7 @@ import java.util.random.RandomGenerator;
 /** Deterministic heuristic season schedule built from league alignment and authored params. */
 public final class SeasonScheduleGenerator {
     private static final int TEAM_COUNT = 32;
-    private static final long REPAIR_BUDGET_NANOS = 4_500_000_000L;
+    private static final int REPAIR_MOVE_BUDGET = 105_000;
 
     public List<ScheduleGameRecord> generate(List<SeasonTeam> seasonTeams, int season,
             SeasonScheduleParams params, RngStreams rngStreams) {
@@ -129,7 +129,7 @@ public final class SeasonScheduleGenerator {
         long start = System.nanoTime();
         long iterations = 0;
         long candidateDates = 0;
-        while (System.nanoTime() - start < REPAIR_BUDGET_NANOS) {
+        while (iterations < REPAIR_MOVE_BUDGET) {
             iterations++;
             int game = selectConflictGame(state, source, random);
             int oldDate = gameDates[game];
@@ -164,7 +164,8 @@ public final class SeasonScheduleGenerator {
                 + " moves; " + bestState.violationSummary(teams, dates));
         }
         if (Boolean.getBoolean("hockeysim.schedule.timing")) {
-            System.out.printf("schedule repair: moves=%d candidateDates=%d%n", iterations, candidateDates);
+            System.out.printf("schedule repair: moves=%d candidateDates=%d elapsedMs=%.1f%n", iterations,
+                candidateDates, (System.nanoTime() - start) / 1_000_000.0);
         }
         List<ScheduledMatchup> assigned = new ArrayList<>(source.size());
         for (int game = 0; game < source.size(); game++) {
