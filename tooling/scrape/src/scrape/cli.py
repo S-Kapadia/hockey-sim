@@ -62,7 +62,7 @@ class Ctx:
         self.manifest = Manifest(Path(data_root) / "manifest.csv")
         self.client = make_client()
         setup_logging(Path(data_root).parent / "logs")
-        # Rate limits per ENDPOINTS.md / CLAUDE.md: NHL APIs ~1-2 req/s,
+        # Rate limits documented in ENDPOINTS.md: NHL APIs ~1-2 req/s,
         # Hockey-Reference <=15/min, MoneyPuck just a handful of downloads.
         self.nhl_web = RateLimiter(1.5)
         self.nhl_stats = RateLimiter(1.5)

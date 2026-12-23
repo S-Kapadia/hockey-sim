@@ -1,12 +1,6 @@
 # Data cache and generated artifacts
 data/
 
-# Personal, machine-specific Claude notes (CLAUDE.md is committed; this is not)
-CLAUDE.local.md
-
-# Build progress tracker (local-only, not committed)
-docs/PROGRESS.md
-
 # League save files
 *.sqlite
 *.sqlite3
@@ -42,13 +36,3 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Local AI workflow files
-CLAUDE.md
-CLAUDE.local.md
-AGENTS.md
-.claude/
-docs/16-working-agreement.md
-docs/PROGRESS.md
-
-docs/superpowers/

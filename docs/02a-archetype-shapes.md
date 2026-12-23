@@ -1,6 +1,6 @@
 # 02a Archetype Shape Profiles
 
-Companion to 02 (player model). Archetype definitions and frequencies live in 02. Living reference doc: "Hockey Sim: Archetypes Reference" (https://claude.ai/artifact/YMdZNiJaHGzLEeNYBF8hR8).
+Companion to 02 (player model). Archetype definitions and frequencies live in 02. Living reference document: Hockey Sim: Archetypes Reference.
 
 ## Quality vs shape
 - Quality = the player's overall level. Shape = strengths and weaknesses relative to that level. Archetypes define shape only.
