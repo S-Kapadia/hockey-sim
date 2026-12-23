@@ -45,8 +45,9 @@ public final class WeightedShooterSelector implements ShooterSelector {
             ShotCandidate candidate = group.get(i);
             double highEnd = Math.max(0, (candidate.shotGeneration() - reference - 10) / 10.0);
             double ratingEffect = candidate.defenseman() ? g * 0.35 : g;
+            double highRatingScale = candidate.shotGeneration() > reference ? highEndScale : 1.0;
             weights[i] = candidate.toiShare() * candidate.shootTendency()
-                * Math.exp(ratingEffect * (candidate.shotGeneration() - reference) / 10.0
+                * Math.exp(ratingEffect * highRatingScale * (candidate.shotGeneration() - reference) / 10.0
                     + ratingEffect * highEndScale * highEnd * highEnd);
             total += weights[i];
         }
