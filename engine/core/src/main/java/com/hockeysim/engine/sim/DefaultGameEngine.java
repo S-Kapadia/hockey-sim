@@ -310,11 +310,11 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 if (!existingPenalty) {
                     ppOps[1-side]++;
                     drawingTeam.powerPlayForwardLineIndex = game.stream(Subsystem.GAME_DEPLOYMENT,
-                        "pp-forward-unit:" + period + ":" + remaining + ":" + drawingTeam.view.teamId()).nextDouble() < (0.12404 / (0.12404 + 0.06343)) ? 0 : 1;
+                        "pp-forward-unit:" + period + ":" + remaining + ":" + drawingTeam.view.teamId()).nextDouble()
+                        < params.gamePlay().powerPlayTopPairShare() ? 0 : 1;
+                    drawingTeam.powerPlayDefensePairIndex = Math.min(drawingTeam.powerPlayForwardLineIndex,
+                        drawingTeam.assignment.defensePairs().size() - 1);
                 }
-                if (!existingPenalty) drawingTeam.powerPlayDefensePairIndex = drawingTeam.assignment.defensePairs().size() > 1
-                    && game.stream(Subsystem.GAME_DEPLOYMENT, "pp-defense-pair:"+period+":"+remaining+":"+drawingTeam.view.teamId())
-                        .nextDouble() >= params.gamePlay().powerPlayTopPairShare() ? 1 : 0;
                 stoppage = true;
             }
         }
@@ -586,9 +586,13 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             && own.shiftClocks.get(id) != null && own.shiftClocks.get(id).secondsRemaining() == 0);
         boolean expiredDefense = own.onIce.stream().anyMatch(id -> !own.isForward(id)
             && own.shiftClocks.get(id) != null && own.shiftClocks.get(id).secondsRemaining() == 0);
-        if (refreshForwards && own.powerPlayActive && expiredForward) own.powerPlayForwardLineIndex = 1 - own.powerPlayForwardLineIndex;
-        if (refreshDefense && own.powerPlayActive && expiredDefense && own.assignment.defensePairs().size() > 1)
-            own.powerPlayDefensePairIndex = 1 - own.powerPlayDefensePairIndex;
+        if (own.powerPlayActive && (expiredForward || expiredDefense)) {
+            int nextUnit = weightedAvailableIndex(own.assignment.forwardLines().subList(0, 2),
+                new double[]{0.12404, 0.06343}, own.ppForwardRotationCredits, own.unavailable,
+                own.powerPlayForwardLineIndex);
+            own.powerPlayForwardLineIndex = nextUnit;
+            own.powerPlayDefensePairIndex = Math.min(nextUnit, own.assignment.defensePairs().size() - 1);
+        }
         int ownDiff = ownScore[0] - ownScore[1];
         var selected = new ScoreDrivenLineDeployment().deploy(new DeploymentContext(own.view, opponent.view,
             own.assignment, opponent.decision == null ? 0 : opponent.decision.forwardLineIndex(), ownDiff,
@@ -597,20 +601,22 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             : stoppage && !expiredForward && own.assignment.forwardLines().get(own.decision.forwardLineIndex()).stream().noneMatch(own.unavailable::contains)
                 ? own.decision.forwardLineIndex()
                 : weightedAvailableIndex(own.assignment.forwardLines(), new double[]{0.10726, 0.09075, 0.07743, 0.05886},
-                    own.forwardRotationCredits, own.unavailable))
+                    own.forwardRotationCredits, own.unavailable, own.decision.forwardLineIndex()))
             : own.decision.forwardLineIndex();
         int dIndex = refreshDefense ? (initial ? selected.defensePairIndex()
             : stoppage && !expiredDefense && own.assignment.defensePairs().get(own.decision.defensePairIndex()).stream().noneMatch(own.unavailable::contains)
                 ? own.decision.defensePairIndex()
                 : weightedAvailableIndex(own.assignment.defensePairs(), new double[]{0.19786, 0.16827, 0.13178},
-                    own.defenseRotationCredits, own.unavailable))
+                    own.defenseRotationCredits, own.unavailable, own.decision.defensePairIndex()))
             : own.decision.defensePairIndex();
         own.decision = new DeploymentDecision(fIndex, dIndex, own.assignment.forwardLines().get(fIndex),
             own.assignment.defensePairs().get(dIndex));
         if (own.powerPlayActive) updateOnIce(own,
-            ppPlayers(own.assignment, own.unavailable, own.powerPlayDefensePairIndex, own.powerPlayForwardLineIndex), "PP");
+            ppPlayers(own.assignment, own.unavailable, own.powerPlayDefensePairIndex, own.powerPlayForwardLineIndex),
+            "PP" + (own.powerPlayForwardLineIndex + 1));
         else if (own.penaltyKillActive) updateOnIce(own, pkPlayers(own), "PK" + (own.pkUnitIndex + 1));
         else updateOnIce(own, own.players(), "EV");
+        own.renewExpiredClocksForStayers(this::shiftSeconds);
     }
 
     private void updateOnIce(TeamShiftState own, Collection<Long> players, String shiftKind) {
@@ -619,6 +625,8 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         for (long id : previousPlayers) if (!newPlayers.contains(id)) own.finishShift(id);
         for (long id : newPlayers) if (!previousPlayers.contains(id)) {
             int duration = own.isForward(id) ? shiftSeconds("F") : shiftSeconds("D");
+            if ("PP1".equals(shiftKind)) duration = (int) Math.round(duration * 1.15);
+            else if ("PP2".equals(shiftKind)) duration = (int) Math.round(duration * 0.85);
             own.shiftClocks.put(id, new ShiftClock(duration)); own.shiftInitialSeconds.put(id, duration);
             own.shiftKinds.put(id, shiftKind);
             own.stats.get(id)[5]++;
@@ -630,7 +638,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         double authored = group.equals("F") ? 49 : 53;
         double value = com.hockeysim.engine.params.FittedRateResolver.resolve("mean_shift_seconds", group,
             params.baseRates().meanShiftSeconds(), Map.of(), 1, authored, warning);
-        return Math.max(1, (int) Math.round(value + 4));
+        return Math.max(1, (int) Math.round(value));
     }
     private static int nextAvailable(List<List<Long>> units, int current, Set<Long> unavailable) {
         for (int offset = 1; offset <= units.size(); offset++) {
@@ -640,15 +648,15 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         throw new IllegalStateException("no available shift unit");
     }
     private static int weightedAvailableIndex(List<List<Long>> units, double[] weights, double[] credits,
-            Set<Long> unavailable) {
+            Set<Long> unavailable, int current) {
         double total = 0;
         int selected = -1;
         for (int index = 0; index < units.size(); index++) {
-            if (units.get(index).stream().anyMatch(unavailable::contains)) continue;
+            if ((units.size() > 1 && index == current) || units.get(index).stream().anyMatch(unavailable::contains)) continue;
             credits[index] += weights[index]; total += weights[index];
             if (selected < 0 || credits[index] > credits[selected]) selected = index;
         }
-        if (selected < 0) throw new IllegalStateException("no available weighted shift unit");
+        if (selected < 0) return current;
         credits[selected] -= total;
         return selected;
     }
@@ -685,6 +693,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         int powerPlayForwardLineIndex;
         final double[] forwardRotationCredits = new double[4];
         final double[] defenseRotationCredits = new double[3];
+        final double[] ppForwardRotationCredits = new double[2];
         boolean goaliePulled;
         boolean powerPlayActive;
         boolean penaltyKillActive;
@@ -729,6 +738,16 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             && shiftClocks.get(id) != null && shiftClocks.get(id).secondsRemaining() == 0); }
         boolean hasExpiredDefenseClock() { return onIce.stream().anyMatch(id -> !isForward(id)
             && shiftClocks.get(id) != null && shiftClocks.get(id).secondsRemaining() == 0); }
+        void renewExpiredClocksForStayers(java.util.function.ToIntFunction<String> durationForGroup) {
+            for (long id : onIce) {
+                ShiftClock clock = shiftClocks.get(id);
+                if (clock != null && clock.secondsRemaining() == 0) {
+                    int duration = durationForGroup.applyAsInt(isForward(id) ? "F" : "D");
+                    shiftClocks.put(id, new ShiftClock(duration));
+                    shiftInitialSeconds.compute(id, (ignored, initial) -> (initial == null ? 0 : initial) + duration);
+                }
+            }
+        }
         String clockState() { return "onIce=" + onIce + ", clocks=" + shiftClocks.entrySet().stream()
             .map(entry -> entry.getKey() + ":" + entry.getValue().secondsRemaining()).toList()
             + ", decision=" + decision + ", PPforward=" + powerPlayForwardLineIndex + ", PPdefense=" + powerPlayDefensePairIndex; }
