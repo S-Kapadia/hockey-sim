@@ -209,7 +209,8 @@ final class SimulateSeasonCommand {
         printSkaterLeaders("points", leaders.stream().sorted(byPoints).limit(20).toList(), bio);
         printSkaterLeaders("goals", leaders.stream().sorted(byGoals).limit(20).toList(), bio);
         printSkaterLeaders("assists", leaders.stream().sorted(byAssists).limit(20).toList(), bio);
-        var byPointsPer60 = leaders.stream().sorted(Comparator.comparingDouble(Leader::pointsPer60).reversed()
+        var byPointsPer60 = leaders.stream().filter(l -> l.toi() >= 800L * 60)
+            .sorted(Comparator.comparingDouble(Leader::pointsPer60).reversed()
             .thenComparingLong(Leader::id)).toList();
         var topFiveP60 = byPointsPer60.stream().limit(5).toList();
         double topFiveMeanP60 = topFiveP60.stream().mapToDouble(Leader::pointsPer60).average().orElse(0);
