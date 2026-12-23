@@ -24,6 +24,11 @@ public final class D2cScoringAttributionModel {
 
     public GoalAssists choose(List<AssistCandidate> eligible, long scorerId, long minimumSample,
             RandomGenerator random) {
+        return choose(eligible, scorerId, minimumSample, false, random);
+    }
+
+    public GoalAssists choose(List<AssistCandidate> eligible, long scorerId, long minimumSample,
+            boolean powerPlay, RandomGenerator random) {
         double assistedShare = FittedRateResolver.resolve("assisted_goal_share", "all", rates.assistedGoalShare(),
             Map.of(), minimumSample, params.defaultAssistedGoalShare(), warning);
         if (eligible.isEmpty() || random.nextDouble() >= assistedShare) {
@@ -39,7 +44,7 @@ public final class D2cScoringAttributionModel {
         if (eligible.size() > 1 && random.nextDouble() < oneOrTwo) {
             AssistCandidate candidate = chooseWeighted(eligible.stream().filter(p -> p.playerId() != primary.playerId())
                 .toList(), scorerId, false, rates.defenderSecondaryAssistShare(),
-                params.defaultDSecondaryAssistShare(), minimumSample, random);
+                params.defaultDSecondaryAssistShare(), minimumSample, powerPlay, random);
             if (candidate != null) secondary = OptionalLong.of(candidate.playerId());
         }
         return new GoalAssists(OptionalLong.of(primary.playerId()), secondary);
@@ -48,12 +53,22 @@ public final class D2cScoringAttributionModel {
     private AssistCandidate chooseWeighted(List<AssistCandidate> players, long scorerId, boolean primary,
             Map<String, BaseRatesParams.RateEntry> dShares, double defaultDShare, long minimumSample,
             RandomGenerator random) {
+        return chooseWeighted(players, scorerId, primary, dShares, defaultDShare, minimumSample, false, random);
+    }
+
+    private AssistCandidate chooseWeighted(List<AssistCandidate> players, long scorerId, boolean primary,
+            Map<String, BaseRatesParams.RateEntry> dShares, double defaultDShare, long minimumSample,
+            boolean powerPlay, RandomGenerator random) {
         List<AssistCandidate> sorted = players.stream().filter(p -> p.playerId() != scorerId)
             .sorted(Comparator.comparingLong(AssistCandidate::playerId)).toList();
         if (sorted.isEmpty()) return null;
         String metric = primary ? "d_share_of_primary_assists" : "d_share_of_secondary_assists";
         double dShare = FittedRateResolver.resolve(metric, "all", dShares, Map.of(), minimumSample,
             defaultDShare, warning);
+        if (!primary && powerPlay && dShare > 0) {
+            double odds = dShare / (1 - dShare) * params.powerPlayDSecondaryAssistOddsMultiplier();
+            dShare = odds / (1 + odds);
+        }
         boolean chooseD = sorted.stream().anyMatch(AssistCandidate::defenseman)
             && (!sorted.stream().anyMatch(p -> !p.defenseman()) || random.nextDouble() < dShare);
         List<AssistCandidate> group = sorted.stream().filter(p -> p.defenseman() == chooseD).toList();

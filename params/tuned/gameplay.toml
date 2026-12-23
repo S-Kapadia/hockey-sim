@@ -56,4 +56,5 @@ default_giveaway_per_60 = 10.62
 default_blocked_shot_per_60 = 14.84
 default_d_primary_assist_share = 0.266
 default_d_secondary_assist_share = 0.371
+power_play_d_secondary_assist_odds_multiplier = 2.0
 default_penalty_type_mix = { BEN = 0.03042, GAM = 0.00385, MAJ = 0.06518, MAT = 0.00092, MIN = 0.87638, MIS = 0.01883, PS = 0.00441 }

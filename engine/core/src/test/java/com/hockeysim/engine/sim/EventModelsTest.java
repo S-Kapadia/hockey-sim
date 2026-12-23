@@ -60,6 +60,24 @@ class EventModelsTest {
     }
 
     @Test
+    void powerPlayBoostOnlyRaisesDefensemanSecondaryAssistShare() {
+        var model = new D2cScoringAttributionModel(params.baseRates(), params.gamePlay(), ignored -> {});
+        var candidates = List.of(new AssistCandidate(2, 1, 70, 0, false),
+            new AssistCandidate(3, 1, 70, 0, true), new AssistCandidate(4, 1, 70, 0, false));
+        var evenRandom = new SplittableRandom(81);
+        var ppRandom = new SplittableRandom(81);
+        int evenDSecondary = 0, ppDSecondary = 0, evenTwoAssist = 0, ppTwoAssist = 0;
+        for (int i = 0; i < 20000; i++) {
+            var even = model.choose(candidates, 1, 1, false, evenRandom);
+            var pp = model.choose(candidates, 1, 1, true, ppRandom);
+            if (even.secondary().isPresent()) { evenTwoAssist++; if (even.secondary().getAsLong() == 3) evenDSecondary++; }
+            if (pp.secondary().isPresent()) { ppTwoAssist++; if (pp.secondary().getAsLong() == 3) ppDSecondary++; }
+        }
+        assertEquals(evenTwoAssist, ppTwoAssist);
+        assertTrue(ppDSecondary / (double) ppTwoAssist > evenDSecondary / (double) evenTwoAssist + 0.12);
+    }
+
+    @Test
     void otherEventRateScalesBySegmentDuration() {
         var model = new OtherEventModel(params.baseRates(), params.gamePlay(), Map.of(), ignored -> {});
         assertEquals(21.73 * 45 / 3600.0, model.expectedCount("hit", 45, 100), 0.001);

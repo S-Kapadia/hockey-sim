@@ -62,6 +62,7 @@ public record GamePlayParams(
         double defaultBlockedShotPer60,
         double defaultDPrimaryAssistShare,
         double defaultDSecondaryAssistShare,
+        double powerPlayDSecondaryAssistOddsMultiplier,
         Map<String, Double> defaultPenaltyTypeMix,
         double powerPlayTopPairShare) {
 
@@ -126,6 +127,7 @@ public record GamePlayParams(
             require(toml, "default_blocked_shot_per_60", 0, 100),
             require(toml, "default_d_primary_assist_share", 0, 1),
             require(toml, "default_d_secondary_assist_share", 0, 1),
+            require(toml, "power_play_d_secondary_assist_odds_multiplier", 1, 5),
             requirePenaltyTypeMix(toml),
             require(toml, "power_play_top_pair_share", 0, 1));
     }

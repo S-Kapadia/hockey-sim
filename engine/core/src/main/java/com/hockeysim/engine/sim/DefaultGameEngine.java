@@ -424,7 +424,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 List<AssistCandidate> assistCandidates = players.stream().filter(id -> id != scorer)
                 .map(id -> new AssistCandidate(id, 1.0 / Math.max(1, players.size()), ratings.playmakingRating(id), 0,
                         own.assignment.defensePairs().stream().anyMatch(pair -> pair.contains(id)))).toList();
-                GoalAssists credited = assistModel.choose(assistCandidates, scorer, 1,
+                GoalAssists credited = assistModel.choose(assistCandidates, scorer, 1, ppRemaining[side] > 0,
                     game.stream(Subsystem.GAME_ASSISTS, "seg:"+period+":"+remaining+":"+side+":"+i));
                 credited.primary().ifPresent(id -> stats.get(id)[8]++);
                 credited.secondary().ifPresent(id -> stats.get(id)[9]++);
