@@ -166,12 +166,26 @@ final class SimulateSeasonCommand {
             .map(key -> { long[] total = key.equals("PP")
                     ? new long[]{strength.getOrDefault("PP1", new long[2])[0] + strength.getOrDefault("PP2", new long[2])[0],
                         strength.getOrDefault("PP1", new long[2])[1] + strength.getOrDefault("PP2", new long[2])[1]}
+                    : key.equals("PK")
+                        ? new long[]{strength.getOrDefault("PK1", new long[2])[0] + strength.getOrDefault("PK2", new long[2])[0],
+                            strength.getOrDefault("PK1", new long[2])[1] + strength.getOrDefault("PK2", new long[2])[1]}
                     : strength.getOrDefault(key, new long[2]);
                 return key + " shifts/game=" + String.format(Locale.ROOT, "%.2f", (double) total[0] / games.size())
                     + " mean=" + String.format(Locale.ROOT, "%.2f", total[0] == 0 ? 0 : (double) total[1] / total[0]) + "s"; }).toList());
         long ppToi = games.stream().flatMap(game -> game.skaterStats().stream())
             .mapToLong(com.hockeysim.engine.sim.SkaterGameStats::ppToiSeconds).sum();
         System.out.printf(Locale.ROOT, "Team PP minutes/game %.3f%n", (double) ppToi / (10.0 * games.size() * 60.0));
+        Map<Long, Long> pkToiByPlayer = new TreeMap<>();
+        games.stream().flatMap(game -> game.skaterStats().stream()).forEach(stat ->
+            pkToiByPlayer.merge(stat.playerId(), (long) stat.shToiSeconds(), Long::sum));
+        for (String position : List.of("F", "D")) {
+            List<String> leaders = pkToiByPlayer.entrySet().stream()
+                .filter(entry -> position.equals(positions.get(entry.getKey())))
+                .sorted(Map.Entry.<Long, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+                .limit(5).map(entry -> entry.getKey() + "=" + String.format(Locale.ROOT, "%.2f", entry.getValue() / 60.0 / games.size()))
+                .toList();
+            System.out.println("Top PK " + position + " players (ID=minutes/game; D2c PK rank targets PK1/PK2=0.13081/0.07958): " + leaders);
+        }
         long pp1RankToi = 0, pp2RankToi = 0, pp1RankDenominator = 0, pp2RankDenominator = 0;
         for (var game : games) for (long teamId : List.of(game.homeTeamId(), game.awayTeamId())) {
             var teamPlayers = game.skaterStats().stream().filter(stat -> stat.teamId() == teamId && stat.ppToiSeconds() > 0)

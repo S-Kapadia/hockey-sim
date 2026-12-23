@@ -244,6 +244,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
     private void refreshIfClockExpired(GameInput input, TeamShiftState own, TeamShiftState opponent,
             int[] score, int remaining) {
         boolean forwards = own.hasExpiredForwardClock(), defense = own.hasExpiredDefenseClock();
+        if (own.penaltyKillActive && (forwards || defense)) own.pkUnitIndex = 1 - own.pkUnitIndex;
         if (forwards || defense) refreshDeployments(input, own, opponent, score, remaining, forwards, defense, false);
     }
 
@@ -333,6 +334,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         for (int side=0; side<2; side++) {
             TeamShiftState own = side == 0 ? home : away;
             own.powerPlayActive = ppRemaining[side] > 0;
+            own.penaltyKillActive = ppRemaining[1-side] > 0;
             boolean shootingAtEmptyNet = pulled[1-side];
             boolean coincidental = penaltyBoxes[0].hasCoincidental() && penaltyBoxes[1].hasCoincidental()
                 && !penaltyBoxes[0].isShortHanded() && !penaltyBoxes[1].isShortHanded();
@@ -346,7 +348,8 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                         * own.paceMultiplier * (state.equals("3v3") ? params.gamePlay().overtimeAttemptMultiplier() : 1.0),
                     game.stream(Subsystem.GAME_ATTEMPTS, "segment:" + period + ":" + remaining + ":team:" + side));
             List<Long> players = new ArrayList<>((state.equals("5v4") || state.equals("5v3")) && !pulled[side]
-                ? ppPlayers(own.assignment, own.unavailable, own.powerPlayDefensePairIndex, own.powerPlayForwardLineIndex) : own.players());
+                ? ppPlayers(own.assignment, own.unavailable, own.powerPlayDefensePairIndex, own.powerPlayForwardLineIndex)
+                : state.equals("4v5") ? pkPlayers(own) : own.players());
             int ownSkaters = state.contains("v") ? Integer.parseInt(state.substring(0, state.indexOf('v'))) : 5;
             trimSkaters(players, ownSkaters, own.assignment);
             if (pulled[side]) own.assignment.forwardLines().stream().flatMap(Collection::stream).sorted()
@@ -354,7 +357,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             players.sort(Long::compareTo);
             String shiftKind = state.equals("5v4") || state.equals("5v3")
                 ? own.powerPlayForwardLineIndex == 0 ? "PP1" : "PP2"
-                : state.equals("4v5") ? "PK" : "EV";
+                : state.equals("4v5") ? "PK" + (own.pkUnitIndex + 1) : "EV";
             updateOnIce(own, players, shiftKind);
             int strengthToiSlot = ppRemaining[side] > 0 ? 14 : ppRemaining[1-side] > 0 ? 15 : 13;
             players.forEach(id -> { stats.get(id)[4] += dt; stats.get(id)[strengthToiSlot] += dt; });
@@ -512,6 +515,20 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             .filter(id -> !unavailable.contains(id)).sorted().toList();
     }
 
+    private List<Long> pkPlayers(TeamShiftState team) {
+        List<Long> forwards = team.assignment.forwardLines().stream().flatMap(Collection::stream)
+            .filter(id -> !team.unavailable.contains(id))
+            .sorted(Comparator.comparingDouble((Long id) -> ratings.defensiveRating(id)).reversed().thenComparingLong(Long::longValue)).toList();
+        List<Long> defense = team.assignment.defensePairs().stream().flatMap(Collection::stream)
+            .filter(id -> !team.unavailable.contains(id))
+            .sorted(Comparator.comparingDouble((Long id) -> ratings.defensiveRating(id)).reversed().thenComparingLong(Long::longValue)).toList();
+        int base = team.pkUnitIndex * 2;
+        List<Long> unit = new ArrayList<>(4);
+        unit.addAll(forwards.subList(Math.min(base, forwards.size()), Math.min(base + 2, forwards.size())));
+        unit.addAll(defense.subList(Math.min(base, defense.size()), Math.min(base + 2, defense.size())));
+        return unit;
+    }
+
     private static void trimSkaters(List<Long> players, int count, LineAssignment assignment) {
         while (players.size() > count) {
             boolean removeDefense = players.size() == 5 && count <= 3 || players.size() == 4 && count == 3;
@@ -590,6 +607,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             own.assignment.defensePairs().get(dIndex));
         if (own.powerPlayActive) updateOnIce(own,
             ppPlayers(own.assignment, own.unavailable, own.powerPlayDefensePairIndex, own.powerPlayForwardLineIndex), "PP");
+        else if (own.penaltyKillActive) updateOnIce(own, pkPlayers(own), "PK" + (own.pkUnitIndex + 1));
         else updateOnIce(own, own.players(), "EV");
     }
 
@@ -652,6 +670,8 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         int powerPlayForwardLineIndex;
         boolean goaliePulled;
         boolean powerPlayActive;
+        boolean penaltyKillActive;
+        int pkUnitIndex;
         final Set<Long> unavailable = new HashSet<>();
         final Map<Long,int[]> stats = new TreeMap<>();
         final Map<Long,SkaterExtra> extra;

@@ -38,6 +38,8 @@ class DefaultGameEngineTest {
         assertTrue(first.homeGoals() != first.awayGoals());
         assertEquals(first.goals().size(), first.goals().stream().filter(g -> g.gameId() == input.gameId()).count());
         assertEquals(2, first.teamStats().size());
+        assertTrue(first.skaterStats().stream().mapToInt(SkaterGameStats::shToiSeconds).sum() > 0,
+            "penalty kill deployment must record shorthanded ice time");
         assertEquals(first.summary().homeShots(), first.teamStats().get(0).shots());
         assertEquals(first.summary().awayShots(), first.teamStats().get(1).shots());
         assertEquals(5, first.summary().shotsByDangerTier().size());
