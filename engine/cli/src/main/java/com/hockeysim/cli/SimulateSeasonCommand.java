@@ -172,14 +172,23 @@ final class SimulateSeasonCommand {
         long ppToi = games.stream().flatMap(game -> game.skaterStats().stream())
             .mapToLong(com.hockeysim.engine.sim.SkaterGameStats::ppToiSeconds).sum();
         System.out.printf(Locale.ROOT, "Team PP minutes/game %.3f%n", (double) ppToi / (10.0 * games.size() * 60.0));
+        long pp1RankToi = 0, pp2RankToi = 0, teamPpToi = 0;
+        for (var game : games) for (long teamId : List.of(game.homeTeamId(), game.awayTeamId())) {
+            var teamPlayers = game.skaterStats().stream().filter(stat -> stat.teamId() == teamId && stat.ppToiSeconds() > 0)
+                .sorted(Comparator.comparingInt(com.hockeysim.engine.sim.SkaterGameStats::ppToiSeconds).reversed()
+                    .thenComparingLong(com.hockeysim.engine.sim.SkaterGameStats::playerId)).toList();
+            long teamTotal = teamPlayers.stream().mapToLong(com.hockeysim.engine.sim.SkaterGameStats::ppToiSeconds).sum();
+            teamPpToi += teamTotal;
+            pp1RankToi += teamPlayers.stream().limit(5).mapToLong(com.hockeysim.engine.sim.SkaterGameStats::ppToiSeconds).sum();
+            pp2RankToi += teamPlayers.stream().skip(5).limit(5).mapToLong(com.hockeysim.engine.sim.SkaterGameStats::ppToiSeconds).sum();
+        }
+        System.out.printf(Locale.ROOT, "PP1/PP2 per-game ranked shares of team PP TOI %.4f / %.4f (fitted targets 0.1240 / 0.0634)%n",
+            teamPpToi == 0 ? 0 : (double) pp1RankToi / teamPpToi,
+            teamPpToi == 0 ? 0 : (double) pp2RankToi / teamPpToi);
         long pp1Seconds = strength.getOrDefault("PP1", new long[2])[1];
         long pp2Seconds = strength.getOrDefault("PP2", new long[2])[1];
         long ppSeconds = pp1Seconds + pp2Seconds;
-        long allSkaterToi = games.stream().flatMap(game -> game.skaterStats().stream())
-            .mapToLong(com.hockeysim.engine.sim.SkaterGameStats::totalToiSeconds).sum();
-        System.out.printf(Locale.ROOT, "PP1/PP2 share of team skater TOI %.4f / %.4f (fitted targets 0.1240 / 0.0634); share of PP shifts %.3f / %.3f%n",
-            allSkaterToi == 0 ? 0 : (double) pp1Seconds / allSkaterToi,
-            allSkaterToi == 0 ? 0 : (double) pp2Seconds / allSkaterToi,
+        System.out.printf(Locale.ROOT, "Selected PP unit shift shares %.3f / %.3f%n",
             ppSeconds == 0 ? 0 : (double) pp1Seconds / ppSeconds,
             ppSeconds == 0 ? 0 : (double) pp2Seconds / ppSeconds);
         Map<Long, Long> ppToiByPlayer = new TreeMap<>();

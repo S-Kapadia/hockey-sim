@@ -24,10 +24,16 @@ try {
 
 $commit = (& git -C $repoRoot rev-parse HEAD).Trim()
 Set-Content -LiteralPath $ReportPath -Value @("commit=$commit", "seed=$Seed", "save=$savePath") -Encoding utf8
-& $cli create league --seed $Seed --out $savePath --params (Join-Path $repoRoot 'params') 2>&1 |
-    Add-Content -LiteralPath $ReportPath
-if ($LASTEXITCODE -ne 0) { throw "Fresh league creation failed with exit code $LASTEXITCODE" }
-& $cli simulate season $savePath --params (Join-Path $repoRoot 'params') --report-only 2>&1 |
-    Add-Content -LiteralPath $ReportPath
-if ($LASTEXITCODE -ne 0) { throw "Report-only season run failed with exit code $LASTEXITCODE" }
+$savedErrorPreference = $ErrorActionPreference
+try {
+    $ErrorActionPreference = 'Continue'
+    $createOutput = & $cli create league --seed $Seed --out $savePath --params (Join-Path $repoRoot 'params') 2>&1
+    $createExitCode = $LASTEXITCODE
+    $createOutput | ForEach-Object { $_.ToString() } | Add-Content -LiteralPath $ReportPath
+    if ($createExitCode -ne 0) { throw "Fresh league creation failed with exit code $createExitCode" }
+    $simulationOutput = & $cli simulate season $savePath --params (Join-Path $repoRoot 'params') --report-only 2>&1
+    $simulationExitCode = $LASTEXITCODE
+    $simulationOutput | ForEach-Object { $_.ToString() } | Add-Content -LiteralPath $ReportPath
+    if ($simulationExitCode -ne 0) { throw "Report-only season run failed with exit code $simulationExitCode" }
+} finally { $ErrorActionPreference = $savedErrorPreference }
 Write-Output "Wrote fresh report: $ReportPath"
