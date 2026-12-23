@@ -337,9 +337,9 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             boolean shootingAtEmptyNet = pulled[1-side];
             boolean coincidental = penaltyBoxes[0].hasCoincidental() && penaltyBoxes[1].hasCoincidental()
                 && !penaltyBoxes[0].isShortHanded() && !penaltyBoxes[1].isShortHanded();
-            String state = shootingAtEmptyNet ? "empty_net" : overtime ? "3v3" : coincidental ? "4v4"
-                : ppRemaining[side] > 0 && penaltyBoxes[1-side].manDownCount() >= 2 ? "5v3"
-                : (pulled[side] || ppRemaining[side] > 0) ? "5v4" : ppRemaining[1-side] > 0 ? "4v5" : "5v5";
+            String state = manpowerState(shootingAtEmptyNet, overtime, coincidental, pulled[side],
+                ppRemaining[side], ppRemaining[1-side], penaltyBoxes[side].manDownCount(),
+                penaltyBoxes[1-side].manDownCount());
             String scoreState = score[side] > score[1-side] ? "leading" : score[side] < score[1-side] ? "trailing" : "tied";
             int count = shootingAtEmptyNet
                 ? emptyNetModel.sampleAttempts(dt, 1, own.paceMultiplier, game.stream(Subsystem.GAME_ATTEMPTS, "en:"+period+":"+remaining+":"+side))
@@ -348,7 +348,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                     game.stream(Subsystem.GAME_ATTEMPTS, "segment:" + period + ":" + remaining + ":team:" + side));
             List<Long> players = new ArrayList<>((state.equals("5v4") || state.equals("5v3")) && !pulled[side]
                 ? ppPlayers(own.assignment, own.unavailable, own.powerPlayDefensePairIndex, own.powerPlayForwardLineIndex)
-                : state.equals("4v5") ? pkPlayers(own) : own.players());
+                : state.equals("4v5") || state.equals("3v5") ? pkPlayers(own) : own.players());
             int ownSkaters = state.contains("v") ? Integer.parseInt(state.substring(0, state.indexOf('v'))) : 5;
             trimSkaters(players, ownSkaters, own.assignment);
             if (pulled[side]) own.assignment.forwardLines().stream().flatMap(Collection::stream).sorted()
@@ -356,7 +356,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             players.sort(Long::compareTo);
             String shiftKind = state.equals("5v4") || state.equals("5v3")
                 ? own.powerPlayForwardLineIndex == 0 ? "PP1" : "PP2"
-                : state.equals("4v5") ? "PK" + (own.pkUnitIndex + 1) : "EV";
+                : state.equals("4v5") || state.equals("3v5") ? "PK" + (own.pkUnitIndex + 1) : "EV";
             updateOnIce(own, players, shiftKind);
             int strengthToiSlot = ppRemaining[side] > 0 ? 14 : ppRemaining[1-side] > 0 ? 15 : 13;
             players.forEach(id -> { stats.get(id)[4] += dt; stats.get(id)[strengthToiSlot] += dt; });
@@ -507,6 +507,19 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             }
         }
         return stoppage;
+    }
+
+    static String manpowerState(boolean shootingAtEmptyNet, boolean overtime, boolean coincidental,
+            boolean ownPulled, int ownPowerPlaySeconds, int opponentPowerPlaySeconds,
+            int ownManDownCount, int opponentManDownCount) {
+        if (shootingAtEmptyNet) return "empty_net";
+        if (overtime) return "3v3";
+        if (coincidental) return "4v4";
+        if (ownPowerPlaySeconds > 0 && opponentManDownCount >= 2) return "5v3";
+        if (opponentPowerPlaySeconds > 0 && ownManDownCount >= 2) return "3v5";
+        if (ownPulled || ownPowerPlaySeconds > 0) return "5v4";
+        if (opponentPowerPlaySeconds > 0) return "4v5";
+        return "5v5";
     }
 
     private static List<Long> ppPlayers(LineAssignment assignment, Set<Long> unavailable, int defensePairIndex, int forwardLineIndex) {

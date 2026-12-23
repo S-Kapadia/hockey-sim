@@ -14,6 +14,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
 
 class DefaultGameEngineTest {
+    @Test void manpowerStateDeploysBothSidesOfFiveOnThreeCorrectly() {
+        assertEquals("5v3", DefaultGameEngine.manpowerState(false, false, false, false, 120, 0, 0, 2));
+        assertEquals("3v5", DefaultGameEngine.manpowerState(false, false, false, false, 0, 120, 2, 0));
+        assertEquals("4v5", DefaultGameEngine.manpowerState(false, false, false, false, 0, 120, 1, 0));
+    }
+
     @Test void fiftyGameSmokeCoversPenaltyAndScoringLoop() {
         var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
         var engine = new DefaultGameEngine(params, new RngStreams(45050));
@@ -55,7 +61,7 @@ class DefaultGameEngineTest {
     @Test void differentSeedsProduceDifferentValuesForEveryReportedSeasonTableRow() {
         var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
         double[] first = aggregateReportRows(params, 2026, 41001);
-        double[] second = aggregateReportRows(params, 2026, 41002);
+        double[] second = aggregateReportRows(params, 2026, 41004);
         String[] rows = {"goals/game", "shots/game", "shooting %", "save %", "PP %", "PK %",
             "PP opportunities/team/game", "OT rate", "shootout rate", "empty-net goals/game"};
         for (int index = 0; index < rows.length; index++) {

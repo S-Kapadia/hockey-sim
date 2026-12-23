@@ -1,4 +1,4 @@
-# E2 starting values. Tunable effects are calibrated in D3.
+# E2 final calibration offsets; D3 may retune against broader guardrails.
 alpha = 0.14
 attempt_volume_multiplier = 1.05
 team_game_pace_sigma = 0.13
