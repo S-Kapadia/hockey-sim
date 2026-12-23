@@ -13,7 +13,7 @@ $ReportPath = [System.IO.Path]::GetFullPath($ReportPath)
 $timestamp = [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff')
 $savePath = Join-Path $reportsDir "e2-fresh-seed$Seed-$timestamp.sqlite"
 $cli = Join-Path $engineDir 'cli/build/install/cli/bin/cli.bat'
-$gradleHome = Join-Path $engineDir '.gradle-local'
+$gradleHome = if ($env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME } else { Join-Path $engineDir '.gradle-local' }
 $env:GRADLE_USER_HOME = $gradleHome
 
 Push-Location $engineDir
