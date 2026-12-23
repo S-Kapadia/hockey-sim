@@ -135,6 +135,39 @@ class GameStorageTest {
         }
     }
 
+    @Test
+    void rollsBackTheWholeDateWhenOneGameInBatchFails(@TempDir Path dir) throws SQLException {
+        try (Connection connection = Database.open(dir.resolve("batch-rollback.sqlite"))) {
+            new MigrationRunner().migrate(connection, Migrations.ALL);
+            new TeamRepositoryFixture(connection).addTeams();
+            long firstId = 2026L << 32 | 11;
+            long secondId = 2026L << 32 | 12;
+            LocalDate date = LocalDate.of(2026, 10, 1);
+            new SqliteScheduleRepository(connection).saveAll(List.of(
+                new ScheduleGameRecord(firstId, 2026, date, 1, 2, "afternoon"),
+                new ScheduleGameRecord(secondId, 2026, date, 2, 1, "evening")));
+            int[] writes = {0};
+            PlayerGameStatsRepository failing = new PlayerGameStatsRepository() {
+                @Override public void saveSkaterStats(GameResult ignored) {
+                    if (++writes[0] == 2) throw new StorageException("test batch failure", null);
+                }
+                @Override public void saveGoalieStats(GameResult ignored) {}
+            };
+            var empty = new GameSummary(List.of(), List.of(), 0, 0);
+            GameResult first = new GameResult(firstId, date, 1, 2, 1, 0, false, false,
+                empty, List.of(), List.of(), List.of(), List.of());
+            GameResult second = new GameResult(secondId, date, 2, 1, 0, 1, false, false,
+                empty, List.of(), List.of(), List.of(), List.of());
+
+            assertThrows(StorageException.class, () -> new GameResultWriter(connection,
+                new SqliteGameRepository(connection), failing).writeBatch(List.of(second, first)));
+            var games = new SqliteGameRepository(connection);
+            assertFalse(games.findGame(firstId).isPresent());
+            assertFalse(games.findGame(secondId).isPresent());
+            assertTrue(connection.getAutoCommit());
+        }
+    }
+
     private static void seedPlayer(Connection connection, long id, String first, String last) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement("""
                 INSERT INTO players (id, first_name, last_name, nationality, birth_date, birthplace_city,

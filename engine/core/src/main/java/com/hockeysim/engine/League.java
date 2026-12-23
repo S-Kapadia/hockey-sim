@@ -1,6 +1,7 @@
 package com.hockeysim.engine;
 
 import com.hockeysim.engine.calendar.AdvanceTarget;
+import com.hockeysim.engine.calendar.DayAdvanceHandler;
 import com.hockeysim.engine.calendar.LeagueCalendar;
 import com.hockeysim.engine.event.DomainEvent;
 import com.hockeysim.engine.event.EventBus;
@@ -28,19 +29,27 @@ public final class League {
     private final EventBus eventBus;
     private final CalendarStateRepository calendarStateRepository;
     private final RngStreams rngStreams;
+    private final DayAdvanceHandler dayAdvanceHandler;
 
     private League(
             LeagueCalendar calendar,
             EventBus eventBus,
             CalendarStateRepository calendarStateRepository,
-            RngStreams rngStreams) {
+            RngStreams rngStreams,
+            DayAdvanceHandler dayAdvanceHandler) {
         this.calendar = calendar;
         this.eventBus = eventBus;
         this.calendarStateRepository = calendarStateRepository;
         this.rngStreams = rngStreams;
+        this.dayAdvanceHandler = dayAdvanceHandler;
     }
 
     public static League create(LeagueConfig config, ParamsVersion paramsVersion, Connection connection, Clock clock) {
+        return create(config, paramsVersion, connection, clock, DayAdvanceHandler.none());
+    }
+
+    public static League create(LeagueConfig config, ParamsVersion paramsVersion, Connection connection, Clock clock,
+            DayAdvanceHandler dayAdvanceHandler) {
         migrate(connection);
 
         EventBus eventBus = new InMemoryEventBus();
@@ -53,10 +62,14 @@ public final class League {
             config.name(), config.seed(), config.startSeason(), config.startDate(), paramsVersion, clock.instant()));
         persistCalendarState(calendarStateRepository, calendar);
 
-        return new League(calendar, eventBus, calendarStateRepository, rngStreams);
+        return new League(calendar, eventBus, calendarStateRepository, rngStreams, dayAdvanceHandler);
     }
 
     public static League open(Connection connection) {
+        return open(connection, DayAdvanceHandler.none());
+    }
+
+    public static League open(Connection connection, DayAdvanceHandler dayAdvanceHandler) {
         migrate(connection);
 
         LeagueRepository leagueRepository = new SqliteLeagueRepository(connection);
@@ -77,12 +90,14 @@ public final class League {
             eventBus);
         RngStreams rngStreams = new RngStreams(leagueRecord.seed());
 
-        return new League(calendar, eventBus, calendarStateRepository, rngStreams);
+        return new League(calendar, eventBus, calendarStateRepository, rngStreams, dayAdvanceHandler);
     }
 
     public void advance(AdvanceTarget target) {
-        calendar.advance(target);
-        persistCalendarState(calendarStateRepository, calendar);
+        calendar.advance(target, state -> {
+            dayAdvanceHandler.onDay(state, eventBus::publish);
+            persistCalendarState(calendarStateRepository, calendar);
+        });
     }
 
     public void subscribe(Consumer<DomainEvent> listener) {

@@ -1,6 +1,9 @@
 package com.hockeysim.cli;
 
+import com.hockeysim.engine.League;
+import com.hockeysim.engine.calendar.AdvanceTarget;
 import com.hockeysim.engine.ops.RegularSeasonRunner;
+import com.hockeysim.engine.ops.RegularSeasonDayAdvanceHandler;
 import com.hockeysim.engine.ops.SeasonScheduleGenerator;
 import com.hockeysim.engine.ops.SeasonTeam;
 import com.hockeysim.engine.ops.RosterRatingProvider;
@@ -13,6 +16,7 @@ import com.hockeysim.engine.rng.RngStreams;
 import com.hockeysim.engine.sim.DefaultGameEngine;
 import com.hockeysim.engine.storage.*;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.*;
 
 /** Runs the generated 84-game regular-season schedule already stored in a league save. */
@@ -22,8 +26,9 @@ final class SimulateSeasonCommand {
         double pointsPer60() { return toi == 0 ? 0 : points() * 3600.0 / toi; }
     }
     private SimulateSeasonCommand() {}
-    static void run(Path save, Path paramsDir) { run(save, paramsDir, false); }
-    static void run(Path save, Path paramsDir, boolean reportOnly) {
+    static void run(Path save, Path paramsDir) { run(save, paramsDir, false, false); }
+    static void run(Path save, Path paramsDir, boolean reportOnly) { run(save, paramsDir, reportOnly, false); }
+    static void run(Path save, Path paramsDir, boolean reportOnly, boolean forceSequential) {
         Params params = ParamsLoader.load(paramsDir);
         try (var connection = Database.open(save)) {
             new MigrationRunner().migrate(connection, Migrations.ALL);
@@ -43,9 +48,21 @@ final class SimulateSeasonCommand {
             }
             var engine = new DefaultGameEngine(params, new RngStreams(league.seed()), message -> {},
                 new RosterRatingProvider(allPlayers, params.gamePlay()), sample -> {});
-            var runner = new RegularSeasonRunner(schedules, engine, controllers::get,
-                result -> new GameResultWriter(connection).write(result), event -> {});
-            List<com.hockeysim.engine.sim.GameResult> results = runner.runSeason(league.startSeason());
+            List<com.hockeysim.engine.sim.GameResult> results = new ArrayList<>();
+            GameResultWriter resultWriter = new GameResultWriter(connection);
+            try (var runner = new RegularSeasonRunner(schedules, engine, controllers::get,
+                    batch -> { resultWriter.writeBatch(batch); results.addAll(batch); }, event -> {},
+                    Math.max(1, Runtime.getRuntime().availableProcessors()), forceSequential)) {
+                League activeLeague = League.open(connection, new RegularSeasonDayAdvanceHandler(runner));
+                LocalDate seasonEnd = com.hockeysim.engine.ops.SeasonScheduleGenerator
+                    .seasonStart(league.startSeason(), params.seasonSchedule())
+                    .plusDays(params.seasonSchedule().regularSeasonEndOffsetDays());
+                activeLeague.advance(new AdvanceTarget.UntilDate(seasonEnd));
+            }
+            if (results.size() != 1_344) {
+                throw new IllegalStateException("League.advance completed " + results.size()
+                    + " regular-season games; expected 1,344 (save calendar may already be past the schedule start)");
+            }
             printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly);
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException("season simulation failed", e);

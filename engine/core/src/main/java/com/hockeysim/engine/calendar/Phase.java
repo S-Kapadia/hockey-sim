@@ -2,7 +2,7 @@ package com.hockeysim.engine.calendar;
 
 public enum Phase {
     PRESEASON(14),
-    REGULAR_SEASON(182),
+    REGULAR_SEASON(193),
     PLAYOFFS(35),
     STAFF_CHANGES(7),
     AWARDS(3),

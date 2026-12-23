@@ -5,6 +5,7 @@ import com.hockeysim.engine.event.EventBus;
 import java.time.LocalDate;
 import java.time.MonthDay;
 import java.time.temporal.ChronoUnit;
+import java.util.function.Consumer;
 
 public final class LeagueCalendar {
     private LocalDate currentDate;
@@ -66,27 +67,31 @@ public final class LeagueCalendar {
     }
 
     public void advance(AdvanceTarget target) {
+        advance(target, ignored -> {});
+    }
+
+    public void advance(AdvanceTarget target, Consumer<DayState> afterDay) {
         switch (target) {
             case AdvanceTarget.Days days -> {
                 for (int i = 0; i < days.count(); i++) {
-                    advanceOneDay();
+                    advanceOneDay(afterDay);
                 }
             }
             case AdvanceTarget.UntilDate untilDate -> {
                 while (currentDate.isBefore(untilDate.date())) {
-                    advanceOneDay();
+                    advanceOneDay(afterDay);
                 }
             }
             case AdvanceTarget.UntilPhase untilPhase -> {
                 while (currentPhase != untilPhase.phase()) {
-                    advanceOneDay();
+                    advanceOneDay(afterDay);
                 }
             }
             case AdvanceTarget.Seasons seasons -> {
                 for (int i = 0; i < seasons.count(); i++) {
                     int targetSeasonYear = seasonYear + 1;
                     while (seasonYear < targetSeasonYear) {
-                        advanceOneDay();
+                        advanceOneDay(afterDay);
                     }
                 }
             }
@@ -96,20 +101,38 @@ public final class LeagueCalendar {
         }
     }
 
-    private void advanceOneDay() {
+    private void advanceOneDay(Consumer<DayState> afterDay) {
+        LocalDate previousDate = currentDate;
+        Phase previousPhase = currentPhase;
+        int previousSeason = seasonYear;
+        int previousDaysRemaining = daysRemainingInPhase;
         currentDate = currentDate.plusDays(1);
-        eventBus.publish(new DomainEvent.DayAdvanced(currentDate));
         daysRemainingInPhase--;
+        Phase phaseChangedFrom = null;
         if (daysRemainingInPhase <= 0) {
-            Phase previousPhase = currentPhase;
+            phaseChangedFrom = currentPhase;
             currentPhase = currentPhase.next();
             if (currentPhase == Phase.PRESEASON) {
                 seasonYear++;
             }
             daysRemainingInPhase = lengthOf(currentPhase);
-            eventBus.publish(new DomainEvent.PhaseChanged(previousPhase, currentPhase));
+        }
+        try {
+            afterDay.accept(new DayState(currentDate, currentPhase, seasonYear, daysRemainingInPhase));
+        } catch (RuntimeException e) {
+            currentDate = previousDate;
+            currentPhase = previousPhase;
+            seasonYear = previousSeason;
+            daysRemainingInPhase = previousDaysRemaining;
+            throw e;
+        }
+        eventBus.publish(new DomainEvent.DayAdvanced(currentDate));
+        if (phaseChangedFrom != null) {
+            eventBus.publish(new DomainEvent.PhaseChanged(phaseChangedFrom, currentPhase));
         }
     }
+
+    public record DayState(LocalDate date, Phase phase, int seasonYear, int daysRemainingInPhase) {}
 
     private int lengthOf(Phase phase) {
         if (phase != Phase.ROLLOVER) {

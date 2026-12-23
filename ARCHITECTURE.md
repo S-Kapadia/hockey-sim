@@ -257,23 +257,37 @@ subcommands to read back the generated league.
   clocks. A manpower change leaves a player's shift running; the shift count
   advances when that player leaves. `DefaultGameEngine` rotates fitted PP1/PP2
   units and two defensive-rating PK units on their respective clock expiries.
-- `RegularSeasonRunner` loads schedule rows in stable date/game-ID order,
-  obtains each side's lines through its injected `TeamController`, writes game
-  results through `storage/GameResultWriter`, then publishes `GameFinal`.
-- `ops/PlaceholderSchedule` provides the temporary 84-game schedule (1,344
-  games); E3 replaces it with the league schedule and schedule-aware goalie
-  rest. `League.advance` is not yet connected to game simulation.
+- `ops/SeasonScheduleGenerator` builds the 84-game, 1,344-row league schedule
+  from aligned teams and `SeasonScheduleParams`. The same params file owns the
+  recurring calendar, blocked windows, weekday/start-slot targets, matchup
+  matrix, and back-to-back bounds. `SeasonScheduleValidator` checks exact
+  matchups, rest, date, home/away, weekday, and trip invariants.
+- Schedule rows persist via `ScheduleRepository.saveSeasonIfAbsent`. Reopening
+  a save confirms the stored schedule exactly matches the deterministic
+  schedule implied by its seed, alignment, and params; it does not overwrite a
+  different existing season schedule.
+- `RegularSeasonRunner` gathers one date's games in game-ID order, simulates
+  them on a fixed-size pool by default (or sequentially with `--sequential`),
+  then writes the result batch atomically in game-ID order before publishing
+  `GameFinal` events in that same order. `League.advance` accepts an injected
+  day handler and processes the date batch before publishing `DayAdvanced` and
+  checkpointing that date.
+- `StandingsService` recomputes W-L-OTL, points, L10, and the authored E3
+  tiebreak order from persisted game results. It does not duplicate results in
+  a mutable standings table.
 - Migration 6 adds the remaining skater, goalie, and team per-game component
   columns. SQLite repositories persist these fields and stable shot-type maps.
-- CLI `simulate season file.sqlite [--params params] [--report-only]` runs the
-  temporary 84-game schedule against the saved roster and prints a D2c
+- CLI `simulate season file.sqlite [--params params] [--report-only]
+  [--sequential]` advances a fresh league through its generated regular-season
+  calendar against saved roster ratings and prints a D2c
   calibration table, danger shares, TOI/shift means, season digest, leaders,
   and standings. `--report-only` skips the throwing calibration gate while
-  retaining the metrics and report. `RosterTeamController` selects by
+  retaining the metrics and report. `--sequential` forces the date runner into
+  sequential mode; parallel mode is default. `RosterTeamController` selects by
   position-specific shot-generation, defensive, and goalie-zone ratings; it
-  does not rank lines by OVR. The schedule has no back-to-backs and remains an
-  E3 placeholder. The runner is regular-season only; playoff OT is available
-  through the game engine.
+  does not rank lines by OVR. E3 playoff scheduling and season-level health
+  reporting remain to be implemented; playoff OT is available through the
+  game engine.
 - Final fresh report-only runs for seed 42 and seed 123456 each completed
   1,344 games. Each log records the source commit and a distinct canonical
   season-result SHA-256 digest. Goals/game, PP%, PP1/PP2 shares, F/D shift

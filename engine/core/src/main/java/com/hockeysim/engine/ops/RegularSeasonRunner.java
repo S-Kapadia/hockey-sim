@@ -14,50 +14,126 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.LongFunction;
 
-/** Runs the stored regular-season schedule in stable date/game-ID order. */
-public final class RegularSeasonRunner {
+/** Runs each date's scheduled games as a deterministic batch. */
+public final class RegularSeasonRunner implements AutoCloseable {
     private final ScheduleRepository schedules;
     private final GameEngine engine;
     private final LongFunction<TeamController> controllers;
-    private final Consumer<GameResult> resultWriter;
-    private final Consumer<DomainEvent> eventPublisher;
+    private final GameResultBatchWriter resultWriter;
+    private final Consumer<DomainEvent> defaultEventPublisher;
+    private final ExecutorService workers;
+    private final int parallelism;
+    private final boolean forceSequential;
 
+    /** Compatibility constructor; writes results one by one in stable order. */
     public RegularSeasonRunner(ScheduleRepository schedules, GameEngine engine,
             LongFunction<TeamController> controllers, Consumer<GameResult> resultWriter,
             Consumer<DomainEvent> eventPublisher) {
+        this(schedules, engine, controllers, results -> results.forEach(resultWriter), eventPublisher,
+            Math.max(1, Runtime.getRuntime().availableProcessors()), false);
+    }
+
+    public RegularSeasonRunner(ScheduleRepository schedules, GameEngine engine,
+            LongFunction<TeamController> controllers, GameResultBatchWriter resultWriter,
+            Consumer<DomainEvent> eventPublisher, int parallelism, boolean forceSequential) {
         this.schedules = Objects.requireNonNull(schedules);
         this.engine = Objects.requireNonNull(engine);
         this.controllers = Objects.requireNonNull(controllers);
         this.resultWriter = Objects.requireNonNull(resultWriter);
-        this.eventPublisher = Objects.requireNonNull(eventPublisher);
+        this.defaultEventPublisher = Objects.requireNonNull(eventPublisher);
+        if (parallelism < 1) throw new IllegalArgumentException("parallelism must be positive");
+        this.parallelism = parallelism;
+        this.forceSequential = forceSequential;
+        this.workers = Executors.newFixedThreadPool(parallelism, daemonThreadFactory());
     }
 
     public List<GameResult> runDate(int season, LocalDate date) {
+        return runDate(season, date, defaultEventPublisher);
+    }
+
+    public List<GameResult> runDate(int season, LocalDate date, Consumer<DomainEvent> eventPublisher) {
         List<ScheduleGameRecord> games = schedules.findByDate(season, date).stream()
             .sorted(Comparator.comparingLong(ScheduleGameRecord::id)).toList();
-        return simulate(games);
+        return simulate(games, eventPublisher);
     }
 
     public List<GameResult> runSeason(int season) {
         List<ScheduleGameRecord> games = schedules.findSeason(season).stream()
             .sorted(Comparator.comparing(ScheduleGameRecord::date).thenComparingLong(ScheduleGameRecord::id)).toList();
-        return simulate(games);
+        List<GameResult> all = new ArrayList<>(games.size());
+        int index = 0;
+        while (index < games.size()) {
+            LocalDate date = games.get(index).date();
+            int end = index + 1;
+            while (end < games.size() && games.get(end).date().equals(date)) end++;
+            all.addAll(simulate(games.subList(index, end), defaultEventPublisher));
+            index = end;
+        }
+        return List.copyOf(all);
     }
 
-    private List<GameResult> simulate(List<ScheduleGameRecord> games) {
-        List<GameResult> completed = new ArrayList<>(games.size());
-        for (ScheduleGameRecord game : games) {
-            TeamController home = Objects.requireNonNull(controllers.apply(game.homeTeamId()), "home controller");
-            TeamController away = Objects.requireNonNull(controllers.apply(game.awayTeamId()), "away controller");
-            GameResult result = engine.simulate(new GameInput(game.id(), game.season(), game.date(),
-                new TeamView(game.homeTeamId()), new TeamView(game.awayTeamId()), GameMode.REGULAR_SEASON), home, away);
-            resultWriter.accept(result);
+    public boolean parallelEnabled() { return !forceSequential && parallelism > 1; }
+    public int parallelism() { return parallelism; }
+
+    private List<GameResult> simulate(List<ScheduleGameRecord> games, Consumer<DomainEvent> eventPublisher) {
+        List<GameResult> completed = parallelEnabled() ? simulateParallel(games) : simulateSequential(games);
+        List<GameResult> ordered = completed.stream().sorted(Comparator.comparingLong(GameResult::gameId)).toList();
+        if (!ordered.isEmpty()) resultWriter.writeBatch(ordered);
+        for (GameResult result : ordered) {
             eventPublisher.accept(new DomainEvent.GameFinal(result.gameId(), result.homeGoals(), result.awayGoals()));
-            completed.add(result);
         }
-        return List.copyOf(completed);
+        return ordered;
     }
+
+    private List<GameResult> simulateSequential(List<ScheduleGameRecord> games) {
+        List<GameResult> results = new ArrayList<>(games.size());
+        for (ScheduleGameRecord game : games) results.add(simulateOne(game));
+        return results;
+    }
+
+    private List<GameResult> simulateParallel(List<ScheduleGameRecord> games) {
+        List<Callable<GameResult>> tasks = games.stream().sorted(Comparator.comparingLong(ScheduleGameRecord::id))
+            .<Callable<GameResult>>map(game -> () -> simulateOne(game)).toList();
+        try {
+            List<Future<GameResult>> futures = workers.invokeAll(tasks);
+            List<GameResult> results = new ArrayList<>(futures.size());
+            for (Future<GameResult> future : futures) results.add(future.get());
+            return results;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("interrupted while simulating date batch", e);
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof RuntimeException runtime) throw runtime;
+            throw new IllegalStateException("game simulation failed", cause);
+        }
+    }
+
+    private GameResult simulateOne(ScheduleGameRecord game) {
+        TeamController home = Objects.requireNonNull(controllers.apply(game.homeTeamId()), "home controller");
+        TeamController away = Objects.requireNonNull(controllers.apply(game.awayTeamId()), "away controller");
+        return engine.simulate(new GameInput(game.id(), game.season(), game.date(),
+            new TeamView(game.homeTeamId()), new TeamView(game.awayTeamId()), GameMode.REGULAR_SEASON), home, away);
+    }
+
+    private ThreadFactory daemonThreadFactory() {
+        AtomicInteger number = new AtomicInteger();
+        return task -> {
+            Thread thread = new Thread(task, "hockey-game-sim-" + number.incrementAndGet());
+            thread.setDaemon(true);
+            return thread;
+        };
+    }
+
+    @Override public void close() { workers.shutdown(); }
 }

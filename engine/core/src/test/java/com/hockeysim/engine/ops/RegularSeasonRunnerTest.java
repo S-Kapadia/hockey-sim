@@ -10,6 +10,7 @@ import com.hockeysim.engine.storage.ScheduleGameRecord;
 import com.hockeysim.engine.storage.ScheduleRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
@@ -27,7 +28,7 @@ class RegularSeasonRunnerTest {
             public List<ScheduleGameRecord> findByDate(int season, LocalDate day) { return games; }
             public List<ScheduleGameRecord> findSeason(int season) { return games; }
         };
-        List<String> order = new ArrayList<>();
+        List<String> order = Collections.synchronizedList(new ArrayList<>());
         GameEngine engine = (input, home, away) -> {
             assertEquals(4, home.chooseLines(input.home()).forwardLines().size());
             assertEquals(GameMode.REGULAR_SEASON, input.mode());
@@ -35,16 +36,17 @@ class RegularSeasonRunnerTest {
             return new GameResult(input.gameId(), input.date(), input.home().teamId(), input.away().teamId(),
                 2, 1, false, false, new GameSummary(List.of(), List.of(), 0, 0), List.of(), List.of(), List.of(), List.of());
         };
-        RegularSeasonRunner runner = new RegularSeasonRunner(repository, engine, id -> controller(id),
-            result -> order.add("write:" + result.gameId()), event -> {
-                assertTrue(order.get(order.size() - 1).startsWith("write:"));
-                order.add("event:" + ((DomainEvent.GameFinal) event).gameId());
-            });
-
-        var results = runner.runDate(2026, date);
-
-        assertEquals(List.of(3L, 9L), results.stream().map(GameResult::gameId).toList());
-        assertEquals(List.of("sim:3", "write:3", "event:3", "sim:9", "write:9", "event:9"), order);
+        try (RegularSeasonRunner runner = new RegularSeasonRunner(repository, engine, id -> controller(id),
+                batch -> order.add("write:" + batch.stream().map(GameResult::gameId).toList()), event -> {
+                    assertTrue(order.stream().anyMatch(value -> value.startsWith("write:")));
+                    order.add("event:" + ((DomainEvent.GameFinal) event).gameId());
+                }, 2, false)) {
+            var results = runner.runDate(2026, date);
+            assertEquals(List.of(3L, 9L), results.stream().map(GameResult::gameId).toList());
+        }
+        assertEquals("write:[3, 9]", order.stream().filter(value -> value.startsWith("write:")).findFirst().orElseThrow());
+        assertEquals(List.of("event:3", "event:9"), order.stream().filter(value -> value.startsWith("event:")).toList());
+        assertEquals(2, order.stream().filter(value -> value.startsWith("sim:")).count());
     }
 
     private static TeamController controller(long id) {

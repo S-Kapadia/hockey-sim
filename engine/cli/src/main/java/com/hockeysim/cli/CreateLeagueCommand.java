@@ -2,6 +2,8 @@ package com.hockeysim.cli;
 
 import com.hockeysim.engine.League;
 import com.hockeysim.engine.model.LeagueConfig;
+import com.hockeysim.engine.calendar.Phase;
+import com.hockeysim.engine.ops.SeasonScheduleGenerator;
 import com.hockeysim.engine.params.Params;
 import com.hockeysim.engine.params.ParamsLoader;
 import com.hockeysim.engine.storage.Database;
@@ -47,7 +49,9 @@ public final class CreateLeagueCommand {
 
         try {
             Params params = ParamsLoader.load(paramsDir);
-            LeagueConfig config = new LeagueConfig("New League", seed, startYear, LocalDate.of(startYear, 10, 1));
+            LocalDate regularSeasonStart = SeasonScheduleGenerator.seasonStart(startYear, params.seasonSchedule());
+            LeagueConfig config = new LeagueConfig("New League", seed, startYear,
+                regularSeasonStart.minusDays(Phase.PRESEASON.durationDays()));
 
             try (Connection connection = Database.open(out)) {
                 League league = League.create(config, params.version(), connection, Clock.systemUTC());
