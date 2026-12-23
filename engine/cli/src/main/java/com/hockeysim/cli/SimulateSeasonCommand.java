@@ -101,6 +101,39 @@ final class SimulateSeasonCommand {
         System.out.printf("Standings points range %d-%d%n", sorted.get(sorted.size()-1).getValue()[0], sorted.get(0).getValue()[0]);
         System.out.println("Standings (teamId points W L): " + sorted.stream().map(e -> e.getKey()+" "+e.getValue()[0]+" "+e.getValue()[1]+"/"+e.getValue()[2]).toList());
         printLeaders(games, players, params);
+        List<String> failures = new ArrayList<>();
+        checkGate(failures, "goals/game", (double) goals / games.size(), target(params, "goals_per_game_both_teams_regulation_ot"),
+            relativeTolerance(target(params, "goals_per_game_both_teams_regulation_ot"), 0.10));
+        checkGate(failures, "shots/game", (double) shots / games.size(), target(params, "shots_on_goal_per_game_both_teams"),
+            relativeTolerance(target(params, "shots_on_goal_per_game_both_teams"), 0.10));
+        checkGate(failures, "save %", goalieShots == 0 ? 0 : (double) goalieSaves / goalieShots,
+            target(params, "save_percentage"), relativeTolerance(target(params, "save_percentage"), 0.10));
+        checkGate(failures, "PP %", pp, target(params, "pp_conversion_rate"), 0.05);
+        checkGate(failures, "OT rate", (double) ot / games.size(), target(params, "ot_rate"), 0.02);
+        checkGate(failures, "shootout rate", (double) so / games.size(), target(params, "shootout_rate"), 0.02);
+        if (failures.isEmpty()) System.out.println("Calibration smoke gate: PASS");
+        else {
+            System.out.println("Calibration smoke gate: FAIL " + String.join("; ", failures));
+            throw new IllegalStateException("calibration smoke gate failed");
+        }
+    }
+
+    static boolean withinTolerance(double actual, double target, double tolerance) {
+        return Double.isFinite(actual) && Double.isFinite(target)
+            && Math.abs(actual - target) <= tolerance + 1e-12;
+    }
+
+    private static double relativeTolerance(double target, double relative) {
+        return Math.abs(target) * relative;
+    }
+
+    private static void checkGate(List<String> failures, String metric, double actual, double target,
+            double tolerance) {
+        if (!withinTolerance(actual, target, tolerance)) {
+            failures.add(metric + " sim=" + String.format(Locale.ROOT, "%.5f", actual)
+                + " target=" + String.format(Locale.ROOT, "%.5f", target)
+                + " tolerance=±" + String.format(Locale.ROOT, "%.5f", tolerance));
+        }
     }
 
     private static void printIceTime(List<com.hockeysim.engine.sim.GameResult> games, Map<Long, String> positions,
