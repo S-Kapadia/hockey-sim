@@ -49,6 +49,25 @@ class ShotModelsTest {
     }
 
     @Test
+    void highEndScaleSoftensSelectionWithoutChangingOrdinaryRatingEffect() {
+        List<ShotCandidate> players = List.of(new ShotCandidate(1, 1, 1, 70, false),
+            new ShotCandidate(2, 1, 1, 100, false));
+        var full = new WeightedShooterSelector(params.baseRates, params.gameplay.defaultDefenderAttemptShare(), 1.0,
+            ignored -> {});
+        var softened = new WeightedShooterSelector(params.baseRates, params.gameplay.defaultDefenderAttemptShare(), 0.5,
+            ignored -> {});
+        var fullRandom = new java.util.SplittableRandom(418);
+        var softenedRandom = new java.util.SplittableRandom(418);
+        int fullHigh = 0, softenedHigh = 0;
+        for (int i = 0; i < 20000; i++) {
+            if (full.select(players, 70, 0.55, fullRandom) == 2) fullHigh++;
+            if (softened.select(players, 70, 0.55, softenedRandom) == 2) softenedHigh++;
+        }
+        assertTrue(softenedHigh < fullHigh - 300);
+        assertTrue(softenedHigh > 10000);
+    }
+
+    @Test
     void attemptOutcomeProbabilitiesAreAdjustedAndRemainExclusive() {
         var model = new AdjustedAttemptOutcomeModel(params.baseRates, params.gameplay, Map.of(), Map.of(), ignored -> {});
         RandomGenerator random = RandomGeneratorFactoryHolder.create(119);

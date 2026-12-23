@@ -11,11 +11,18 @@ import java.util.random.RandomGenerator;
 public final class WeightedShooterSelector implements ShooterSelector {
     private final BaseRatesParams rates;
     private final double defaultDefenderShare;
+    private final double highEndScale;
     private final Consumer<String> warning;
 
     public WeightedShooterSelector(BaseRatesParams rates, double defaultDefenderShare, Consumer<String> warning) {
+        this(rates, defaultDefenderShare, 1.0, warning);
+    }
+
+    public WeightedShooterSelector(BaseRatesParams rates, double defaultDefenderShare, double highEndScale,
+            Consumer<String> warning) {
         this.rates = rates;
         this.defaultDefenderShare = defaultDefenderShare;
+        this.highEndScale = highEndScale;
         this.warning = warning;
     }
 
@@ -40,7 +47,7 @@ public final class WeightedShooterSelector implements ShooterSelector {
             double ratingEffect = candidate.defenseman() ? g * 0.35 : g;
             weights[i] = candidate.toiShare() * candidate.shootTendency()
                 * Math.exp(ratingEffect * (candidate.shotGeneration() - reference) / 10.0
-                    + ratingEffect * highEnd * highEnd);
+                    + ratingEffect * highEndScale * highEnd * highEnd);
             total += weights[i];
         }
         if (!(total > 0) || !Double.isFinite(total)) throw new IllegalArgumentException("shooter weights must sum positive");

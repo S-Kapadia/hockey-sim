@@ -76,7 +76,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         D2cGoalModel goalsModel = new D2cGoalModel(params.baseRates(), params.gamePlay(), goalParents, warning);
         D2cReboundModel reboundModel = new D2cReboundModel(params.baseRates(), params.gamePlay(), warning);
         WeightedShooterSelector shooter = new WeightedShooterSelector(params.baseRates(),
-            params.gamePlay().defaultDefenderAttemptShare(), warning);
+            params.gamePlay().defaultDefenderAttemptShare(), params.gamePlay().shooterHighEndScale(), warning);
         D2cScoringAttributionModel assistModel = new D2cScoringAttributionModel(params.baseRates(), params.gamePlay(), warning);
         int[] score = {0, 0}, attempts = {0, 0}, shots = {0, 0};
         int[] ppRemaining = {0, 0}, ppOps = {0, 0}, ppGoals = {0, 0};
