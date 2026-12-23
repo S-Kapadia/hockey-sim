@@ -2,6 +2,7 @@ package com.hockeysim.engine.storage;
 
 import com.hockeysim.engine.sim.GameResult;
 import java.util.Optional;
+import java.util.List;
 
 public interface GameRepository {
     void saveGame(GameRecord game);
@@ -10,4 +11,5 @@ public interface GameRepository {
     void saveTeamStats(GameResult result);
     void saveThreeStars(GameResult result);
     Optional<GameRecord> findGame(long gameId);
+    List<GameRecord> findSeason(int season);
 }

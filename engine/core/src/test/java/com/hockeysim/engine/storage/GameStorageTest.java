@@ -99,6 +99,7 @@ class GameStorageTest {
                     new TeamGameComponents(4, 3))));
             new GameResultWriter(connection).write(result);
             assertEquals(1, new SqliteGameRepository(connection).findGame(gameId).orElseThrow().homeGoals());
+            assertEquals(1, new SqliteGameRepository(connection).findSeason(2026).size());
             assertEquals(1, scalar(connection, "SELECT COUNT(*) FROM goal_events WHERE game_id = " + gameId));
             assertEquals(1, scalar(connection, "SELECT COUNT(*) FROM rebound_events WHERE game_id = " + gameId));
             assertEquals(1, scalar(connection, "SELECT power_play_goals FROM skater_game_stats WHERE game_id = " + gameId));
