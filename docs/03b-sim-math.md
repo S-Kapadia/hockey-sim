@@ -25,6 +25,7 @@ offsets. Remaining fit-sensitive targets are tracked for D3.
 ## 1. Deployment and segments
 - **Per-player shift clocks**: every skater owns an independent clock, initialized from the fitted F/D shift duration and advanced only while that player is on the ice. Manpower changes do not reset or stop clocks. A player's shift ends only when that player actually leaves the ice; an expired clock for a player who stays is renewed without incrementing the player's shift count.
 - A segment ends whenever an on-ice player's clock expires or another game event changes the on-ice group, so forward and D combinations mix naturally. Current all-situations mean shifts are about 45.1s for F (target 46.87s) and 47.7s for D (target 48.75s).
+- Clock lengths apply an E2 residual correction of 1.05 for forwards and 1.08 for defensemen; PP1 then scales its clock by 1.15 and PP2 by 0.85. PK clocks use 48 seconds. These controls compensate for stints shortened by strength changes, goals and period ends; players who remain on ice keep their original shift count.
 - Who is on ice: TOI share targets by line or pair rank and state [M], adjusted by coach deployment bias, matchups, risk tolerance and injuries [T].
 - **Matchups**: coaches try to put shutdown units against the opponent's top line. The home team has last change, so its matchups land more often [T].
 - **Score-driven deployment**: on top of score effects in base rates, trailing coaches shorten the bench toward top units and high-risk pairings late; leading coaches lean on low-risk units [T].
@@ -50,9 +51,13 @@ offsets. Remaining fit-sensitive targets are tracked for D3.
   pairs. PP1/PP2 unit credits use fitted rank-share targets 12.404%/6.343%; the
   gameplay parameter `power_play_top_pair_share=0.82` biases initial selection
   toward PP1, and PP shift clocks retain separate PP1/PP2 scaling.
+- The PP side uses 5v4 or 5v3 model states; the short-handed side uses 4v5 or
+  3v5 and deploys PK units in either state. The penalty box caps each side at
+  two active penalties per box, with additional calls queued until the
+  first box spot opens.
 - PK units select two forwards and two defensemen by defensive/PK rating, then
   rotate on per-player 48-second clocks. Partial shifts that end with a penalty
-  or period produce a measured all-situations PK mean of about 37.6 seconds,
+  or period produce a measured all-situations PK mean of about 37.0 seconds,
   inside the 40s ±5s target. The final reports show the top PK players below
   2.9 PK minutes per player-game, under the 3.5-minute ceiling.
 
@@ -84,9 +89,17 @@ value. Starting tunables in `params/tuned/gameplay.toml`: `alpha = 0.14`,
 
 ## 3. Shooter selection
 ```
-weight_i = toi_share_i * shoot_tendency_i * exp(g * (ShotGen_i - ref))   [T]
+scale_i = shooter_high_end_scale if ShotGen_i > ref else 1
+h_i = max(0, (ShotGen_i - ref - 10) / 10)
+r_i = g * 0.35 for D, otherwise g
+weight_i = toi_share_i * shoot_tendency_i
+           * exp(r_i * scale_i * (ShotGen_i - ref) / 10
+                + r_i * shooter_high_end_scale * h_i^2)                   [T]
 ```
-Constraint: share of attempts by D vs F matches reality [M].
+Here `g=0.55`, `shooter_high_end_scale=0.44`, and `ref=72.890`. Select D vs F
+using the fitted defender attempt share (`0.33699`); then sample within that
+position group. This high-end scale affects shooter selection. The goal model
+and assist attribution have their own terms below.
 
 ## 4. Attempt outcome: blocked, missed, on net
 ```
@@ -108,11 +121,18 @@ P(tier) = softmax( base_tier_logits[state, context]               [M]
 ## 6. Goal probability (on-net shot)
 ```
 logit P(goal) = logit(base_p[danger_tier, shot_type])              [M]
-              + 0.10 * (shooter_rating_for_type - avg) / 10         [T]
+              + pos_scale * 0.16 * (shooter_rating - avg) / 10      [T]
+              + pos_scale * 0.16 * max(0,(shooter-80)/10)^2         [T]
               - 0.15 * (goalie_rating_for_save_zone - avg) / 10     [T]
-              - c * (defence - avg) / 10                            [T]
+              - 0.04 * (defence - avg) / 10                        [T]
+              - 0.130 + (0.090 if state is 5v4)                    [T]
               + goalie_form                                        [T]
 ```
+`pos_scale` is `0.5` for D and `1.0` for F. The shooter, goalie-zone and
+defense reference values are frozen from the generated Year-1 league in
+`params/tuned/gameplay.toml`: `72.890`, `75.889`, and `72.659`. They do not
+recompute in later seasons. The PP offset currently applies to the 5v4 state;
+5v3 uses its fitted base-rate state without that additional PP-only offset.
 - Shot location selects the goalie save zone. Start with c about 0.04. Targets
   are about +3 percentage points of shooting percentage for an elite shooter
   and .920 save percentage for an elite goalie against a .905 average. Goalie
@@ -212,10 +232,11 @@ Hits, hits taken, takeaways, giveaways, blocked shots: base per 60 [M] x exp(coe
   runs `:cli:installDist`, prints the source commit hash, and records the
   season-result SHA-256 digest beside each seed report.
 - Final report D3 work list (seeds 42 and 123456, 1,344 games each): regulation
-  tie rates 17.78%/18.97% versus 22.37%; top-defenseman points 88/81 versus
-  91.83; EV top-three F share 29.93%/29.89% versus 32.19%, and top-pair D share
-  36.64%/36.62% versus 39.58%; seed-42 top-five P/60 mean 4.879 versus 4.309.
-  Seed 123456 also has top-one/top-five P/60 of 5.035/4.546 versus 4.757/4.309.
+  tie rates 17.49%/19.20% versus 22.37%; seed-42 shootout rate 5.28% versus
+  7.36%; top-defenseman points 87/80 versus 91.83; EV top-three F share
+  29.93%/29.89% versus 32.19%, and top-pair D share 36.64%/36.62% versus
+  39.58%; top-one/top-five P/60 of 5.284/4.814 and 5.042/4.571 versus
+  4.757/4.309. These remain D3 targets; E2 did not retune them.
 - E3 deferrals: connect scheduled games to `League.advance`, replace the
   placeholder schedule and use it for back-to-back handling. Goalie
   back-to-back starts/fatigue remain for E3 implementation and D3 tuning. The
@@ -275,14 +296,10 @@ blocker-high, blocker-low, and five-hole. Each share is at least 10%. Check
 zone save percentages against overall within about two points, and test that a
 weak glove rating increases goals on glove-zone shots.
 
-Shooter selection, goal scoring, and assist selection use a convex high-end
-rating term above 80, in addition to their per-10-point linear effect. The
-assist playmaking weight is a dimensionless exponent multiplier applied to
-playmaking rating differences measured in 10-point units. At 0.45, a 10-point
-primary-assist advantage multiplies selection weight by exp(0.45), about 1.57,
-before the convex high-end term above 80; secondary assists apply a 0.65 factor.
-The earlier jump from 0.10 to 2.00 compensated for a flat rating response. With
-the explicit high-end curve in shooter selection, goal scoring, and assist
-selection, 2.00 would mean exp(2), about 7.4 times weight per 10-point
-advantage, and would overwhelm TOI. The current 0.45 keeps the linear effect
-modest while the convex term separates elite playmakers.
+Assists use `assist_playmaking_weight=0.45` as a dimensionless exponent
+multiplier on playmaking rating differences in 10-point units. Secondary
+assists apply a `0.65` factor; D candidates apply `1.5`, and their high-end
+curve is doubled. Pair chemistry also multiplies weight. A 10-point primary
+assist advantage for an F contributes `exp(0.45)` before the high-end and
+chemistry terms. Goal scoring uses its fixed `goal_shooter_coefficient=0.16`
+convex term above rating 80; it does not use `shooter_high_end_scale`.

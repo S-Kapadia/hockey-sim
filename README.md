@@ -5,8 +5,39 @@ play out seasons, trades, drafts, and careers with model parameters fit from act
 play-by-play, shot, and roster data rather than hand-tuned ratings.
 
 This repo is a monorepo: `tooling/scrape` downloads and caches raw source data,
-`tooling/fits`/`tooling/calibration` will turn that into model parameters, and
-`engine`/`api`/`web`/`params` are placeholders for the simulation engine and app.
+`tooling/fits` fits Reality DB parameters, and the Java engine in `engine/`
+builds fictional leagues and simulates games and seasons. `tooling/calibration`,
+`api/`, and `web/` are future work.
+
+## Running the season simulator
+
+Build the CLI distribution from `engine/`:
+
+```powershell
+.\gradlew.bat :cli:installDist
+```
+
+Create a league save and run its temporary 84-game season (1,344 games):
+
+```powershell
+.\cli\build\install\cli\bin\cli.bat create league --seed 42 --out ..\season-42.sqlite --params ..\params
+.\cli\build\install\cli\bin\cli.bat simulate season ..\season-42.sqlite --params ..\params
+```
+
+`simulate season` prints the calibration table, deployment and shift summaries,
+scoring leaders, standings, and a SHA-256 digest of the result. Add
+`--report-only` to print the same report while skipping the throwing calibration
+gate; the season is still simulated and saved. For a fresh CLI install and
+seeded report-only run with the source commit and digest in its log, use
+`engine/run-fresh-season.ps1`.
+
+The longer tagged calibration report is separate from `build`:
+
+```powershell
+.\gradlew.bat :core:calibrationReport
+```
+
+Routine `build` runs a roughly 50-game smoke test with loose plausibility gates.
 
 ## Running the scraper
 

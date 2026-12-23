@@ -30,6 +30,20 @@ Constraints:
 
 Approach: heuristic generator first (fill weeks with target daily game counts, repair constraint violations). It improves over time. Optional MIP version later (same type of model as the FIFA scheduling project).
 
+### E2 temporary schedule and goalie rest
+
+E2 currently uses `PlaceholderSchedule`: 84 deterministic rounds of 16 games
+(1,344 total), with rounds placed two days apart. It is a runner fixture, not the
+league schedule: it does not solve date density, trips, breaks, or
+schedule-aware back-to-backs. E3 replaces it and wires scheduled games into
+`League.advance`.
+
+The E2 goalie-start rule is also temporary. Each goalie independently has the
+configured 25% backup-start chance (`goalie_backup_start_probability=0.25`);
+the engine does not receive prior game dates and therefore does not yet adjust
+for the second night of a back-to-back. E3 supplies schedule/rest context, after
+which the goalie-rest rule can use actual back-to-backs.
+
 Playoff scheduling: series games every other day or so, with occasional back-to-backs, dates generated per round.
 
 ## Standings

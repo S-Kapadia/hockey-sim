@@ -119,6 +119,7 @@ Current position: E2 (game simulation) done; E3 (league advancement and schedule
 - [x] [P] On-ice players per goal (plus/minus) -> E2 (03b)
 - [x] [P] 3v3 OT, shootout, playoff OT -> E2, rates from D2c (03b)
 - [ ] [P] Goalie starts, back-to-backs, fatigue -> E3 implementation, tuned in D3
+- [ ] [F] Goalie save-zone probabilities remain authored in `params/authored/save_zone_mix.toml` until shot-to-net-zone labels are available (03b, 11)
 - [ ] [P] Clutch, consistency, chemistry, coach system, morale effect sizes -> D3
 - [ ] [F] Calibration targets -> D2, used in D3
 
@@ -195,7 +196,7 @@ Current position: E2 (game simulation) done; E3 (league advancement and schedule
 - [x] [D] No GM-specific valuation biases anywhere; GMs differ only in aggressiveness, patience, loyalty (09)
 - [x] [D] Roster emergencies: scratches, then emergency FA signings; IR/LTIR free roster spots; no callups outside windows (06, 09)
 - [ ] [P] Asset value model, trade generation, acceptance thresholds -> E6, tuned in D3
-- [ ] [P] Deployment rule, cap management, buyouts, goalie depth -> E6 (cap/buyouts/goalie depth), E2 (deployment rule)
+- [x] [P] Deployment rule -> E2 (03b); cap management, buyouts and goalie depth -> E6
 
 ## 10. History and narrative
 - [x] [D] Award list, simulated voters, bounded biases with slow drift (10)

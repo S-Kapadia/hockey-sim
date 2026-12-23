@@ -20,7 +20,7 @@ MoneyPuck tables), plus DuckDB views over them in `data/reality.duckdb`. Include
 validation report (game counts, box score vs. play-by-play cross-checks, orphan ID
 checks, duplicate detection). Tests use synthetic fixtures, no network.
 
-### `tooling/fits/` — parameter fitting (in progress, D2c)
+### `tooling/fits/` — parameter fitting (D2c/D2d fits landed)
 Python package. Reads the Reality DB, fits engine parameters and writes them to
 `params/fitted/` as versioned JSON. First output: `params/fitted/base_rates.json`
 (danger-tier goal rates, TOI by line/pair/PP/PK), documented in
@@ -36,7 +36,7 @@ Gradle multi-module Java 21 project (root + `core` + `cli`, Kotlin DSL, a versio
 catalog). Compiles via `tasks.withType<JavaCompile> { options.release.set(21) }`
 rather than a Gradle Java toolchain — only JDK 24 is installed locally, and a
 toolchain request for 21 would need an actual JDK 21 (or network access to
-auto-provision one via the foojay resolver, which wasn't used). 256 JUnit tests
+auto-provision one via the foojay resolver, which wasn't used). 269 JUnit tests
 across core and CLI, all passing; CI (`.github/workflows/ci.yml`) runs them
 alongside the existing Python tooling pytest matrix (scrape/reality/fits).
 
@@ -238,27 +238,52 @@ FA/rivalry counts). `InspectCommand` gained `team`/`roster`/`player`/`league`
 subcommands to read back the generated league.
 
 ### `sim` and `ops` packages — game simulation and regular-season runner (E2)
-- `DefaultGameEngine` composes the segment loop, independent F/D shift clocks,
-  deployment, shot/goal chain, penalties, injuries, pulls, overtime and shootout.
-  `GameResult` carries chronological goal events, scoring summary, game stats,
-  and Three Stars; `ThreeStarSelector` applies documented weights and stable
-  player-ID tie breaks.
+- `sim/DefaultGameEngine` runs the game loop in segments bounded by per-player
+  shift clocks, penalty expiry, stoppages and period time. It owns manpower and
+  deployment refresh, the shot/goal chain, events, injuries, goalie pulls,
+  overtime and shootout. `sim/GameResult` carries chronological goal events,
+  scoring summary, game stats and Three Stars; `ThreeStarSelector` applies
+  documented weights and stable player-ID tie breaks.
+- `sim` models split responsibilities: `D2cAttemptVolumeModel`,
+  `AdjustedAttemptOutcomeModel`, `D2cDangerTierModel`, `D2cGoalModel`,
+  `D2cFaceoffModel`, `D2cPenaltyModel`, `EmptyNetModel`, `GoalieFormModel`,
+  `InGameInjuryModel`, and `OtherEventModel`. Shot selection and scoring
+  attribution live in `sim/shots` (`WeightedShooterSelector`,
+  `D2cScoringAttributionModel`, rebound and shot-type samplers).
+- `sim/penalties/PenaltyBox` stores active and queued penalties with per-penalty
+  clocks, stable simultaneous-expiry ordering, coincidental minors, 5v3/3v5,
+  queued penalties, double-minor halves, and PP-goal cancellation of minors.
+- `sim/deployment/ShiftClock` and `SeparateShiftClocks` provide per-player
+  clocks. A manpower change leaves a player's shift running; the shift count
+  advances when that player leaves. `DefaultGameEngine` rotates fitted PP1/PP2
+  units and two defensive-rating PK units on their respective clock expiries.
 - `RegularSeasonRunner` loads schedule rows in stable date/game-ID order,
   obtains each side's lines through its injected `TeamController`, writes game
-  results through `GameResultWriter`, then publishes `GameFinal`.
+  results through `storage/GameResultWriter`, then publishes `GameFinal`.
+- `ops/PlaceholderSchedule` provides the temporary 84-game schedule (1,344
+  games); E3 replaces it with the league schedule and schedule-aware goalie
+  rest. `League.advance` is not yet connected to game simulation.
 - Migration 6 adds the remaining skater, goalie, and team per-game component
   columns. SQLite repositories persist these fields and stable shot-type maps.
-- CLI `simulate season` runs the temporary 84-game schedule against the saved
-  roster and prints a D2c calibration table, danger shares, TOI/shift means,
-  season digest, leaders, and standings. `RosterTeamController` selects by
+- CLI `simulate season file.sqlite [--params params] [--report-only]` runs the
+  temporary 84-game schedule against the saved roster and prints a D2c
+  calibration table, danger shares, TOI/shift means, season digest, leaders,
+  and standings. `--report-only` skips the throwing calibration gate while
+  retaining the metrics and report. `RosterTeamController` selects by
   position-specific shot-generation, defensive, and goalie-zone ratings; it
   does not rank lines by OVR. The schedule has no back-to-backs and remains an
   E3 placeholder. The runner is regular-season only; playoff OT is available
   through the game engine.
-- Seed 42 and seed 123456 full-season runs each completed 1,344 games. Repeated
-  seed-42 runs had the same canonical result digest; the fresh league produced
-  a different digest. The sampled season report is report-only and showed
-  lower PP conversion and 3v3 OT scoring than D2c.
+- Final fresh report-only runs for seed 42 and seed 123456 each completed
+  1,344 games. Each log records the source commit and a distinct canonical
+  season-result SHA-256 digest. Goals/game, PP%, PP1/PP2 shares, F/D shift
+  means, PK shift lengths, and top PK minutes are within the E2 report bands;
+  OT, the seed-42 shootout rate, EV rank shares, top-D points and high-end P/60
+  remain D3 calibration work.
+- `:core:calibrationReport` is the separate long calibration-report task;
+  ordinary `build` keeps only the roughly 50-game smoke test. Fresh report-only
+  runs use `engine/run-fresh-season.ps1`, which runs `:cli:installDist` and
+  records the source commit and result digest in each log.
 
 ## Planned modules
 
@@ -267,7 +292,7 @@ subcommands to read back the generated league.
 | `engine/core` + `engine/cli` | Java 21, Gradle | Done, E0 + E1 + E2 | See above |
 | `api/` | Spring Boot | Not started | Depends on `engine/core`; single JVM process also serves the built frontend |
 | `web/` | Vite + React + TypeScript | Not started | Frontend |
-| `params/` | JSON/TOML | Partial | `authored/`: `league_rules.toml` (E0, 7 settled values); E1 added `archetype_shapes.toml`, `composite_weights.toml`, `ovr_weights.toml`, `traits.toml`, `jersey_numbers.toml`, `rivalries.toml`, `draft_value_proxy.toml`, `fa_pool.toml`, `size_spread.toml`, `archetype_shares.toml`, `tendency_tilts.toml`, `draft_age_targets.toml`, `parody_names.toml`. `fitted/` (from `tooling/fits/`): `base_rates.json` (E0); E1 added `demographics.json`, `conference_divisions_2026-27.json`, `roster_templates_2026-27.json`, `prospect_pools_2026-27.json` (plus `archetype_clusters.json`/`archetype_clusters_v2.json` from D2c). `tuned/` (from `tooling/calibration/`, not started — `params/tuned/.gitkeep` placeholder only) |
+| `params/` | JSON/TOML | Fitted and E2 tuned | `authored/` has league, roster-generation and save-zone settings; `fitted/` has D2c base rates and D2d player/roster inputs; `tuned/gameplay.toml` holds the E2 final offsets and deployment/high-end values. Calibration automation remains D3 work. |
 
 ## Build ownership and extension seams
 

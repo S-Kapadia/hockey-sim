@@ -20,6 +20,35 @@ Fully fictional league, but every distribution comes from real data. Writes: Rea
   - **Schedule shape**: use only full-length seasons.
 - Optional: weight recent seasons slightly more, since scoring has trended up.
 
+### D2c fit scope and E2 calibration targets
+
+All D2c base-rate and calibration-target fits use completed regular-season games
+only (`games.game_type = 2`) from 2019-20 through 2025-26. Playoffs and the
+in-progress 2026-27 season are excluded. The fit materializes one shared regular-
+season game key and applies it to events, skater/goalie game stats, shifts,
+penalties, production, and targets; shift rows are deduplicated by player, game,
+period, and start/end time.
+
+The fitted target values are in `params/fitted/base_rates.json` and are used by
+the E2 season report and D3 calibration:
+
+| Target | D2c central value / range | Notes |
+|---|---:|---|
+| PP conversion | 21.276%; 19.829–22.194% | Seven completed regular seasons |
+| Team-game shots spread | Mean 30.069; SD 6.877; p05 19; p95 42 | One team's shots on goal |
+| Team-game goals spread | Mean 3.052; SD 1.738; p05 0; p95 6 | Regulation plus OT, shootout winner excluded |
+| Team-game PP-opportunity spread | Mean 2.778; SD 1.367; p05 1; p95 5 | Per team-game |
+| OT / shootout rate | 22.374% / 7.356% | Regulation games reaching OT / shootout |
+| 84-game point ranks | 1st 142.14; 10th 103.32; 25th 88.33; 50th 76.43 | Per-season points/game scaled to 84 games; minimum GP scaled from 40/82 |
+| Players with 100+ points | 12.29 | Mean per full-season pace |
+| Top-one / top-five mean P/60 | 4.757 / 4.309 | All situations; at least 800 regular-season minutes |
+| Top defenseman points | 91.83 | Mean across six completed seasons; 2020-21 excluded due to shortened schedule |
+
+These include the E2 additions for PP conversion, team-game spreads, OT and
+shootout, production concentration, P/60 with its 800-minute eligibility floor,
+and top-D points. They are target values, not runtime guarantees; current
+misses are listed for D3 in `docs/PROGRESS.md` and `docs/03b-sim-math.md`.
+
 ## Scraping plan
 
 ### Sources and what each provides
