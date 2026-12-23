@@ -193,6 +193,11 @@ final class SimulateSeasonCommand {
                     : strength.getOrDefault(key, new long[2]);
                 return key + " shifts/game=" + String.format(Locale.ROOT, "%.2f", (double) total[0] / games.size())
                     + " mean=" + String.format(Locale.ROOT, "%.2f", total[0] == 0 ? 0 : (double) total[1] / total[0]) + "s"; }).toList());
+        long[] pkShifts = strength.getOrDefault("PK1", new long[2]);
+        long[] pk2Shifts = strength.getOrDefault("PK2", new long[2]);
+        long pkShiftCount = pkShifts[0] + pk2Shifts[0], pkShiftSeconds = pkShifts[1] + pk2Shifts[1];
+        System.out.printf(Locale.ROOT, "PK shift length %.2fs target 40s (gate 35-45s)%n",
+            pkShiftCount == 0 ? 0 : (double) pkShiftSeconds / pkShiftCount);
         long ppToi = games.stream().flatMap(game -> game.skaterStats().stream())
             .mapToLong(com.hockeysim.engine.sim.SkaterGameStats::ppToiSeconds).sum();
         System.out.printf(Locale.ROOT, "Team PP minutes/game %.3f%n", (double) ppToi / (10.0 * games.size() * 60.0));
