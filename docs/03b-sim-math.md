@@ -4,8 +4,8 @@ Formulas for the shift-segment sim (03), with every parameter labelled:
 - **[M] measured**: a real-world number taken from the Reality DB (11).
 - **[T] tuned**: cannot be measured (our ratings are fictional); set by calibration so the spread of outcomes matches reality.
 
-The equations below record the current E2 starting choices. Tunable coefficients
-and rates remain starting values for calibration.
+The equations below record the E2 implementation and its final calibrated
+offsets. Remaining fit-sensitive targets are tracked for D3.
 
 ## Design rules
 1. **Base rate x multipliers**: every rate is a measured league base rate shifted by player effects. Base rates fix the league totals; ratings only decide who gets what.
@@ -23,7 +23,8 @@ and rates remain starting values for calibration.
 - Chem = realized chemistry profile of the on-ice units (O, D, Risk), from 02.
 
 ## 1. Deployment and segments
-- **Separate clocks**: forward lines and D pairs change on their own shift-length distributions [M] (D shifts are longer). A segment ends whenever either unit changes, so forward and D combinations mix naturally.
+- **Per-player shift clocks**: every skater owns an independent clock, initialized from the fitted F/D shift duration and advanced only while that player is on the ice. Manpower changes do not reset or stop clocks. A player's shift ends only when that player actually leaves the ice; an expired clock for a player who stays is renewed without incrementing the player's shift count.
+- A segment ends whenever an on-ice player's clock expires or another game event changes the on-ice group, so forward and D combinations mix naturally. Current all-situations mean shifts are about 45.1s for F (target 46.87s) and 47.7s for D (target 48.75s).
 - Who is on ice: TOI share targets by line or pair rank and state [M], adjusted by coach deployment bias, matchups, risk tolerance and injuries [T].
 - **Matchups**: coaches try to put shutdown units against the opponent's top line. The home team has last change, so its matchups land more often [T].
 - **Score-driven deployment**: on top of score effects in base rates, trailing coaches shorten the bench toward top units and high-risk pairings late; leading coaches lean on low-risk units [T].
@@ -31,14 +32,39 @@ and rates remain starting values for calibration.
   line assignments. The deployment layer owns score, clock, manpower, matchup,
   injury-availability, and home-last-change context.
 
-Calibration offsets in `params/tuned/gameplay.toml` are explicit league-level
-corrections: `goal_logit_bias` shifts all on-net goal log odds,
-`power_play_goal_logit_bias` adds a PP-only goal-log-odds shift,
-`penalty_rate_multiplier` scales penalty frequency, and
-`attempt_volume_multiplier` scales expected attempt volume. They absorb fit or
-implementation residuals while the player effects remain centered. Revisit
-these offsets in D3 after calibration against the Reality DB; they are not
-player effects or replacements for the measured D2c rates.
+### E2 penalty box and special-team rules
+
+- Each assessed penalty has its own player, start time, ID, type, and remaining
+  duration. A minor ends when the power-play team scores; a double minor ends
+  only its active two-minute half. Major penalties continue after goals, and a
+  shorthanded goal never cancels a minor.
+- Coincidental minors run their timers concurrently. When both teams have equal
+  coincidental manpower, play is 4v4 and neither team receives a power play.
+- A second active minor against a team creates a 5v3. A third is queued without
+  a running clock until the first box spot opens; its timer starts then. At most two
+  skaters per team serve active minors. Expiry processes all penalties due at
+  the same game time together in start-time then penalty-ID order, and
+  recomputes manpower after the full group is applied. Players released
+  together return together.
+- PP deployment selects the top two forward lines and corresponding defense
+  pairs. PP1/PP2 unit credits use fitted rank-share targets 12.404%/6.343%; the
+  gameplay parameter `power_play_top_pair_share=0.82` biases initial selection
+  toward PP1, and PP shift clocks retain separate PP1/PP2 scaling.
+- PK units select two forwards and two defensemen by defensive/PK rating, then
+  rotate on per-player 48-second clocks. Partial shifts that end with a penalty
+  or period produce a measured all-situations PK mean of about 37.6 seconds,
+  inside the 40s ±5s target. The final reports show the top PK players below
+  2.9 PK minutes per player-game, under the 3.5-minute ceiling.
+
+Final E2 calibration values in `params/tuned/gameplay.toml` are explicit
+league-level corrections: `goal_logit_bias=-0.130` shifts all on-net goal log
+odds, `power_play_goal_logit_bias=0.090` adds a PP-only goal-log-odds shift,
+`penalty_rate_multiplier=1.03` scales penalty frequency, and
+`attempt_volume_multiplier=1.05` scales expected attempt volume. Deployment and
+high-end values are `power_play_top_pair_share=0.82`,
+`shooter_high_end_scale=0.44`, and `assist_playmaking_weight=0.45`. These absorb
+fit or implementation residuals while player effects remain centered; D3 may
+retune them against Reality guardrails.
 
 ## 2. Shot attempt rate (per team, per segment)
 ```
@@ -172,13 +198,29 @@ Hits, hits taken, takeaways, giveaways, blocked shots: base per 60 [M] x exp(coe
   coincidental-minor share at `0.05`, goalie-pull threshold at 100 seconds, and
   injury hazard at `0.002` per player per 60 seconds. The penalty-type fallback
   mix uses the fitted D2c type mix.
-- Goalie starter plays except for the second game of a back-to-back, with
-  additional random rest about 1 in 6 games. Key this draw by game and goalie.
-  This is a placeholder until E3.
+- Goalie starter/rest handling is a placeholder until E3 supplies schedule-aware
+  back-to-back state. The schedule-aware back-to-back implementation and fatigue
+  inputs are deferred to E3; associated calibration remains in D3.
 - E2 uses a minimal deterministic 84-game placeholder schedule with repository
   support. It is temporary until E3 replaces it with the settled schedule work.
 - Playoff OT uses continuous 20-minute 5v5 periods and is tested in the game
   engine; the season runner remains regular-season only.
+- The long calibration report is a separate Gradle task:
+  `./gradlew :core:calibrationReport`. `./gradlew build` runs the approximately
+  50-game smoke test with loose gates, keeping routine builds short. Fresh
+  full-season report-only runs use `engine/run-fresh-season.ps1`; the script
+  runs `:cli:installDist`, prints the source commit hash, and records the
+  season-result SHA-256 digest beside each seed report.
+- Final report D3 work list (seeds 42 and 123456, 1,344 games each): regulation
+  tie rates 17.78%/18.97% versus 22.37%; top-defenseman points 88/81 versus
+  91.83; EV top-three F share 29.93%/29.89% versus 32.19%, and top-pair D share
+  36.64%/36.62% versus 39.58%; seed-42 top-five P/60 mean 4.879 versus 4.309.
+  Seed 123456 also has top-one/top-five P/60 of 5.035/4.546 versus 4.757/4.309.
+- E3 deferrals: connect scheduled games to `League.advance`, replace the
+  placeholder schedule and use it for back-to-back handling. Goalie
+  back-to-back starts/fatigue remain for E3 implementation and D3 tuning. The
+  save-zone mix remains authored in `params/authored/save_zone_mix.toml`; the
+  Reality DB has shot origins but no save-zone labels to fit it from.
 - Three Stars score skaters: goals 1.0, primary assists 0.7, secondary assists
   0.5, shots 0.075, blocks 0.05, plus/minus 0.15. Goalies receive +0.1/save
   and -0.75/goal against. Add a small winning-team bonus; break ties by player ID.

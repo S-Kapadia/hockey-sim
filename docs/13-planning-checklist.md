@@ -11,7 +11,7 @@ Everything to plan before building, with status.
 | 0. Foundations | Architecture, stack, repo layout, calendar, state machine, RNG settled. Schema, params format, testing open |
 | 1. League setup | Mostly open |
 | 2. Player model | Ratings, composites, OVR, archetypes, shapes, traits settled. Morale, chemistry, hometown, quick decisions in progress |
-| 3. Game sim | E2 math decisions settled; calibration remains |
+| 3. Game sim | E2 implementation complete; D3 calibration items remain |
 | 4. Development | Formula structure, level fit, ceilings settled. Parameters open |
 | 5. Draft and prospects | Pool rules, callups, projected potential, boom/bust settled. Parameters open |
 | 6. Contracts | Rules mostly settled. Models and parameters open |
@@ -22,7 +22,7 @@ Everything to plan before building, with status.
 | 11. Data | Sources and enablers listed. E5 calibration targets set; other work open |
 | 12. App | Stack, DBs, pages settled. Design direction open |
 
-Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining open items below are tagged with the phase that settles them.
+Current position: E2 (game simulation) done; E3 (league advancement and schedule) next. D3 calibration items are listed under the E2 report in `docs/PROGRESS.md`.
 
 ---
 
@@ -36,6 +36,7 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 - [x] [E] Phase state machine and daily loop (14)
 - [x] [E] Batching: all games on a date in one batch (14)
 - [ ] [E3] Wire scheduled game simulation into `League.advance` date transitions; E2's `simulate season` CLI entry point is standalone
+- [ ] [E3] Replace the placeholder schedule and add schedule-aware back-to-back handling; goalie back-to-back/fatigue calibration follows in D3
 - [x] [E] Save/load: one SQLite file per league + seed (12)
 - [x] [E] Schema design: table groups, snapshots, stored composites, wide ratings, stat components, game log retention, generated players as UDFA, deaths, league and team history, news feed, notable performances, power rankings, earnings (00)
 - [ ] [E] Exact SQL, indexes, migrations (at build time) -> E0
@@ -108,16 +109,16 @@ Current position: D1 (scraper) done. D2 (Reality DB and fits) next -- remaining 
 - [x] [D] Separate F and D shift clocks; home last change; score-driven deployment (03b)
 - [x] [D] 5 danger tiers; goalie form drifts within games; rebounds can be shots, scrambles or whistles; Agitators can start fights; coincidental minors (03b)
 - [x] [D] Quality of competition: include if easy at build time, else later (03)
-- [ ] [P] GAR/WAR formula -> E2
+- [ ] [P] GAR/WAR formula -> D3
 - [x] [P] Line ratings to shot rate function -> E2, tuned in D3 (03b)
 - [x] [P] Danger tiers and base goal rates -> D2c (fit 2026-12-14, `params/fitted/base_rates.json` + `docs/reports/d2c-base-rates.md`)
 - [x] [P] Shooter and goalie adjustment form -> E2, tuned in D3 (03b)
 - [x] [P] TOI by line, pair, PP and PK units -> D2c (fit 2026-12-14, split by state; PP/PK via exact interval overlap)
 - [x] [P] Penalty model -> E2, tuned in D3 (03b)
-- [ ] [P] Score effects, home ice, empty net timing -> E2, tuned in D3
+- [x] [P] Score-state rates and empty-net timing -> E2; tune residual score/home-ice effects in D3
 - [x] [P] On-ice players per goal (plus/minus) -> E2 (03b)
 - [x] [P] 3v3 OT, shootout, playoff OT -> E2, rates from D2c (03b)
-- [ ] [P] Goalie starts, back-to-backs, fatigue -> E2, tuned in D3
+- [ ] [P] Goalie starts, back-to-backs, fatigue -> E3 implementation, tuned in D3
 - [ ] [P] Clutch, consistency, chemistry, coach system, morale effect sizes -> D3
 - [ ] [F] Calibration targets -> D2, used in D3
 
