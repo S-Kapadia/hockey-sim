@@ -616,7 +616,15 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             "PP" + (own.powerPlayForwardLineIndex + 1));
         else if (own.penaltyKillActive) updateOnIce(own, pkPlayers(own), "PK" + (own.pkUnitIndex + 1));
         else updateOnIce(own, own.players(), "EV");
-        own.renewExpiredClocksForStayers(this::shiftSeconds);
+        own.renewExpiredClocksForStayers(this::shiftClockSeconds);
+    }
+
+    private int shiftClockSeconds(String group, String shiftKind) {
+        if (shiftKind != null && shiftKind.startsWith("PK")) return 48;
+        double durationScale = group.equals("F") ? 1.05 : 1.08;
+        if ("PP1".equals(shiftKind)) durationScale *= 1.15;
+        else if ("PP2".equals(shiftKind)) durationScale *= 0.85;
+        return (int) Math.round(shiftSeconds(group) * durationScale);
     }
 
     private void updateOnIce(TeamShiftState own, Collection<Long> players, String shiftKind) {
@@ -624,10 +632,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         Set<Long> newPlayers = new TreeSet<>(players);
         for (long id : previousPlayers) if (!newPlayers.contains(id)) own.finishShift(id);
         for (long id : newPlayers) if (!previousPlayers.contains(id)) {
-            int duration = own.isForward(id) ? shiftSeconds("F") : shiftSeconds("D");
-            if ("PP1".equals(shiftKind)) duration = (int) Math.round(duration * 1.15);
-            else if ("PP2".equals(shiftKind)) duration = (int) Math.round(duration * 0.85);
-            else if (shiftKind.startsWith("PK")) duration = 48;
+            int duration = shiftClockSeconds(own.isForward(id) ? "F" : "D", shiftKind);
             own.shiftClocks.put(id, new ShiftClock(duration)); own.shiftInitialSeconds.put(id, duration);
             own.shiftKinds.put(id, shiftKind);
             own.stats.get(id)[5]++;
@@ -739,11 +744,11 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             && shiftClocks.get(id) != null && shiftClocks.get(id).secondsRemaining() == 0); }
         boolean hasExpiredDefenseClock() { return onIce.stream().anyMatch(id -> !isForward(id)
             && shiftClocks.get(id) != null && shiftClocks.get(id).secondsRemaining() == 0); }
-        void renewExpiredClocksForStayers(java.util.function.ToIntFunction<String> durationForGroup) {
+        void renewExpiredClocksForStayers(java.util.function.BiFunction<String, String, Integer> durationForGroupAndKind) {
             for (long id : onIce) {
                 ShiftClock clock = shiftClocks.get(id);
                 if (clock != null && clock.secondsRemaining() == 0) {
-                    int duration = durationForGroup.applyAsInt(isForward(id) ? "F" : "D");
+                    int duration = durationForGroupAndKind.apply(isForward(id) ? "F" : "D", shiftKinds.get(id));
                     shiftClocks.put(id, new ShiftClock(duration));
                     shiftInitialSeconds.compute(id, (ignored, initial) -> (initial == null ? 0 : initial) + duration);
                 }
