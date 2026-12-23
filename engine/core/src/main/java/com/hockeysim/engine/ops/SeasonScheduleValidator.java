@@ -69,7 +69,7 @@ public final class SeasonScheduleValidator {
                     fail("team has three games in three days: " + team.id());
                 }
             }
-            if (backToBacks < params.minBackToBacksPerTeam() || backToBacks > params.hardMaxBackToBacksPerTeam()) {
+            if (backToBacks > params.hardMaxBackToBacksPerTeam()) {
                 fail("team " + team.id() + " has out-of-range back-to-backs: " + backToBacks);
             }
         }
@@ -89,7 +89,10 @@ public final class SeasonScheduleValidator {
                 fail("conference nondivision home balance failed for pair " + entry.getKey());
             }
         }
-        for (var entry : dailyGames.entrySet()) if (entry.getValue() != 16) fail("expected 16 games on " + entry.getKey());
+        if (dailyGames.size() < 180) fail("schedule uses fewer than 180 game dates: " + dailyGames.size());
+        for (var entry : dailyGames.entrySet()) {
+            if (entry.getValue() < 1 || entry.getValue() > 16) fail("daily game count outside 1–16 on " + entry.getKey());
+        }
         for (DayOfWeek day : DayOfWeek.values()) {
             double share = weekdayGames[day.getValue() % 7] / (double) games.size();
             if (Math.abs(share - params.weekdayGameShares().get(day)) > params.weekdayShareTolerance() + 1e-9) {

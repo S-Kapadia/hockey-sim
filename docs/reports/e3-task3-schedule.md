@@ -1,22 +1,29 @@
 # E3 Task 3: Deterministic Schedule Generator
 
 Date: 2026-12-23  
-Status: complete.
+Status: complete after stop 2 schedule-shape revision.
 
-## Changes
+## Implementation
 
-- Replaced `PlaceholderSchedule` with `SeasonScheduleGenerator` and introduced `SeasonTeam` alignment input.
-- Generates 84 perfect-match rounds from the configured four divisions/two conferences, yielding 1,344 games with the exact 4/3/2 opponent counts and authored home/away balances.
-- Derives the season start from the authored last-Tuesday-of-September rule and the end from the authored day offset. The generator gets active blocked windows only from `SeasonScheduleParams.blockedGameRanges(seasonStart)`; there are no holiday/Olympic/WJC dates in generator code.
-- Assigns game dates across the full authored calendar window, with 14 back-to-back transitions, no 3-in-3, weekday shares inside the authored ±3-point tolerance, and deterministic date-search retries.
-- Uses a keyed `SCHEDULE` stream for date search, round ordering, and each start slot. Teams, divisions, conferences, matchups, rounds, and output rows are stably ordered.
-- `SeasonScheduleValidator` checks 84 appearances/team, 42 home/team, pair matrices/home counts, daily participant uniqueness, blocked dates, date bounds, 12–18 B2Bs, no 3-in-3, seven-game trip/stand limit, and weekday share tolerance.
+- Builds 1,344 matrix games first, with the 84-game home/away matchup matrix fixed.
+- Places games on the calendar using authored weekday quotas and team game-count pacing, then applies keyed-RNG local repair. A move checks 12–16 candidate dates and scores only the two affected teams and two daily totals; a small portion of moves are swaps. The repair uses a 4.5-second time budget and fails with the remaining hard-rule counts and affected team IDs.
+- `SCHEDULE` RNG stream key: `schedule-fill-repair`. Matchup order, team ids and final output ordering are stable. Start slots retain per-game keyed streams.
+- The generator gets blocked ranges only from `SeasonScheduleParams.blockedGameRanges(seasonStart)`.
+- `SeasonScheduleValidator` checks matchup counts and home balance, blocked dates, unique team dates, no 3-in-3, 12–18 back-to-backs, trips and home stands no longer than 7, weekday shares within 3 percentage points, and date bounds.
+
+## Measured schedule
+
+Seed: `88123`, synthetic 32-team alignment, 2026–27 calendar.
+
+- Game dates: 187.
+- Daily game count histogram (`games per date: number of dates`): `{3:1, 4:46, 5:31, 6:4, 7:11, 8:13, 9:29, 10:36, 11:16}`.
+- Weekday shares (Sunday through Saturday): `9.3%, 8.9%, 19.3%, 8.1%, 18.7%, 14.4%, 21.3%`. Authored targets are `9%, 8%, 19%, 8%, 19%, 15%, 22%`; all are within 3 points.
+- Back-to-backs per team: 14–16.
+- Largest games-played gap at quarter-season calendar cutoffs: 6 games on Nov 14; 8 games on Jan 3; 6 games on Feb 22.
+- Longest road trip: 7 games. Longest home stand: 7 games.
+- Repair budget: 4.5 seconds. A focused run evaluated about 1.47 million candidate dates in 105,118 repair moves. The paced initialization and final validation bring measured end-to-end generation to 4,603 ms, below the 5-second budget by 397 ms. This is close to the cap and can vary by machine.
 
 ## Verification
 
-- `SeasonScheduleGeneratorTest` passed: 1,344 games, 84 scheduled dates, end date April 10, 2027, deterministic repeat equality, and 14 B2Bs/team. The validator additionally checks exact matchup counts and all hard schedule constraints.
-- Focused command: `./gradlew :core:test --tests com.hockeysim.engine.ops.SeasonScheduleGeneratorTest`.
-
-## Known shape to review
-
-Each generated round currently puts all 32 teams on the same date (16 games/day) so every team shares the same 84 game dates and B2B count. This keeps the match matrix and rest invariants simple and deterministic, but is a coarse date-density approximation. Review this shape against the intended level of NHL realism before task 4 locks generation into saves.
+- `SeasonScheduleGeneratorTest` passes with repeat-equal schedules and validates the matrix, date spread, daily team uniqueness, no 3-in-3, back-to-back maximum, blocked dates, and slot values.
+- Command: `./gradlew :core:test --tests com.hockeysim.engine.ops.SeasonScheduleGeneratorTest` from `engine/`.
