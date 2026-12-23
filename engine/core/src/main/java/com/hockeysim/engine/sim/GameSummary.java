@@ -9,7 +9,16 @@ public record GameSummary(List<ScoringPlay> scoringPlays, List<ThreeStar> threeS
         int homeShots, int awayShots, int overtimeSeconds, int overtimeSkatersPerSide,
         int powerPlayOpportunities, int powerPlayGoals, int emptyNetGoals, int goaliePulls,
         List<InjuryEvent> injuries, List<ReboundEvent> rebounds,
-        Map<String, Integer> shotsByPositionAndDangerTier) {
+        Map<String, Integer> shotsByPositionAndDangerTier, Map<String, ShiftLengthSummary> shiftLengths) {
+    public GameSummary(List<ScoringPlay> scoringPlays, List<ThreeStar> threeStars, int shootoutHomeGoals,
+            int shootoutAwayGoals, Map<DangerTier, Integer> shotsByDangerTier, int homeAttempts, int awayAttempts,
+            int homeShots, int awayShots, int overtimeSeconds, int overtimeSkatersPerSide,
+            int powerPlayOpportunities, int powerPlayGoals, int emptyNetGoals, int goaliePulls,
+            List<InjuryEvent> injuries, List<ReboundEvent> rebounds, Map<String, Integer> shotsByPositionAndDangerTier) {
+        this(scoringPlays, threeStars, shootoutHomeGoals, shootoutAwayGoals, shotsByDangerTier, homeAttempts, awayAttempts,
+            homeShots, awayShots, overtimeSeconds, overtimeSkatersPerSide, powerPlayOpportunities, powerPlayGoals,
+            emptyNetGoals, goaliePulls, injuries, rebounds, shotsByPositionAndDangerTier, Map.of());
+    }
     public GameSummary(List<ScoringPlay> scoringPlays, List<ThreeStar> threeStars, int shootoutHomeGoals,
             int shootoutAwayGoals, Map<DangerTier, Integer> shotsByDangerTier, int homeAttempts, int awayAttempts,
             int homeShots, int awayShots, int overtimeSeconds, int overtimeSkatersPerSide,
@@ -42,6 +51,7 @@ public record GameSummary(List<ScoringPlay> scoringPlays, List<ThreeStar> threeS
         threeStars = List.copyOf(threeStars);
         shotsByDangerTier = Map.copyOf(shotsByDangerTier);
         shotsByPositionAndDangerTier = Map.copyOf(shotsByPositionAndDangerTier);
+        shiftLengths = Map.copyOf(shiftLengths);
         injuries = List.copyOf(injuries);
         rebounds = List.copyOf(rebounds);
         if (shootoutHomeGoals < 0 || shootoutAwayGoals < 0 || threeStars.size() > 3 || homeAttempts < 0

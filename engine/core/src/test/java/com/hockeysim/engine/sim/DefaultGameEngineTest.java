@@ -11,8 +11,23 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Tag;
 
 class DefaultGameEngineTest {
+    @Test void fiftyGameSmokeCoversPenaltyAndScoringLoop() {
+        var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
+        var engine = new DefaultGameEngine(params, new RngStreams(45050));
+        long totalShots = 0, totalGoals = 0;
+        for (int id = 1; id <= 50; id++) {
+            var game = engine.simulate(new GameInput(id, 2026, LocalDate.of(2026, 10, 1).plusDays(id),
+                new TeamView(1), new TeamView(2), GameMode.REGULAR_SEASON), controller(10), controller(100));
+            totalShots += game.summary().homeShots() + game.summary().awayShots();
+            totalGoals += game.goals().size();
+        }
+        assertTrue(totalShots > 1_500 && totalShots < 4_500, "50-game shot smoke should remain plausible");
+        assertTrue(totalGoals > 100 && totalGoals < 500, "50-game scoring smoke should remain plausible");
+    }
+
     @Test void simulatesACompleteDeterministicGameWithValidSummary() {
         var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
         var engine = new DefaultGameEngine(params, new RngStreams(12345));
@@ -32,8 +47,8 @@ class DefaultGameEngineTest {
         double dShift = homeD.stream().mapToDouble(s -> (double)s.totalToiSeconds()/Math.max(1,s.shifts())).average().orElseThrow();
         double topPairDShift = homeD.stream().filter(s -> s.playerId() == 22 || s.playerId() == 23)
             .mapToDouble(s -> (double)s.totalToiSeconds()/Math.max(1,s.shifts())).average().orElseThrow();
-        assertTrue(fShift >= 38 && fShift <= 55, "forward TOI must come from F shift clocks");
-        assertTrue(dShift >= 40 && dShift <= 60, "defence TOI must come from D shift clocks");
+        assertTrue(fShift >= 38 && fShift <= 55, "forward TOI must come from F shift clocks: " + fShift);
+        assertTrue(dShift >= 40 && dShift <= 60, "defence TOI must come from D shift clocks: " + dShift);
         assertTrue(topPairDShift >= 40 && topPairDShift <= 60);
         System.out.printf("E2 sample game: %d-%d, SOG %d-%d, attempts %d-%d, PP %d/%d; scoring=%s; danger=%s%n",
             first.homeGoals(), first.awayGoals(), first.summary().homeShots(), first.summary().awayShots(),
@@ -141,7 +156,7 @@ class DefaultGameEngineTest {
         assertFalse(policy.shouldPull(0, params.gamePlay().emptyNetPullSeconds(), false));
     }
 
-    @Test void reportsOneThousandGameLeagueMeansAgainstLoadedD2cRates() {
+    @Test @Tag("calibration") void reportsOneThousandGameLeagueMeansAgainstLoadedD2cRates() {
         var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
         var engine = new DefaultGameEngine(params, new RngStreams(92317));
         long goals = 0, shots = 0, ppGoals = 0, ppOps = 0, saves = 0, shotsAgainst = 0, otGames = 0, shootouts = 0, enGoals = 0;
@@ -204,7 +219,7 @@ class DefaultGameEngineTest {
         assertTrue(goals > 0 && shots > 0);
     }
 
-    @Test void reportsOneThousandGameCalibrationUsingSeed42RostersAndRatings() throws Exception {
+    @Test @Tag("calibration") void reportsOneThousandGameCalibrationUsingSeed42RostersAndRatings() throws Exception {
         var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
         Path database = Path.of(System.getProperty("repoRoot"), "data", "leagues", "seed42.sqlite");
         String report = RosterCalibrationHarness.report(database, params);

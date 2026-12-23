@@ -16,7 +16,18 @@ tasks.withType<JavaCompile> {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform { excludeTags("calibration") }
     systemProperty("paramsDir", rootProject.projectDir.parentFile.resolve("params").absolutePath)
     systemProperty("repoRoot", rootProject.projectDir.parentFile.absolutePath)
+}
+
+tasks.register<Test>("calibrationReport") {
+    description = "Runs the long 1,000-game E2 calibration reports."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("calibration") }
+    systemProperty("paramsDir", rootProject.projectDir.parentFile.resolve("params").absolutePath)
+    systemProperty("repoRoot", rootProject.projectDir.parentFile.absolutePath)
+    shouldRunAfter(tasks.test)
 }

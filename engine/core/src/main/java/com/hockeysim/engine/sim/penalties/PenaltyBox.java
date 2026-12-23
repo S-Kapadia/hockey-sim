@@ -28,8 +28,12 @@ public final class PenaltyBox {
     public int activeCount() { return active.size(); }
     public int queuedCount() { return queued.size(); }
     public boolean isShortHanded() { return active.stream().anyMatch(Penalty::minor); }
+    public int manDownCount() { return (int) active.stream().filter(Penalty::minor).count(); }
+    public boolean hasCoincidental() { return active.stream().anyMatch(p -> !p.minor() && p.seconds() <= 120); }
     public int remainingSeconds() { return active.stream().mapToInt(Penalty::seconds).max().orElse(0); }
+    public int shortHandedSeconds() { return active.stream().filter(Penalty::minor).mapToInt(Penalty::seconds).max().orElse(0); }
     public int oldestRemainingSeconds() { return active.isEmpty() ? 0 : active.get(0).seconds(); }
+    public String describe() { return "active=" + active + ", queued=" + queued + ", gameTime=" + now; }
 
     /** Advances every clock together, resolving equal-time expiries as a batch. */
     public int advance(int seconds) {
@@ -60,7 +64,7 @@ public final class PenaltyBox {
     public boolean onPowerPlayGoal() {
         Penalty p = active.stream().filter(Penalty::minor).min(ORDER).orElse(null);
         if (p == null) return false;
-        if (p.doubleMinor()) active.set(active.indexOf(p), new Penalty(p.id(), p.startTime(), Math.min(120, p.seconds()), true, false));
+        if (p.doubleMinor()) active.set(active.indexOf(p), new Penalty(p.id(), p.startTime(), 120, true, false));
         else {
             active.remove(p);
             if (!queued.isEmpty()) active.add(startQueued());
