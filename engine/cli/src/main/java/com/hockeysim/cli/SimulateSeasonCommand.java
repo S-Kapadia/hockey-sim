@@ -75,6 +75,7 @@ final class SimulateSeasonCommand {
         metric(params, "PP opportunities/team/game", (double) ppOps / (2 * games.size()), "pp_opportunities_per_team_per_game");
         metric(params, "OT rate", (double) ot / games.size(), "ot_rate");
         metric(params, "shootout rate", (double) so / games.size(), "shootout_rate");
+        printRegulationScoreDistribution(games);
         metric(params, "empty-net goals/game", (double) en / games.size(), "empty_net_goals_per_game/all");
         Map<Long, String> positions = new HashMap<>(); players.forEach(p -> positions.put(p.playerId(), p.position()));
         Set<Long> topPair = new HashSet<>();
@@ -119,6 +120,25 @@ final class SimulateSeasonCommand {
             System.out.println("Calibration smoke gate: FAIL " + String.join("; ", failures));
             throw new IllegalStateException("calibration smoke gate failed");
         }
+    }
+
+    private static void printRegulationScoreDistribution(List<com.hockeysim.engine.sim.GameResult> games) {
+        int ties = 0;
+        int[] differences = new int[11];
+        for (var game : games) {
+            int home = 0, away = 0;
+            for (var goal : game.goals()) if (goal.period() <= 3) {
+                if (goal.scoringTeamId() == game.homeTeamId()) home++;
+                else if (goal.scoringTeamId() == game.awayTeamId()) away++;
+            }
+            int diff = home - away;
+            if (diff == 0) ties++;
+            differences[Math.max(-5, Math.min(5, diff)) + 5]++;
+        }
+        System.out.printf(Locale.ROOT, "Regulation tie rate %.5f%n", (double) ties / games.size());
+        System.out.println("Regulation goal differential distribution (home-away, tails capped at ±5): "
+            + java.util.stream.IntStream.range(-5, 6).mapToObj(diff -> (diff == -5 ? "<=-5" : diff == 5 ? ">=5" : Integer.toString(diff))
+                + "=" + String.format(Locale.ROOT, "%.5f", (double) differences[diff + 5] / games.size())).toList());
     }
 
     static boolean withinTolerance(double actual, double target, double tolerance) {
