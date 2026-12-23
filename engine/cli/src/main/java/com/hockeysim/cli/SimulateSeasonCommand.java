@@ -80,6 +80,7 @@ final class SimulateSeasonCommand {
         Set<Long> topPair = new HashSet<>();
         for (long teamId : teamIds) topPair.addAll(controllers.get(teamId).chooseLines(new TeamView(teamId)).defensePairs().get(0));
         printIceTime(games, positions, topPair, params, players);
+        printEvenStrengthRankShares(games, positions);
         printDangerShares(games, params);
         long otEvGoals = games.stream().flatMap(g -> g.goals().stream()).filter(com.hockeysim.engine.sim.GoalEvent::overtime)
             .filter(g -> g.strength() == com.hockeysim.engine.sim.Strength.EVEN_STRENGTH).count();
@@ -176,15 +177,19 @@ final class SimulateSeasonCommand {
             .mapToLong(com.hockeysim.engine.sim.SkaterGameStats::ppToiSeconds).sum();
         System.out.printf(Locale.ROOT, "Team PP minutes/game %.3f%n", (double) ppToi / (10.0 * games.size() * 60.0));
         Map<Long, Long> pkToiByPlayer = new TreeMap<>();
+        Map<Long, Integer> playerGames = new TreeMap<>();
         games.stream().flatMap(game -> game.skaterStats().stream()).forEach(stat ->
-            pkToiByPlayer.merge(stat.playerId(), (long) stat.shToiSeconds(), Long::sum));
+            { pkToiByPlayer.merge(stat.playerId(), (long) stat.shToiSeconds(), Long::sum);
+                if (stat.totalToiSeconds() > 0) playerGames.merge(stat.playerId(), 1, Integer::sum); });
         for (String position : List.of("F", "D")) {
             List<String> leaders = pkToiByPlayer.entrySet().stream()
-                .filter(entry -> position.equals(positions.get(entry.getKey())))
+                .filter(entry -> position.equals("D") ? "D".equals(positions.get(entry.getKey()))
+                    : positions.containsKey(entry.getKey()) && !"D".equals(positions.get(entry.getKey())) && !"G".equals(positions.get(entry.getKey())))
                 .sorted(Map.Entry.<Long, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
-                .limit(5).map(entry -> entry.getKey() + "=" + String.format(Locale.ROOT, "%.2f", entry.getValue() / 60.0 / games.size()))
+                .limit(5).map(entry -> entry.getKey() + "=" + String.format(Locale.ROOT, "%.2f",
+                    entry.getValue() / 60.0 / Math.max(1, playerGames.getOrDefault(entry.getKey(), 0))))
                 .toList();
-            System.out.println("Top PK " + position + " players (ID=minutes/game; D2c PK rank targets PK1/PK2=0.13081/0.07958): " + leaders);
+            System.out.println("Top PK " + position + " players (ID=PK minutes/player-game): " + leaders);
         }
         long pp1RankToi = 0, pp2RankToi = 0, pp1RankDenominator = 0, pp2RankDenominator = 0;
         for (var game : games) for (long teamId : List.of(game.homeTeamId(), game.awayTeamId())) {
@@ -215,6 +220,33 @@ final class SimulateSeasonCommand {
             .limit(10).map(entry -> { var player = byId.get(entry.getKey());
                 return player.firstName() + " " + player.lastName() + " " + player.teamAbbrev() + " "
                     + String.format(Locale.ROOT, "%.1f", entry.getValue() / 60.0); }).toList());
+    }
+
+    private static void printEvenStrengthRankShares(List<com.hockeysim.engine.sim.GameResult> games,
+            Map<Long, String> positions) {
+        double[] f = new double[12], d = new double[6];
+        int teamGames = 0;
+        for (var game : games) for (long teamId : List.of(game.homeTeamId(), game.awayTeamId())) {
+            teamGames++;
+            var team = game.skaterStats().stream().filter(s -> s.teamId() == teamId && s.evToiSeconds() > 0).toList();
+            for (boolean defense : List.of(false, true)) {
+                var ranked = team.stream().filter(s -> defense == "D".equals(positions.get(s.playerId())))
+                    .sorted(Comparator.comparingInt(com.hockeysim.engine.sim.SkaterGameStats::evToiSeconds).reversed()
+                        .thenComparingLong(com.hockeysim.engine.sim.SkaterGameStats::playerId)).toList();
+                long total = ranked.stream().mapToLong(com.hockeysim.engine.sim.SkaterGameStats::evToiSeconds).sum();
+                if (total == 0) continue;
+                double[] out = defense ? d : f;
+                for (int rank = 0; rank < Math.min(out.length, ranked.size()); rank++) out[rank] += (double) ranked.get(rank).evToiSeconds() / total;
+            }
+        }
+        for (int rank = 0; rank < f.length; rank++) {
+            double target = rank < 3 ? .10726 : rank < 6 ? .09075 : rank < 9 ? .07743 : .05886;
+            System.out.printf(Locale.ROOT, "EV F rank %d share %.4f (D2c target %.4f)%n", rank + 1, f[rank] / teamGames, target);
+        }
+        for (int rank = 0; rank < d.length; rank++) {
+            double target = rank < 2 ? .19786 : rank < 4 ? .16827 : .13178;
+            System.out.printf(Locale.ROOT, "EV D rank %d share %.4f (D2c target %.4f)%n", rank + 1, d[rank] / teamGames, target);
+        }
     }
     private static void printDangerShares(List<com.hockeysim.engine.sim.GameResult> games, Params params) {
         Map<String, Long> totals = new TreeMap<>(), byPosition = new TreeMap<>(); long count = 0;

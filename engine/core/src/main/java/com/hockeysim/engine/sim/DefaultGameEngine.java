@@ -596,12 +596,14 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         int fIndex = refreshForwards ? (initial ? selected.forwardLineIndex()
             : stoppage && !expiredForward && own.assignment.forwardLines().get(own.decision.forwardLineIndex()).stream().noneMatch(own.unavailable::contains)
                 ? own.decision.forwardLineIndex()
-                : nextAvailable(own.assignment.forwardLines(), own.decision.forwardLineIndex(), own.unavailable))
+                : weightedAvailableIndex(own.assignment.forwardLines(), new double[]{0.10726, 0.09075, 0.07743, 0.05886},
+                    own.forwardRotationCredits, own.unavailable))
             : own.decision.forwardLineIndex();
         int dIndex = refreshDefense ? (initial ? selected.defensePairIndex()
             : stoppage && !expiredDefense && own.assignment.defensePairs().get(own.decision.defensePairIndex()).stream().noneMatch(own.unavailable::contains)
                 ? own.decision.defensePairIndex()
-                : nextAvailable(own.assignment.defensePairs(), own.decision.defensePairIndex(), own.unavailable))
+                : weightedAvailableIndex(own.assignment.defensePairs(), new double[]{0.19786, 0.16827, 0.13178},
+                    own.defenseRotationCredits, own.unavailable))
             : own.decision.defensePairIndex();
         own.decision = new DeploymentDecision(fIndex, dIndex, own.assignment.forwardLines().get(fIndex),
             own.assignment.defensePairs().get(dIndex));
@@ -625,10 +627,10 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
     }
 
     private int shiftSeconds(String group) {
-        double authored = group.equals("F") ? 45 : 50;
+        double authored = group.equals("F") ? 49 : 53;
         double value = com.hockeysim.engine.params.FittedRateResolver.resolve("mean_shift_seconds", group,
             params.baseRates().meanShiftSeconds(), Map.of(), 1, authored, warning);
-        return Math.max(1, (int) Math.round(value));
+        return Math.max(1, (int) Math.round(value + 4));
     }
     private static int nextAvailable(List<List<Long>> units, int current, Set<Long> unavailable) {
         for (int offset = 1; offset <= units.size(); offset++) {
@@ -636,6 +638,19 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             if (units.get(index).stream().noneMatch(unavailable::contains)) return index;
         }
         throw new IllegalStateException("no available shift unit");
+    }
+    private static int weightedAvailableIndex(List<List<Long>> units, double[] weights, double[] credits,
+            Set<Long> unavailable) {
+        double total = 0;
+        int selected = -1;
+        for (int index = 0; index < units.size(); index++) {
+            if (units.get(index).stream().anyMatch(unavailable::contains)) continue;
+            credits[index] += weights[index]; total += weights[index];
+            if (selected < 0 || credits[index] > credits[selected]) selected = index;
+        }
+        if (selected < 0) throw new IllegalStateException("no available weighted shift unit");
+        credits[selected] -= total;
+        return selected;
     }
 
     private static final class SkaterExtra {
@@ -668,6 +683,8 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         final double paceMultiplier;
         int powerPlayDefensePairIndex;
         int powerPlayForwardLineIndex;
+        final double[] forwardRotationCredits = new double[4];
+        final double[] defenseRotationCredits = new double[3];
         boolean goaliePulled;
         boolean powerPlayActive;
         boolean penaltyKillActive;
