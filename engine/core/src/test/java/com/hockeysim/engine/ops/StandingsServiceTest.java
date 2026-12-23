@@ -67,7 +67,7 @@ class StandingsServiceTest {
     }
 
     @Test
-    void headToHeadDropsLatestExtraHomeGameInOddSeriesBeforeGoalDifferential() {
+    void headToHeadDropsFirstExtraHomeGameInOddSeriesBeforeGoalDifferential() {
         List<GameRecord> games = List.of(
             game(1, 1, 1, 2, 1, 0, false, false, 0, 0),
             game(2, 2, 2, 1, 5, 0, false, false, 0, 0),
@@ -84,7 +84,29 @@ class StandingsServiceTest {
         assertEquals(teamOne.wins(), teamTwo.wins());
         assertEquals(teamOne.regulationWins(), teamTwo.regulationWins());
         assertEquals(teamOne.regulationPlusOvertimeWins(), teamTwo.regulationPlusOvertimeWins());
-        assertEquals(2, table.get(0).teamId(), "after excluding team 1's latest extra home game, goal differential breaks the tie");
+        assertEquals(2, table.get(0).teamId(), "after excluding team 1's first extra home game, goal differential breaks the tie");
+    }
+
+    @Test
+    void threeClubTieUsesHeadToHeadPointsPercentage() {
+        List<GameRecord> games = new java.util.ArrayList<>();
+        long id = 1;
+        int day = 1;
+        for (long[] pair : List.of(new long[] {1, 2}, new long[] {1, 3}, new long[] {2, 3})) {
+            for (int game = 0; game < 3; game++) {
+                long home = game < 2 ? pair[0] : pair[1];
+                long away = home == pair[0] ? pair[1] : pair[0];
+                boolean teamOneWins = pair[0] == 1 && pair[1] == 3 ? game == 1 : game > 0;
+                boolean homeWins = teamOneWins == (home == pair[0]);
+                boolean overtime = false;
+                games.add(game(id++, day++, home, away, homeWins ? 2 : 0, homeWins ? 0 : 2,
+                    overtime, false, 0, 0));
+            }
+        }
+        List<TeamStanding> table = standings.compute(List.of(1L, 2L, 3L), games);
+
+        assertEquals(List.of(1L, 2L, 3L), table.stream().map(TeamStanding::teamId).sorted().toList());
+        assertEquals(List.of(6, 6, 6), table.stream().map(TeamStanding::points).toList());
     }
 
     private static GameRecord game(long id, int day, long home, long away, int homeGoals, int awayGoals,

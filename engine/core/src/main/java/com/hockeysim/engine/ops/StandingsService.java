@@ -58,8 +58,8 @@ public final class StandingsService {
             int end = start + 1;
             while (end < sorted.size() && samePreHeadToHeadKeys(sorted.get(start), sorted.get(end))) end++;
             List<MutableStanding> tieGroup = new ArrayList<>(sorted.subList(start, end));
-            Map<Long, Integer> headToHead = headToHeadPoints(tieGroup.stream().map(team -> team.teamId).toList(), orderedGames);
-            tieGroup.sort(Comparator.comparingInt((MutableStanding team) -> headToHead.getOrDefault(team.teamId, 0)).reversed()
+            Map<Long, Double> headToHead = headToHeadPointsPercentage(tieGroup.stream().map(team -> team.teamId).toList(), orderedGames);
+            tieGroup.sort(Comparator.comparingDouble((MutableStanding team) -> headToHead.getOrDefault(team.teamId, 0.0)).reversed()
                 .thenComparing(Comparator.comparingInt((MutableStanding team) -> team.goalsFor - team.goalsAgainst).reversed())
                 .thenComparing(Comparator.comparingInt((MutableStanding team) -> team.goalsFor).reversed())
                 .thenComparingLong(team -> team.teamId));
@@ -69,8 +69,9 @@ public final class StandingsService {
         return ordered.stream().map(MutableStanding::freeze).toList();
     }
 
-    private static Map<Long, Integer> headToHeadPoints(List<Long> teamIds, List<GameRecord> games) {
+    private static Map<Long, Double> headToHeadPointsPercentage(List<Long> teamIds, List<GameRecord> games) {
         Map<Long, Integer> points = new HashMap<>();
+        Map<Long, Integer> possiblePoints = new HashMap<>();
         Set<Long> included = new HashSet<>(teamIds);
         for (int firstIndex = 0; firstIndex < teamIds.size(); firstIndex++) {
             long first = teamIds.get(firstIndex);
@@ -83,16 +84,19 @@ public final class StandingsService {
                 for (GameRecord game : pair) {
                     if (excludeGame != null && game.id() == excludeGame) continue;
                     long winner = winner(game);
-                    if (included.contains(game.homeTeamId())) {
-                        points.merge(game.homeTeamId(), winner == game.homeTeamId() ? 2 : game.wentToOvertime() ? 1 : 0, Integer::sum);
-                    }
-                    if (included.contains(game.awayTeamId())) {
-                        points.merge(game.awayTeamId(), winner == game.awayTeamId() ? 2 : game.wentToOvertime() ? 1 : 0, Integer::sum);
-                    }
+                    points.merge(game.homeTeamId(), winner == game.homeTeamId() ? 2 : game.wentToOvertime() ? 1 : 0, Integer::sum);
+                    points.merge(game.awayTeamId(), winner == game.awayTeamId() ? 2 : game.wentToOvertime() ? 1 : 0, Integer::sum);
+                    possiblePoints.merge(game.homeTeamId(), 2, Integer::sum);
+                    possiblePoints.merge(game.awayTeamId(), 2, Integer::sum);
                 }
             }
         }
-        return points;
+        Map<Long, Double> percentages = new HashMap<>();
+        for (long teamId : teamIds) {
+            int possible = possiblePoints.getOrDefault(teamId, 0);
+            percentages.put(teamId, possible == 0 ? 0.0 : points.getOrDefault(teamId, 0) / (double) possible);
+        }
+        return percentages;
     }
 
     private static Long excludedExtraHomeGame(long first, long second, List<GameRecord> pair) {
@@ -102,7 +106,7 @@ public final class StandingsService {
         if (firstHome == secondHome) return null;
         long teamWithExtraHome = firstHome > secondHome ? first : second;
         return pair.stream().filter(game -> game.homeTeamId() == teamWithExtraHome)
-            .max(Comparator.comparing(GameRecord::date).thenComparingLong(GameRecord::id))
+            .min(Comparator.comparing(GameRecord::date).thenComparingLong(GameRecord::id))
             .map(GameRecord::id).orElse(null);
     }
 
