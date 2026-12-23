@@ -1,7 +1,8 @@
 package com.hockeysim.cli;
 
 import com.hockeysim.engine.ops.RegularSeasonRunner;
-import com.hockeysim.engine.ops.PlaceholderSchedule;
+import com.hockeysim.engine.ops.SeasonScheduleGenerator;
+import com.hockeysim.engine.ops.SeasonTeam;
 import com.hockeysim.engine.ops.RosterRatingProvider;
 import com.hockeysim.engine.ops.RosterTeamController;
 import com.hockeysim.engine.seam.TeamController;
@@ -12,10 +13,9 @@ import com.hockeysim.engine.rng.RngStreams;
 import com.hockeysim.engine.sim.DefaultGameEngine;
 import com.hockeysim.engine.storage.*;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.*;
 
-/** Runs the temporary 84-game schedule already stored in a league save. */
+/** Runs the generated 84-game regular-season schedule already stored in a league save. */
 final class SimulateSeasonCommand {
     private record Leader(long id, int goals, int assists, long toi, long ppToi) {
         int points() { return goals + assists; }
@@ -32,8 +32,10 @@ final class SimulateSeasonCommand {
             TeamRepository teams = new SqliteTeamRepository(connection);
             ScheduleRepository schedules = new SqliteScheduleRepository(connection);
             if (schedules.findSeason(league.startSeason()).isEmpty()) {
-                schedules.saveAll(PlaceholderSchedule.create(teams.findAllIds(), league.startSeason(),
-                    LocalDate.of(league.startSeason(), 10, 1)));
+                List<SeasonTeam> alignedTeams = teams.findAll().stream().map(team ->
+                    new SeasonTeam(teams.findIdByAbbrev(team.abbrev()), team.conference(), team.division())).toList();
+                schedules.saveAll(new SeasonScheduleGenerator().generate(alignedTeams, league.startSeason(),
+                    params.seasonSchedule(), new RngStreams(league.seed())));
             }
             CalibrationRosterRepository rosters = new SqliteCalibrationRosterRepository(connection);
             List<CalibrationRosterPlayer> allPlayers = rosters.findAll();
