@@ -18,6 +18,9 @@ class ParamsLoaderTest {
         assertTrue(params.baseRates().shotAttemptsPer60().containsKey("5v4/tied"));
         assertEquals("0.1.0", params.version().version());
         assertEquals(64, params.version().sha256Hash().length());
+        assertEquals(84, params.seasonSchedule().regularSeasonGames());
+        assertEquals("last_tuesday_of_september", params.seasonSchedule().regularSeasonStartRule());
+        assertEquals(-0.05, params.seasonSchedule().backToBackGoalieFatigueLogitShift());
     }
 
     @Test

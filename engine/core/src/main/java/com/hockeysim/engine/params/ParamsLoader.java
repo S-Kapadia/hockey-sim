@@ -37,6 +37,7 @@ public final class ParamsLoader {
         Path realPlayerNamesFile = paramsDir.resolve("fitted/real_player_names.json");
         Path gamePlayFile = paramsDir.resolve("tuned/gameplay.toml");
         Path saveZoneMixFile = paramsDir.resolve("authored/save_zone_mix.toml");
+        Path seasonScheduleFile = paramsDir.resolve("authored/season_schedule.toml");
         Path versionFile = paramsDir.resolve("VERSION");
 
         LeagueRulesParams leagueRules = LeagueRulesParams.fromToml(parseToml(leagueRulesFile));
@@ -69,6 +70,7 @@ public final class ParamsLoader {
         RealPlayerNamesParams realPlayerNames = RealPlayerNamesParams.fromJson(parseJson(realPlayerNamesFile));
         GamePlayParams gamePlay = GamePlayParams.fromToml(parseToml(gamePlayFile));
         SaveZoneMixParams saveZoneMix = SaveZoneMixParams.fromToml(parseToml(saveZoneMixFile));
+        SeasonScheduleParams seasonSchedule = SeasonScheduleParams.fromToml(parseToml(seasonScheduleFile));
 
         String version = readVersion(versionFile);
         ParamsVersion paramsVersion = ParamsVersion.compute(version, paramsDir, List.of(
@@ -76,12 +78,13 @@ public final class ParamsLoader {
             traitsFile, jerseyNumbersFile, rivalriesFile, draftValueProxyFile, faPoolFile, sizeSpreadFile,
             archetypeSharesFile, tendencyTiltsFile, draftAgeTargetsFile,
             demographicsFile, conferenceDivisionsFile, parodyNamesFile, rosterTemplatesFile, prospectPoolsFile,
-            realPlayerNamesFile, gamePlayFile, saveZoneMixFile));
+            realPlayerNamesFile, gamePlayFile, saveZoneMixFile, seasonScheduleFile));
 
         return new Params(
             leagueRules, baseRates, archetypeShapes, compositeWeights, ovrWeights, traits, jerseyNumbers,
             rivalries, draftValueProxy, faPool, sizeSpread, archetypeShares, tendencyTilts, draftAgeTargets,
-            demographics, conferenceDivisions, parodyNames, rosterTemplates, prospectPools, realPlayerNames, saveZoneMix, gamePlay,
+            demographics, conferenceDivisions, parodyNames, rosterTemplates, prospectPools, realPlayerNames, saveZoneMix,
+            gamePlay, seasonSchedule,
             paramsVersion);
     }
 

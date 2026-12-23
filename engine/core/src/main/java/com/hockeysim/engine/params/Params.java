@@ -23,4 +23,5 @@ public record Params(
         RealPlayerNamesParams realPlayerNames,
         SaveZoneMixParams saveZoneMix,
         GamePlayParams gamePlay,
+        SeasonScheduleParams seasonSchedule,
         ParamsVersion version) {}

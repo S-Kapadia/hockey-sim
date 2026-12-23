@@ -1,0 +1,73 @@
+# E3 schedule/calendar rules. Dates are recurring MM-DD windows relative to the
+# season start year; a range ending before it starts continues into next year.
+regular_season_start_rule = "last_tuesday_of_september"
+regular_season_games = 84
+regular_season_end_offset_days = 193
+trade_deadline_days_before_end = 40
+playoffs_start_days_after_end = 3
+
+division_games_per_opponent = 4
+conference_nondivision_games_per_opponent = 3
+interconference_games_per_opponent = 2
+alternate_conference_double_home_by_season = true
+
+back_to_back_min_per_team = 12
+back_to_back_target_per_team = 14
+back_to_back_max_per_team = 16
+back_to_back_hard_max_per_team = 18
+max_games_in_three_days = 2
+max_road_trip_games = 7
+max_home_stand_games = 7
+# Provisional E3 goalie rules. Back-to-back save effect is a logit shift and
+# is explicitly awaiting a D3 fit from Reality DB goalie/schedule data.
+backup_start_probability_on_back_to_back = 0.80
+goalie_workload_starts = 4
+goalie_workload_window_days = 6
+random_starter_rest_probability = 0.08
+target_top_starter_starts_min = 55
+target_top_starter_starts_max = 65
+back_to_back_goalie_fatigue_logit_shift = -0.05
+
+weekday_share_tolerance = 0.03
+
+[weekday_game_share]
+monday = 0.08
+tuesday = 0.19
+wednesday = 0.08
+thursday = 0.19
+friday = 0.15
+saturday = 0.22
+sunday = 0.09
+
+[start_slot_share]
+afternoon = 0.18
+evening = 0.82
+
+[[date_window]]
+name = "holiday_break"
+start = "12-23"
+end = "12-25"
+enabled = true
+blocks_nhl_games = true
+
+[[date_window]]
+name = "midseason_break"
+start = "02-04"
+end = "02-07"
+enabled = true
+blocks_nhl_games = true
+
+[[date_window]]
+name = "olympic_break"
+start = "02-01"
+end = "02-28"
+enabled = false
+blocks_nhl_games = true
+
+[[date_window]]
+name = "wjc_event"
+start = "12-26"
+end = "01-05"
+enabled = true
+blocks_nhl_games = false
+
