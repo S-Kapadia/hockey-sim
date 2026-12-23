@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public final class SqliteScheduleRepository implements ScheduleRepository {
@@ -36,6 +37,40 @@ public final class SqliteScheduleRepository implements ScheduleRepository {
             statement.executeBatch();
         } catch (SQLException e) {
             throw new StorageException("failed to save schedule games", e);
+        }
+    }
+
+    @Override
+    public void saveSeasonIfAbsent(int season, List<ScheduleGameRecord> games) {
+        if (games.isEmpty() || games.stream().anyMatch(game -> game.season() != season)) {
+            throw new IllegalArgumentException("schedule must contain games for the requested season");
+        }
+        List<ScheduleGameRecord> expected = games.stream()
+            .sorted(Comparator.comparing(ScheduleGameRecord::date).thenComparingLong(ScheduleGameRecord::id)).toList();
+        if (expected.stream().map(ScheduleGameRecord::id).distinct().count() != expected.size()) {
+            throw new IllegalArgumentException("schedule contains duplicate game IDs");
+        }
+        try {
+            if (!connection.getAutoCommit()) throw new StorageException("schedule save requires an idle connection", null);
+            connection.setAutoCommit(false);
+            try {
+                List<ScheduleGameRecord> existing = findSeason(season);
+                if (!existing.isEmpty()) {
+                    if (!existing.equals(expected)) {
+                        throw new StorageException("saved schedule differs from deterministic schedule for season " + season, null);
+                    }
+                } else {
+                    saveAll(expected);
+                }
+                connection.commit();
+            } catch (RuntimeException | SQLException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new StorageException("failed to persist season schedule", e);
         }
     }
 

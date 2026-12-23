@@ -31,12 +31,10 @@ final class SimulateSeasonCommand {
                 .orElseThrow(() -> new IllegalArgumentException("save has no league record"));
             TeamRepository teams = new SqliteTeamRepository(connection);
             ScheduleRepository schedules = new SqliteScheduleRepository(connection);
-            if (schedules.findSeason(league.startSeason()).isEmpty()) {
-                List<SeasonTeam> alignedTeams = teams.findAll().stream().map(team ->
-                    new SeasonTeam(teams.findIdByAbbrev(team.abbrev()), team.conference(), team.division())).toList();
-                schedules.saveAll(new SeasonScheduleGenerator().generate(alignedTeams, league.startSeason(),
-                    params.seasonSchedule(), new RngStreams(league.seed())));
-            }
+            List<SeasonTeam> alignedTeams = teams.findAll().stream().map(team ->
+                new SeasonTeam(teams.findIdByAbbrev(team.abbrev()), team.conference(), team.division())).toList();
+            schedules.saveSeasonIfAbsent(league.startSeason(), new SeasonScheduleGenerator().generate(alignedTeams,
+                league.startSeason(), params.seasonSchedule(), new RngStreams(league.seed())));
             CalibrationRosterRepository rosters = new SqliteCalibrationRosterRepository(connection);
             List<CalibrationRosterPlayer> allPlayers = rosters.findAll();
             Map<Long, com.hockeysim.engine.seam.TeamController> controllers = new TreeMap<>();

@@ -46,6 +46,32 @@ class GameStorageTest {
     }
 
     @Test
+    void scheduleIsPersistedIdempotentlyAndMismatchIsRejectedAcrossReopen(@TempDir Path dir) throws SQLException {
+        Path file = dir.resolve("idempotent-schedule.sqlite");
+        var expected = List.of(
+            new ScheduleGameRecord(2026001, 2026, LocalDate.of(2026, 10, 1), 1, 2, "evening"),
+            new ScheduleGameRecord(2026002, 2026, LocalDate.of(2026, 10, 3), 2, 1, "afternoon"));
+        try (Connection connection = Database.open(file)) {
+            new MigrationRunner().migrate(connection, Migrations.ALL);
+            new TeamRepositoryFixture(connection).addTeams();
+            var repository = new SqliteScheduleRepository(connection);
+            repository.saveSeasonIfAbsent(2026, expected);
+            repository.saveSeasonIfAbsent(2026, expected);
+            assertEquals(expected, repository.findSeason(2026));
+            assertTrue(connection.getAutoCommit());
+        }
+        try (Connection connection = Database.open(file)) {
+            var repository = new SqliteScheduleRepository(connection);
+            assertEquals(expected, repository.findSeason(2026));
+            var changed = List.of(expected.get(0), new ScheduleGameRecord(2026002, 2026,
+                LocalDate.of(2026, 10, 4), 2, 1, "afternoon"));
+            assertThrows(StorageException.class, () -> repository.saveSeasonIfAbsent(2026, changed));
+            assertEquals(expected, repository.findSeason(2026));
+            assertTrue(connection.getAutoCommit());
+        }
+    }
+
+    @Test
     void writesGameAndGoalSummaryAtomically(@TempDir Path dir) throws SQLException {
         try (Connection connection = Database.open(dir.resolve("game.sqlite"))) {
             new MigrationRunner().migrate(connection, Migrations.ALL);

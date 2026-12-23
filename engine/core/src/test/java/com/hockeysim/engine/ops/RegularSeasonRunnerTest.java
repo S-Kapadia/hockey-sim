@@ -23,6 +23,7 @@ class RegularSeasonRunnerTest {
             new ScheduleGameRecord(3, 2026, date, 3, 4, "afternoon"));
         ScheduleRepository repository = new ScheduleRepository() {
             public void saveAll(List<ScheduleGameRecord> ignored) {}
+            public void saveSeasonIfAbsent(int season, List<ScheduleGameRecord> ignored) {}
             public List<ScheduleGameRecord> findByDate(int season, LocalDate day) { return games; }
             public List<ScheduleGameRecord> findSeason(int season) { return games; }
         };
