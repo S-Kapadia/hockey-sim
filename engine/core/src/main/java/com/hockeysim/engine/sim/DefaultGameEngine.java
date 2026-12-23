@@ -240,7 +240,8 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
     private static double goalieWasStartedYesterday(long goalieId, GameInput input, double fatigueShift) {
         boolean startedYesterday = input.goalieStartDates().getOrDefault(goalieId, List.of()).stream()
             .anyMatch(date -> java.time.temporal.ChronoUnit.DAYS.between(date, input.date()) == 1);
-        return startedYesterday ? fatigueShift : 0.0;
+        // The authored shift is on goalie performance/save logit; this model adds to opponent goal logit.
+        return startedYesterday ? -fatigueShift : 0.0;
     }
 
     private static void guardGameProgress(int iteration, int dt, int period, int remaining,
