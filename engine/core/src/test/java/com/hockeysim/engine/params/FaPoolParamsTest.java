@@ -15,7 +15,7 @@ class FaPoolParamsTest {
             java.nio.file.Path.of(System.getProperty("paramsDir"), "authored/fa_pool.toml"));
         FaPoolParams params = FaPoolParams.fromToml(toml);
 
-        assertEquals(200, params.skaterCount());
+        assertEquals(800, params.skaterCount());
         assertEquals(40, params.goalieCount());
         assertEquals(20, params.minAge());
         assertEquals(35, params.maxAge());
