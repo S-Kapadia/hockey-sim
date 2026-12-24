@@ -12,13 +12,15 @@ public final class Main {
             Path params = Path.of("params");
             boolean reportOnly = false;
             boolean forceSequential = false;
+            java.time.LocalDate untilDate = null;
             for (int i = 3; i < args.length; i++) {
                 if (args[i].equals("--params") && i + 1 < args.length) params = Path.of(args[++i]);
                 else if (args[i].equals("--report-only")) reportOnly = true;
                 else if (args[i].equals("--sequential")) forceSequential = true;
+                else if (args[i].equals("--until-date") && i + 1 < args.length) untilDate = java.time.LocalDate.parse(args[++i]);
                 else throw new IllegalArgumentException("unknown simulate season argument: " + args[i]);
             }
-            SimulateSeasonCommand.run(save, params, reportOnly, forceSequential);
+            SimulateSeasonCommand.run(save, params, reportOnly, forceSequential, untilDate);
         } else if (args.length >= 1 && args[0].equals("inspect")) {
             if (args.length >= 4 && args[1].equals("team")) {
                 InspectTeamCommand.run(java.nio.file.Path.of(args[2]), args[3]);

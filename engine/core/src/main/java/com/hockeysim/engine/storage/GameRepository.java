@@ -3,6 +3,7 @@ package com.hockeysim.engine.storage;
 import com.hockeysim.engine.sim.GameResult;
 import java.util.Optional;
 import java.util.List;
+import java.time.LocalDate;
 
 public interface GameRepository {
     void saveGame(GameRecord game);
@@ -12,4 +13,5 @@ public interface GameRepository {
     void saveThreeStars(GameResult result);
     Optional<GameRecord> findGame(long gameId);
     List<GameRecord> findSeason(int season);
+    List<GoalieStartRecord> findGoalieStarts(int season, LocalDate fromInclusive, LocalDate toExclusive);
 }

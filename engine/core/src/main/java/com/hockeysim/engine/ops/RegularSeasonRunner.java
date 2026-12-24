@@ -9,6 +9,8 @@ import com.hockeysim.engine.sim.GameMode;
 import com.hockeysim.engine.sim.GameResult;
 import com.hockeysim.engine.storage.ScheduleGameRecord;
 import com.hockeysim.engine.storage.ScheduleRepository;
+import com.hockeysim.engine.storage.GameRepository;
+import com.hockeysim.engine.params.SeasonScheduleParams;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -34,6 +36,8 @@ public final class RegularSeasonRunner implements AutoCloseable {
     private final ExecutorService workers;
     private final int parallelism;
     private final boolean forceSequential;
+    private final GameRepository gameResults;
+    private final int goalieHistoryWindowDays;
     private final java.util.Map<Long, List<LocalDate>> goalieStartDates = new java.util.TreeMap<>();
 
     /** Compatibility constructor; writes results one by one in stable order. */
@@ -47,6 +51,13 @@ public final class RegularSeasonRunner implements AutoCloseable {
     public RegularSeasonRunner(ScheduleRepository schedules, GameEngine engine,
             LongFunction<TeamController> controllers, GameResultBatchWriter resultWriter,
             Consumer<DomainEvent> eventPublisher, int parallelism, boolean forceSequential) {
+        this(schedules, engine, controllers, resultWriter, eventPublisher, parallelism, forceSequential, null, null);
+    }
+
+    public RegularSeasonRunner(ScheduleRepository schedules, GameEngine engine,
+            LongFunction<TeamController> controllers, GameResultBatchWriter resultWriter,
+            Consumer<DomainEvent> eventPublisher, int parallelism, boolean forceSequential,
+            GameRepository gameResults, SeasonScheduleParams seasonParams) {
         this.schedules = Objects.requireNonNull(schedules);
         this.engine = Objects.requireNonNull(engine);
         this.controllers = Objects.requireNonNull(controllers);
@@ -55,6 +66,11 @@ public final class RegularSeasonRunner implements AutoCloseable {
         if (parallelism < 1) throw new IllegalArgumentException("parallelism must be positive");
         this.parallelism = parallelism;
         this.forceSequential = forceSequential;
+        this.gameResults = gameResults;
+        this.goalieHistoryWindowDays = seasonParams == null ? 0 : seasonParams.goalieWorkloadWindowDays();
+        if ((gameResults == null) != (seasonParams == null)) {
+            throw new IllegalArgumentException("game results and season params must be supplied together");
+        }
         this.workers = Executors.newFixedThreadPool(parallelism, daemonThreadFactory());
     }
 
@@ -90,12 +106,22 @@ public final class RegularSeasonRunner implements AutoCloseable {
 
     private List<GameResult> simulate(List<ScheduleGameRecord> games, List<ScheduleGameRecord> seasonSchedule,
             Consumer<DomainEvent> eventPublisher) {
-        java.util.Map<Long, List<LocalDate>> starts = goalieStartDates.entrySet().stream().collect(
-            java.util.stream.Collectors.toUnmodifiableMap(java.util.Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
+        java.util.Map<Long, List<LocalDate>> starts;
+        if (gameResults != null && !games.isEmpty()) {
+            LocalDate date = games.getFirst().date();
+            java.util.Map<Long, List<LocalDate>> loaded = new java.util.TreeMap<>();
+            gameResults.findGoalieStarts(games.getFirst().season(), date.minusDays(goalieHistoryWindowDays), date)
+                .forEach(start -> loaded.computeIfAbsent(start.playerId(), ignored -> new ArrayList<>()).add(start.date()));
+            starts = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                java.util.Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
+        } else {
+            starts = goalieStartDates.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                java.util.Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
+        }
         List<GameResult> completed = parallelEnabled() ? simulateParallel(games, seasonSchedule, starts)
             : simulateSequential(games, seasonSchedule, starts);
         List<GameResult> ordered = completed.stream().sorted(Comparator.comparingLong(GameResult::gameId)).toList();
-        ordered.forEach(result -> result.goalieStats().stream().filter(stat -> stat.started())
+        if (gameResults == null) ordered.forEach(result -> result.goalieStats().stream().filter(stat -> stat.started())
             .forEach(stat -> goalieStartDates.computeIfAbsent(stat.playerId(), ignored -> new ArrayList<>()).add(result.date())));
         if (!ordered.isEmpty()) resultWriter.writeBatch(ordered);
         for (GameResult result : ordered) {

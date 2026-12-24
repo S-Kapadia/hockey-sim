@@ -29,6 +29,9 @@ final class SimulateSeasonCommand {
     static void run(Path save, Path paramsDir) { run(save, paramsDir, false, false); }
     static void run(Path save, Path paramsDir, boolean reportOnly) { run(save, paramsDir, reportOnly, false); }
     static void run(Path save, Path paramsDir, boolean reportOnly, boolean forceSequential) {
+        run(save, paramsDir, reportOnly, forceSequential, null);
+    }
+    static void run(Path save, Path paramsDir, boolean reportOnly, boolean forceSequential, LocalDate untilDate) {
         Params params = ParamsLoader.load(paramsDir);
         try (var connection = Database.open(save)) {
             new MigrationRunner().migrate(connection, Migrations.ALL);
@@ -50,20 +53,25 @@ final class SimulateSeasonCommand {
                 new RosterRatingProvider(allPlayers, params.gamePlay()), sample -> {});
             List<com.hockeysim.engine.sim.GameResult> results = new ArrayList<>();
             GameResultWriter resultWriter = new GameResultWriter(connection);
+            GameRepository gameRepository = new SqliteGameRepository(connection);
             try (var runner = new RegularSeasonRunner(schedules, engine, controllers::get,
                     batch -> { resultWriter.writeBatch(batch); results.addAll(batch); }, event -> {},
-                    Math.max(1, Runtime.getRuntime().availableProcessors()), forceSequential)) {
+                    Math.max(1, Runtime.getRuntime().availableProcessors()), forceSequential,
+                    gameRepository, params.seasonSchedule())) {
                 League activeLeague = League.open(connection, new RegularSeasonDayAdvanceHandler(runner));
                 LocalDate seasonEnd = com.hockeysim.engine.ops.SeasonScheduleGenerator
                     .seasonStart(league.startSeason(), params.seasonSchedule())
                     .plusDays(params.seasonSchedule().regularSeasonEndOffsetDays());
-                activeLeague.advance(new AdvanceTarget.UntilDate(seasonEnd));
+                LocalDate target = untilDate == null ? seasonEnd : untilDate;
+                if (target.isAfter(seasonEnd)) throw new IllegalArgumentException("until-date is after regular-season end");
+                activeLeague.advance(new AdvanceTarget.UntilDate(target));
             }
-            if (results.size() != 1_344) {
-                throw new IllegalStateException("League.advance completed " + results.size()
-                    + " regular-season games; expected 1,344 (save calendar may already be past the schedule start)");
+            int persistedGames = gameRepository.findSeason(league.startSeason()).size();
+            if (untilDate == null && persistedGames != 1_344) {
+                throw new IllegalStateException("save contains " + persistedGames
+                    + " regular-season games; expected 1,344 after League.advance");
             }
-            printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly);
+            if (!results.isEmpty()) printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly);
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException("season simulation failed", e);
         }

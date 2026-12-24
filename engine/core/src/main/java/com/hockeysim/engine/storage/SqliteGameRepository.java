@@ -166,6 +166,32 @@ public final class SqliteGameRepository implements GameRepository {
         return List.copyOf(games);
     }
 
+    @Override
+    public List<GoalieStartRecord> findGoalieStarts(int season, LocalDate fromInclusive, LocalDate toExclusive) {
+        if (fromInclusive == null || toExclusive == null || toExclusive.isBefore(fromInclusive)) {
+            throw new IllegalArgumentException("invalid goalie start history window");
+        }
+        String sql = """
+            SELECT s.player_id, g.game_date
+            FROM goalie_game_stats s JOIN games g ON g.id = s.game_id
+            JOIN schedule_games q ON q.id = s.game_id
+            WHERE q.season = ? AND s.started = 1 AND g.game_date >= ? AND g.game_date < ?
+            ORDER BY g.game_date, s.game_id, s.player_id
+            """;
+        List<GoalieStartRecord> starts = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, season); statement.setString(2, fromInclusive.toString());
+            statement.setString(3, toExclusive.toString());
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) starts.add(new GoalieStartRecord(rows.getLong("player_id"),
+                    LocalDate.parse(rows.getString("game_date"))));
+            }
+        } catch (SQLException e) {
+            throw new StorageException("failed to load goalie starts", e);
+        }
+        return List.copyOf(starts);
+    }
+
     private static GameRecord readGame(ResultSet row) throws SQLException {
         return new GameRecord(row.getLong("id"), LocalDate.parse(row.getString("game_date")),
             row.getLong("home_team_id"), row.getLong("away_team_id"), row.getInt("home_goals"),
