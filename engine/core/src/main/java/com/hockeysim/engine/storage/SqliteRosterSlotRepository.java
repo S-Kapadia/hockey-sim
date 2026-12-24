@@ -56,4 +56,19 @@ public final class SqliteRosterSlotRepository implements RosterSlotRepository {
         }
         return slots;
     }
+
+    @Override
+    public List<RosterSlotRecord> findAll() {
+        String sql = "SELECT team_id, player_id, roster_status, cap_hit_proxy FROM roster_slots ORDER BY team_id, player_id";
+        List<RosterSlotRecord> slots = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql); ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                double capHitProxy = resultSet.getDouble("cap_hit_proxy");
+                Double capHitProxyBoxed = resultSet.wasNull() ? null : capHitProxy;
+                slots.add(new RosterSlotRecord(resultSet.getLong("team_id"), resultSet.getLong("player_id"),
+                    RosterStatus.valueOf(resultSet.getString("roster_status")), capHitProxyBoxed));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to load all roster slots", e); }
+        return List.copyOf(slots);
+    }
 }

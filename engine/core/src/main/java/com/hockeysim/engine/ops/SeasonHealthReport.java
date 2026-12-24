@@ -2,6 +2,7 @@ package com.hockeysim.engine.ops;
 
 import java.util.List;
 import com.hockeysim.engine.storage.PlayoffSeriesRecord;
+import com.hockeysim.engine.storage.GoalieSeasonLeaderRecord;
 
 /** Stable, machine-readable checks for a persisted season. */
 public record SeasonHealthReport(int season, List<Check> checks, List<TeamStanding> standings,
@@ -9,7 +10,8 @@ public record SeasonHealthReport(int season, List<Check> checks, List<TeamStandi
         java.util.Map<Long, Integer> goalieStartsByPlayer, java.util.Map<Long, Integer> goalieStartsByTeam,
         int regularGames, int playoffGames, int completedSeries, int totalSeries, int injuries,
         int irPlacements, int activeIr, int emergencySignings, int goalieStarts,
-        java.util.Map<Long, Integer> irPlacementsByTeam, java.util.Map<Long, Integer> activeIrByTeam) {
+        java.util.Map<Long, Integer> irPlacementsByTeam, java.util.Map<Long, Integer> activeIrByTeam,
+        List<GoalieSeasonLeaderRecord> topGoalies) {
     public SeasonHealthReport {
         checks = List.copyOf(checks);
         standings = List.copyOf(standings);
@@ -18,6 +20,7 @@ public record SeasonHealthReport(int season, List<Check> checks, List<TeamStandi
         goalieStartsByTeam = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(goalieStartsByTeam));
         irPlacementsByTeam = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(irPlacementsByTeam));
         activeIrByTeam = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(activeIrByTeam));
+        topGoalies = List.copyOf(topGoalies);
     }
     public boolean healthy() { return checks.stream().allMatch(Check::passed); }
     public record Check(String name, boolean passed, String details) {}
@@ -81,7 +84,18 @@ public record SeasonHealthReport(int season, List<Check> checks, List<TeamStandi
             if (activeIrIndex++ > 0) out.append(',');
             out.append('\"').append(entry.getKey()).append("\":").append(entry.getValue());
         }
-        return out.append("}}").toString();
+        out.append("},\"top_goalies\":[");
+        for (int i = 0; i < topGoalies.size(); i++) {
+            if (i > 0) out.append(',');
+            GoalieSeasonLeaderRecord goalie = topGoalies.get(i);
+            out.append("{\"player_id\":").append(goalie.playerId()).append(",\"team_id\":")
+                .append(goalie.teamId()).append(",\"starts\":").append(goalie.starts())
+                .append(",\"back_to_back_starts\":").append(goalie.backToBackStarts())
+                .append(",\"saves\":").append(goalie.saves()).append(",\"shots_against\":")
+                .append(goalie.shotsAgainst()).append(",\"save_percentage\":")
+                .append(String.format(java.util.Locale.ROOT, "%.6f", goalie.savePercentage())).append('}');
+        }
+        return out.append("]}").toString();
     }
     private static String escape(String value) { return value.replace("\\", "\\\\").replace("\"", "\\\""); }
 }

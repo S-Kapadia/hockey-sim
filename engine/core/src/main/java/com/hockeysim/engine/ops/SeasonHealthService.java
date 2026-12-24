@@ -53,12 +53,13 @@ public final class SeasonHealthService {
         boolean rosterHealthy = true;
         int activeRoster = 0;
         Map<Long, RosterSlotRecord> slotsByPlayer = new HashMap<>();
-        for (long teamId : teamIds) {
-            List<RosterSlotRecord> slots = roster.findByTeam(teamId);
-            activeRoster += (int) slots.stream().filter(s -> s.status() == RosterStatus.ACTIVE).count();
-            if (slots.stream().filter(s -> s.status() == RosterStatus.ACTIVE).count() > 23) rosterHealthy = false;
-            slots.forEach(s -> slotsByPlayer.put(s.playerId(), s));
+        Map<Long, Integer> activeByTeam = new TreeMap<>();
+        for (RosterSlotRecord slot : roster.findAll()) {
+            slotsByPlayer.put(slot.playerId(), slot);
+            if (slot.status() == RosterStatus.ACTIVE) activeByTeam.merge(slot.teamId(), 1, Integer::sum);
         }
+        activeRoster = activeByTeam.values().stream().mapToInt(Integer::intValue).sum();
+        if (teamIds.stream().anyMatch(teamId -> activeByTeam.getOrDefault(teamId, 0) > 23)) rosterHealthy = false;
         for (InjuredReserveRecord record : activeIr) {
             RosterSlotRecord slot = slotsByPlayer.get(record.playerId());
             if (slot == null || slot.teamId() != record.teamId() || slot.status() != RosterStatus.RESERVE) rosterHealthy = false;
@@ -69,6 +70,7 @@ public final class SeasonHealthService {
             && playoffGames.size() == playoffSchedule.size(), "series=" + series.stream().filter(PlayoffSeriesRecord::complete).count() + "/" + series.size()
             + ", games=" + playoffGames.size() + "/" + playoffSchedule.size()));
         int emergencyCount = emergency.values().stream().mapToInt(Integer::intValue).sum();
+        List<GoalieSeasonLeaderRecord> topGoalies = games.findTopGoalieSeasonLeaders(season, 32);
         int goalieStarts = starts.size();
         Map<Long, Integer> startsByPlayer = new TreeMap<>();
         Map<Long, Integer> startsByTeam = new TreeMap<>();
@@ -89,7 +91,7 @@ public final class SeasonHealthService {
             regularGames.size(), playoffGames.size(),
             (int) series.stream().filter(PlayoffSeriesRecord::complete).count(), series.size(), injuries.size(),
             injuries.stream().filter(injury -> injury.durationDays() >= 7).toList().size(), activeIr.size(),
-            emergencyCount, goalieStarts, irPlacementsByTeam, activeIrByTeam);
+            emergencyCount, goalieStarts, irPlacementsByTeam, activeIrByTeam, topGoalies);
     }
     private static SeasonHealthReport.Check check(String name, boolean passed, String details) {
         return new SeasonHealthReport.Check(name, passed, details);

@@ -105,7 +105,8 @@ final class SimulateSeasonCommand {
                     + " regular-season games; expected 1,344 after League.advance");
             }
             long reportStarted = System.nanoTime();
-            if (!results.isEmpty()) printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly);
+            if (!results.isEmpty()) printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly,
+                gameRepository, league.startSeason());
             printRosterOperationsReport(league.startSeason(), teams.findAllIds(), gameRepository,
                 new SqliteInjuredReserveRepository(connection), new SqliteFreeAgentRepository(connection));
             double reportSeconds = (System.nanoTime() - reportStarted) / 1_000_000_000.0;
@@ -146,7 +147,8 @@ final class SimulateSeasonCommand {
     }
 
     private static void printReport(List<com.hockeysim.engine.sim.GameResult> games, Params params, List<Long> teamIds,
-            List<CalibrationRosterPlayer> players, Map<Long, TeamController> controllers, boolean reportOnly) {
+            List<CalibrationRosterPlayer> players, Map<Long, TeamController> controllers, boolean reportOnly,
+            GameRepository gameRepository, int season) {
         int goals = games.stream().mapToInt(g -> g.goals().size()).sum();
         int shots = games.stream().mapToInt(g -> g.summary().homeShots() + g.summary().awayShots()).sum();
         int ppOps = games.stream().mapToInt(g -> g.summary().powerPlayOpportunities()).sum();
@@ -197,6 +199,11 @@ final class SimulateSeasonCommand {
         System.out.printf("Standings points range %d-%d%n", sorted.get(sorted.size()-1).getValue()[0], sorted.get(0).getValue()[0]);
         System.out.println("Standings (teamId points W L): " + sorted.stream().map(e -> e.getKey()+" "+e.getValue()[0]+" "+e.getValue()[1]+"/"+e.getValue()[2]).toList());
         printLeaders(games, players, params);
+        System.out.println("Top 32 goalie starts (player, team, starts, back-to-back starts, SV%):");
+        for (var goalie : gameRepository.findTopGoalieSeasonLeaders(season, 32)) {
+            System.out.printf(Locale.ROOT, "%d | %d | %d | %d | %.4f%n", goalie.playerId(), goalie.teamId(),
+                goalie.starts(), goalie.backToBackStarts(), goalie.savePercentage());
+        }
         List<String> failures = new ArrayList<>();
         checkGate(failures, "goals/game", (double) goals / games.size(), target(params, "goals_per_game_both_teams_regulation_ot"),
             relativeTolerance(target(params, "goals_per_game_both_teams_regulation_ot"), 0.10));
