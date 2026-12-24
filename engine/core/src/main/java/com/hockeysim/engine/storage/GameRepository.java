@@ -13,6 +13,7 @@ public interface GameRepository {
     void saveThreeStars(GameResult result);
     Optional<GameRecord> findGame(long gameId);
     List<GameRecord> findSeason(int season);
+    List<GameRecord> findSeasonByPhase(int season, String phase);
     List<GoalieStartRecord> findGoalieStarts(int season, LocalDate fromInclusive, LocalDate toExclusive);
     void saveInjuryEvents(GameResult result);
     List<InjuryRecord> findInjuries(int season);

@@ -19,10 +19,11 @@ public final class SqliteScheduleRepository implements ScheduleRepository {
     @Override
     public void saveAll(List<ScheduleGameRecord> games) {
         String sql = """
-            INSERT INTO schedule_games (id, season, game_date, home_team_id, away_team_id, start_slot)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO schedule_games (id, season, game_date, home_team_id, away_team_id, start_slot, phase, series_id, series_game_number)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET season=excluded.season, game_date=excluded.game_date,
-                home_team_id=excluded.home_team_id, away_team_id=excluded.away_team_id, start_slot=excluded.start_slot
+                home_team_id=excluded.home_team_id, away_team_id=excluded.away_team_id, start_slot=excluded.start_slot,
+                phase=excluded.phase, series_id=excluded.series_id, series_game_number=excluded.series_game_number
             """;
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             for (ScheduleGameRecord game : games) {
@@ -32,6 +33,9 @@ public final class SqliteScheduleRepository implements ScheduleRepository {
                 statement.setLong(4, game.homeTeamId());
                 statement.setLong(5, game.awayTeamId());
                 statement.setString(6, game.startSlot());
+                statement.setString(7, game.phase());
+                if (game.seriesId() == null) statement.setNull(8, java.sql.Types.INTEGER); else statement.setLong(8, game.seriesId());
+                statement.setInt(9, game.seriesGameNumber());
                 statement.addBatch();
             }
             statement.executeBatch();
@@ -54,7 +58,7 @@ public final class SqliteScheduleRepository implements ScheduleRepository {
             if (!connection.getAutoCommit()) throw new StorageException("schedule save requires an idle connection", null);
             connection.setAutoCommit(false);
             try {
-                List<ScheduleGameRecord> existing = findSeason(season);
+                List<ScheduleGameRecord> existing = findSeasonByPhase(season, "REGULAR_SEASON");
                 if (!existing.isEmpty()) {
                     if (!existing.equals(expected)) {
                         throw new StorageException("saved schedule differs from deterministic schedule for season " + season, null);
@@ -76,28 +80,41 @@ public final class SqliteScheduleRepository implements ScheduleRepository {
 
     @Override
     public List<ScheduleGameRecord> findByDate(int season, LocalDate date) {
-        return query("SELECT id, season, game_date, home_team_id, away_team_id, start_slot FROM schedule_games "
+        return query("SELECT id, season, game_date, home_team_id, away_team_id, start_slot, phase, series_id, series_game_number FROM schedule_games "
             + "WHERE season = ? AND game_date = ? ORDER BY id", season, date);
     }
 
     @Override
     public List<ScheduleGameRecord> findSeason(int season) {
-        return query("SELECT id, season, game_date, home_team_id, away_team_id, start_slot FROM schedule_games "
+        return query("SELECT id, season, game_date, home_team_id, away_team_id, start_slot, phase, series_id, series_game_number FROM schedule_games "
             + "WHERE season = ? ORDER BY game_date, id", season, null);
     }
 
+    @Override public List<ScheduleGameRecord> findSeasonByPhase(int season, String phase) {
+        return query("SELECT id, season, game_date, home_team_id, away_team_id, start_slot, phase, series_id, series_game_number FROM schedule_games "
+            + "WHERE season = ? AND phase=? ORDER BY game_date, id", season, null, phase);
+    }
+
     private List<ScheduleGameRecord> query(String sql, int season, LocalDate date) {
+        return query(sql, season, date, null);
+    }
+
+    private List<ScheduleGameRecord> query(String sql, int season, LocalDate date, String phase) {
         List<ScheduleGameRecord> games = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, season);
             if (date != null) {
                 statement.setString(2, date.toString());
             }
+            if (phase != null) statement.setString(2, phase);
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
+                    long seriesValue = rows.getLong("series_id");
+                    Long seriesId = rows.wasNull() ? null : seriesValue;
                     games.add(new ScheduleGameRecord(rows.getLong("id"), rows.getInt("season"),
                         LocalDate.parse(rows.getString("game_date")), rows.getLong("home_team_id"),
-                        rows.getLong("away_team_id"), rows.getString("start_slot")));
+                        rows.getLong("away_team_id"), rows.getString("start_slot"), rows.getString("phase"),
+                        seriesId, rows.getInt("series_game_number")));
                 }
             }
         } catch (SQLException e) {

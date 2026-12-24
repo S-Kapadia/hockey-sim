@@ -161,7 +161,7 @@ public final class RegularSeasonRunner implements AutoCloseable {
         TeamController home = Objects.requireNonNull(controllers.apply(game.homeTeamId()), "home controller");
         TeamController away = Objects.requireNonNull(controllers.apply(game.awayTeamId()), "away controller");
         return engine.simulate(new GameInput(game.id(), game.season(), game.date(),
-            new TeamView(game.homeTeamId()), new TeamView(game.awayTeamId()), GameMode.REGULAR_SEASON,
+            new TeamView(game.homeTeamId()), new TeamView(game.awayTeamId()), GameMode.valueOf(game.phase()),
             seasonSchedule, goalieStarts), home, away);
     }
 

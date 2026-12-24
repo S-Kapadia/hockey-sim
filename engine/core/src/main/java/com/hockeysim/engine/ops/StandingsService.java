@@ -123,10 +123,15 @@ public final class StandingsService {
 
     private static long winner(GameRecord game) {
         if (game.wentToShootout()) {
-            if (game.shootoutHomeGoals() == game.shootoutAwayGoals()) {
-                throw new IllegalArgumentException("shootout game has no shootout winner: " + game.id());
+            if (game.shootoutHomeGoals() != game.shootoutAwayGoals()) {
+                return game.shootoutHomeGoals() > game.shootoutAwayGoals() ? game.homeTeamId() : game.awayTeamId();
             }
-            return game.shootoutHomeGoals() > game.shootoutAwayGoals() ? game.homeTeamId() : game.awayTeamId();
+            // Sudden-death shootout goals are recorded in the final game score,
+            // while the regulation-attempt count can remain tied.
+            if (game.homeGoals() != game.awayGoals()) {
+                return game.homeGoals() > game.awayGoals() ? game.homeTeamId() : game.awayTeamId();
+            }
+            throw new IllegalArgumentException("shootout game has no shootout winner: " + game.id());
         }
         if (game.homeGoals() == game.awayGoals()) {
             throw new IllegalArgumentException("non-shootout game is tied: " + game.id());

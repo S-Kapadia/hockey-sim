@@ -152,7 +152,7 @@ public final class SqliteGameRepository implements GameRepository {
             SELECT g.id, g.game_date, g.home_team_id, g.away_team_id, g.home_goals, g.away_goals,
                 g.went_to_overtime, g.went_to_shootout, g.shootout_home_goals, g.shootout_away_goals
             FROM games g JOIN schedule_games s ON s.id = g.id
-            WHERE s.season = ? ORDER BY g.game_date, g.id
+            WHERE s.season = ? AND s.phase='REGULAR_SEASON' ORDER BY g.game_date, g.id
             """;
         List<GameRecord> games = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -164,6 +164,18 @@ public final class SqliteGameRepository implements GameRepository {
             throw new StorageException("failed to load season games", e);
         }
         return List.copyOf(games);
+    }
+
+    @Override public List<GameRecord> findSeasonByPhase(int season, String phase) {
+        String sql = "SELECT g.id, g.game_date, g.home_team_id, g.away_team_id, g.home_goals, g.away_goals, "
+            + "g.went_to_overtime, g.went_to_shootout, g.shootout_home_goals, g.shootout_away_goals "
+            + "FROM games g JOIN schedule_games s ON s.id=g.id WHERE s.season=? AND s.phase=? ORDER BY g.game_date, g.id";
+        List<GameRecord> records = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, season); statement.setString(2, phase);
+            try (ResultSet rows = statement.executeQuery()) { while (rows.next()) records.add(readGame(rows)); }
+        } catch (SQLException e) { throw new StorageException("failed to load season games by phase", e); }
+        return List.copyOf(records);
     }
 
     @Override

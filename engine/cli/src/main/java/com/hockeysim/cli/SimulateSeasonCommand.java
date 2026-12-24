@@ -5,6 +5,7 @@ import com.hockeysim.engine.calendar.AdvanceTarget;
 import com.hockeysim.engine.ops.RegularSeasonRunner;
 import com.hockeysim.engine.ops.DailyRosterOperations;
 import com.hockeysim.engine.ops.SeasonStatsService;
+import com.hockeysim.engine.ops.PlayoffSeriesService;
 import com.hockeysim.engine.ops.RegularSeasonDayAdvanceHandler;
 import com.hockeysim.engine.ops.SeasonScheduleGenerator;
 import com.hockeysim.engine.ops.SeasonTeam;
@@ -57,17 +58,28 @@ final class SimulateSeasonCommand {
             GameResultWriter resultWriter = new GameResultWriter(connection);
             GameRepository gameRepository = new SqliteGameRepository(connection);
             DailyRosterOperations dailyRosterOperations = new DailyRosterOperations(connection, league.startSeason(), teams.findAllIds());
+            PlayoffSeriesService playoffs = new PlayoffSeriesService(teams, schedules, gameRepository,
+                new SqlitePlayoffRepository(connection));
             try (var runner = new RegularSeasonRunner(schedules, engine, controllers::get,
                     batch -> { resultWriter.writeBatch(batch); results.addAll(batch); }, event -> {},
                     Math.max(1, Runtime.getRuntime().availableProcessors()), forceSequential,
                     gameRepository, params.seasonSchedule())) {
-                League activeLeague = League.open(connection, new RegularSeasonDayAdvanceHandler(runner,
-                    date -> controllers.putAll(dailyRosterOperations.apply(date))));
+                League activeLeague = League.open(connection, new RegularSeasonDayAdvanceHandler(runner, date -> {
+                    LocalDate regularEnd = com.hockeysim.engine.ops.SeasonScheduleGenerator
+                        .seasonStart(league.startSeason(), params.seasonSchedule())
+                        .plusDays(params.seasonSchedule().regularSeasonEndOffsetDays());
+                    LocalDate playoffStart = regularEnd.plusDays(params.seasonSchedule().playoffStartDaysAfterEnd());
+                    playoffs.advanceBeforeDay(league.startSeason(), date, playoffStart);
+                    if (!schedules.findByDate(league.startSeason(), date).isEmpty()) {
+                        controllers.putAll(dailyRosterOperations.apply(date));
+                    }
+                }));
                 LocalDate seasonEnd = com.hockeysim.engine.ops.SeasonScheduleGenerator
                     .seasonStart(league.startSeason(), params.seasonSchedule())
                     .plusDays(params.seasonSchedule().regularSeasonEndOffsetDays());
-                LocalDate target = untilDate == null ? seasonEnd : untilDate;
-                if (target.isAfter(seasonEnd)) throw new IllegalArgumentException("until-date is after regular-season end");
+                LocalDate playoffEnd = seasonEnd.plusDays(params.seasonSchedule().playoffStartDaysAfterEnd() + 120L);
+                LocalDate target = untilDate == null ? playoffEnd : untilDate;
+                if (target.isAfter(playoffEnd)) throw new IllegalArgumentException("until-date is after playoff window");
                 activeLeague.advance(new AdvanceTarget.UntilDate(target));
             }
             int persistedGames = gameRepository.findSeason(league.startSeason()).size();

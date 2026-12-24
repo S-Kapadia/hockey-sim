@@ -341,6 +341,13 @@ public final class Migrations {
         )),
         new Migration(10, "injured_reserve", List.of(
             "CREATE TABLE injured_reserve (player_id INTEGER PRIMARY KEY REFERENCES players(id), team_id INTEGER NOT NULL REFERENCES teams(id), eligible_return_date TEXT NOT NULL)"
+        )),
+        new Migration(11, "playoff_series_and_schedule_phase", List.of(
+            "CREATE TABLE playoff_series (id INTEGER PRIMARY KEY, season INTEGER NOT NULL, round INTEGER NOT NULL CHECK (round BETWEEN 1 AND 4), conference TEXT NOT NULL, bracket_key TEXT NOT NULL, home_team_id INTEGER NOT NULL REFERENCES teams(id), away_team_id INTEGER NOT NULL REFERENCES teams(id), home_seed INTEGER NOT NULL, away_seed INTEGER NOT NULL, home_wins INTEGER NOT NULL DEFAULT 0, away_wins INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL CHECK (status IN ('ACTIVE', 'COMPLETE')), winner_team_id INTEGER REFERENCES teams(id), UNIQUE (season, round, conference, bracket_key))",
+            "ALTER TABLE schedule_games ADD COLUMN phase TEXT NOT NULL DEFAULT 'REGULAR_SEASON'",
+            "ALTER TABLE schedule_games ADD COLUMN series_id INTEGER REFERENCES playoff_series(id)",
+            "ALTER TABLE schedule_games ADD COLUMN series_game_number INTEGER NOT NULL DEFAULT 0",
+            "CREATE INDEX schedule_games_by_phase ON schedule_games (season, phase, game_date, id)"
         ))
     );
 }

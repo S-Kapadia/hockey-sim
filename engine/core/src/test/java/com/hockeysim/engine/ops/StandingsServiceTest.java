@@ -8,6 +8,14 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class StandingsServiceTest {
+    @Test
+    void suddenDeathWinnerFallsBackToFinalGameScoreWhenRegulationShootoutAttemptsAreTied() {
+        var game = new GameRecord(1, LocalDate.of(2026, 10, 1), 1, 2, 4, 3, true, true, 3, 3);
+        var standings = new StandingsService().compute(List.of(1L, 2L), List.of(game));
+        assertEquals(1, standings.getFirst().teamId());
+        assertEquals(2, standings.getFirst().points());
+        assertEquals(1, standings.get(1).overtimeLosses());
+    }
     private final StandingsService standings = new StandingsService();
 
     @Test

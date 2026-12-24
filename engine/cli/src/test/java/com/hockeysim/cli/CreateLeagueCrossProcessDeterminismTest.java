@@ -69,8 +69,9 @@ class CreateLeagueCrossProcessDeterminismTest {
                 assertEquals(dumpTable(parallel, table), dumpTable(sequential, table),
                     "sequential and parallel season differ in table '" + table + "'");
             }
-            assertEquals(1_344, scalar(parallel, "SELECT COUNT(*) FROM schedule_games"));
-            assertEquals(1_344, scalar(parallel, "SELECT COUNT(*) FROM games"));
+            assertEquals(1_344, scalar(parallel, "SELECT COUNT(*) FROM schedule_games WHERE phase='REGULAR_SEASON'"));
+            assertEquals(1_344, scalar(parallel, "SELECT COUNT(*) FROM games g JOIN schedule_games s ON s.id=g.id WHERE s.phase='REGULAR_SEASON'"));
+            assertTrue(scalar(parallel, "SELECT COUNT(*) FROM playoff_series WHERE status='COMPLETE'") > 0);
         }
     }
 
@@ -126,23 +127,27 @@ class CreateLeagueCrossProcessDeterminismTest {
         List<String> command = new ArrayList<>(List.of(javaBin, "-cp", classpath, "com.hockeysim.cli.Main",
             "simulate", "season", save.toAbsolutePath().toString(), "--report-only"));
         if (sequential) command.add("--sequential");
+        Path log = save.resolveSibling(save.getFileName() + ".season.log");
         Process process = new ProcessBuilder(command).directory(repoRoot.toFile())
-            .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+            .redirectErrorStream(true).redirectOutput(log.toFile()).start();
         boolean finished = process.waitFor(120, java.util.concurrent.TimeUnit.SECONDS);
         assertTrue(finished, "season subprocess did not finish in time");
-        assertEquals(0, process.exitValue(), "season subprocess exited non-zero");
+        String output = java.nio.file.Files.readString(log, java.nio.charset.StandardCharsets.ISO_8859_1);
+        assertEquals(0, process.exitValue(), "season subprocess exited non-zero:\n" + output);
     }
 
     private void runSeasonUntil(Path save, String date) throws Exception {
         String javaBin = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         String classpath = System.getProperty("testClasspath");
         Path repoRoot = Path.of(System.getProperty("repoRoot"));
+        Path log = save.resolveSibling(save.getFileName() + ".partial.log");
         Process process = new ProcessBuilder(javaBin, "-cp", classpath, "com.hockeysim.cli.Main",
             "simulate", "season", save.toAbsolutePath().toString(), "--report-only", "--until-date", date)
-            .directory(repoRoot.toFile()).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+            .directory(repoRoot.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
         boolean finished = process.waitFor(120, java.util.concurrent.TimeUnit.SECONDS);
         assertTrue(finished, "partial season subprocess did not finish in time");
-        assertEquals(0, process.exitValue(), "partial season subprocess exited non-zero");
+        String output = java.nio.file.Files.readString(log, java.nio.charset.StandardCharsets.ISO_8859_1);
+        assertEquals(0, process.exitValue(), "partial season subprocess exited non-zero:\n" + output);
     }
 
     private long scalar(Connection connection, String sql) throws Exception {
