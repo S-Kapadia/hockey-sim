@@ -40,7 +40,7 @@ class SeasonScheduleParamsTest {
         assertEquals(0.82, params.startSlotShares().get("evening"));
         assertEquals(0.03, params.weekdayShareTolerance());
         assertEquals(0.80, params.backupStartProbabilityOnBackToBack());
-        assertEquals(4, params.goalieWorkloadStarts());
+        assertEquals(3, params.goalieWorkloadStarts());
         assertEquals(6, params.goalieWorkloadWindowDays());
         assertEquals(55, params.targetTopStarterStartsMin());
         assertEquals(65, params.targetTopStarterStartsMax());

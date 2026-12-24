@@ -275,6 +275,26 @@ subcommands to read back the generated league.
 - `StandingsService` recomputes W-L-OTL, points, L10, and the authored E3
   tiebreak order from persisted game results. It does not duplicate results in
   a mutable standings table.
+- `GoalieStartPolicy` uses keyed schedule-aware rest decisions. Resume workload
+  is rebuilt from saved goalie game rows over the configured recent window.
+  Authored settings use an 80% backup choice on the second B2B game, a 3-start
+  rolling workload trigger, and an 18% random rest chance; top goalie usage is
+  reported against the 55–65 target. A provisional goalie fatigue logit is
+  labelled for D3 fitting.
+- `DailyRosterOperations` persists injury durations, IR transitions, and
+  emergency signings through repositories. Emergency candidates come from the
+  explicit free-agent pool and use a one-year league-minimum placeholder deal.
+  Injury duration bands are authored placeholders pending the D2 fit and E4.
+- `SeasonStatsService` recomputes goal and goalie-decision totals from saved
+  regular-season rows. Shootout display scores are excluded from normal goal
+  line reconciliation.
+- `PlayoffSeriesService` seeds the divisional/wild-card bracket, schedules
+  best-of-seven series with playoff overtime, and persists results through the
+  shared schedule/game repositories.
+- `SeasonHealthService` checks schedule counts and dates, result completion,
+  stat reconciliation, roster/IR state, goalie start counts/workload and
+  playoff completion. CLI `report season-health file.sqlite` emits stable JSON
+  with standings and the full series bracket, plus a readable status line.
 - Migration 6 adds the remaining skater, goalie, and team per-game component
   columns. SQLite repositories persist these fields and stable shot-type maps.
 - CLI `simulate season file.sqlite [--params params] [--report-only]
@@ -285,9 +305,8 @@ subcommands to read back the generated league.
   retaining the metrics and report. `--sequential` forces the date runner into
   sequential mode; parallel mode is default. `RosterTeamController` selects by
   position-specific shot-generation, defensive, and goalie-zone ratings; it
-  does not rank lines by OVR. E3 playoff scheduling and season-level health
-  reporting remain to be implemented; playoff OT is available through the
-  game engine.
+  does not rank lines by OVR. The `report season-health` command provides the
+  persisted season review output.
 - Final fresh report-only runs for seed 42 and seed 123456 each completed
   1,344 games. Each log records the source commit and a distinct canonical
   season-result SHA-256 digest. Goals/game, PP%, PP1/PP2 shares, F/D shift

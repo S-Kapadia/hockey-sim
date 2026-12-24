@@ -1,0 +1,89 @@
+package com.hockeysim.engine.ops;
+
+import com.hockeysim.engine.model.RosterStatus;
+import com.hockeysim.engine.storage.*;
+import java.time.LocalDate;
+import java.util.*;
+
+/** Checks persisted season structure without writing or repairing save state. */
+public final class SeasonHealthService {
+    public SeasonHealthReport inspect(int season, TeamRepository teams, ScheduleRepository schedules,
+            GameRepository games, SeasonStatsService statsService, RosterSlotRepository roster,
+            InjuredReserveRepository ir, FreeAgentRepository freeAgents, PlayoffRepository playoffs,
+            LocalDate seasonStart, LocalDate regularEnd) {
+        List<Long> teamIds = teams.findAllIds().stream().sorted().toList();
+        List<ScheduleGameRecord> regularSchedule = schedules.findSeasonByPhase(season, "REGULAR_SEASON");
+        List<ScheduleGameRecord> playoffSchedule = schedules.findSeasonByPhase(season, "PLAYOFF");
+        List<GameRecord> regularGames = games.findSeasonByPhase(season, "REGULAR_SEASON");
+        List<GameRecord> playoffGames = games.findSeasonByPhase(season, "PLAYOFF");
+        List<PlayoffSeriesRecord> series = playoffs.findSeason(season);
+        SeasonStatsReport stats = statsService.reconcile(season);
+        List<GoalieStartRecord> starts = games.findGoalieStarts(season, seasonStart, regularEnd.plusDays(1));
+        List<InjuryRecord> injuries = games.findInjuries(season);
+        List<InjuredReserveRecord> activeIr = ir.findAll();
+        Map<Long, Integer> emergency = freeAgents.countEmergencySigningsByTeam(season);
+        List<TeamStanding> standings = new StandingsService().compute(teamIds, regularGames);
+        List<SeasonHealthReport.Check> checks = new ArrayList<>();
+        checks.add(check("regular_schedule_count", regularSchedule.size() == 1344, regularSchedule.size() + "/1344 games"));
+        Map<Long, int[]> appearances = new TreeMap<>();
+        for (long id : teamIds) appearances.put(id, new int[2]);
+        regularSchedule.forEach(g -> { appearances.get(g.homeTeamId())[0]++; appearances.get(g.awayTeamId())[0]++; appearances.get(g.homeTeamId())[1]++; });
+        boolean scheduleBalanced = teamIds.size() == 32 && appearances.values().stream().allMatch(a -> a[0] == 84);
+        checks.add(check("team_schedule_balance", scheduleBalanced, "teams=" + teamIds.size() + ", games per team=84"));
+        checks.add(check("regular_results_complete", regularGames.size() == regularSchedule.size(), regularGames.size() + "/" + regularSchedule.size() + " results"));
+        Map<String, Integer> occupancy = new HashMap<>();
+        boolean datesValid = regularSchedule.stream().allMatch(g -> !g.date().isBefore(seasonStart) && !g.date().isAfter(regularEnd))
+            && playoffSchedule.stream().allMatch(g -> g.date().isAfter(regularEnd));
+        boolean noDoubleheaders = regularSchedule.stream().allMatch(g -> occupancy.merge(g.date() + "/" + g.homeTeamId(), 1, Integer::sum) == 1
+            && occupancy.merge(g.date() + "/" + g.awayTeamId(), 1, Integer::sum) == 1);
+        checks.add(check("schedule_timing", datesValid && noDoubleheaders, "window=" + datesValid + ", no_doubleheaders=" + noDoubleheaders));
+        SeasonStatsTotals totals = stats.totals();
+        checks.add(check("scoring_stat_reconciliation", stats.reconciled(), "game_goals=" + totals.gameGoals()
+            + ", shootout_games=" + totals.shootoutGames() + ", normal_goal_lines=" + totals.teamGoalsFor()
+            + ", team_ga=" + totals.teamGoalsAgainst() + ", skater_goals=" + totals.skaterGoals()
+            + ", goal_events=" + totals.goalEvents() + ", team=" + stats.teamGoalsReconcile()
+            + ", skater=" + stats.skaterGoalsReconcile() + ", goalie=" + stats.goalieDecisionsReconcile()));
+        boolean rosterHealthy = true;
+        int activeRoster = 0;
+        Map<Long, RosterSlotRecord> slotsByPlayer = new HashMap<>();
+        for (long teamId : teamIds) {
+            List<RosterSlotRecord> slots = roster.findByTeam(teamId);
+            activeRoster += (int) slots.stream().filter(s -> s.status() == RosterStatus.ACTIVE).count();
+            if (slots.stream().filter(s -> s.status() == RosterStatus.ACTIVE).count() > 23) rosterHealthy = false;
+            slots.forEach(s -> slotsByPlayer.put(s.playerId(), s));
+        }
+        for (InjuredReserveRecord record : activeIr) {
+            RosterSlotRecord slot = slotsByPlayer.get(record.playerId());
+            if (slot == null || slot.teamId() != record.teamId() || slot.status() != RosterStatus.RESERVE) rosterHealthy = false;
+        }
+        checks.add(check("roster_and_ir", rosterHealthy, "active_slots=" + activeRoster + ", active_ir=" + activeIr.size()));
+        checks.add(check("goalie_workload_rows", starts.size() == regularGames.size() * 2, starts.size() + " starts for " + regularGames.size() + " regular games"));
+        checks.add(check("playoff_completion", series.size() == 15 && series.stream().allMatch(PlayoffSeriesRecord::complete)
+            && playoffGames.size() == playoffSchedule.size(), "series=" + series.stream().filter(PlayoffSeriesRecord::complete).count() + "/" + series.size()
+            + ", games=" + playoffGames.size() + "/" + playoffSchedule.size()));
+        int emergencyCount = emergency.values().stream().mapToInt(Integer::intValue).sum();
+        int goalieStarts = starts.size();
+        Map<Long, Integer> startsByPlayer = new TreeMap<>();
+        Map<Long, Integer> startsByTeam = new TreeMap<>();
+        starts.forEach(start -> {
+            startsByPlayer.merge(start.playerId(), 1, Integer::sum);
+            startsByTeam.merge(start.teamId(), 1, Integer::sum);
+        });
+        checks.add(check("goalie_starts_per_team", teamIds.stream().allMatch(id -> startsByTeam.getOrDefault(id, 0) == 84),
+            "teams=" + startsByTeam.size() + ", starts per team=84"));
+        List<Integer> topGoalieStarts = startsByPlayer.values().stream().sorted(Comparator.reverseOrder()).limit(10)
+            .sorted().toList();
+        int minTopStarts = topGoalieStarts.stream().mapToInt(Integer::intValue).min().orElse(0);
+        int maxTopStarts = topGoalieStarts.stream().mapToInt(Integer::intValue).max().orElse(0);
+        checks.add(check("goalie_top_starter_target", topGoalieStarts.size() == 10
+            && minTopStarts >= 55 && maxTopStarts <= 65,
+            "top-10 goalie starts range=" + minTopStarts + "-" + maxTopStarts + ", target=55-65"));
+        return new SeasonHealthReport(season, checks, standings, series, startsByPlayer, startsByTeam,
+            regularGames.size(), playoffGames.size(),
+            (int) series.stream().filter(PlayoffSeriesRecord::complete).count(), series.size(), injuries.size(),
+            activeIr.size(), emergencyCount, goalieStarts);
+    }
+    private static SeasonHealthReport.Check check(String name, boolean passed, String details) {
+        return new SeasonHealthReport.Check(name, passed, details);
+    }
+}

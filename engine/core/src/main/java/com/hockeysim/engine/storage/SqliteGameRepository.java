@@ -184,7 +184,7 @@ public final class SqliteGameRepository implements GameRepository {
             throw new IllegalArgumentException("invalid goalie start history window");
         }
         String sql = """
-            SELECT s.player_id, g.game_date
+              SELECT s.player_id, s.team_id, g.game_date
             FROM goalie_game_stats s JOIN games g ON g.id = s.game_id
             JOIN schedule_games q ON q.id = s.game_id
             WHERE q.season = ? AND s.started = 1 AND g.game_date >= ? AND g.game_date < ?
@@ -195,8 +195,8 @@ public final class SqliteGameRepository implements GameRepository {
             statement.setInt(1, season); statement.setString(2, fromInclusive.toString());
             statement.setString(3, toExclusive.toString());
             try (ResultSet rows = statement.executeQuery()) {
-                while (rows.next()) starts.add(new GoalieStartRecord(rows.getLong("player_id"),
-                    LocalDate.parse(rows.getString("game_date"))));
+                  while (rows.next()) starts.add(new GoalieStartRecord(rows.getLong("player_id"),
+                      LocalDate.parse(rows.getString("game_date")), rows.getLong("team_id")));
             }
         } catch (SQLException e) {
             throw new StorageException("failed to load goalie starts", e);

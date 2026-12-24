@@ -10,9 +10,9 @@ public final class SeasonStatsService {
 
     public SeasonStatsReport reconcile(int season) {
         var totals = repository.aggregate(season);
-        long normalGoals = totals.gameGoals() - totals.shootoutWins();
+        long normalGoals = totals.teamGoalsFor();
         return new SeasonStatsReport(season, totals, normalGoals,
-            totals.teamGoalsFor() == totals.gameGoals() && totals.teamGoalsAgainst() == totals.gameGoals(),
+            totals.teamGoalsFor() == totals.teamGoalsAgainst(),
             totals.skaterGoals() == normalGoals && totals.goalEvents() == normalGoals,
             totals.goalieWins() + totals.goalieLosses() + totals.goalieOvertimeLosses() == totals.games() * 2);
     }

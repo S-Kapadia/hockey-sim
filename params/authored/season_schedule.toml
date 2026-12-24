@@ -21,9 +21,9 @@ max_home_stand_games = 7
 # Provisional E3 goalie rules. Back-to-back save effect is a logit shift and
 # is explicitly awaiting a D3 fit from Reality DB goalie/schedule data.
 backup_start_probability_on_back_to_back = 0.80
-goalie_workload_starts = 4
+goalie_workload_starts = 3
 goalie_workload_window_days = 6
-random_starter_rest_probability = 0.08
+random_starter_rest_probability = 0.18
 target_top_starter_starts_min = 55
 target_top_starter_starts_max = 65
 back_to_back_goalie_fatigue_logit_shift = -0.05

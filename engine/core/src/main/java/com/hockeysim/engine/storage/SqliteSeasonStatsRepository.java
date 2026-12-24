@@ -15,7 +15,7 @@ public final class SqliteSeasonStatsRepository implements SeasonStatsRepository 
             SELECT
               (SELECT COUNT(*) FROM games g JOIN schedule_games q ON q.id=g.id WHERE q.season=? AND q.phase='REGULAR_SEASON') games,
               (SELECT COALESCE(SUM(g.home_goals+g.away_goals),0) FROM games g JOIN schedule_games q ON q.id=g.id WHERE q.season=? AND q.phase='REGULAR_SEASON') game_goals,
-              (SELECT COUNT(*) FROM games g JOIN schedule_games q ON q.id=g.id WHERE q.season=? AND q.phase='REGULAR_SEASON' AND g.went_to_shootout=1) shootout_wins,
+              (SELECT COUNT(*) FROM games g JOIN schedule_games q ON q.id=g.id WHERE q.season=? AND q.phase='REGULAR_SEASON' AND g.went_to_shootout=1) shootout_games,
               (SELECT COALESCE(SUM(t.goals_for),0) FROM team_game_stats t JOIN schedule_games q ON q.id=t.game_id WHERE q.season=? AND q.phase='REGULAR_SEASON') team_goals_for,
               (SELECT COALESCE(SUM(t.goals_against),0) FROM team_game_stats t JOIN schedule_games q ON q.id=t.game_id WHERE q.season=? AND q.phase='REGULAR_SEASON') team_goals_against,
               (SELECT COALESCE(SUM(s.goals),0) FROM skater_game_stats s JOIN schedule_games q ON q.id=s.game_id WHERE q.season=? AND q.phase='REGULAR_SEASON') skater_goals,
@@ -31,7 +31,7 @@ public final class SqliteSeasonStatsRepository implements SeasonStatsRepository 
             for (int i = 1; i <= 13; i++) statement.setInt(i, season);
             try (ResultSet row = statement.executeQuery()) {
                 row.next();
-                return new SeasonStatsTotals(row.getLong("games"), row.getLong("game_goals"), row.getLong("shootout_wins"),
+                return new SeasonStatsTotals(row.getLong("games"), row.getLong("game_goals"), row.getLong("shootout_games"),
                     row.getLong("team_goals_for"), row.getLong("team_goals_against"), row.getLong("skater_goals"),
                     row.getLong("goal_events"), row.getLong("assists"), row.getLong("skater_toi"),
                     row.getLong("goalie_starts"), row.getLong("goalie_wins"), row.getLong("goalie_losses"),

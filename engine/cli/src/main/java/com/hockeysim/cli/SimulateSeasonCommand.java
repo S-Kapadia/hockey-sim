@@ -44,8 +44,10 @@ final class SimulateSeasonCommand {
             ScheduleRepository schedules = new SqliteScheduleRepository(connection);
             List<SeasonTeam> alignedTeams = teams.findAll().stream().map(team ->
                 new SeasonTeam(teams.findIdByAbbrev(team.abbrev()), team.conference(), team.division())).toList();
+            long scheduleStarted = System.nanoTime();
             schedules.saveSeasonIfAbsent(league.startSeason(), new SeasonScheduleGenerator().generate(alignedTeams,
                 league.startSeason(), params.seasonSchedule(), new RngStreams(league.seed())));
+            double schedulePrepareSeconds = (System.nanoTime() - scheduleStarted) / 1_000_000_000.0;
             CalibrationRosterRepository rosters = new SqliteCalibrationRosterRepository(connection);
             List<CalibrationRosterPlayer> allPlayers = rosters.findAll();
             Map<Long, com.hockeysim.engine.seam.TeamController> controllers = new TreeMap<>();
@@ -80,20 +82,31 @@ final class SimulateSeasonCommand {
                 LocalDate playoffEnd = seasonEnd.plusDays(params.seasonSchedule().playoffStartDaysAfterEnd() + 120L);
                 LocalDate target = untilDate == null ? playoffEnd : untilDate;
                 if (target.isAfter(playoffEnd)) throw new IllegalArgumentException("until-date is after playoff window");
+                long advanceStarted = System.nanoTime();
                 activeLeague.advance(new AdvanceTarget.UntilDate(target));
+                double advanceSeconds = (System.nanoTime() - advanceStarted) / 1_000_000_000.0;
+                System.out.printf(Locale.ROOT, "E3 timing mode=%s cores=%d schedule_prepare=%.3fs regular_simulation=%.3fs playoff_simulation=%.3fs game_persistence=%.3fs league_advance_total=%.3fs%n",
+                    runner.parallelEnabled() ? "parallel" : "sequential", runner.parallelism(), schedulePrepareSeconds,
+                    runner.regularSimulationSeconds(), runner.playoffSimulationSeconds(), runner.persistenceSeconds(), advanceSeconds);
             }
             int persistedGames = gameRepository.findSeason(league.startSeason()).size();
             if (untilDate == null && persistedGames != 1_344) {
                 throw new IllegalStateException("save contains " + persistedGames
                     + " regular-season games; expected 1,344 after League.advance");
             }
+            long reportStarted = System.nanoTime();
             if (!results.isEmpty()) printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly);
             printRosterOperationsReport(league.startSeason(), teams.findAllIds(), gameRepository,
                 new SqliteInjuredReserveRepository(connection), new SqliteFreeAgentRepository(connection));
+            double reportSeconds = (System.nanoTime() - reportStarted) / 1_000_000_000.0;
+            long reconciliationStarted = System.nanoTime();
             var seasonStats = new SeasonStatsService(new SqliteSeasonStatsRepository(connection)).reconcile(league.startSeason());
+            double reconciliationSeconds = (System.nanoTime() - reconciliationStarted) / 1_000_000_000.0;
             System.out.printf("Season stats games=%d goals=%d team_reconciled=%s player_reconciled=%s goalie_decisions_reconciled=%s%n",
                 seasonStats.totals().games(), seasonStats.totals().gameGoals(), seasonStats.teamGoalsReconcile(),
                 seasonStats.skaterGoalsReconcile(), seasonStats.goalieDecisionsReconcile());
+            System.out.printf(Locale.ROOT, "E3 timing stats_reconciliation=%.3fs%n", reconciliationSeconds);
+            System.out.printf(Locale.ROOT, "E3 timing report_output=%.3fs%n", reportSeconds);
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException("season simulation failed", e);
         }
@@ -373,28 +386,39 @@ final class SimulateSeasonCommand {
         try {
             var md = java.security.MessageDigest.getInstance("SHA-256");
             for (var g : games.stream().sorted(Comparator.comparingLong(com.hockeysim.engine.sim.GameResult::gameId)).toList()) {
-                String line = g.gameId()+"|"+g.date()+"|"+g.homeTeamId()+"|"+g.awayTeamId()+"|"+g.homeGoals()+"|"+g.awayGoals()+
-                    "|"+g.wentToOvertime()+"|"+g.wentToShootout()+"|summary:"+g.summary().scoringPlays()+"|"+
-                    g.summary().threeStars()+"|"+g.summary().shootoutHomeGoals()+"|"+g.summary().shootoutAwayGoals()+"|"+
-                    new TreeMap<>(g.summary().shotsByDangerTier())+"|"+new TreeMap<>(g.summary().shotsByPositionAndDangerTier())+"|"+
-                    g.summary().homeAttempts()+"|"+g.summary().awayAttempts()+"|"+
-                    g.summary().homeShots()+"|"+g.summary().awayShots()+"|"+g.summary().overtimeSeconds()+"|"+
-                    g.summary().overtimeSkatersPerSide()+"|"+g.summary().powerPlayOpportunities()+"|"+g.summary().powerPlayGoals()+"|"+
-                    g.summary().emptyNetGoals()+"|"+g.summary().goaliePulls()+"|"+g.summary().injuries()+"|rebounds:"+g.summary().rebounds()+"|goals:"+g.goals()+"|skaters:"+
-                    g.skaterStats().stream().sorted(Comparator.comparingLong(com.hockeysim.engine.sim.SkaterGameStats::playerId)).toList()+
-                    "|shiftLengths:" + new TreeMap<>(g.summary().shiftLengths()) +
-                    "|goalies:"+g.goalieStats().stream().sorted(Comparator.comparingLong(com.hockeysim.engine.sim.GoalieGameStats::playerId))
-                        .map(x -> x.gameId()+":"+x.teamId()+":"+x.playerId()+":"+x.started()+":"+x.toiSeconds()+":"+x.shotsAgainst()+
-                            ":"+x.saves()+":"+x.goalsAgainst()+":"+x.expectedGoalsAgainst()+":"+x.reboundsAllowed()+":"+x.shutouts()+
-                            ":"+x.shootoutAttemptsAgainst()+":"+x.shootoutSaves()+":"+x.components().wins()+":"+x.components().losses()+
-                            ":"+x.components().overtimeLosses()+":"+new TreeMap<>(x.components().savesByDangerTier())+":"+
-                            new TreeMap<>(x.components().shotsByDangerTier())+":"+new TreeMap<>(x.components().savesByZone())+":"+
-                            new TreeMap<>(x.components().shotsByZone())).toList()+
-                    "|teams:"+g.teamStats().stream().sorted(Comparator.comparingLong(com.hockeysim.engine.sim.TeamGameStats::teamId)).toList()+"\n";
+                String line = canonical(g) + "\n";
                 md.update(line.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             }
             return java.util.HexFormat.of().formatHex(md.digest());
-        } catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+        } catch (java.security.NoSuchAlgorithmException | ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+    private static String canonical(Object value) throws ReflectiveOperationException {
+        if (value == null) return "null";
+        if (value instanceof Map<?, ?> map) {
+            List<String> entries = new ArrayList<>();
+            for (var entry : map.entrySet()) entries.add(canonical(entry.getKey()) + "=" + canonical(entry.getValue()));
+            entries.sort(String::compareTo);
+            return "{" + String.join(",", entries) + "}";
+        }
+        if (value instanceof java.util.Set<?> set) {
+            List<String> entries = new ArrayList<>();
+            for (Object item : set) entries.add(canonical(item));
+            entries.sort(String::compareTo);
+            return "[" + String.join(",", entries) + "]";
+        }
+        if (value instanceof Iterable<?> values) {
+            List<String> entries = new ArrayList<>();
+            for (Object item : values) entries.add(canonical(item));
+            return "[" + String.join(",", entries) + "]";
+        }
+        if (value.getClass().isRecord()) {
+            List<String> fields = new ArrayList<>();
+            for (var component : value.getClass().getRecordComponents()) {
+                fields.add(component.getName() + "=" + canonical(component.getAccessor().invoke(value)));
+            }
+            return value.getClass().getSimpleName() + "(" + String.join(",", fields) + ")";
+        }
+        return value.getClass().getSimpleName() + ":" + value;
     }
     private static void printLeaders(List<com.hockeysim.engine.sim.GameResult> games,
             List<CalibrationRosterPlayer> roster, Params params) {

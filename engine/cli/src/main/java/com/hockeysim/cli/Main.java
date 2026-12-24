@@ -21,6 +21,13 @@ public final class Main {
                 else throw new IllegalArgumentException("unknown simulate season argument: " + args[i]);
             }
             SimulateSeasonCommand.run(save, params, reportOnly, forceSequential, untilDate);
+        } else if (args.length >= 3 && args[0].equals("report") && args[1].equals("season-health")) {
+            Path params = Path.of("params");
+            for (int i = 3; i < args.length; i++) {
+                if (args[i].equals("--params") && i + 1 < args.length) params = Path.of(args[++i]);
+                else throw new IllegalArgumentException("unknown report season-health argument: " + args[i]);
+            }
+            SeasonHealthCommand.run(Path.of(args[2]), params);
         } else if (args.length >= 1 && args[0].equals("inspect")) {
             if (args.length >= 4 && args[1].equals("team")) {
                 InspectTeamCommand.run(java.nio.file.Path.of(args[2]), args[3]);
@@ -39,6 +46,7 @@ public final class Main {
             System.err.println("Usage:");
             System.err.println("  create league --seed N --out file.sqlite [--start-year YYYY] [--params params]");
             System.err.println("  simulate season file.sqlite [--params params] [--report-only] [--sequential]");
+            System.err.println("  report season-health file.sqlite [--params params]");
             System.err.println("  inspect file.sqlite");
             System.err.println("  inspect team file.sqlite ABBREV");
             System.err.println("  inspect roster file.sqlite ABBREV");
