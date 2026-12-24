@@ -12,7 +12,11 @@ import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -41,6 +45,12 @@ class CreateLeagueCrossProcessDeterminismTest {
             assertTrue(count > 0 && count < 1_344, "midseason checkpoint should contain a partial season");
         }
         runSeason(resumed, false);
+
+        Map<Long, String[]> uninterruptedInputs = inputDigests(uninterrupted.resolveSibling("uninterrupted.sqlite.season.log"));
+        Map<Long, String[]> resumedInputs = new TreeMap<>(inputDigests(resumed.resolveSibling("resumed.sqlite.partial.log")));
+        resumedInputs.putAll(inputDigests(resumed.resolveSibling("resumed.sqlite.season.log")));
+        String inputDifference = firstInputDifference(uninterruptedInputs, resumedInputs);
+        assertEquals("", inputDifference, inputDifference);
 
         try (Connection expected = DriverManager.getConnection("jdbc:sqlite:" + uninterrupted.toAbsolutePath());
              Connection actual = DriverManager.getConnection("jdbc:sqlite:" + resumed.toAbsolutePath())) {
@@ -124,7 +134,7 @@ class CreateLeagueCrossProcessDeterminismTest {
         String javaBin = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         String classpath = System.getProperty("testClasspath");
         Path repoRoot = Path.of(System.getProperty("repoRoot"));
-        List<String> command = new ArrayList<>(List.of(javaBin, "-cp", classpath, "com.hockeysim.cli.Main",
+        List<String> command = new ArrayList<>(List.of(javaBin, "-Dhockeysim.input.digest=true", "-cp", classpath, "com.hockeysim.cli.Main",
             "simulate", "season", save.toAbsolutePath().toString(), "--report-only"));
         if (sequential) command.add("--sequential");
         Path log = save.resolveSibling(save.getFileName() + ".season.log");
@@ -141,7 +151,7 @@ class CreateLeagueCrossProcessDeterminismTest {
         String classpath = System.getProperty("testClasspath");
         Path repoRoot = Path.of(System.getProperty("repoRoot"));
         Path log = save.resolveSibling(save.getFileName() + ".partial.log");
-        Process process = new ProcessBuilder(javaBin, "-cp", classpath, "com.hockeysim.cli.Main",
+        Process process = new ProcessBuilder(javaBin, "-Dhockeysim.input.digest=true", "-cp", classpath, "com.hockeysim.cli.Main",
             "simulate", "season", save.toAbsolutePath().toString(), "--report-only", "--until-date", date)
             .directory(repoRoot.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
         boolean finished = process.waitFor(120, java.util.concurrent.TimeUnit.SECONDS);
@@ -155,6 +165,39 @@ class CreateLeagueCrossProcessDeterminismTest {
             rows.next();
             return rows.getLong(1);
         }
+    }
+
+    private Map<Long, String[]> inputDigests(Path log) throws Exception {
+        Map<Long, String[]> digests = new TreeMap<>();
+        for (String line : java.nio.file.Files.readAllLines(log, java.nio.charset.StandardCharsets.ISO_8859_1)) {
+            if (!line.startsWith("GAME_INPUT_DIGEST|")) continue;
+            String[] fields = line.split("\\|");
+            digests.put(Long.parseLong(fields[1]), fields);
+        }
+        return digests;
+    }
+
+    private String firstInputDifference(Map<Long, String[]> expected, Map<Long, String[]> actual) {
+        List<Long> gameIds = new ArrayList<>();
+        gameIds.addAll(expected.keySet());
+        actual.keySet().stream().filter(id -> !expected.containsKey(id)).forEach(gameIds::add);
+        gameIds.sort(Comparator.comparing((Long id) -> {
+            String[] row = expected.getOrDefault(id, actual.get(id)); return row[2];
+        }).thenComparingLong(Long::longValue));
+        for (long id : gameIds) {
+            String[] left = expected.get(id), right = actual.get(id);
+            if (left == null || right == null) return "first input difference game=" + id + " missing from "
+                + (left == null ? "uninterrupted" : "resumed");
+            if (left[3].equals(right[3])) continue;
+            int count = Math.min(left.length, right.length);
+            for (int i = 4; i < count; i++) if (!left[i].equals(right[i])) {
+                String field = left[i].substring(0, left[i].indexOf('='));
+                return "first input difference game=" + id + " date=" + left[2] + " field=" + field
+                    + " uninterrupted=" + left[i] + " resumed=" + right[i];
+            }
+            return "first input difference game=" + id + " date=" + left[2] + " field=field-count";
+        }
+        return "";
     }
 
     private List<String> tableNames(Connection connection) throws Exception {

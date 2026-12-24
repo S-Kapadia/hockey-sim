@@ -26,6 +26,12 @@ public final class RngStreams {
         return new GameRandom(this, season, gameId);
     }
 
+    /** Stable diagnostic descriptor for the keyed game stream. */
+    public String gameKeyDescriptor(int season, long gameId) {
+        if (season < 1 || gameId <= 0) throw new IllegalArgumentException("season and gameId must be positive");
+        return masterSeed + ":" + season + ":" + gameId;
+    }
+
     RandomGenerator gameStream(int season, long gameId, Subsystem subsystem, String discriminator) {
         if (season < 1 || gameId <= 0) {
             throw new IllegalArgumentException("season and gameId must be positive");

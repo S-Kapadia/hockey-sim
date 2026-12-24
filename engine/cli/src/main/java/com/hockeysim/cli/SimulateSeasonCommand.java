@@ -51,11 +51,8 @@ final class SimulateSeasonCommand {
             CalibrationRosterRepository rosters = new SqliteCalibrationRosterRepository(connection);
             List<CalibrationRosterPlayer> allPlayers = rosters.findAll();
             Map<Long, com.hockeysim.engine.seam.TeamController> controllers = new TreeMap<>();
-            for (long teamId : teams.findAllIds()) {
-                controllers.put(teamId, new RosterTeamController(teamId, rosters.findByTeam(teamId)));
-            }
             var engine = new DefaultGameEngine(params, new RngStreams(league.seed()), message -> {},
-                new RosterRatingProvider(allPlayers, params.gamePlay()), sample -> {});
+                new RosterRatingProvider(rosters.findAllPlayerRatings(), params.gamePlay()), sample -> {});
             List<com.hockeysim.engine.sim.GameResult> results = new ArrayList<>();
             GameResultWriter resultWriter = new GameResultWriter(connection);
             GameRepository gameRepository = new SqliteGameRepository(connection);

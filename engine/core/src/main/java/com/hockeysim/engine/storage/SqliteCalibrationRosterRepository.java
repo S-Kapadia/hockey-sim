@@ -17,12 +17,14 @@ public final class SqliteCalibrationRosterRepository implements CalibrationRoste
         return query("WHERE rs.team_id = ?", teamId);
     }
 
-    @Override public List<CalibrationRosterPlayer> findAll() { return query("", null); }
+    @Override public List<CalibrationRosterPlayer> findAll() { return query("WHERE rs.player_id IS NOT NULL", null); }
+
+    @Override public List<CalibrationRosterPlayer> findAllPlayerRatings() { return query("", null); }
 
     private List<CalibrationRosterPlayer> query(String filter, Long teamId) {
         String sql = """
-            SELECT p.id player_id, rs.team_id, p.primary_position position, p.first_name, p.last_name,
-                t.abbrev team_abbrev, pa.dominant, pa.secondary,
+            SELECT p.id player_id, COALESCE(rs.team_id, 0) team_id, p.primary_position position, p.first_name, p.last_name,
+                COALESCE(t.abbrev, 'FA') team_abbrev, pa.dominant, pa.secondary,
                 CASE WHEN p.primary_position='G' THEN COALESCE(gr.ovr, 30) ELSE COALESCE(sr.ovr, 25) END ovr,
                 COALESCE(sr.shot_generation, 70) shot_generation,
                 COALESCE(sr.wrist_shot_accuracy, 70) wrist_accuracy,
@@ -33,8 +35,8 @@ public final class SqliteCalibrationRosterRepository implements CalibrationRoste
                 COALESCE(gr.glove_high,70) glove_high, COALESCE(gr.glove_low,70) glove_low,
                 COALESCE(gr.blocker_high,70) blocker_high, COALESCE(gr.blocker_low,70) blocker_low,
                 COALESCE(gr.five_hole,70) five_hole
-            FROM roster_slots rs JOIN players p ON p.id=rs.player_id
-            JOIN teams t ON t.id=rs.team_id
+            FROM players p LEFT JOIN roster_slots rs ON rs.player_id=p.id
+            LEFT JOIN teams t ON t.id=rs.team_id
             LEFT JOIN player_archetypes pa ON pa.player_id=p.id AND pa.season=(SELECT MAX(a.season) FROM player_archetypes a WHERE a.player_id=p.id)
             LEFT JOIN skater_ratings sr ON sr.player_id=p.id AND sr.season=(SELECT MAX(s.season) FROM skater_ratings s WHERE s.player_id=p.id)
                 AND sr.snapshot_point='PRESEASON'

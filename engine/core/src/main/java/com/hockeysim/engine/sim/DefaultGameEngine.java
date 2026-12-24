@@ -114,6 +114,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         TeamShiftState awayShift = new TeamShiftState(input.away(), a, awayGoalieId, false, skater, skaterExtra, awayPace, shiftLengthTotals);
         refreshDeployments(input, awayShift, homeShift, new int[]{score[1], score[0]}, 1200, true, true, false);
         refreshDeployments(input, homeShift, awayShift, score, 1200, true, true, true);
+        logInputDigest(input, h, a, homeGoalieId, awayGoalieId, homeShift, awayShift);
         int totalRegulation = 3600;
         int period = 1;
         int remaining = 1200;
@@ -235,6 +236,48 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             tierShotsByPosition, shiftLengths);
         return new GameResult(input.gameId(), input.date(), input.home().teamId(), input.away().teamId(), score[0], score[1], ot, so,
             summary, events, stats, goalieStats, teamStats);
+    }
+
+    private void logInputDigest(GameInput input, LineAssignment homeLines, LineAssignment awayLines,
+            long homeStarter, long awayStarter, TeamShiftState home, TeamShiftState away) {
+        if (!Boolean.getBoolean("hockeysim.input.digest")) return;
+        String lines = homeLines + "|" + awayLines;
+        String goalies = homeStarter + ":" + homeLines.backupGoalieId() + "|" + awayStarter + ":" + awayLines.backupGoalieId();
+        String schedule = input.gameId() + ":" + input.season() + ":" + input.date() + ":" + input.home().teamId()
+            + ":" + input.away().teamId() + ":" + input.mode() + "|" + input.seasonSchedule().stream()
+            .map(g -> g.id() + ":" + g.date() + ":" + g.homeTeamId() + ":" + g.awayTeamId() + ":" + g.phase())
+            .collect(java.util.stream.Collectors.joining(";"));
+        String history = new java.util.TreeMap<>(input.goalieStartDates()).entrySet().stream()
+            .map(e -> e.getKey() + ":" + e.getValue().stream().sorted().toList())
+            .collect(java.util.stream.Collectors.joining(";"));
+        java.util.Set<Long> ids = new java.util.TreeSet<>();
+        java.util.stream.Stream.of(homeLines, awayLines).forEach(assignment -> {
+            assignment.forwardLines().forEach(ids::addAll); assignment.defensePairs().forEach(ids::addAll);
+            ids.add(assignment.startingGoalieId()); ids.add(assignment.backupGoalieId());
+        });
+        String ratingValues = ids.stream().map(id -> id + ":" + ratings.position(id) + ":" + ratings.archetype(id)
+            + ":" + ratings.shotGeneration(id) + ":" + ratings.shooterRating(id) + ":" + ratings.defensiveRating(id)
+            + ":" + ratings.playmakingRating(id) + ":" + ratings.faceoffRating(id) + ":" + ratings.goalieZoneRating(id, "glove_high")
+            + ":" + ratings.goalieZoneRating(id, "glove_low") + ":" + ratings.goalieZoneRating(id, "blocker_high")
+            + ":" + ratings.goalieZoneRating(id, "blocker_low") + ":" + ratings.goalieZoneRating(id, "five_hole"))
+            .collect(java.util.stream.Collectors.joining(";"));
+        String pp = ppPlayers(homeLines, Set.of(), 0, 0) + "|" + ppPlayers(homeLines, Set.of(),
+            Math.min(1, homeLines.defensePairs().size() - 1), Math.min(1, homeLines.forwardLines().size() - 1)) + "|"
+            + ppPlayers(awayLines, Set.of(), 0, 0) + "|" + ppPlayers(awayLines, Set.of(),
+            Math.min(1, awayLines.defensePairs().size() - 1), Math.min(1, awayLines.forwardLines().size() - 1));
+        String pk = pkPlayers(home, 0) + "|" + pkPlayers(home, 1) + "|" + pkPlayers(away, 0) + "|" + pkPlayers(away, 1);
+        String[] fields = {"lines=" + digest(lines), "goalies=" + digest(goalies), "schedule=" + digest(schedule),
+            "goalieHistory=" + digest(history), "ratings=" + digest(ratingValues), "rng=" + digest(random.gameKeyDescriptor(input.season(), input.gameId())),
+            "params=" + params.version().sha256Hash(), "pp=" + digest(pp), "pk=" + digest(pk)};
+        String all = digest(String.join("|", fields));
+        System.out.println("GAME_INPUT_DIGEST|" + input.gameId() + "|" + input.date() + "|" + all + "|" + String.join("|", fields));
+    }
+
+    private static String digest(String value) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                .digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
 
     private static double goalieWasStartedYesterday(long goalieId, GameInput input, double fatigueShift) {
@@ -542,14 +585,16 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             .filter(id -> !unavailable.contains(id)).sorted().toList();
     }
 
-    private List<Long> pkPlayers(TeamShiftState team) {
+    private List<Long> pkPlayers(TeamShiftState team) { return pkPlayers(team, team.pkUnitIndex); }
+
+    private List<Long> pkPlayers(TeamShiftState team, int unitIndex) {
         List<Long> forwards = team.assignment.forwardLines().stream().flatMap(Collection::stream)
             .filter(id -> !team.unavailable.contains(id))
             .sorted(Comparator.comparingDouble((Long id) -> ratings.defensiveRating(id)).reversed().thenComparingLong(Long::longValue)).toList();
         List<Long> defense = team.assignment.defensePairs().stream().flatMap(Collection::stream)
             .filter(id -> !team.unavailable.contains(id))
             .sorted(Comparator.comparingDouble((Long id) -> ratings.defensiveRating(id)).reversed().thenComparingLong(Long::longValue)).toList();
-        int base = team.pkUnitIndex * 2;
+        int base = unitIndex * 2;
         List<Long> unit = new ArrayList<>(4);
         unit.addAll(forwards.subList(Math.min(base, forwards.size()), Math.min(base + 2, forwards.size())));
         unit.addAll(defense.subList(Math.min(base, defense.size()), Math.min(base + 2, defense.size())));
