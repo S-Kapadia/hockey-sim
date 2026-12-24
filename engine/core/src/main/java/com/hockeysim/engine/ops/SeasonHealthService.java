@@ -22,6 +22,13 @@ public final class SeasonHealthService {
         List<InjuryRecord> injuries = games.findInjuries(season);
         List<InjuredReserveRecord> activeIr = ir.findAll();
         Map<Long, Integer> emergency = freeAgents.countEmergencySigningsByTeam(season);
+        Map<Long, Integer> irPlacementsByTeam = new TreeMap<>();
+        Map<Long, Integer> activeIrByTeam = new TreeMap<>();
+        injuries.stream().filter(injury -> injury.durationDays() >= 7)
+            .forEach(injury -> irPlacementsByTeam.merge(injury.teamId(), 1, Integer::sum));
+        activeIr.forEach(record -> activeIrByTeam.merge(record.teamId(), 1, Integer::sum));
+        teamIds.forEach(teamId -> irPlacementsByTeam.putIfAbsent(teamId, 0));
+        teamIds.forEach(teamId -> activeIrByTeam.putIfAbsent(teamId, 0));
         List<TeamStanding> standings = new StandingsService().compute(teamIds, regularGames);
         List<SeasonHealthReport.Check> checks = new ArrayList<>();
         checks.add(check("regular_schedule_count", regularSchedule.size() == 1344, regularSchedule.size() + "/1344 games"));
@@ -81,7 +88,8 @@ public final class SeasonHealthService {
         return new SeasonHealthReport(season, checks, standings, series, startsByPlayer, startsByTeam,
             regularGames.size(), playoffGames.size(),
             (int) series.stream().filter(PlayoffSeriesRecord::complete).count(), series.size(), injuries.size(),
-            activeIr.size(), emergencyCount, goalieStarts);
+            injuries.stream().filter(injury -> injury.durationDays() >= 7).toList().size(), activeIr.size(),
+            emergencyCount, goalieStarts, irPlacementsByTeam, activeIrByTeam);
     }
     private static SeasonHealthReport.Check check(String name, boolean passed, String details) {
         return new SeasonHealthReport.Check(name, passed, details);

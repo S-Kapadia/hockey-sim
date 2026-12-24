@@ -118,14 +118,19 @@ final class SimulateSeasonCommand {
         games.findInjuries(season).forEach(injury -> injuryCounts.merge(injury.teamId(), 1L, Long::sum));
         Map<Long, Long> irCounts = new TreeMap<>();
         injuredReserve.findAll().forEach(ir -> irCounts.merge(ir.teamId(), 1L, Long::sum));
+        Map<Long, Long> irPlacementCounts = new TreeMap<>();
+        games.findInjuries(season).stream().filter(injury -> injury.durationDays() >= 7)
+            .forEach(injury -> irPlacementCounts.merge(injury.teamId(), 1L, Long::sum));
         Map<Long, Integer> emergencyCounts = freeAgents.countEmergencySigningsByTeam(season);
-        System.out.printf("Injuries %d; active IR %d; emergency signings %d%n",
+        System.out.printf("Injuries %d; IR placements %d; active IR %d; emergency signings %d%n",
             injuryCounts.values().stream().mapToLong(Long::longValue).sum(),
+            irPlacementCounts.values().stream().mapToLong(Long::longValue).sum(),
             irCounts.values().stream().mapToLong(Long::longValue).sum(),
             emergencyCounts.values().stream().mapToInt(Integer::intValue).sum());
         for (long teamId : teamIds.stream().sorted().toList()) {
-            System.out.printf("Roster operations team %d: injuries=%d IR=%d emergency_signings=%d%n", teamId,
-                injuryCounts.getOrDefault(teamId, 0L), irCounts.getOrDefault(teamId, 0L),
+            System.out.printf("Roster operations team %d: injuries=%d IR_placements=%d active_IR=%d emergency_signings=%d%n", teamId,
+                injuryCounts.getOrDefault(teamId, 0L), irPlacementCounts.getOrDefault(teamId, 0L),
+                irCounts.getOrDefault(teamId, 0L),
                 emergencyCounts.getOrDefault(teamId, 0));
         }
     }

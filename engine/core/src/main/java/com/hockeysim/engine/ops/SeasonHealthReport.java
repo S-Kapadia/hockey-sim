@@ -8,13 +8,16 @@ public record SeasonHealthReport(int season, List<Check> checks, List<TeamStandi
         List<PlayoffSeriesRecord> playoffSeries,
         java.util.Map<Long, Integer> goalieStartsByPlayer, java.util.Map<Long, Integer> goalieStartsByTeam,
         int regularGames, int playoffGames, int completedSeries, int totalSeries, int injuries,
-        int activeIr, int emergencySignings, int goalieStarts) {
+        int irPlacements, int activeIr, int emergencySignings, int goalieStarts,
+        java.util.Map<Long, Integer> irPlacementsByTeam, java.util.Map<Long, Integer> activeIrByTeam) {
     public SeasonHealthReport {
         checks = List.copyOf(checks);
         standings = List.copyOf(standings);
         playoffSeries = List.copyOf(playoffSeries);
         goalieStartsByPlayer = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(goalieStartsByPlayer));
         goalieStartsByTeam = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(goalieStartsByTeam));
+        irPlacementsByTeam = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(irPlacementsByTeam));
+        activeIrByTeam = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(activeIrByTeam));
     }
     public boolean healthy() { return checks.stream().allMatch(Check::passed); }
     public record Check(String name, boolean passed, String details) {}
@@ -31,7 +34,8 @@ public record SeasonHealthReport(int season, List<Check> checks, List<TeamStandi
         out.append("],\"counts\":{\"regular_games\":").append(regularGames)
             .append(",\"playoff_games\":").append(playoffGames).append(",\"series_completed\":")
             .append(completedSeries).append(",\"series_total\":").append(totalSeries)
-            .append(",\"injuries\":").append(injuries).append(",\"active_ir\":").append(activeIr)
+            .append(",\"injuries\":").append(injuries).append(",\"ir_placements\":").append(irPlacements)
+            .append(",\"active_ir\":").append(activeIr)
             .append(",\"emergency_signings\":").append(emergencySignings)
             .append(",\"goalie_starts\":").append(goalieStarts).append("},\"standings\":[");
         for (int i = 0; i < standings.size(); i++) {
@@ -65,7 +69,19 @@ public record SeasonHealthReport(int season, List<Check> checks, List<TeamStandi
             if (goalieIndex++ > 0) out.append(',');
             out.append("{\"player_id\":").append(entry.getKey()).append(",\"starts\":").append(entry.getValue()).append('}');
         }
-        return out.append("]}").toString();
+        out.append("],\"ir_placements_by_team\":{");
+        int irIndex = 0;
+        for (var entry : irPlacementsByTeam.entrySet()) {
+            if (irIndex++ > 0) out.append(',');
+            out.append('\"').append(entry.getKey()).append("\":").append(entry.getValue());
+        }
+        out.append("},\"active_ir_by_team\":{");
+        int activeIrIndex = 0;
+        for (var entry : activeIrByTeam.entrySet()) {
+            if (activeIrIndex++ > 0) out.append(',');
+            out.append('\"').append(entry.getKey()).append("\":").append(entry.getValue());
+        }
+        return out.append("}}").toString();
     }
     private static String escape(String value) { return value.replace("\\", "\\\\").replace("\"", "\\\""); }
 }
