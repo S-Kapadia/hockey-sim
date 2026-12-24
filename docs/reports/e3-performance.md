@@ -30,7 +30,7 @@ At this measured mean, 1,344 regular-season games project to 10.26 seconds of ga
 The synthetic controller fixture isolates the existing game engine and makes the number easy to reproduce; it does not include roster-backed ratings or persistence. At task 13, repeat this harness and measure fresh complete seasons separately, reporting cold and warmed runs, component timings, and memory. Keep the baseline result above unchanged so later performance changes remain comparable.
 
 
-## Task 13 — Full Season Evidence
+## Task 13 â€” Full Season Evidence
 
 The same opt-in 50-warmup/500-measured game benchmark was repeated after E3. The synthetic fixture is unchanged; full-season numbers use real Year 1 ratings and fresh saves with seed 88023.
 
@@ -50,7 +50,7 @@ Each end-to-end sample includes real-roster league creation, schedule generation
 | seq-2 | sequential | 2.239 | 4.243 | 11.778 | 0.732 | 2.520 | 21.756 | 28.238 | 46.682 |
 
 Across all five runs, end-to-end median/p95 were 40.59/46.68 seconds. Parallel median was 38.32 seconds; sequential median was 46.17 seconds.
-Pipeline median (create + schedule prep + advance) was 19.78 seconds parallel and 27.95 seconds sequential. Parallel meets the 20-second target; sequential misses 20 but stays under the 30-second fallback. Full CLI end-to-end includes 6–7 seconds of summary formatting, so its wall time remains above the 30-second ceiling.
+Pipeline median (create + schedule prep + advance) was 19.78 seconds parallel and 27.95 seconds sequential. Parallel meets the 20-second target; sequential misses 20 but stays under the 30-second fallback. Full CLI end-to-end includes 6â€“7 seconds of summary formatting, so its wall time remains above the 30-second ceiling.
 
 Median component costs (parallel / sequential): schedule prepare 4.65 / 4.19 s; regular game simulation 3.16 / 11.57 s; playoff simulation 0.29 / 0.71 s; SQLite game writes 2.30 / 2.56 s; stats reconciliation 0.03 / 0.03 s. `League.advance` total was 13.10 / 21.61 s.
 

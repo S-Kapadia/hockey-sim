@@ -1,4 +1,4 @@
-# E3 Full Season Report — Review Stop 3
+# E3 Full Season Report â€” Review Stop 3
 
 Seed 88023, start season 2026; machine-readable health: **PASS**. Source: [e3-season-health.json](e3-season-health.json).
 
@@ -63,7 +63,7 @@ All 15 of 15 series completed in 91 games.
 
 ## Goalie Starts
 
-Regular-season total: 2688. Every team recorded 84 starts. The workload trigger is 3 starts in 6 days with a 0.18 random rest chance; the top 10 goalies were within 55–65 starts.
+Regular-season total: 2688. Every team recorded 84 starts. The workload trigger is 3 starts in 6 days with a 0.18 random rest chance; the top 10 goalies were within 55â€“65 starts.
 
 | Goalie player ID | Starts |
 |---:|---:|
@@ -134,7 +134,7 @@ Regular-season total: 2688. Every team recorded 84 starts. The workload trigger 
 
 ## Injury and Emergency Operations
 
-Injury-duration model is a keyed placeholder; 7+ days go to IR. Bands: 50% 1–6 days, 35% 7–21, 12% 22–60, 3% 61–180.
+Injury-duration model is a keyed placeholder; 7+ days go to IR. Bands: 50% 1â€“6 days, 35% 7â€“21, 12% 22â€“60, 3% 61â€“180.
 
 | Team ID | Injuries | Active IR | Emergency signings |
 |---:|---:|---:|---:|
@@ -175,18 +175,20 @@ League totals: 30 injury events; 0 active IR players; 1 emergency signings.
 
 ## Stat Reconciliation and Health
 
+The scoreboard goal total includes shootout display scores; normal scoring reconciles across team lines, skater lines, and goal events.
+
 The full persisted season passed every health check. The intentionally corrupted fixture with a duplicate same-day team schedule failed the schedule-timing check as expected.
 
-- **regular_schedule_count:** PASS — 1344/1344 games
-- **team_schedule_balance:** PASS — teams=32, games per team=84
-- **regular_results_complete:** PASS — 1344/1344 results
-- **schedule_timing:** PASS — window=true, no_doubleheaders=true
-- **scoring_stat_reconciliation:** PASS — game_goals=8302, shootout_games=75, normal_goal_lines=8149, team_ga=8149, skater_goals=8149, goal_events=8149, team=true, skater=true, goalie=true
-- **roster_and_ir:** PASS — active_slots=735, active_ir=0
-- **goalie_workload_rows:** PASS — 2688 starts for 1344 regular games
-- **playoff_completion:** PASS — series=15/15, games=91/91
-- **goalie_starts_per_team:** PASS — teams=32, starts per team=84
-- **goalie_top_starter_target:** PASS — top-10 goalie starts range=60-65, target=55-65
+- **regular_schedule_count:** PASS â€” 1344/1344 games
+- **team_schedule_balance:** PASS â€” teams=32, games per team=84
+- **regular_results_complete:** PASS â€” 1344/1344 results
+- **schedule_timing:** PASS â€” window=true, no_doubleheaders=true
+- **scoring_stat_reconciliation:** PASS â€” game_goals=8302, shootout_games=75, normal_goal_lines=8149, team_ga=8149, skater_goals=8149, goal_events=8149, team=true, skater=true, goalie=true
+- **roster_and_ir:** PASS â€” active_slots=735, active_ir=0
+- **goalie_workload_rows:** PASS â€” 2688 starts for 1344 regular games
+- **playoff_completion:** PASS â€” series=15/15, games=91/91
+- **goalie_starts_per_team:** PASS â€” teams=32, starts per team=84
+- **goalie_top_starter_target:** PASS â€” top-10 goalie starts range=60-65, target=55-65
 
 ## Timing and Determinism
 
@@ -200,4 +202,4 @@ Machine: Java 24.0.2, Windows 11 amd64, 22 processors, 31.4 GiB RAM. Five fresh 
 | seq-1 | sequential | 2.0730297 | 4.127 | 11.365 | 0.696 | 2.596 | 21.461 | 45.6632378 | `c38dd88b0929dc371f931348a558f85cc28908309084faa304abee922547b4b4` |
 | seq-2 | sequential | 2.2394253 | 4.243 | 11.778 | 0.732 | 2.520 | 21.756 | 46.681949 | `c38dd88b0929dc371f931348a558f85cc28908309084faa304abee922547b4b4` |
 
-All five digests match: `c38dd88b0929dc371f931348a558f85cc28908309084faa304abee922547b4b4`. End-to-end median/p95 across five runs: 40.59/46.68 s. Parallel median: 38.32 s; sequential median: 46.17 s. The create + schedule prep + league advance pipeline medians are 19.78 s parallel and 27.95 s sequential. The 20-second pipeline target is met in parallel and missed in sequential; both pipeline modes remain under the 30-second fallback. The full CLI wall time includes 6–7 seconds of detailed summary output and remains above 30 seconds.
+All five digests match: `c38dd88b0929dc371f931348a558f85cc28908309084faa304abee922547b4b4`. End-to-end median/p95 across five runs: 40.59/46.68 s. Parallel median: 38.32 s; sequential median: 46.17 s. The create + schedule prep + league advance pipeline medians are 19.78 s parallel and 27.95 s sequential. The 20-second pipeline target is met in parallel and missed in sequential; both pipeline modes remain under the 30-second fallback. The full CLI wall time includes 6â€“7 seconds of detailed summary output and remains above 30 seconds.
