@@ -35,6 +35,7 @@ final class SimulateSeasonCommand {
         run(save, paramsDir, reportOnly, forceSequential, null);
     }
     static void run(Path save, Path paramsDir, boolean reportOnly, boolean forceSequential, LocalDate untilDate) {
+        long cliStarted = System.nanoTime();
         Params params = ParamsLoader.load(paramsDir);
         try (var connection = Database.open(save)) {
             new MigrationRunner().migrate(connection, Migrations.ALL);
@@ -94,10 +95,15 @@ final class SimulateSeasonCommand {
                 if (target.isAfter(playoffEnd)) throw new IllegalArgumentException("until-date is after playoff window");
                 long advanceStarted = System.nanoTime();
                 activeLeague.advance(new AdvanceTarget.UntilDate(target));
-                double advanceSeconds = (System.nanoTime() - advanceStarted) / 1_000_000_000.0;
-                System.out.printf(Locale.ROOT, "E3 timing mode=%s cores=%d schedule_prepare=%.3fs regular_simulation=%.3fs playoff_simulation=%.3fs game_persistence=%.3fs league_advance_total=%.3fs%n",
+                advanceSeconds[0] = (System.nanoTime() - advanceStarted) / 1_000_000_000.0;
+                double otherAdvance = Math.max(0, advanceSeconds[0] - runner.regularSimulationSeconds()
+                    - runner.playoffSimulationSeconds() - runner.persistenceSeconds()
+                    - dailyOperationNanos[0] / 1_000_000_000.0 - dailyOperationNanos[1] / 1_000_000_000.0);
+                System.out.printf(Locale.ROOT, "E3 timing mode=%s cores=%d schedule=%.3fs game_sim=%.3fs persistence=%.3fs roster_ops=%.3fs playoffs=%.3fs standings=0.000s other=%.3fs league_advance_total=%.3fs%n",
                     runner.parallelEnabled() ? "parallel" : "sequential", runner.parallelism(), schedulePrepareSeconds,
-                    runner.regularSimulationSeconds(), runner.playoffSimulationSeconds(), runner.persistenceSeconds(), advanceSeconds);
+                    runner.regularSimulationSeconds() + runner.playoffSimulationSeconds(), runner.persistenceSeconds(),
+                    dailyOperationNanos[0] / 1_000_000_000.0, dailyOperationNanos[1] / 1_000_000_000.0,
+                    otherAdvance, advanceSeconds[0]);
             }
             int persistedGames = gameRepository.findSeason(league.startSeason()).size();
             if (untilDate == null && persistedGames != 1_344) {
@@ -117,7 +123,9 @@ final class SimulateSeasonCommand {
                 seasonStats.totals().games(), seasonStats.totals().gameGoals(), seasonStats.teamGoalsReconcile(),
                 seasonStats.skaterGoalsReconcile(), seasonStats.goalieDecisionsReconcile());
             System.out.printf(Locale.ROOT, "E3 timing stats_reconciliation=%.3fs%n", reconciliationSeconds);
-            System.out.printf(Locale.ROOT, "E3 timing report_output=%.3fs%n", reportSeconds);
+            System.out.printf(Locale.ROOT, "E3 timing report_build_and_output=%.3fs cli_params_and_open=%.3fs%n",
+                reportSeconds, (System.nanoTime() - cliStarted) / 1_000_000_000.0 - schedulePrepareSeconds
+                    - advanceSeconds[0] - reportSeconds - reconciliationSeconds);
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException("season simulation failed", e);
         }
@@ -188,6 +196,7 @@ final class SimulateSeasonCommand {
             ot == 0 ? 0 : (double) otDecisions / ot,
             target(params, "three_v_three_overtime/scoring_rate_per_overtime"));
         System.out.println("Season result SHA-256: " + digest(games));
+        long standingsStarted = System.nanoTime();
         Map<Long, long[]> standings = new TreeMap<>();
         teamIds.forEach(id -> standings.put(id, new long[3]));
         for (var game : games) {
@@ -198,6 +207,7 @@ final class SimulateSeasonCommand {
         var sorted = standings.entrySet().stream().sorted(Comparator.<Map.Entry<Long,long[]>>comparingLong(e -> e.getValue()[0]).reversed().thenComparingLong(Map.Entry::getKey)).toList();
         System.out.printf("Standings points range %d-%d%n", sorted.get(sorted.size()-1).getValue()[0], sorted.get(0).getValue()[0]);
         System.out.println("Standings (teamId points W L): " + sorted.stream().map(e -> e.getKey()+" "+e.getValue()[0]+" "+e.getValue()[1]+"/"+e.getValue()[2]).toList());
+        System.out.printf(Locale.ROOT, "E3 timing standings=%.3fs%n", (System.nanoTime() - standingsStarted) / 1_000_000_000.0);
         printLeaders(games, players, params);
         System.out.println("Top 32 goalie starts (player, team, starts, back-to-back starts, SV%):");
         for (var goalie : gameRepository.findTopGoalieSeasonLeaders(season, 32)) {
