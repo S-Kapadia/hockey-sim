@@ -15,6 +15,7 @@ import java.util.Optional;
 
 public final class SqliteGameRepository implements GameRepository {
     private final Connection connection;
+    private final java.util.Map<String, PreparedStatement> writeStatements = new java.util.HashMap<>();
 
     public SqliteGameRepository(Connection connection) {
         this.connection = connection;
@@ -29,7 +30,8 @@ public final class SqliteGameRepository implements GameRepository {
             went_to_overtime=excluded.went_to_overtime, went_to_shootout=excluded.went_to_shootout,
             shootout_home_goals=excluded.shootout_home_goals, shootout_away_goals=excluded.shootout_away_goals
             """;
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try {
+            PreparedStatement statement = writeStatement(sql);
             statement.setLong(1, game.id()); statement.setString(2, game.date().toString());
             statement.setLong(3, game.homeTeamId()); statement.setLong(4, game.awayTeamId());
             statement.setInt(5, game.homeGoals()); statement.setInt(6, game.awayGoals());
@@ -45,7 +47,8 @@ public final class SqliteGameRepository implements GameRepository {
     public void saveGoalEvents(GameResult result) {
         execute("DELETE FROM goal_events WHERE game_id = ?", result.gameId());
         String sql = "INSERT INTO goal_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try {
+            PreparedStatement statement = writeStatement(sql);
             for (GoalEvent goal : result.goals()) {
                 int i = 1;
                 statement.setLong(i++, result.gameId()); statement.setInt(i++, goal.sequence());
@@ -71,7 +74,8 @@ public final class SqliteGameRepository implements GameRepository {
     public void saveReboundEvents(GameResult result) {
         execute("DELETE FROM rebound_events WHERE game_id = ?", result.gameId());
         String sql = "INSERT INTO rebound_events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try {
+            PreparedStatement statement = writeStatement(sql);
             int sequence = 1;
             for (var rebound : result.summary().rebounds()) {
                 statement.setLong(1, result.gameId()); statement.setInt(2, sequence++);
@@ -92,7 +96,8 @@ public final class SqliteGameRepository implements GameRepository {
             + "penalty_kill_opportunities, penalty_kill_goals_against, faceoffs_won, faceoffs_lost, hits, blocks, "
             + "penalty_minutes, power_play_shots, penalty_kill_shots_against) "
             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try {
+            PreparedStatement statement = writeStatement(sql);
             for (TeamGameStats stat : result.teamStats()) {
                 statement.setLong(1, result.gameId()); statement.setLong(2, stat.teamId());
                 statement.setInt(3, stat.goalsFor()); statement.setInt(4, stat.goalsAgainst());
@@ -116,7 +121,8 @@ public final class SqliteGameRepository implements GameRepository {
     public void saveThreeStars(GameResult result) {
         execute("DELETE FROM game_three_stars WHERE game_id = ?", result.gameId());
         String sql = "INSERT INTO game_three_stars VALUES (?, ?, ?, ?, ?)";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try {
+            PreparedStatement statement = writeStatement(sql);
             for (ThreeStar star : result.summary().threeStars()) {
                 statement.setLong(1, result.gameId()); statement.setInt(2, star.star());
                 statement.setLong(3, star.playerId()); statement.setInt(4, star.goalie() ? 1 : 0);
@@ -205,10 +211,40 @@ public final class SqliteGameRepository implements GameRepository {
     }
 
     @Override
+    public List<GoalieSeasonLeaderRecord> findTopGoalieSeasonLeaders(int season, int limit) {
+        if (limit < 1) throw new IllegalArgumentException("goalie leader limit must be positive");
+        String sql = """
+            WITH starts AS (
+              SELECT s.player_id, s.team_id, g.game_date, s.saves, s.shots_against,
+                LAG(g.game_date) OVER (PARTITION BY s.player_id ORDER BY g.game_date, s.game_id) previous_date
+              FROM goalie_game_stats s JOIN games g ON g.id=s.game_id
+              JOIN schedule_games q ON q.id=s.game_id
+              WHERE q.season=? AND q.phase='REGULAR_SEASON' AND s.started=1
+            )
+            SELECT player_id, team_id, COUNT(*) starts,
+              SUM(CASE WHEN previous_date=DATE(game_date, '-1 day') THEN 1 ELSE 0 END) back_to_back_starts,
+              SUM(saves) saves, SUM(shots_against) shots_against
+            FROM starts GROUP BY player_id, team_id
+            ORDER BY starts DESC, player_id LIMIT ?
+            """;
+        List<GoalieSeasonLeaderRecord> leaders = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, season); statement.setInt(2, limit);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) leaders.add(new GoalieSeasonLeaderRecord(rows.getLong("player_id"),
+                    rows.getLong("team_id"), rows.getInt("starts"), rows.getInt("back_to_back_starts"),
+                    rows.getLong("saves"), rows.getLong("shots_against")));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to aggregate goalie season leaders", e); }
+        return List.copyOf(leaders);
+    }
+
+    @Override
     public void saveInjuryEvents(GameResult result) {
         execute("DELETE FROM injury_events WHERE game_id = ?", result.gameId());
         String sql = "INSERT INTO injury_events (game_id, sequence, team_id, player_id, period, seconds_remaining, duration_days) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try {
+            PreparedStatement statement = writeStatement(sql);
             int sequence = 1;
             for (var injury : result.summary().injuries()) {
                 statement.setLong(1, result.gameId()); statement.setInt(2, sequence++);
@@ -246,10 +282,20 @@ public final class SqliteGameRepository implements GameRepository {
     }
 
     private void execute(String sql, long gameId) {
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try {
+            PreparedStatement statement = writeStatement(sql);
             statement.setLong(1, gameId); statement.executeUpdate();
         } catch (SQLException e) {
             throw new StorageException("failed to replace game child rows", e);
         }
+    }
+
+    private PreparedStatement writeStatement(String sql) throws SQLException {
+        PreparedStatement statement = writeStatements.get(sql);
+        if (statement == null || statement.isClosed()) {
+            statement = connection.prepareStatement(sql);
+            writeStatements.put(sql, statement);
+        }
+        return statement;
     }
 }

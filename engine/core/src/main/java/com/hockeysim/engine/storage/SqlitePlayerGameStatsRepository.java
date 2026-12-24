@@ -10,6 +10,7 @@ import java.sql.SQLException;
 
 public final class SqlitePlayerGameStatsRepository implements PlayerGameStatsRepository {
     private final Connection connection;
+    private final java.util.Map<String, PreparedStatement> writeStatements = new java.util.HashMap<>();
 
     public SqlitePlayerGameStatsRepository(Connection connection) {
         this.connection = connection;
@@ -29,7 +30,8 @@ public final class SqlitePlayerGameStatsRepository implements PlayerGameStatsRep
             + "offensive_faceoffs_won, offensive_faceoffs_lost, defensive_faceoffs_won, defensive_faceoffs_lost, "
             + "neutral_faceoffs_won, neutral_faceoffs_lost";
         String sql = insertSql("skater_game_stats", columns, 55);
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try {
+            PreparedStatement statement = writeStatement(sql);
             for (SkaterGameStats stat : result.skaterStats()) {
                 int i = 1;
                 statement.setLong(i++, result.gameId()); statement.setLong(i++, stat.teamId());
@@ -75,7 +77,8 @@ public final class SqlitePlayerGameStatsRepository implements PlayerGameStatsRep
             + "expected_goals_against, rebounds_allowed, shutouts, shootout_attempts_against, shootout_saves, "
             + "wins, losses, overtime_losses, saves_by_danger_json, shots_by_danger_json, saves_by_zone_json, shots_by_zone_json";
         String sql = insertSql("goalie_game_stats", columns, 20);
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try {
+            PreparedStatement statement = writeStatement(sql);
             for (GoalieGameStats stat : result.goalieStats()) {
                 statement.setLong(1, result.gameId()); statement.setLong(2, stat.teamId());
                 statement.setLong(3, stat.playerId()); statement.setInt(4, stat.started() ? 1 : 0);
@@ -104,5 +107,14 @@ public final class SqlitePlayerGameStatsRepository implements PlayerGameStatsRep
         return new java.util.TreeMap<>(values).entrySet().stream()
             .map(e -> "\"" + e.getKey().replace("\\", "\\\\").replace("\"", "\\\"") + "\":" + e.getValue())
             .collect(java.util.stream.Collectors.joining(",", "{", "}"));
+    }
+
+    private PreparedStatement writeStatement(String sql) throws SQLException {
+        PreparedStatement statement = writeStatements.get(sql);
+        if (statement == null || statement.isClosed()) {
+            statement = connection.prepareStatement(sql);
+            writeStatements.put(sql, statement);
+        }
+        return statement;
     }
 }

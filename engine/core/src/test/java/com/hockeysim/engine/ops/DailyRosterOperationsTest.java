@@ -47,15 +47,18 @@ class DailyRosterOperationsTest {
                 summary, List.of(), List.of(), List.of(), List.of()));
 
             DailyRosterOperations operations = new DailyRosterOperations(connection, 2026, List.of(1L));
-            var controllers = operations.apply(injuryDate.plusDays(1));
+            operations.afterGames(injuryDate);
+            var controllers = operations.beforeGames(injuryDate.plusDays(1));
             assertTrue(controllers.get(1L).chooseLines(new com.hockeysim.engine.seam.TeamView(1))
                 .defensePairs().stream().flatMap(List::stream).anyMatch(id -> id == 2001));
             assertEquals(RosterStatus.RESERVE, slots.findByTeam(1).stream().filter(s -> s.playerId() == 101)
                 .findFirst().orElseThrow().status());
+            assertEquals(1, new SqliteInjuredReserveRepository(connection).findAll().stream()
+                .filter(ir -> ir.playerId() == 101).count());
             assertEquals(1, freeAgents.countEmergencySigningsByTeam(2026).get(1L));
             assertFalse(freeAgents.findEligible().stream().anyMatch(p -> p.playerId() == 2001));
 
-            operations.apply(injuryDate.plusDays(14));
+            operations.beforeGames(injuryDate.plusDays(14));
             assertTrue(new SqliteInjuredReserveRepository(connection).findAll().isEmpty());
             List<RosterSlotRecord> finalSlots = slots.findByTeam(1);
             assertEquals(23, finalSlots.stream().filter(s -> s.status() == RosterStatus.ACTIVE).count());

@@ -38,6 +38,8 @@ public final class RegularSeasonRunner implements AutoCloseable {
     private final boolean forceSequential;
     private final GameRepository gameResults;
     private final int goalieHistoryWindowDays;
+    private java.util.function.Consumer<LocalDate> beforeDate = ignored -> {};
+    private java.util.function.BiConsumer<LocalDate, List<GameResult>> afterDate = (ignored, results) -> {};
     private final java.util.Map<Long, List<LocalDate>> goalieStartDates = new java.util.TreeMap<>();
     private long regularSimulationNanos;
     private long playoffSimulationNanos;
@@ -86,7 +88,7 @@ public final class RegularSeasonRunner implements AutoCloseable {
             .sorted(Comparator.comparing(ScheduleGameRecord::date).thenComparingLong(ScheduleGameRecord::id)).toList();
         List<ScheduleGameRecord> games = schedules.findByDate(season, date).stream()
             .sorted(Comparator.comparingLong(ScheduleGameRecord::id)).toList();
-        return simulate(games, seasonSchedule, eventPublisher);
+        return simulate(date, games, seasonSchedule, eventPublisher);
     }
 
     public List<GameResult> runSeason(int season) {
@@ -98,7 +100,7 @@ public final class RegularSeasonRunner implements AutoCloseable {
             LocalDate date = games.get(index).date();
             int end = index + 1;
             while (end < games.size() && games.get(end).date().equals(date)) end++;
-            all.addAll(simulate(games.subList(index, end), games, defaultEventPublisher));
+            all.addAll(simulate(date, games.subList(index, end), games, defaultEventPublisher));
             index = end;
         }
         return List.copyOf(all);
@@ -110,34 +112,38 @@ public final class RegularSeasonRunner implements AutoCloseable {
     public double playoffSimulationSeconds() { return playoffSimulationNanos / 1_000_000_000.0; }
     public double persistenceSeconds() { return persistenceNanos / 1_000_000_000.0; }
 
-    private List<GameResult> simulate(List<ScheduleGameRecord> games, List<ScheduleGameRecord> seasonSchedule,
+    public void setDateOperations(java.util.function.Consumer<LocalDate> before,
+            java.util.function.BiConsumer<LocalDate, List<GameResult>> after) {
+        this.beforeDate = Objects.requireNonNull(before);
+        this.afterDate = Objects.requireNonNull(after);
+    }
+
+    private List<GameResult> simulate(LocalDate date, List<ScheduleGameRecord> games, List<ScheduleGameRecord> seasonSchedule,
             Consumer<DomainEvent> eventPublisher) {
-        java.util.Map<Long, List<LocalDate>> starts;
-        if (gameResults != null && !games.isEmpty()) {
-            LocalDate date = games.getFirst().date();
-            java.util.Map<Long, List<LocalDate>> loaded = new java.util.TreeMap<>();
-            gameResults.findGoalieStarts(games.getFirst().season(), date.minusDays(goalieHistoryWindowDays), date)
-                .forEach(start -> loaded.computeIfAbsent(start.playerId(), ignored -> new ArrayList<>()).add(start.date()));
-            starts = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
-                java.util.Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
-        } else {
-            starts = goalieStartDates.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
-                java.util.Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
-        }
-        long simulationStarted = System.nanoTime();
-        List<GameResult> completed = parallelEnabled() ? simulateParallel(games, seasonSchedule, starts)
-            : simulateSequential(games, seasonSchedule, starts);
-        long simulationElapsed = System.nanoTime() - simulationStarted;
-        if (!games.isEmpty() && games.getFirst().phase().equals("PLAYOFF")) playoffSimulationNanos += simulationElapsed;
-        else regularSimulationNanos += simulationElapsed;
-        List<GameResult> ordered = completed.stream().sorted(Comparator.comparingLong(GameResult::gameId)).toList();
-        if (gameResults == null) ordered.forEach(result -> result.goalieStats().stream().filter(stat -> stat.started())
-            .forEach(stat -> goalieStartDates.computeIfAbsent(stat.playerId(), ignored -> new ArrayList<>()).add(result.date())));
-        if (!ordered.isEmpty()) {
-            long persistenceStarted = System.nanoTime();
-            resultWriter.writeBatch(ordered);
-            persistenceNanos += System.nanoTime() - persistenceStarted;
-        }
+        List<GameResult> ordered = resultWriter.runDate(() -> beforeDate.accept(date), () -> {
+            java.util.Map<Long, List<LocalDate>> starts;
+            if (gameResults != null && !games.isEmpty()) {
+                java.util.Map<Long, List<LocalDate>> loaded = new java.util.TreeMap<>();
+                gameResults.findGoalieStarts(games.getFirst().season(), date.minusDays(goalieHistoryWindowDays), date)
+                    .forEach(start -> loaded.computeIfAbsent(start.playerId(), ignored -> new ArrayList<>()).add(start.date()));
+                starts = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                    java.util.Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
+            } else {
+                starts = goalieStartDates.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                    java.util.Map.Entry::getKey, entry -> List.copyOf(entry.getValue())));
+            }
+            long simulationStarted = System.nanoTime();
+            List<GameResult> completed = parallelEnabled() ? simulateParallel(games, seasonSchedule, starts)
+                : simulateSequential(games, seasonSchedule, starts);
+            long simulationElapsed = System.nanoTime() - simulationStarted;
+            if (!games.isEmpty() && games.getFirst().phase().equals("PLAYOFF")) playoffSimulationNanos += simulationElapsed;
+            else regularSimulationNanos += simulationElapsed;
+            List<GameResult> results = completed.stream().sorted(Comparator.comparingLong(GameResult::gameId)).toList();
+            if (gameResults == null) results.forEach(result -> result.goalieStats().stream().filter(stat -> stat.started())
+                .forEach(stat -> goalieStartDates.computeIfAbsent(stat.playerId(), ignored -> new ArrayList<>()).add(result.date())));
+            return results;
+        }, results -> afterDate.accept(date, results));
+        persistenceNanos = (long) (resultWriter.persistenceSeconds() * 1_000_000_000.0);
         for (GameResult result : ordered) {
             eventPublisher.accept(new DomainEvent.GameFinal(result.gameId(), result.homeGoals(), result.awayGoals()));
         }
