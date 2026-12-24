@@ -42,6 +42,7 @@ public final class YearOneLeagueBuilder {
         PlayerRepository playerRepository = new SqlitePlayerRepository(connection);
         RosterSlotRepository rosterSlotRepository = new SqliteRosterSlotRepository(connection);
         ProspectPoolRepository prospectPoolRepository = new SqliteProspectPoolRepository(connection);
+        FreeAgentRepository freeAgentRepository = new SqliteFreeAgentRepository(connection);
         RivalryRepository rivalryRepository = new SqliteRivalryRepository(connection);
 
         // Task C5 follow-up fix: the union of every real roster-template and
@@ -121,7 +122,7 @@ public final class YearOneLeagueBuilder {
             }
         }
 
-        int faCount = buildFaPool(playerRepository, params, startSeason, rngStreams, excludedFullNamesLowercase);
+        int faCount = buildFaPool(playerRepository, freeAgentRepository, params, startSeason, rngStreams, excludedFullNamesLowercase);
 
         List<RivalryRecord> rivalryRecords = params.rivalries().rivalries().stream()
             .map(r -> new RivalryRecord(
@@ -134,7 +135,7 @@ public final class YearOneLeagueBuilder {
     }
 
     private static int buildFaPool(
-            PlayerRepository playerRepository, Params params, int startSeason, RngStreams rngStreams,
+            PlayerRepository playerRepository, FreeAgentRepository freeAgents, Params params, int startSeason, RngStreams rngStreams,
             Set<String> excludedFullNamesLowercase) {
         RandomGenerator faRng = rngStreams.stream(Subsystem.PLAYER_GENERATION, startSeason, "fa");
         FaPoolParams fa = params.faPool();
@@ -161,7 +162,7 @@ public final class YearOneLeagueBuilder {
                     position, age, targetOvr, startSeason, null, null, null, null,
                     excludedFullNamesLowercase, faRng, params);
             } while (age >= 23 && player.ovr() < 40);
-            playerRepository.save(player, startSeason, params.compositeWeights(), params.ovrWeights());
+            freeAgents.add(playerRepository.save(player, startSeason, params.compositeWeights(), params.ovrWeights()));
             claimGeneratedName(player, excludedFullNamesLowercase);
             count++;
         }
@@ -178,7 +179,7 @@ public final class YearOneLeagueBuilder {
                     age, targetOvr, startSeason, null, null, null, null,
                     excludedFullNamesLowercase, faRng, params);
             } while (age >= 23 && player.ovr() < 45);
-            playerRepository.save(player, startSeason, params.compositeWeights(), params.ovrWeights());
+            freeAgents.add(playerRepository.save(player, startSeason, params.compositeWeights(), params.ovrWeights()));
             claimGeneratedName(player, excludedFullNamesLowercase);
             count++;
         }

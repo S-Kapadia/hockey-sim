@@ -1,0 +1,23 @@
+# Placeholder until the D2 injury fit and E4 roster model replace this distribution.
+placeholder = true
+source_note = "Provisional authored bands; replace after D2 injury fitting and E4 roster work."
+
+[[duration_band]]
+weight = 0.50
+min_days = 1
+max_days = 6
+
+[[duration_band]]
+weight = 0.35
+min_days = 7
+max_days = 21
+
+[[duration_band]]
+weight = 0.12
+min_days = 22
+max_days = 60
+
+[[duration_band]]
+weight = 0.03
+min_days = 61
+max_days = 180

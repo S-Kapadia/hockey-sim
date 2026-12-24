@@ -24,4 +24,5 @@ public record Params(
         SaveZoneMixParams saveZoneMix,
         GamePlayParams gamePlay,
         SeasonScheduleParams seasonSchedule,
+        InjuryDurationParams injuryDuration,
         ParamsVersion version) {}

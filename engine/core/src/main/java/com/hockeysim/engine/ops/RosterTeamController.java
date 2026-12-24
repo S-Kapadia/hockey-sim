@@ -4,12 +4,18 @@ import com.hockeysim.engine.seam.*;
 import com.hockeysim.engine.storage.CalibrationRosterPlayer;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /** Deterministic baseline controller: selects roles and units from roster skills, never OVR. */
 public final class RosterTeamController implements TeamController {
     private final LineAssignment lines;
 
     public RosterTeamController(long teamId, List<CalibrationRosterPlayer> roster) {
+        this(teamId, roster, Set.of());
+    }
+
+    public RosterTeamController(long teamId, List<CalibrationRosterPlayer> roster, Set<Long> unavailablePlayerIds) {
+        roster = roster.stream().filter(player -> !unavailablePlayerIds.contains(player.playerId())).toList();
         Comparator<CalibrationRosterPlayer> stableId = Comparator.comparingLong(CalibrationRosterPlayer::playerId);
         List<CalibrationRosterPlayer> goalies = roster.stream().filter(p -> p.position().equals("G"))
             .sorted(Comparator.comparingDouble(CalibrationRosterPlayer::goalieZoneAverage).reversed().thenComparing(stableId)).toList();

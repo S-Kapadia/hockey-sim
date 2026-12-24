@@ -18,7 +18,8 @@ public final class SqliteRosterSlotRepository implements RosterSlotRepository {
 
     @Override
     public void assign(long teamId, long playerId, RosterStatus status, Double capHitProxy) {
-        String sql = "INSERT INTO roster_slots (team_id, player_id, roster_status, cap_hit_proxy) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO roster_slots (team_id, player_id, roster_status, cap_hit_proxy) VALUES (?, ?, ?, ?) "
+            + "ON CONFLICT(team_id, player_id) DO UPDATE SET roster_status=excluded.roster_status, cap_hit_proxy=excluded.cap_hit_proxy";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setLong(1, teamId);
             statement.setLong(2, playerId);

@@ -23,7 +23,8 @@ public final class SqliteCalibrationRosterRepository implements CalibrationRoste
         String sql = """
             SELECT p.id player_id, rs.team_id, p.primary_position position, p.first_name, p.last_name,
                 t.abbrev team_abbrev, pa.dominant, pa.secondary,
-                COALESCE(sr.ovr, gr.ovr) ovr, COALESCE(sr.shot_generation, 70) shot_generation,
+                CASE WHEN p.primary_position='G' THEN COALESCE(gr.ovr, 30) ELSE COALESCE(sr.ovr, 25) END ovr,
+                COALESCE(sr.shot_generation, 70) shot_generation,
                 COALESCE(sr.wrist_shot_accuracy, 70) wrist_accuracy,
                 COALESCE(sr.playmaking, 70) playmaking, COALESCE(sr.faceoffs, 70) faceoffs,
                 COALESCE(sr.shot_suppression, 70) defensive_rating,

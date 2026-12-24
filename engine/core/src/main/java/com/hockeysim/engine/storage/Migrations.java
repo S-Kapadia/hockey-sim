@@ -330,6 +330,17 @@ public final class Migrations {
         )),
         new Migration(7, "game_rebound_events", List.of(
             "CREATE TABLE rebound_events (game_id INTEGER NOT NULL REFERENCES games(id), sequence INTEGER NOT NULL, period INTEGER NOT NULL, seconds_remaining INTEGER NOT NULL, defending_team_id INTEGER NOT NULL REFERENCES teams(id), goalie_id INTEGER NOT NULL REFERENCES players(id), shooter_id INTEGER NOT NULL REFERENCES players(id), shot_type TEXT NOT NULL, shot_location TEXT NOT NULL, PRIMARY KEY(game_id, sequence))"
+        )),
+        new Migration(8, "game_injury_events", List.of(
+            "CREATE TABLE injury_events (game_id INTEGER NOT NULL REFERENCES games(id), sequence INTEGER NOT NULL, team_id INTEGER NOT NULL REFERENCES teams(id), player_id INTEGER NOT NULL REFERENCES players(id), period INTEGER NOT NULL, seconds_remaining INTEGER NOT NULL, duration_days INTEGER NOT NULL CHECK (duration_days > 0), PRIMARY KEY(game_id, sequence))",
+            "CREATE INDEX injury_events_by_player ON injury_events (player_id, game_id)"
+        )),
+        new Migration(9, "emergency_signings_and_free_agent_pool", List.of(
+            "CREATE TABLE free_agent_pool (player_id INTEGER PRIMARY KEY REFERENCES players(id))",
+            "CREATE TABLE emergency_signings (player_id INTEGER PRIMARY KEY REFERENCES players(id), team_id INTEGER NOT NULL REFERENCES teams(id), season INTEGER NOT NULL, signed_date TEXT NOT NULL, term_years INTEGER NOT NULL CHECK (term_years = 1), deal_type TEXT NOT NULL CHECK (deal_type = 'LEAGUE_MINIMUM'))"
+        )),
+        new Migration(10, "injured_reserve", List.of(
+            "CREATE TABLE injured_reserve (player_id INTEGER PRIMARY KEY REFERENCES players(id), team_id INTEGER NOT NULL REFERENCES teams(id), eligible_return_date TEXT NOT NULL)"
         ))
     );
 }

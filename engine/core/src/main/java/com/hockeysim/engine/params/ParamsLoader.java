@@ -38,6 +38,7 @@ public final class ParamsLoader {
         Path gamePlayFile = paramsDir.resolve("tuned/gameplay.toml");
         Path saveZoneMixFile = paramsDir.resolve("authored/save_zone_mix.toml");
         Path seasonScheduleFile = paramsDir.resolve("authored/season_schedule.toml");
+        Path injuryDurationFile = paramsDir.resolve("authored/injury_duration.toml");
         Path versionFile = paramsDir.resolve("VERSION");
 
         LeagueRulesParams leagueRules = LeagueRulesParams.fromToml(parseToml(leagueRulesFile));
@@ -71,6 +72,7 @@ public final class ParamsLoader {
         GamePlayParams gamePlay = GamePlayParams.fromToml(parseToml(gamePlayFile));
         SaveZoneMixParams saveZoneMix = SaveZoneMixParams.fromToml(parseToml(saveZoneMixFile));
         SeasonScheduleParams seasonSchedule = SeasonScheduleParams.fromToml(parseToml(seasonScheduleFile));
+        InjuryDurationParams injuryDuration = InjuryDurationParams.fromToml(parseToml(injuryDurationFile));
 
         String version = readVersion(versionFile);
         ParamsVersion paramsVersion = ParamsVersion.compute(version, paramsDir, List.of(
@@ -78,13 +80,13 @@ public final class ParamsLoader {
             traitsFile, jerseyNumbersFile, rivalriesFile, draftValueProxyFile, faPoolFile, sizeSpreadFile,
             archetypeSharesFile, tendencyTiltsFile, draftAgeTargetsFile,
             demographicsFile, conferenceDivisionsFile, parodyNamesFile, rosterTemplatesFile, prospectPoolsFile,
-            realPlayerNamesFile, gamePlayFile, saveZoneMixFile, seasonScheduleFile));
+            realPlayerNamesFile, gamePlayFile, saveZoneMixFile, seasonScheduleFile, injuryDurationFile));
 
         return new Params(
             leagueRules, baseRates, archetypeShapes, compositeWeights, ovrWeights, traits, jerseyNumbers,
             rivalries, draftValueProxy, faPool, sizeSpread, archetypeShares, tendencyTilts, draftAgeTargets,
             demographics, conferenceDivisions, parodyNames, rosterTemplates, prospectPools, realPlayerNames, saveZoneMix,
-            gamePlay, seasonSchedule,
+            gamePlay, seasonSchedule, injuryDuration,
             paramsVersion);
     }
 

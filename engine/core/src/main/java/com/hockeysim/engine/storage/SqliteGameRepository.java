@@ -192,6 +192,39 @@ public final class SqliteGameRepository implements GameRepository {
         return List.copyOf(starts);
     }
 
+    @Override
+    public void saveInjuryEvents(GameResult result) {
+        execute("DELETE FROM injury_events WHERE game_id = ?", result.gameId());
+        String sql = "INSERT INTO injury_events (game_id, sequence, team_id, player_id, period, seconds_remaining, duration_days) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            int sequence = 1;
+            for (var injury : result.summary().injuries()) {
+                statement.setLong(1, result.gameId()); statement.setInt(2, sequence++);
+                statement.setLong(3, injury.teamId()); statement.setLong(4, injury.playerId());
+                statement.setInt(5, injury.period()); statement.setInt(6, injury.secondsRemaining());
+                statement.setInt(7, injury.durationDays()); statement.addBatch();
+            }
+            statement.executeBatch();
+        } catch (SQLException e) { throw new StorageException("failed to save injury events", e); }
+    }
+
+    @Override
+    public List<InjuryRecord> findInjuries(int season) {
+        String sql = "SELECT i.game_id, g.game_date, i.team_id, i.player_id, i.duration_days FROM injury_events i "
+            + "JOIN games g ON g.id = i.game_id JOIN schedule_games q ON q.id = i.game_id "
+            + "WHERE q.season = ? ORDER BY g.game_date, i.game_id, i.sequence";
+        List<InjuryRecord> injuries = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, season);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) injuries.add(new InjuryRecord(rows.getLong("game_id"),
+                    LocalDate.parse(rows.getString("game_date")), rows.getLong("team_id"),
+                    rows.getLong("player_id"), rows.getInt("duration_days")));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to load season injuries", e); }
+        return List.copyOf(injuries);
+    }
+
     private static GameRecord readGame(ResultSet row) throws SQLException {
         return new GameRecord(row.getLong("id"), LocalDate.parse(row.getString("game_date")),
             row.getLong("home_team_id"), row.getLong("away_team_id"), row.getInt("home_goals"),

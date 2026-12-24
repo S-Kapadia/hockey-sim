@@ -32,7 +32,7 @@ class GameStorageTest {
         try (Connection connection = Database.open(dir.resolve("schedule.sqlite"))) {
             new MigrationRunner().migrate(connection, Migrations.ALL);
             new MigrationRunner().migrate(connection, Migrations.ALL);
-            assertEquals(7, scalar(connection, "SELECT COUNT(*) FROM schema_migrations"));
+            assertEquals(10, scalar(connection, "SELECT COUNT(*) FROM schema_migrations"));
             assertEquals(1, scalar(connection, "SELECT COUNT(*) FROM pragma_table_info('skater_game_stats') WHERE name='individual_xg'"));
             new TeamRepositoryFixture(connection).addTeams();
             var repository = new SqliteScheduleRepository(connection);
@@ -84,8 +84,11 @@ class GameStorageTest {
             new SqliteScheduleRepository(connection).saveAll(List.of(
                 new ScheduleGameRecord(gameId, 2026, LocalDate.of(2026, 10, 1), home, away, "evening")));
             GameResult result = new GameResult(gameId, LocalDate.of(2026, 10, 1), home, away, 1, 0, false, false,
-                new GameSummary(List.of(), List.of(), 0, 0, List.of(new com.hockeysim.engine.sim.ReboundEvent(
-                    1, 1200, away, 102, 101, "WRIST", "glove_high"))), List.of(new GoalEvent(gameId, 1, 1, 1234, home,
+                new GameSummary(List.of(), List.of(), 0, 0, java.util.Map.of(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                    List.of(new com.hockeysim.engine.sim.InjuryEvent(home, 101, 1, 1200, 14)),
+                    List.of(new com.hockeysim.engine.sim.ReboundEvent(1, 1200, away, 102, 101, "WRIST", "glove_high")),
+                    java.util.Map.of(), java.util.Map.of()),
+                List.of(new GoalEvent(gameId, 1, 1, 1234, home,
                     101, OptionalLong.empty(), OptionalLong.empty(), Strength.EVEN_STRENGTH, "wrist", "slot",
                     false, false, true, false, true)), List.of(new SkaterGameStats(gameId, home, 101, 1, 0, 0,
                         2, 1, 0, 1, 900, 800, 100, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -102,6 +105,8 @@ class GameStorageTest {
             assertEquals(1, new SqliteGameRepository(connection).findSeason(2026).size());
             assertEquals(1, scalar(connection, "SELECT COUNT(*) FROM goal_events WHERE game_id = " + gameId));
             assertEquals(1, scalar(connection, "SELECT COUNT(*) FROM rebound_events WHERE game_id = " + gameId));
+            assertEquals(14, scalar(connection, "SELECT duration_days FROM injury_events WHERE game_id = " + gameId));
+            assertEquals(1, new SqliteGameRepository(connection).findInjuries(2026).size());
             assertEquals(1, scalar(connection, "SELECT power_play_goals FROM skater_game_stats WHERE game_id = " + gameId));
             assertEquals(2, scalar(connection, "SELECT five_on_five_attempts_for FROM skater_game_stats WHERE game_id = " + gameId));
             try (var statement = connection.createStatement(); var row = statement.executeQuery(

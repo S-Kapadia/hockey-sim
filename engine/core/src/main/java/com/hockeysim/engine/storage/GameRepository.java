@@ -14,4 +14,6 @@ public interface GameRepository {
     Optional<GameRecord> findGame(long gameId);
     List<GameRecord> findSeason(int season);
     List<GoalieStartRecord> findGoalieStarts(int season, LocalDate fromInclusive, LocalDate toExclusive);
+    void saveInjuryEvents(GameResult result);
+    List<InjuryRecord> findInjuries(int season);
 }

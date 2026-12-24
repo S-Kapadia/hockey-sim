@@ -3,6 +3,7 @@ package com.hockeysim.cli;
 import com.hockeysim.engine.League;
 import com.hockeysim.engine.calendar.AdvanceTarget;
 import com.hockeysim.engine.ops.RegularSeasonRunner;
+import com.hockeysim.engine.ops.DailyRosterOperations;
 import com.hockeysim.engine.ops.RegularSeasonDayAdvanceHandler;
 import com.hockeysim.engine.ops.SeasonScheduleGenerator;
 import com.hockeysim.engine.ops.SeasonTeam;
@@ -54,11 +55,13 @@ final class SimulateSeasonCommand {
             List<com.hockeysim.engine.sim.GameResult> results = new ArrayList<>();
             GameResultWriter resultWriter = new GameResultWriter(connection);
             GameRepository gameRepository = new SqliteGameRepository(connection);
+            DailyRosterOperations dailyRosterOperations = new DailyRosterOperations(connection, league.startSeason(), teams.findAllIds());
             try (var runner = new RegularSeasonRunner(schedules, engine, controllers::get,
                     batch -> { resultWriter.writeBatch(batch); results.addAll(batch); }, event -> {},
                     Math.max(1, Runtime.getRuntime().availableProcessors()), forceSequential,
                     gameRepository, params.seasonSchedule())) {
-                League activeLeague = League.open(connection, new RegularSeasonDayAdvanceHandler(runner));
+                League activeLeague = League.open(connection, new RegularSeasonDayAdvanceHandler(runner,
+                    date -> controllers.putAll(dailyRosterOperations.apply(date))));
                 LocalDate seasonEnd = com.hockeysim.engine.ops.SeasonScheduleGenerator
                     .seasonStart(league.startSeason(), params.seasonSchedule())
                     .plusDays(params.seasonSchedule().regularSeasonEndOffsetDays());
@@ -72,8 +75,28 @@ final class SimulateSeasonCommand {
                     + " regular-season games; expected 1,344 after League.advance");
             }
             if (!results.isEmpty()) printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly);
+            printRosterOperationsReport(league.startSeason(), teams.findAllIds(), gameRepository,
+                new SqliteInjuredReserveRepository(connection), new SqliteFreeAgentRepository(connection));
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException("season simulation failed", e);
+        }
+    }
+
+    private static void printRosterOperationsReport(int season, List<Long> teamIds, GameRepository games,
+            InjuredReserveRepository injuredReserve, FreeAgentRepository freeAgents) {
+        Map<Long, Long> injuryCounts = new TreeMap<>();
+        games.findInjuries(season).forEach(injury -> injuryCounts.merge(injury.teamId(), 1L, Long::sum));
+        Map<Long, Long> irCounts = new TreeMap<>();
+        injuredReserve.findAll().forEach(ir -> irCounts.merge(ir.teamId(), 1L, Long::sum));
+        Map<Long, Integer> emergencyCounts = freeAgents.countEmergencySigningsByTeam(season);
+        System.out.printf("Injuries %d; active IR %d; emergency signings %d%n",
+            injuryCounts.values().stream().mapToLong(Long::longValue).sum(),
+            irCounts.values().stream().mapToLong(Long::longValue).sum(),
+            emergencyCounts.values().stream().mapToInt(Integer::intValue).sum());
+        for (long teamId : teamIds.stream().sorted().toList()) {
+            System.out.printf("Roster operations team %d: injuries=%d IR=%d emergency_signings=%d%n", teamId,
+                injuryCounts.getOrDefault(teamId, 0L), irCounts.getOrDefault(teamId, 0L),
+                emergencyCounts.getOrDefault(teamId, 0));
         }
     }
 

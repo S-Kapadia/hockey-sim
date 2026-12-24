@@ -403,7 +403,9 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                     long teamId = side == 0 ? input.home().teamId() : input.away().teamId();
                     int injuryTime = dt > 1 ? remaining - game.stream(Subsystem.GAME_INJURIES,
                         "time:seg:"+period+":"+remaining+":player:"+playerId).nextInt(1, dt) : remaining;
-                    injuryEvents.add(new InjuryEvent(teamId, playerId, period, injuryTime));
+                    int durationDays = params.injuryDuration().sampleDays(game.stream(Subsystem.GAME_INJURIES,
+                        "duration:player:" + playerId));
+                    injuryEvents.add(new InjuryEvent(teamId, playerId, period, injuryTime, durationDays));
                     stoppage = true;
                 }
             }
