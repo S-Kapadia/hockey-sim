@@ -20,7 +20,10 @@ public final class ScoreDrivenLineDeployment implements LineDeployment {
         forwardIndex = availableIndex(context.lines().forwardLines(), forwardIndex, context.unavailablePlayerIds());
         defenseIndex = availableIndex(context.lines().defensePairs(), defenseIndex, context.unavailablePlayerIds());
         return new DeploymentDecision(forwardIndex, defenseIndex,
-            context.lines().forwardLines().get(forwardIndex), context.lines().defensePairs().get(defenseIndex));
+            context.lines().forwardLines().get(forwardIndex).stream()
+                .filter(id -> !context.unavailablePlayerIds().contains(id)).toList(),
+            context.lines().defensePairs().get(defenseIndex).stream()
+                .filter(id -> !context.unavailablePlayerIds().contains(id)).toList());
     }
 
     private int preferredIndex(int differential, int secondsRemaining, int count) {
@@ -33,6 +36,17 @@ public final class ScoreDrivenLineDeployment implements LineDeployment {
             int index = (preferred + offset) % units.size();
             if (units.get(index).stream().noneMatch(unavailable::contains)) return index;
         }
-        throw new IllegalStateException("no complete line unit remains available");
+        int bestIndex = -1;
+        int bestAvailable = 0;
+        for (int offset = 0; offset < units.size(); offset++) {
+            int index = (preferred + offset) % units.size();
+            int available = (int) units.get(index).stream().filter(id -> !unavailable.contains(id)).count();
+            if (available > bestAvailable) {
+                bestIndex = index;
+                bestAvailable = available;
+            }
+        }
+        if (bestIndex < 0) throw new IllegalStateException("no player remains available in any line unit");
+        return bestIndex;
     }
 }

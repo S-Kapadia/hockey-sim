@@ -682,8 +682,9 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 : weightedAvailableIndex(own.assignment.defensePairs(), new double[]{0.19786, 0.16827, 0.13178},
                     own.defenseRotationCredits, own.unavailable, own.decision.defensePairIndex()))
             : own.decision.defensePairIndex();
-        own.decision = new DeploymentDecision(fIndex, dIndex, own.assignment.forwardLines().get(fIndex),
-            own.assignment.defensePairs().get(dIndex));
+        own.decision = new DeploymentDecision(fIndex, dIndex,
+            own.assignment.forwardLines().get(fIndex).stream().filter(id -> !own.unavailable.contains(id)).toList(),
+            own.assignment.defensePairs().get(dIndex).stream().filter(id -> !own.unavailable.contains(id)).toList());
         if (own.powerPlayActive) updateOnIce(own,
             ppPlayers(own.assignment, own.unavailable, own.powerPlayDefensePairIndex, own.powerPlayForwardLineIndex),
             "PP" + (own.powerPlayForwardLineIndex + 1));

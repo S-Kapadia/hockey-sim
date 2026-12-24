@@ -18,4 +18,5 @@ public interface GameRepository {
     List<GoalieSeasonLeaderRecord> findTopGoalieSeasonLeaders(int season, int limit);
     void saveInjuryEvents(GameResult result);
     List<InjuryRecord> findInjuries(int season);
+    List<InjuryRecord> findInjuriesForDate(int season, java.time.LocalDate date);
 }

@@ -63,6 +63,16 @@ class DeploymentTest {
     }
 
     @Test
+    void partialUnitsRemainAvailableWhenEveryLineHasAnInjury() {
+        var deployer = new ScoreDrivenLineDeployment();
+        var decision = deployer.deploy(new DeploymentContext(new TeamView(1), new TeamView(2), lines, 0, 0,
+            240, 5, 5, Set.of(1L, 4L, 7L, 9L), false));
+        assertEquals(0, decision.forwardLineIndex());
+        assertEquals(List.of(2L, 3L), decision.forwards());
+        assertEquals(List.of(8L), decision.defensemen());
+    }
+
+    @Test
     void rejectsLineAssignmentsWithDuplicatePlayers() {
         assertThrows(IllegalArgumentException.class, () -> new LineAssignment(
             List.of(List.of(1L, 2L, 3L), List.of(3L, 4L, 5L)), List.of(List.of(6L, 7L)), 8L, 9L));

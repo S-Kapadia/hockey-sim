@@ -19,6 +19,7 @@ public final class DailyRosterOperations {
     private final CalibrationRosterRepository rosters;
     private final FreeAgentRepository freeAgents;
     private final InjuredReserveRepository injuredReserve;
+    private final List<InjuryRecord> seasonInjuries;
 
     public DailyRosterOperations(Connection connection, int season, List<Long> teamIds) {
         this.connection = connection; this.season = season; this.teamIds = teamIds.stream().sorted().toList();
@@ -27,20 +28,27 @@ public final class DailyRosterOperations {
         this.rosters = new SqliteCalibrationRosterRepository(connection);
         this.freeAgents = new SqliteFreeAgentRepository(connection);
         this.injuredReserve = new SqliteInjuredReserveRepository(connection);
+        this.seasonInjuries = new ArrayList<>(games.findInjuries(season));
     }
 
     public Map<Long, TeamController> beforeGames(LocalDate date) {
         returnDatePlayers(date);
-        List<InjuryRecord> injuries = games.findInjuries(season).stream().filter(i -> i.date().isBefore(date)).toList();
+        List<InjuryRecord> injuries = seasonInjuries.stream().filter(i -> i.date().isBefore(date)).toList();
         Map<Long, Set<Long>> unavailable = unavailableByTeam(date, injuries);
+        Map<Long, List<RosterSlotRecord>> slotsByTeam = slotsByTeam(rosterSlots.findAll());
+        Map<Long, List<CalibrationRosterPlayer>> playersByTeam = playersByTeam(rosters.findAll());
+        returnShortTermPlayers(date, injuries, unavailable, slotsByTeam);
         Map<Long, TeamController> controllers = new TreeMap<>();
         for (long teamId : teamIds) {
             Set<Long> unavailablePlayers = unavailable.getOrDefault(teamId, Set.of());
-            promoteReservePlayers(teamId, unavailablePlayers);
-            Set<Long> activeIds = rosterSlots.findByTeam(teamId).stream()
+            List<RosterSlotRecord> slots = slotsByTeam.getOrDefault(teamId, new ArrayList<>());
+            List<CalibrationRosterPlayer> players = playersByTeam.getOrDefault(teamId, List.of());
+            enforceActiveRosterLimit(teamId, slots, players);
+            promoteReservePlayers(teamId, slots, players, unavailablePlayers);
+            Set<Long> activeIds = slots.stream()
                 .filter(slot -> slot.status() == RosterStatus.ACTIVE).map(RosterSlotRecord::playerId)
                 .collect(java.util.stream.Collectors.toSet());
-            List<CalibrationRosterPlayer> dressable = rosters.findByTeam(teamId).stream()
+            List<CalibrationRosterPlayer> dressable = players.stream()
                 .filter(player -> activeIds.contains(player.playerId()) && !unavailablePlayers.contains(player.playerId())).toList();
             try { controllers.put(teamId, new RosterTeamController(teamId, dressable)); }
             catch (IllegalArgumentException e) {
@@ -51,12 +59,20 @@ public final class DailyRosterOperations {
     }
 
     public void afterGames(LocalDate date) {
-        List<InjuryRecord> injuries = games.findInjuries(season).stream().filter(i -> !i.date().isAfter(date)).toList();
-        injuries.stream().filter(i -> i.durationDays() >= 7 && i.date().equals(date))
+        List<InjuryRecord> today = games.findInjuriesForDate(season, date);
+        seasonInjuries.addAll(today);
+        today.stream().filter(i -> i.durationDays() >= 7)
             .sorted(Comparator.comparingLong(InjuryRecord::teamId).thenComparingLong(InjuryRecord::playerId))
             .forEach(i -> injuredReserve.place(i.playerId(), i.teamId(), i.date().plusDays(i.durationDays())));
-        Map<Long, Set<Long>> unavailable = unavailableByTeam(date.plusDays(1), injuries);
-        for (long teamId : teamIds) ensureMinimumDressableRoster(date, teamId, unavailable.getOrDefault(teamId, Set.of()));
+        today.stream().filter(i -> i.durationDays() < 7)
+            .sorted(Comparator.comparingLong(InjuryRecord::teamId).thenComparingLong(InjuryRecord::playerId))
+            .forEach(i -> rosterSlots.assign(i.teamId(), i.playerId(), RosterStatus.RESERVE, null));
+        Map<Long, Set<Long>> unavailable = unavailableByTeam(date.plusDays(1), seasonInjuries);
+        Map<Long, List<RosterSlotRecord>> slotsByTeam = slotsByTeam(rosterSlots.findAll());
+        Map<Long, List<CalibrationRosterPlayer>> playersByTeam = playersByTeam(rosters.findAll());
+        List<FreeAgentRecord> eligibleFreeAgents = new ArrayList<>(freeAgents.findEligible());
+        for (long teamId : teamIds) ensureMinimumDressableRoster(date, teamId,
+            unavailable.getOrDefault(teamId, Set.of()), slotsByTeam, playersByTeam, eligibleFreeAgents);
     }
 
     private void returnDatePlayers(LocalDate date) {
@@ -78,6 +94,22 @@ public final class DailyRosterOperations {
         }
     }
 
+    private void returnShortTermPlayers(LocalDate date, List<InjuryRecord> injuries,
+            Map<Long, Set<Long>> unavailable, Map<Long, List<RosterSlotRecord>> slotsByTeam) {
+        injuries.stream().filter(injury -> injury.durationDays() < 7
+            && !date.isBefore(injury.date().plusDays(injury.durationDays()))
+            && !unavailable.getOrDefault(injury.teamId(), Set.of()).contains(injury.playerId()))
+            .sorted(Comparator.comparingLong(InjuryRecord::teamId).thenComparingLong(InjuryRecord::playerId))
+            .forEach(injury -> {
+                List<RosterSlotRecord> slots = slotsByTeam.getOrDefault(injury.teamId(), List.of());
+                if (slots.stream().anyMatch(slot -> slot.playerId() == injury.playerId()
+                        && slot.status() == RosterStatus.RESERVE)) {
+                    rosterSlots.assign(injury.teamId(), injury.playerId(), RosterStatus.ACTIVE, null);
+                    replaceSlot(slots, injury.teamId(), injury.playerId(), RosterStatus.ACTIVE);
+                }
+            });
+    }
+
     private Map<Long, Set<Long>> unavailableByTeam(LocalDate date, List<InjuryRecord> injuries) {
         Map<Long, Set<Long>> unavailable = new TreeMap<>();
         for (InjuryRecord injury : injuries) {
@@ -88,14 +120,13 @@ public final class DailyRosterOperations {
         return unavailable;
     }
 
-    private void promoteReservePlayers(long teamId, Set<Long> unavailable) {
+    private void promoteReservePlayers(long teamId, List<RosterSlotRecord> slots,
+            List<CalibrationRosterPlayer> players, Set<Long> unavailable) {
         while (true) {
-            List<RosterSlotRecord> slots = rosterSlots.findByTeam(teamId);
             Set<Long> active = slots.stream().filter(slot -> slot.status() == RosterStatus.ACTIVE)
                 .map(RosterSlotRecord::playerId).collect(java.util.stream.Collectors.toSet());
             Set<Long> reserve = slots.stream().filter(slot -> slot.status() == RosterStatus.RESERVE)
                 .map(RosterSlotRecord::playerId).collect(java.util.stream.Collectors.toSet());
-            List<CalibrationRosterPlayer> players = rosters.findByTeam(teamId);
             List<CalibrationRosterPlayer> dressable = players.stream()
                 .filter(player -> active.contains(player.playerId()) && !unavailable.contains(player.playerId())).toList();
             long goalies = dressable.stream().filter(player -> player.position().equals("G")).count();
@@ -111,15 +142,35 @@ public final class DailyRosterOperations {
                     .thenComparingLong(CalibrationRosterPlayer::playerId)).findFirst();
             if (candidate.isEmpty()) return;
             rosterSlots.assign(teamId, candidate.get().playerId(), RosterStatus.ACTIVE, null);
+            replaceSlot(slots, teamId, candidate.get().playerId(), RosterStatus.ACTIVE);
         }
     }
 
-    private void ensureMinimumDressableRoster(LocalDate date, long teamId, Set<Long> unavailable) {
+    private void enforceActiveRosterLimit(long teamId, List<RosterSlotRecord> slots,
+            List<CalibrationRosterPlayer> players) {
+        while (slots.stream().filter(slot -> slot.status() == RosterStatus.ACTIVE).count() > ACTIVE_ROSTER_LIMIT) {
+            Set<Long> active = slots.stream().filter(slot -> slot.status() == RosterStatus.ACTIVE)
+                .map(RosterSlotRecord::playerId).collect(java.util.stream.Collectors.toSet());
+            CalibrationRosterPlayer demotion = players.stream()
+                .filter(player -> active.contains(player.playerId()) && !player.position().equals("G"))
+                .min(Comparator.comparingInt(CalibrationRosterPlayer::ovr)
+                    .thenComparingLong(CalibrationRosterPlayer::playerId))
+                .orElseThrow(() -> new IllegalStateException("cannot enforce active roster limit without a non-goalie skater"));
+            rosterSlots.assign(teamId, demotion.playerId(), RosterStatus.RESERVE, null);
+            replaceSlot(slots, teamId, demotion.playerId(), RosterStatus.RESERVE);
+        }
+    }
+
+    private void ensureMinimumDressableRoster(LocalDate date, long teamId, Set<Long> unavailable,
+            Map<Long, List<RosterSlotRecord>> slotsByTeam,
+            Map<Long, List<CalibrationRosterPlayer>> playersByTeam, List<FreeAgentRecord> eligibleFreeAgents) {
+        List<RosterSlotRecord> slots = slotsByTeam.computeIfAbsent(teamId, ignored -> new ArrayList<>());
+        List<CalibrationRosterPlayer> players = playersByTeam.getOrDefault(teamId, List.of());
         while (true) {
-            Set<Long> activeIds = rosterSlots.findByTeam(teamId).stream()
+            Set<Long> activeIds = slots.stream()
                 .filter(slot -> slot.status() == RosterStatus.ACTIVE).map(RosterSlotRecord::playerId)
                 .collect(java.util.stream.Collectors.toSet());
-            List<CalibrationRosterPlayer> available = rosters.findByTeam(teamId).stream()
+            List<CalibrationRosterPlayer> available = players.stream()
                 .filter(player -> activeIds.contains(player.playerId()) && !unavailable.contains(player.playerId())).toList();
             long goalies = available.stream().filter(p -> p.position().equals("G")).count();
             long defense = available.stream().filter(p -> p.position().equals("D")).count();
@@ -127,11 +178,41 @@ public final class DailyRosterOperations {
             String need = goalies < 2 ? "G" : defense < 6 ? "D" : forwards < 12 ? "F" : null;
             if (need == null) return;
             String required = need;
-            FreeAgentRecord candidate = freeAgents.findEligible().stream().filter(p -> required.equals("G")
+            FreeAgentRecord candidate = eligibleFreeAgents.stream().filter(p -> required.equals("G")
                 ? p.position().equals("G") : required.equals("D") ? p.position().equals("D")
                 : !p.position().equals("G") && !p.position().equals("D")).findFirst()
                 .orElseThrow(() -> new IllegalStateException("no eligible free agent available for team " + teamId + " position " + need));
             freeAgents.signEmergency(season, teamId, candidate.playerId(), date);
+            eligibleFreeAgents.remove(candidate);
+            playersByTeam.computeIfAbsent(teamId, ignored -> new ArrayList<>()).add(freeAgentPlayer(candidate, teamId));
+            replaceSlot(slots, teamId, candidate.playerId(), RosterStatus.ACTIVE);
         }
+    }
+
+    private static CalibrationRosterPlayer freeAgentPlayer(FreeAgentRecord player, long teamId) {
+        return new CalibrationRosterPlayer(player.playerId(), teamId, player.position(), player.ovr(), 70, 70, 70,
+            70, 70, 70, "Player", Long.toString(player.playerId()), "FA", "", "");
+    }
+
+    private static Map<Long, List<RosterSlotRecord>> slotsByTeam(List<RosterSlotRecord> slots) {
+        Map<Long, List<RosterSlotRecord>> grouped = new TreeMap<>();
+        slots.forEach(slot -> grouped.computeIfAbsent(slot.teamId(), ignored -> new ArrayList<>()).add(slot));
+        return grouped;
+    }
+
+    private static Map<Long, List<CalibrationRosterPlayer>> playersByTeam(List<CalibrationRosterPlayer> players) {
+        Map<Long, List<CalibrationRosterPlayer>> grouped = new TreeMap<>();
+        players.forEach(player -> grouped.computeIfAbsent(player.teamId(), ignored -> new ArrayList<>()).add(player));
+        return grouped;
+    }
+
+    private static void replaceSlot(List<RosterSlotRecord> slots, long teamId, long playerId, RosterStatus status) {
+        for (int index = 0; index < slots.size(); index++) {
+            if (slots.get(index).playerId() == playerId) {
+                slots.set(index, new RosterSlotRecord(teamId, playerId, status, slots.get(index).capHitProxy()));
+                return;
+            }
+        }
+        slots.add(new RosterSlotRecord(teamId, playerId, status, null));
     }
 }
