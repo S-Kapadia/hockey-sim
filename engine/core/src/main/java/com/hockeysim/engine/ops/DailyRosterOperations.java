@@ -26,6 +26,11 @@ public final class DailyRosterOperations {
     private final List<FreeAgentRecord> eligibleFreeAgents;
 
     public DailyRosterOperations(Connection connection, int season, List<Long> teamIds) {
+        this(connection, season, teamIds, new SqliteCalibrationRosterRepository(connection).findAllPlayerRatings());
+    }
+
+    public DailyRosterOperations(Connection connection, int season, List<Long> teamIds,
+            List<CalibrationRosterPlayer> allPlayers) {
         this.connection = connection; this.season = season; this.teamIds = teamIds.stream().sorted().toList();
         this.games = new SqliteGameRepository(connection);
         this.rosterSlots = new SqliteRosterSlotRepository(connection);
@@ -34,7 +39,6 @@ public final class DailyRosterOperations {
         this.injuredReserve = new SqliteInjuredReserveRepository(connection);
         this.seasonInjuries = new ArrayList<>(games.findInjuries(season));
         this.slotsByTeam = slotsByTeam(rosterSlots.findAll());
-        List<CalibrationRosterPlayer> allPlayers = rosters.findAllPlayerRatings();
         this.playerRatingsById = new HashMap<>();
         allPlayers.forEach(player -> playerRatingsById.put(player.playerId(), player));
         this.playersByTeam = playersByTeam(allPlayers.stream().filter(player -> player.teamId() != 0).toList());
@@ -156,6 +160,9 @@ public final class DailyRosterOperations {
                 .sorted(Comparator.comparingInt(CalibrationRosterPlayer::ovr).reversed()
                     .thenComparingLong(CalibrationRosterPlayer::playerId)).findFirst();
             if (candidate.isEmpty()) return;
+            long activeCount = slots.stream().filter(slot -> slot.status() == RosterStatus.ACTIVE).count();
+            if (activeCount >= ACTIVE_ROSTER_LIMIT
+                    && !demoteSurplusForNeed(teamId, slots, players, needed)) return;
             rosterSlots.assign(teamId, candidate.get().playerId(), RosterStatus.ACTIVE, null);
             replaceSlot(slots, teamId, candidate.get().playerId(), RosterStatus.ACTIVE);
         }
@@ -197,12 +204,36 @@ public final class DailyRosterOperations {
                 ? p.position().equals("G") : required.equals("D") ? p.position().equals("D")
                 : !p.position().equals("G") && !p.position().equals("D")).findFirst()
                 .orElseThrow(() -> new IllegalStateException("no eligible free agent available for team " + teamId + " position " + need));
+            if (slots.stream().filter(slot -> slot.status() == RosterStatus.ACTIVE).count() >= ACTIVE_ROSTER_LIMIT
+                    && !demoteSurplusForNeed(teamId, slots, players, need)) {
+                throw new IllegalStateException("no active roster slot can be freed for team " + teamId + " position " + need);
+            }
             freeAgents.signEmergency(season, teamId, candidate.playerId(), date);
             eligibleFreeAgents.remove(candidate);
             playersByTeam.computeIfAbsent(teamId, ignored -> new ArrayList<>())
                 .add(freeAgentPlayer(candidate, teamId));
             replaceSlot(slots, teamId, candidate.playerId(), RosterStatus.ACTIVE);
         }
+    }
+
+    private boolean demoteSurplusForNeed(long teamId, List<RosterSlotRecord> slots,
+            List<CalibrationRosterPlayer> players, String needed) {
+        Set<Long> activeIds = slots.stream().filter(slot -> slot.status() == RosterStatus.ACTIVE)
+            .map(RosterSlotRecord::playerId).collect(java.util.stream.Collectors.toSet());
+        List<CalibrationRosterPlayer> active = players.stream()
+            .filter(player -> activeIds.contains(player.playerId())).toList();
+        long defense = active.stream().filter(player -> player.position().equals("D")).count();
+        long forwards = active.stream().filter(player -> !player.position().equals("G") && !player.position().equals("D")).count();
+        List<CalibrationRosterPlayer> surplus = active.stream().filter(player -> !player.position().equals("G"))
+            .filter(player -> needed.equals("F") ? player.position().equals("D") && defense > 6
+                : needed.equals("D") ? !player.position().equals("D") && forwards > 12 : true)
+            .sorted(Comparator.comparingInt(CalibrationRosterPlayer::ovr)
+                .thenComparingLong(CalibrationRosterPlayer::playerId)).toList();
+        if (surplus.isEmpty()) return false;
+        CalibrationRosterPlayer demotion = surplus.get(0);
+        rosterSlots.assign(teamId, demotion.playerId(), RosterStatus.RESERVE, null);
+        replaceSlot(slots, teamId, demotion.playerId(), RosterStatus.RESERVE);
+        return true;
     }
 
     private CalibrationRosterPlayer freeAgentPlayer(FreeAgentRecord player, long teamId) {

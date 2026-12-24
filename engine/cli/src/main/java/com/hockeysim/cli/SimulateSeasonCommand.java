@@ -43,21 +43,24 @@ final class SimulateSeasonCommand {
                 .orElseThrow(() -> new IllegalArgumentException("save has no league record"));
             TeamRepository teams = new SqliteTeamRepository(connection);
             ScheduleRepository schedules = new SqliteScheduleRepository(connection);
-            List<SeasonTeam> alignedTeams = teams.findAll().stream().map(team ->
-                new SeasonTeam(teams.findIdByAbbrev(team.abbrev()), team.conference(), team.division())).toList();
+            List<SeasonTeam> alignedTeams = teams.findAllScheduleData().stream().map(team ->
+                new SeasonTeam(team.teamId(), team.conference(), team.division())).toList();
             long scheduleStarted = System.nanoTime();
             schedules.saveSeasonIfAbsent(league.startSeason(), new SeasonScheduleGenerator().generate(alignedTeams,
                 league.startSeason(), params.seasonSchedule(), new RngStreams(league.seed())));
             double schedulePrepareSeconds = (System.nanoTime() - scheduleStarted) / 1_000_000_000.0;
             CalibrationRosterRepository rosters = new SqliteCalibrationRosterRepository(connection);
-            List<CalibrationRosterPlayer> allPlayers = rosters.findAll();
+            List<CalibrationRosterPlayer> allPlayerRatings = rosters.findAllPlayerRatings();
+            List<CalibrationRosterPlayer> allPlayers = allPlayerRatings.stream()
+                .filter(player -> player.teamId() != 0).toList();
             Map<Long, com.hockeysim.engine.seam.TeamController> controllers = new TreeMap<>();
             var engine = new DefaultGameEngine(params, new RngStreams(league.seed()), message -> {},
-                new RosterRatingProvider(rosters.findAllPlayerRatings(), params.gamePlay()), sample -> {});
+                new RosterRatingProvider(allPlayerRatings, params.gamePlay()), sample -> {});
             List<com.hockeysim.engine.sim.GameResult> results = new ArrayList<>();
             GameResultWriter resultWriter = new GameResultWriter(connection);
             GameRepository gameRepository = new SqliteGameRepository(connection);
-            DailyRosterOperations dailyRosterOperations = new DailyRosterOperations(connection, league.startSeason(), teams.findAllIds());
+            DailyRosterOperations dailyRosterOperations = new DailyRosterOperations(connection, league.startSeason(),
+                teams.findAllIds(), allPlayerRatings);
             long[] dailyOperationNanos = {0L, 0L};
             PlayoffSeriesService playoffs = new PlayoffSeriesService(teams, schedules, gameRepository,
                 new SqlitePlayoffRepository(connection));

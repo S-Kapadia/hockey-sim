@@ -64,6 +64,17 @@ public final class SqliteTeamRepository implements TeamRepository {
         return teams;
     }
 
+    @Override public List<TeamScheduleRecord> findAllScheduleData() {
+        List<TeamScheduleRecord> teams = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT id, conference, division FROM teams ORDER BY id");
+             ResultSet rows = statement.executeQuery()) {
+            while (rows.next()) teams.add(new TeamScheduleRecord(
+                rows.getLong("id"), rows.getString("conference"), rows.getString("division")));
+        } catch (SQLException e) { throw new StorageException("failed to load team schedule data", e); }
+        return List.copyOf(teams);
+    }
+
     @Override public List<Long> findAllIds() {
         List<Long> ids = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement("SELECT id FROM teams ORDER BY id");
