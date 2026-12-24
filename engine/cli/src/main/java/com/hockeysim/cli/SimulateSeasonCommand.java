@@ -4,6 +4,7 @@ import com.hockeysim.engine.League;
 import com.hockeysim.engine.calendar.AdvanceTarget;
 import com.hockeysim.engine.ops.RegularSeasonRunner;
 import com.hockeysim.engine.ops.DailyRosterOperations;
+import com.hockeysim.engine.ops.SeasonStatsService;
 import com.hockeysim.engine.ops.RegularSeasonDayAdvanceHandler;
 import com.hockeysim.engine.ops.SeasonScheduleGenerator;
 import com.hockeysim.engine.ops.SeasonTeam;
@@ -77,6 +78,10 @@ final class SimulateSeasonCommand {
             if (!results.isEmpty()) printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly);
             printRosterOperationsReport(league.startSeason(), teams.findAllIds(), gameRepository,
                 new SqliteInjuredReserveRepository(connection), new SqliteFreeAgentRepository(connection));
+            var seasonStats = new SeasonStatsService(new SqliteSeasonStatsRepository(connection)).reconcile(league.startSeason());
+            System.out.printf("Season stats games=%d goals=%d team_reconciled=%s player_reconciled=%s goalie_decisions_reconciled=%s%n",
+                seasonStats.totals().games(), seasonStats.totals().gameGoals(), seasonStats.teamGoalsReconcile(),
+                seasonStats.skaterGoalsReconcile(), seasonStats.goalieDecisionsReconcile());
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException("season simulation failed", e);
         }

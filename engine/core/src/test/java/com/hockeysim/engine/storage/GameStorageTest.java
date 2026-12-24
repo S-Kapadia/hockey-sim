@@ -107,6 +107,13 @@ class GameStorageTest {
             assertEquals(1, scalar(connection, "SELECT COUNT(*) FROM rebound_events WHERE game_id = " + gameId));
             assertEquals(14, scalar(connection, "SELECT duration_days FROM injury_events WHERE game_id = " + gameId));
             assertEquals(1, new SqliteGameRepository(connection).findInjuries(2026).size());
+            var seasonTotals = new SqliteSeasonStatsRepository(connection).aggregate(2026);
+            assertEquals(1, seasonTotals.games());
+            assertEquals(1, seasonTotals.gameGoals());
+            assertEquals(1, seasonTotals.teamGoalsFor());
+            assertEquals(0, seasonTotals.teamGoalsAgainst());
+            assertEquals(1, seasonTotals.skaterGoals());
+            assertEquals(1, seasonTotals.goalEvents());
             assertEquals(1, scalar(connection, "SELECT power_play_goals FROM skater_game_stats WHERE game_id = " + gameId));
             assertEquals(2, scalar(connection, "SELECT five_on_five_attempts_for FROM skater_game_stats WHERE game_id = " + gameId));
             try (var statement = connection.createStatement(); var row = statement.executeQuery(
