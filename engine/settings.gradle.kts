@@ -1,3 +1,3 @@
 rootProject.name = "hockey-sim-engine"
 
-include("core", "cli")
+include("core", "cli", "api")

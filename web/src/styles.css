@@ -1,0 +1,48 @@
+@import 'tailwindcss';
+
+:root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #e8edf1; background: #101820; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 760px; min-height: 100vh; background: radial-gradient(ellipse at 50% -25%, #213746 0, #101820 47rem); }
+button, input, select { font: inherit; }
+.app-shell { min-height: 100vh; }
+.topbar { height: 62px; padding: 0 4.5vw; display: flex; align-items: center; justify-content: space-between; background: #0b1117; border-bottom: 1px solid #26343f; letter-spacing: .08em; font-size: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #f5f7f9; font-weight: 700; }
+.brand b { color: #7dc8b4; }
+.brand-mark { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #76bda9; color: #8ce0c6; font-size: 9px; letter-spacing: 0; }
+.season-label { display: flex; align-items: center; gap: 10px; color: #84939d; font-size: 10px; }
+.season-label i { width: 4px; height: 4px; background: #75c9ad; border-radius: 50%; }
+main { width: min(1250px, 91vw); margin: 0 auto; padding: 52px 0 80px; }
+.league-header { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 30px; }
+.eyebrow { color: #78c4ad; font-size: 10px; font-weight: 700; letter-spacing: .15em; margin: 0 0 9px; }
+h1 { font-size: 32px; line-height: 1.15; margin: 0; font-weight: 650; letter-spacing: -.035em; }
+.subhead { color: #8999a4; margin: 9px 0 0; font-size: 13px; }
+.league-picker { display: grid; gap: 7px; width: 230px; }
+label { color: #98a7b1; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+input, select { height: 38px; width: 100%; padding: 0 11px; background: #111c24; border: 1px solid #34434e; border-radius: 3px; color: #e7edf1; outline: none; }
+input:focus, select:focus { border-color: #73bca7; }
+.create-panel, .standings-panel { border: 1px solid #2a3944; background: #141f27e8; box-shadow: 0 12px 35px #07101650; }
+.create-panel { padding: 20px 22px 22px; margin-bottom: 26px; }
+.panel-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 17px; }
+h2 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
+.seed-tag, .table-note { color: #7f909a; font-size: 9px; letter-spacing: .13em; }
+.create-form { display: grid; grid-template-columns: minmax(220px, 1fr) 180px auto; align-items: end; gap: 12px; }
+.create-form label { display: grid; gap: 7px; }
+button { height: 38px; border: 1px solid #78c4ad; border-radius: 3px; background: #5cae96; color: #071610; font-size: 11px; font-weight: 750; padding: 0 17px; cursor: pointer; }
+button:disabled { opacity: .55; cursor: progress; }
+.standings-panel { padding: 20px 0 12px; }
+.standings-title { padding: 0 22px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 11px; }
+th { padding: 10px 12px; background: #101920; color: #82929d; text-align: right; font-size: 9px; letter-spacing: .1em; font-weight: 650; border-top: 1px solid #2a3944; border-bottom: 1px solid #2a3944; }
+td { padding: 9px 12px; text-align: right; border-bottom: 1px solid #22303a; color: #bfccd3; }
+th:first-child, td:first-child { padding-left: 22px; }
+th:nth-child(2), td:nth-child(2) { text-align: left; min-width: 205px; }
+th:nth-child(7), td:nth-child(7) { color: #a3e0cb; font-weight: 700; }
+tbody tr:hover { background: #1a2932; }
+.team-cell { display: flex; gap: 11px; align-items: center; }
+.team-cell b { width: 34px; color: #f1f5f7; font-size: 10px; }
+.team-cell span { color: #a7b3bb; }
+.state-message { padding: 12px 22px; color: #91a1ab; font-size: 12px; }
+.error-message { color: #ff9d91; font-size: 11px; }
+footer { border-top: 1px solid #26343f; color: #63737e; padding: 18px 4.5vw; font-size: 9px; letter-spacing: .13em; }
+footer span { color: #6fc0a7; margin: 0 5px; }

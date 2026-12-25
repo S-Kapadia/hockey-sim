@@ -14,7 +14,21 @@ class StandingsServiceTest {
         var standings = new StandingsService().compute(List.of(1L, 2L), List.of(game));
         assertEquals(1, standings.getFirst().teamId());
         assertEquals(2, standings.getFirst().points());
+        assertEquals(0.0, standings.getFirst().headToHeadPointsPercentage());
         assertEquals(1, standings.get(1).overtimeLosses());
+        assertEquals(0.0, standings.get(1).headToHeadPointsPercentage());
+    }
+
+    @Test
+    void exposesHeadToHeadPointsPercentageWhenPrecedingTiebreakersAreEqual() {
+        List<GameRecord> games = List.of(
+            game(1, 1, 1, 2, 3, 0, false, false, 0, 0),
+            game(2, 2, 2, 1, 1, 0, false, false, 0, 0));
+
+        List<TeamStanding> table = standings.compute(List.of(1L, 2L), games);
+
+        assertEquals(0.5, table.getFirst().headToHeadPointsPercentage());
+        assertEquals(0.5, table.get(1).headToHeadPointsPercentage());
     }
     private final StandingsService standings = new StandingsService();
 

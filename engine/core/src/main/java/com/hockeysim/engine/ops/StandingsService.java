@@ -59,6 +59,7 @@ public final class StandingsService {
             while (end < sorted.size() && samePreHeadToHeadKeys(sorted.get(start), sorted.get(end))) end++;
             List<MutableStanding> tieGroup = new ArrayList<>(sorted.subList(start, end));
             Map<Long, Double> headToHead = headToHeadPointsPercentage(tieGroup.stream().map(team -> team.teamId).toList(), orderedGames);
+            tieGroup.forEach(team -> team.headToHeadPointsPercentage = headToHead.getOrDefault(team.teamId, 0.0));
             tieGroup.sort(Comparator.comparingDouble((MutableStanding team) -> headToHead.getOrDefault(team.teamId, 0.0)).reversed()
                 .thenComparing(Comparator.comparingInt((MutableStanding team) -> team.goalsFor - team.goalsAgainst).reversed())
                 .thenComparing(Comparator.comparingInt((MutableStanding team) -> team.goalsFor).reversed())
@@ -156,6 +157,7 @@ public final class StandingsService {
         private int points;
         private int goalsFor;
         private int goalsAgainst;
+        private double headToHeadPointsPercentage;
         private final List<Character> lastTen = new ArrayList<>();
 
         private MutableStanding(long teamId) { this.teamId = teamId; }
@@ -170,7 +172,8 @@ public final class StandingsService {
                 else lastLosses++;
             }
             return new TeamStanding(teamId, gamesPlayed, wins, regulationWins, regulationPlusOvertimeWins,
-                losses, overtimeLosses, points, goalsFor, goalsAgainst, lastWins, lastLosses, lastOtl);
+                losses, overtimeLosses, points, goalsFor, goalsAgainst, headToHeadPointsPercentage,
+                lastWins, lastLosses, lastOtl);
         }
     }
 }
