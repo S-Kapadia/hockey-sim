@@ -55,3 +55,14 @@ Pipeline median (create + schedule prep + advance) was 19.78 seconds parallel an
 Median component costs (parallel / sequential): schedule prepare 4.65 / 4.19 s; regular game simulation 3.16 / 11.57 s; playoff simulation 0.29 / 0.71 s; SQLite game writes 2.30 / 2.56 s; stats reconciliation 0.03 / 0.03 s. `League.advance` total was 13.10 / 21.61 s.
 
 The authored schedule currently plays 16 games on each of 84 common game dates; the timing includes the full playoff run (92 games for this seed).
+
+## E3 closeout CLI measurement
+
+The closeout run used seed `20260505`, the 500-skater/40-goalie template-mix FA pool, Java 24.0.2, Windows 11, and the 22-worker parallel runner. The original reported params/open and report stages were 9.0s and 7.1s. After lazy loading demographics, real-player names, roster templates, and prospect pools, and moving season summary/digest work to SQL, the observed stages were 2.820s and 5.321s. The report stage includes buffered output and the existing detailed per-player diagnostic report.
+
+| Stage | Before | After |
+|:---|---:|---:|
+| Params/open | 9.0s | 2.820s |
+| Report build/output | 7.1s | 5.321s |
+
+The same observed end-to-end sample also measured schedule preparation at 11.157s and `League.advance` at 18.633s (game simulation 8.877s, persistence 2.047s, roster operations 2.377s, playoff simulation 1.327s, other 4.006s). This puts the measured CLI pipeline at about 37.9s, so the requested under-20s total is not met on this sample. Schedule generation and advance now dominate. A warmer run earlier in the same session measured schedule 6.800s and advance 8.529s; adding params/open at 1.537s and report at 10.154s gives 27.020s. The full CLI target remains unmet.
