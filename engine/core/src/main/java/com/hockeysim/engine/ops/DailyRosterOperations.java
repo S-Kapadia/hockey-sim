@@ -41,7 +41,15 @@ public final class DailyRosterOperations {
         this.slotsByTeam = slotsByTeam(rosterSlots.findAll());
         this.playerRatingsById = new HashMap<>();
         allPlayers.forEach(player -> playerRatingsById.put(player.playerId(), player));
-        this.playersByTeam = playersByTeam(allPlayers.stream().filter(player -> player.teamId() != 0).toList());
+        this.playersByTeam = new TreeMap<>();
+        this.slotsByTeam.forEach((teamId, slots) -> {
+            List<CalibrationRosterPlayer> roster = new ArrayList<>();
+            for (RosterSlotRecord slot : slots) {
+                CalibrationRosterPlayer player = playerRatingsById.get(slot.playerId());
+                if (player != null) roster.add(withTeamId(player, teamId));
+            }
+            this.playersByTeam.put(teamId, roster);
+        });
         this.eligibleFreeAgents = new ArrayList<>(freeAgents.findEligible());
     }
 
@@ -93,8 +101,13 @@ public final class DailyRosterOperations {
     }
 
     private void returnDatePlayers(LocalDate date) {
-        for (InjuredReserveRecord ir : injuredReserve.findAll()) {
+        for (InjuredReserveRecord ir : injuredReserve.findAll().stream()
+                .sorted(Comparator.comparingLong(InjuredReserveRecord::teamId)
+                    .thenComparingLong(InjuredReserveRecord::playerId)).toList()) {
             if (date.isBefore(ir.eligibleReturnDate())) continue;
+            List<RosterSlotRecord> existingSlots = slotsByTeam.getOrDefault(ir.teamId(), List.of());
+            CalibrationRosterPlayer returning = playerRatingsById.get(ir.playerId());
+            if (returning != null) releaseOneEmergencySigning(ir.teamId(), date, existingSlots, returning.position());
             rosterSlots.assign(ir.teamId(), ir.playerId(), RosterStatus.ACTIVE, null);
             injuredReserve.remove(ir.playerId());
             List<RosterSlotRecord> slots = slotsByTeam.computeIfAbsent(ir.teamId(), ignored -> new ArrayList<>());
@@ -116,7 +129,7 @@ public final class DailyRosterOperations {
     private void returnShortTermPlayers(LocalDate date, List<InjuryRecord> injuries,
             Map<Long, Set<Long>> unavailable, Map<Long, List<RosterSlotRecord>> slotsByTeam) {
         injuries.stream().filter(injury -> injury.durationDays() < 7
-            && !date.isBefore(injury.date().plusDays(injury.durationDays()))
+            && date.equals(injury.date().plusDays(injury.durationDays()))
             && !unavailable.getOrDefault(injury.teamId(), Set.of()).contains(injury.playerId()))
             .sorted(Comparator.comparingLong(InjuryRecord::teamId).thenComparingLong(InjuryRecord::playerId))
             .forEach(injury -> {
@@ -125,8 +138,34 @@ public final class DailyRosterOperations {
                         && slot.status() == RosterStatus.RESERVE)) {
                     rosterSlots.assign(injury.teamId(), injury.playerId(), RosterStatus.ACTIVE, null);
                     replaceSlot(slots, injury.teamId(), injury.playerId(), RosterStatus.ACTIVE);
+                    CalibrationRosterPlayer returning = playerRatingsById.get(injury.playerId());
+                    if (returning != null) releaseOneEmergencySigning(injury.teamId(), date, slots, returning.position());
                 }
             });
+    }
+
+    private void releaseOneEmergencySigning(long teamId, LocalDate date, List<RosterSlotRecord> slots,
+            String returningPosition) {
+        Optional<Long> emergencyId = slots.stream().map(RosterSlotRecord::playerId)
+            .filter(id -> freeAgents.isEmergencySigning(season, teamId, id))
+            .filter(id -> playerRatingsById.containsKey(id)
+                && sameCoverageGroup(returningPosition, playerRatingsById.get(id).position()))
+            .sorted().findFirst();
+        if (emergencyId.isEmpty()) return;
+        long playerId = emergencyId.get();
+        freeAgents.releaseEmergency(season, teamId, playerId, date);
+        slots.removeIf(slot -> slot.playerId() == playerId);
+        playersByTeam.getOrDefault(teamId, List.of()).removeIf(player -> player.playerId() == playerId);
+        CalibrationRosterPlayer player = playerRatingsById.get(playerId);
+        eligibleFreeAgents.add(new FreeAgentRecord(playerId, player.position(), player.ovr()));
+        eligibleFreeAgents.sort(Comparator.comparingInt(FreeAgentRecord::ovr).reversed()
+            .thenComparingLong(FreeAgentRecord::playerId));
+    }
+
+    private static boolean sameCoverageGroup(String first, String second) {
+        if (first.equals("G") || second.equals("G")) return first.equals(second);
+        if (first.equals("D") || second.equals("D")) return first.equals(second);
+        return true;
     }
 
     private Map<Long, Set<Long>> unavailableByTeam(LocalDate date, List<InjuryRecord> injuries) {
@@ -239,6 +278,10 @@ public final class DailyRosterOperations {
     private CalibrationRosterPlayer freeAgentPlayer(FreeAgentRecord player, long teamId) {
         CalibrationRosterPlayer source = Optional.ofNullable(playerRatingsById.get(player.playerId()))
             .orElseThrow(() -> new IllegalStateException("signed free agent has no persisted ratings: " + player.playerId()));
+        return withTeamId(source, teamId);
+    }
+
+    private static CalibrationRosterPlayer withTeamId(CalibrationRosterPlayer source, long teamId) {
         return new CalibrationRosterPlayer(source.playerId(), teamId, source.position(), source.ovr(),
             source.shotGeneration(), source.wristShotAccuracy(), source.defensiveRating(), source.goalieZoneAverage(),
             source.playmakingRating(), source.faceoffRating(), source.firstName(), source.lastName(),

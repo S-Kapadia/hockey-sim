@@ -146,10 +146,16 @@ public final class YearOneLeagueBuilder {
         // positions with G correctly excluded at index 4. Named explicitly
         // here anyway rather than trusting the ordinal, so a future reorder
         // of the enum can't silently change the FA skater position mix.
-        Position[] skaterPositions = {Position.C, Position.LW, Position.RW, Position.D};
+        long forwards = params.rosterTemplates().teams().values().stream().flatMap(List::stream)
+            .filter(slot -> !Position.normalize(slot.position()).equals(Position.G)
+                && !Position.normalize(slot.position()).equals(Position.D)).count();
+        long defense = params.rosterTemplates().teams().values().stream().flatMap(List::stream)
+            .filter(slot -> Position.normalize(slot.position()).equals(Position.D)).count();
+        double defenseShare = (double) defense / (forwards + defense);
 
         for (int i = 0; i < fa.skaterCount(); i++) {
-            Position position = skaterPositions[faRng.nextInt(skaterPositions.length)];
+            Position position = faRng.nextDouble() < defenseShare ? Position.D
+                : switch (faRng.nextInt(3)) { case 0 -> Position.C; case 1 -> Position.LW; default -> Position.RW; };
             String tier = weightedTier(fa.skaterTierWeight(), faRng);
             int targetOvr = SkaterTier.valueOf(tier.toUpperCase()).minOvr()
                 + faRng.nextInt(SkaterTier.valueOf(tier.toUpperCase()).maxOvr()

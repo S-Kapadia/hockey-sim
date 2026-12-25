@@ -348,6 +348,19 @@ public final class Migrations {
             "ALTER TABLE schedule_games ADD COLUMN series_id INTEGER REFERENCES playoff_series(id)",
             "ALTER TABLE schedule_games ADD COLUMN series_game_number INTEGER NOT NULL DEFAULT 0",
             "CREATE INDEX schedule_games_by_phase ON schedule_games (season, phase, game_date, id)"
+        )),
+        new Migration(12, "emergency_signing_returns", List.of(
+            "CREATE TABLE emergency_signing_returns (player_id INTEGER NOT NULL REFERENCES players(id), team_id INTEGER NOT NULL REFERENCES teams(id), season INTEGER NOT NULL, returned_date TEXT NOT NULL, PRIMARY KEY(player_id, season))"
+        )),
+        new Migration(13, "repeatable_emergency_signings", List.of(
+            "CREATE TABLE emergency_signings_v13 (player_id INTEGER NOT NULL REFERENCES players(id), team_id INTEGER NOT NULL REFERENCES teams(id), season INTEGER NOT NULL, signed_date TEXT NOT NULL, term_years INTEGER NOT NULL CHECK (term_years = 1), deal_type TEXT NOT NULL CHECK (deal_type = 'LEAGUE_MINIMUM'), PRIMARY KEY(player_id, season, signed_date))",
+            "INSERT INTO emergency_signings_v13 SELECT player_id, team_id, season, signed_date, term_years, deal_type FROM emergency_signings",
+            "DROP TABLE emergency_signings",
+            "ALTER TABLE emergency_signings_v13 RENAME TO emergency_signings",
+            "CREATE TABLE emergency_signing_returns_v13 (player_id INTEGER NOT NULL REFERENCES players(id), team_id INTEGER NOT NULL REFERENCES teams(id), season INTEGER NOT NULL, signed_date TEXT NOT NULL, returned_date TEXT NOT NULL, PRIMARY KEY(player_id, season, signed_date))",
+            "INSERT INTO emergency_signing_returns_v13 (player_id, team_id, season, signed_date, returned_date) SELECT e.player_id, e.team_id, e.season, e.signed_date, r.returned_date FROM emergency_signings e JOIN emergency_signing_returns r ON r.player_id=e.player_id AND r.season=e.season",
+            "DROP TABLE emergency_signing_returns",
+            "ALTER TABLE emergency_signing_returns_v13 RENAME TO emergency_signing_returns"
         ))
     );
 }

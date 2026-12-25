@@ -26,7 +26,8 @@ public final class RosterTeamController implements TeamController {
                 .thenComparing(Comparator.comparingInt(CalibrationRosterPlayer::wristShotAccuracy).reversed())
                 .thenComparing(stableId)).toList();
         if (forwards.size() < 12 || defense.size() < 6 || goalies.size() < 2) {
-            throw new IllegalArgumentException("team " + teamId + " needs 12 forwards, 6 defensemen and 2 goalies");
+            throw new IllegalArgumentException("team " + teamId + " needs 12 forwards, 6 defensemen and 2 goalies; found "
+                + forwards.size() + " forwards, " + defense.size() + " defensemen and " + goalies.size() + " goalies");
         }
         this.lines = new LineAssignment(group(forwards.stream().limit(12).map(CalibrationRosterPlayer::playerId).toList(), 3),
             group(defense.stream().limit(6).map(CalibrationRosterPlayer::playerId).toList(), 2),

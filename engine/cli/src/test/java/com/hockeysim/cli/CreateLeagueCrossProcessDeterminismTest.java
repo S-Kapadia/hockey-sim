@@ -30,6 +30,22 @@ import org.junit.jupiter.api.io.TempDir;
 class CreateLeagueCrossProcessDeterminismTest {
 
     @Test
+    void thirdIndependentSeedCompletesFullSeasonWithoutRosterShortfall(@TempDir Path tempDir) throws Exception {
+        Path save = tempDir.resolve("third-seed.sqlite");
+        runCreateLeague(save, 20260505L);
+        runSeason(save, false);
+        Class.forName("org.sqlite.JDBC");
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + save.toAbsolutePath())) {
+            assertEquals(1_344, scalar(connection,
+                "SELECT COUNT(*) FROM games g JOIN schedule_games s ON s.id=g.id WHERE s.phase='REGULAR_SEASON'"));
+            assertEquals(0, scalar(connection, "SELECT COUNT(*) FROM emergency_signings e WHERE NOT EXISTS "
+                + "(SELECT 1 FROM emergency_signing_returns r WHERE r.player_id=e.player_id "
+                + "AND r.season=e.season AND r.signed_date=e.signed_date) AND e.player_id NOT IN "
+                + "(SELECT player_id FROM roster_slots WHERE team_id=e.team_id)"));
+        }
+    }
+
+    @Test
     void goalieHistoryRebuildsAfterMidseasonSaveAndResumeAcrossProcesses(@TempDir Path tempDir) throws Exception {
         Path uninterrupted = tempDir.resolve("uninterrupted.sqlite");
         Path resumed = tempDir.resolve("resumed.sqlite");
@@ -56,8 +72,13 @@ class CreateLeagueCrossProcessDeterminismTest {
              Connection actual = DriverManager.getConnection("jdbc:sqlite:" + resumed.toAbsolutePath())) {
             List<String> tables = tableNames(expected);
             assertEquals(tables, tableNames(actual));
-            for (String table : tables) assertEquals(dumpTable(expected, table), dumpTable(actual, table),
-                "resumed season differs in table '" + table + "'");
+            for (String table : tables) {
+                String expectedDigest = dumpTable(expected, table), actualDigest = dumpTable(actual, table);
+                if (!expectedDigest.equals(actualDigest)) {
+                    assertEquals(dumpRows(expected, table), dumpRows(actual, table),
+                        "resumed season differs in table '" + table + "'");
+                }
+            }
         }
     }
 
@@ -216,6 +237,10 @@ class CreateLeagueCrossProcessDeterminismTest {
     // excluding `created_at` (the one intentionally wall-clock column, only
     // present on `league`). SHA-256 over this string is what two builds must match.
     private String dumpTable(Connection connection, String table) throws Exception {
+        return sha256Hex(dumpRows(connection, table));
+    }
+
+    private String dumpRows(Connection connection, String table) throws Exception {
         StringBuilder sb = new StringBuilder();
         try (Statement statement = connection.createStatement();
              ResultSet rs = statement.executeQuery("SELECT * FROM \"" + table + "\" ORDER BY rowid")) {
@@ -234,7 +259,7 @@ class CreateLeagueCrossProcessDeterminismTest {
                 sb.append('\n');
             }
         }
-        return sha256Hex(sb.toString());
+        return sb.toString();
     }
 
     private String sha256Hex(String input) throws Exception {

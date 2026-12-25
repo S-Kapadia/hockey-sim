@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public final class SqliteFreeAgentRepository implements FreeAgentRepository {
     private final Connection connection;
@@ -29,7 +30,9 @@ public final class SqliteFreeAgentRepository implements FreeAgentRepository {
                 AND gr.season=(SELECT MAX(g.season) FROM goalie_ratings g WHERE g.player_id=p.id)
             WHERE p.draft_year IS NULL
               AND NOT EXISTS (SELECT 1 FROM roster_slots r WHERE r.player_id=p.id)
-              AND NOT EXISTS (SELECT 1 FROM emergency_signings e WHERE e.player_id=p.id)
+              AND NOT EXISTS (SELECT 1 FROM emergency_signings e
+                  WHERE e.player_id=p.id AND NOT EXISTS (SELECT 1 FROM emergency_signing_returns r
+                      WHERE r.player_id=e.player_id AND r.season=e.season AND r.signed_date=e.signed_date))
             ORDER BY COALESCE(sr.ovr, gr.ovr) DESC, p.id
             """;
         List<FreeAgentRecord> records = new ArrayList<>();
@@ -51,6 +54,29 @@ public final class SqliteFreeAgentRepository implements FreeAgentRepository {
         } catch (SQLException e) { throw new StorageException("failed to sign emergency free agent", e); }
     }
 
+    @Override public void releaseEmergency(int season, long teamId, long playerId, LocalDate date) {
+        String signedDate = null;
+        try (PreparedStatement find = connection.prepareStatement("SELECT e.signed_date FROM emergency_signings e WHERE e.season=? AND e.team_id=? AND e.player_id=? AND NOT EXISTS (SELECT 1 FROM emergency_signing_returns r WHERE r.player_id=e.player_id AND r.season=e.season AND r.signed_date=e.signed_date) ORDER BY e.signed_date LIMIT 1")) {
+            find.setInt(1, season); find.setLong(2, teamId); find.setLong(3, playerId);
+            try (ResultSet row = find.executeQuery()) { if (row.next()) signedDate = row.getString(1); }
+        } catch (SQLException e) { throw new StorageException("failed to find active emergency signing", e); }
+        if (signedDate == null) return;
+        try (PreparedStatement insert = connection.prepareStatement("INSERT INTO emergency_signing_returns (player_id, team_id, season, signed_date, returned_date) VALUES (?, ?, ?, ?, ?)");
+             PreparedStatement remove = connection.prepareStatement("DELETE FROM roster_slots WHERE team_id=? AND player_id=?");
+             PreparedStatement add = connection.prepareStatement("INSERT OR IGNORE INTO free_agent_pool (player_id) VALUES (?)")) {
+            insert.setLong(1, playerId); insert.setLong(2, teamId); insert.setInt(3, season); insert.setString(4, signedDate); insert.setString(5, date.toString()); insert.executeUpdate();
+            remove.setLong(1, teamId); remove.setLong(2, playerId); remove.executeUpdate();
+            add.setLong(1, playerId); add.executeUpdate();
+        } catch (SQLException e) { throw new StorageException("failed to return emergency free agent", e); }
+    }
+
+    @Override public boolean isEmergencySigning(int season, long teamId, long playerId) {
+        try (PreparedStatement statement = connection.prepareStatement("SELECT 1 FROM emergency_signings e WHERE e.season=? AND e.team_id=? AND e.player_id=? AND NOT EXISTS (SELECT 1 FROM emergency_signing_returns r WHERE r.season=e.season AND r.player_id=e.player_id AND r.signed_date=e.signed_date)")) {
+            statement.setInt(1, season); statement.setLong(2, teamId); statement.setLong(3, playerId);
+            try (ResultSet row = statement.executeQuery()) { return row.next(); }
+        } catch (SQLException e) { throw new StorageException("failed to find emergency signing", e); }
+    }
+
     @Override public java.util.Map<Long, Integer> countEmergencySigningsByTeam(int season) {
         String sql = "SELECT team_id, COUNT(*) count FROM emergency_signings WHERE season=? GROUP BY team_id ORDER BY team_id";
         java.util.Map<Long, Integer> counts = new java.util.TreeMap<>();
@@ -61,5 +87,39 @@ public final class SqliteFreeAgentRepository implements FreeAgentRepository {
             }
         } catch (SQLException e) { throw new StorageException("failed to count emergency signings", e); }
         return java.util.Map.copyOf(counts);
+    }
+
+    @Override public java.util.Map<Long, Integer> peakRosterSizesByTeam(int season) {
+        String sql = """
+            WITH base AS (
+              SELECT t.id team_id, COUNT(r.player_id) roster_count
+              FROM teams t LEFT JOIN roster_slots r ON r.team_id=t.id
+                AND NOT EXISTS (SELECT 1 FROM emergency_signings e
+                  WHERE e.player_id=r.player_id AND e.team_id=r.team_id AND e.season=?)
+              GROUP BY t.id
+            ), events AS (
+              SELECT team_id, signed_date event_date, 1 delta, 1 event_order
+                FROM emergency_signings WHERE season=?
+              UNION ALL
+              SELECT team_id, returned_date event_date, -1 delta, 0 event_order
+                FROM emergency_signing_returns WHERE season=?
+            ), running AS (
+              SELECT team_id, event_date, event_order,
+                SUM(delta) OVER (PARTITION BY team_id ORDER BY event_date, event_order
+                  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) delta_total
+              FROM events
+            )
+            SELECT b.team_id, COALESCE(MAX(b.roster_count+r.delta_total), b.roster_count) peak
+            FROM base b LEFT JOIN running r ON r.team_id=b.team_id
+            GROUP BY b.team_id ORDER BY b.team_id
+            """;
+        Map<Long, Integer> result = new java.util.TreeMap<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, season); statement.setInt(2, season); statement.setInt(3, season);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) result.put(rows.getLong("team_id"), rows.getInt("peak"));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to aggregate peak roster sizes", e); }
+        return java.util.Map.copyOf(result);
     }
 }

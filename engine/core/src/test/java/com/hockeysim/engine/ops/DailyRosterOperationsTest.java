@@ -21,7 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class DailyRosterOperationsTest {
     @Test
-    void emergencySigningFillsInjuredDefenseAndReturningIrPlayerDemotesLowestSkater(@TempDir Path dir) throws SQLException {
+    void emergencySigningFillsInjuredDefenseThenReturnsToPoolWhenIrPlayerReturns(@TempDir Path dir) throws SQLException {
         try (Connection connection = Database.open(dir.resolve("daily-roster.sqlite"))) {
             new MigrationRunner().migrate(connection, Migrations.ALL);
             new SqliteTeamRepository(connection).saveAll(List.of(new TeamRecord("AAA", "A", "A", "A"),
@@ -62,11 +62,13 @@ class DailyRosterOperationsTest {
             assertTrue(new SqliteInjuredReserveRepository(connection).findAll().isEmpty());
             List<RosterSlotRecord> finalSlots = slots.findByTeam(1);
             assertEquals(23, finalSlots.stream().filter(s -> s.status() == RosterStatus.ACTIVE).count());
-            assertEquals(1, finalSlots.stream().filter(s -> s.status() == RosterStatus.RESERVE).count());
+            assertEquals(0, finalSlots.stream().filter(s -> s.status() == RosterStatus.RESERVE).count());
             assertEquals(RosterStatus.ACTIVE, finalSlots.stream().filter(s -> s.playerId() == 101)
                 .findFirst().orElseThrow().status());
-            assertEquals(RosterStatus.RESERVE, finalSlots.stream().filter(s -> s.playerId() == 100)
+            assertEquals(RosterStatus.ACTIVE, finalSlots.stream().filter(s -> s.playerId() == 100)
                 .findFirst().orElseThrow().status());
+            assertTrue(freeAgents.findEligible().stream().anyMatch(p -> p.playerId() == 2001));
+            assertEquals(1, scalar(connection, "SELECT COUNT(*) FROM emergency_signing_returns"));
         }
     }
 
@@ -79,6 +81,13 @@ class DailyRosterOperationsTest {
                 """)) {
             statement.setLong(1, id); statement.setString(2, Long.toString(id)); statement.setString(3, position);
             statement.executeUpdate();
+        }
+    }
+
+    private static int scalar(Connection connection, String sql) throws SQLException {
+        try (var statement = connection.createStatement(); var rows = statement.executeQuery(sql)) {
+            rows.next();
+            return rows.getInt(1);
         }
     }
 }
