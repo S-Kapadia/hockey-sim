@@ -361,6 +361,10 @@ public final class Migrations {
             "INSERT INTO emergency_signing_returns_v13 (player_id, team_id, season, signed_date, returned_date) SELECT e.player_id, e.team_id, e.season, e.signed_date, r.returned_date FROM emergency_signings e JOIN emergency_signing_returns r ON r.player_id=e.player_id AND r.season=e.season",
             "DROP TABLE emergency_signing_returns",
             "ALTER TABLE emergency_signing_returns_v13 RENAME TO emergency_signing_returns"
+        )),
+        new Migration(14, "daily_active_roster_history", List.of(
+            "CREATE TABLE daily_roster_counts (season INTEGER NOT NULL, game_date TEXT NOT NULL, operation_point TEXT NOT NULL CHECK (operation_point IN ('PRE_GAME', 'POST_GAME')), team_id INTEGER NOT NULL REFERENCES teams(id), active_count INTEGER NOT NULL CHECK (active_count >= 0), PRIMARY KEY (season, game_date, operation_point, team_id))",
+            "CREATE INDEX daily_roster_counts_by_team ON daily_roster_counts (season, team_id, game_date)"
         ))
     );
 }

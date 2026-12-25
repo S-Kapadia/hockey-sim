@@ -2,6 +2,7 @@ package com.hockeysim.engine.ops;
 
 import com.hockeysim.engine.model.RosterStatus;
 import com.hockeysim.engine.seam.TeamController;
+import com.hockeysim.engine.sim.GameResult;
 import com.hockeysim.engine.storage.*;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -19,11 +20,20 @@ public final class DailyRosterOperations {
     private final CalibrationRosterRepository rosters;
     private final FreeAgentRepository freeAgents;
     private final InjuredReserveRepository injuredReserve;
+    private final DailyRosterHistoryRepository rosterHistory;
     private final List<InjuryRecord> seasonInjuries;
     private final Map<Long, List<RosterSlotRecord>> slotsByTeam;
     private final Map<Long, List<CalibrationRosterPlayer>> playersByTeam;
     private final Map<Long, CalibrationRosterPlayer> playerRatingsById;
     private final List<FreeAgentRecord> eligibleFreeAgents;
+    private final Map<Long, InjuredReserveRecord> injuredByPlayer = new TreeMap<>();
+    private final Set<Long> activeEmergencySignings = new HashSet<>();
+    private long irLookupNanos;
+    private long injuryDateQueryNanos;
+    private long injuryHistoryScanNanos;
+    private long emergencyReleaseNanos;
+    private long rosterSnapshotNanos;
+    private long rosterAdjustmentNanos;
 
     public DailyRosterOperations(Connection connection, int season, List<Long> teamIds) {
         this(connection, season, teamIds, new SqliteCalibrationRosterRepository(connection).findAllPlayerRatings());
@@ -37,6 +47,10 @@ public final class DailyRosterOperations {
         this.rosters = new SqliteCalibrationRosterRepository(connection);
         this.freeAgents = new SqliteFreeAgentRepository(connection);
         this.injuredReserve = new SqliteInjuredReserveRepository(connection);
+        this.rosterHistory = new SqliteDailyRosterHistoryRepository(connection);
+        long irQueryStarted = System.nanoTime();
+        injuredReserve.findAll().forEach(record -> injuredByPlayer.put(record.playerId(), record));
+        irLookupNanos += System.nanoTime() - irQueryStarted;
         this.seasonInjuries = new ArrayList<>(games.findInjuries(season));
         this.slotsByTeam = slotsByTeam(rosterSlots.findAll());
         this.playerRatingsById = new HashMap<>();
@@ -51,12 +65,18 @@ public final class DailyRosterOperations {
             this.playersByTeam.put(teamId, roster);
         });
         this.eligibleFreeAgents = new ArrayList<>(freeAgents.findEligible());
+        this.activeEmergencySignings.addAll(freeAgents.findActiveEmergencySignings(season));
     }
 
     public Map<Long, TeamController> beforeGames(LocalDate date) {
+        long started = System.nanoTime();
         returnDatePlayers(date);
+        rosterAdjustmentNanos += System.nanoTime() - started;
+        started = System.nanoTime();
         List<InjuryRecord> injuries = seasonInjuries.stream().filter(i -> i.date().isBefore(date)).toList();
         Map<Long, Set<Long>> unavailable = unavailableByTeam(date, injuries);
+        injuryHistoryScanNanos += System.nanoTime() - started;
+        started = System.nanoTime();
         returnShortTermPlayers(date, injuries, unavailable, slotsByTeam);
         Map<Long, TeamController> controllers = new TreeMap<>();
         for (long teamId : teamIds) {
@@ -75,16 +95,36 @@ public final class DailyRosterOperations {
                 throw new IllegalStateException("saved roster cannot dress team " + teamId + " on " + date, e);
             }
         }
+        rosterAdjustmentNanos += System.nanoTime() - started;
+        started = System.nanoTime();
+        recordActiveCounts(date, "PRE_GAME");
+        rosterSnapshotNanos += System.nanoTime() - started;
         return Map.copyOf(controllers);
     }
 
     public void afterGames(LocalDate date) {
+        long started = System.nanoTime();
         List<InjuryRecord> today = games.findInjuriesForDate(season, date);
+        injuryDateQueryNanos += System.nanoTime() - started;
+        applyAfterGames(date, today);
+    }
+
+    public void afterGames(LocalDate date, List<GameResult> results) {
+        List<InjuryRecord> today = results.stream().flatMap(result -> result.summary().injuries().stream()
+            .map(injury -> new InjuryRecord(result.gameId(), date, injury.teamId(), injury.playerId(), injury.durationDays())))
+            .sorted(Comparator.comparingLong(InjuryRecord::gameId).thenComparingLong(InjuryRecord::playerId)).toList();
+        applyAfterGames(date, today);
+    }
+
+    private void applyAfterGames(LocalDate date, List<InjuryRecord> today) {
+        long started = System.nanoTime();
         seasonInjuries.addAll(today);
         today.stream().filter(i -> i.durationDays() >= 7)
             .sorted(Comparator.comparingLong(InjuryRecord::teamId).thenComparingLong(InjuryRecord::playerId))
             .forEach(i -> {
-                injuredReserve.place(i.playerId(), i.teamId(), i.date().plusDays(i.durationDays()));
+                LocalDate eligibleReturnDate = i.date().plusDays(i.durationDays());
+                injuredReserve.place(i.playerId(), i.teamId(), eligibleReturnDate);
+                injuredByPlayer.put(i.playerId(), new InjuredReserveRecord(i.playerId(), i.teamId(), eligibleReturnDate));
                 replaceSlot(slotsByTeam.computeIfAbsent(i.teamId(), ignored -> new ArrayList<>()),
                     i.teamId(), i.playerId(), RosterStatus.RESERVE);
             });
@@ -98,10 +138,28 @@ public final class DailyRosterOperations {
         Map<Long, Set<Long>> unavailable = unavailableByTeam(date.plusDays(1), seasonInjuries);
         for (long teamId : teamIds) ensureMinimumDressableRoster(date, teamId,
             unavailable.getOrDefault(teamId, Set.of()), slotsByTeam, playersByTeam, eligibleFreeAgents);
+        rosterAdjustmentNanos += System.nanoTime() - started;
+        started = System.nanoTime();
+        recordActiveCounts(date, "POST_GAME");
+        rosterSnapshotNanos += System.nanoTime() - started;
+    }
+
+    public String timingSummary() {
+        return String.format(java.util.Locale.ROOT,
+            "E3 timing roster_profile ir_lookup=%.3fs injury_date_query=%.3fs injury_history_scan=%.3fs emergency_release=%.3fs roster_snapshot=%.3fs roster_adjustment=%.3fs%n",
+            irLookupNanos / 1e9, injuryDateQueryNanos / 1e9, injuryHistoryScanNanos / 1e9,
+            emergencyReleaseNanos / 1e9, rosterSnapshotNanos / 1e9, rosterAdjustmentNanos / 1e9);
+    }
+
+    private void recordActiveCounts(LocalDate date, String operationPoint) {
+        List<RosterCountPeak> counts = teamIds.stream().map(teamId -> new RosterCountPeak(teamId,
+            (int) slotsByTeam.getOrDefault(teamId, List.of()).stream()
+                .filter(slot -> slot.status() == RosterStatus.ACTIVE).count(), date, operationPoint)).toList();
+        rosterHistory.save(season, date, operationPoint, counts);
     }
 
     private void returnDatePlayers(LocalDate date) {
-        for (InjuredReserveRecord ir : injuredReserve.findAll().stream()
+        for (InjuredReserveRecord ir : injuredByPlayer.values().stream()
                 .sorted(Comparator.comparingLong(InjuredReserveRecord::teamId)
                     .thenComparingLong(InjuredReserveRecord::playerId)).toList()) {
             if (date.isBefore(ir.eligibleReturnDate())) continue;
@@ -110,6 +168,7 @@ public final class DailyRosterOperations {
             if (returning != null) releaseOneEmergencySigning(ir.teamId(), date, existingSlots, returning.position());
             rosterSlots.assign(ir.teamId(), ir.playerId(), RosterStatus.ACTIVE, null);
             injuredReserve.remove(ir.playerId());
+            injuredByPlayer.remove(ir.playerId());
             List<RosterSlotRecord> slots = slotsByTeam.computeIfAbsent(ir.teamId(), ignored -> new ArrayList<>());
             replaceSlot(slots, ir.teamId(), ir.playerId(), RosterStatus.ACTIVE);
             long active = slots.stream().filter(slot -> slot.status() == RosterStatus.ACTIVE).count();
@@ -146,20 +205,26 @@ public final class DailyRosterOperations {
 
     private void releaseOneEmergencySigning(long teamId, LocalDate date, List<RosterSlotRecord> slots,
             String returningPosition) {
+        long started = System.nanoTime();
         Optional<Long> emergencyId = slots.stream().map(RosterSlotRecord::playerId)
-            .filter(id -> freeAgents.isEmergencySigning(season, teamId, id))
+            .filter(activeEmergencySignings::contains)
             .filter(id -> playerRatingsById.containsKey(id)
                 && sameCoverageGroup(returningPosition, playerRatingsById.get(id).position()))
             .sorted().findFirst();
-        if (emergencyId.isEmpty()) return;
+        if (emergencyId.isEmpty()) {
+            emergencyReleaseNanos += System.nanoTime() - started;
+            return;
+        }
         long playerId = emergencyId.get();
         freeAgents.releaseEmergency(season, teamId, playerId, date);
+        activeEmergencySignings.remove(playerId);
         slots.removeIf(slot -> slot.playerId() == playerId);
         playersByTeam.getOrDefault(teamId, List.of()).removeIf(player -> player.playerId() == playerId);
         CalibrationRosterPlayer player = playerRatingsById.get(playerId);
         eligibleFreeAgents.add(new FreeAgentRecord(playerId, player.position(), player.ovr()));
         eligibleFreeAgents.sort(Comparator.comparingInt(FreeAgentRecord::ovr).reversed()
             .thenComparingLong(FreeAgentRecord::playerId));
+        emergencyReleaseNanos += System.nanoTime() - started;
     }
 
     private static boolean sameCoverageGroup(String first, String second) {
@@ -248,6 +313,7 @@ public final class DailyRosterOperations {
                 throw new IllegalStateException("no active roster slot can be freed for team " + teamId + " position " + need);
             }
             freeAgents.signEmergency(season, teamId, candidate.playerId(), date);
+            activeEmergencySignings.add(candidate.playerId());
             eligibleFreeAgents.remove(candidate);
             playersByTeam.computeIfAbsent(teamId, ignored -> new ArrayList<>())
                 .add(freeAgentPlayer(candidate, teamId));

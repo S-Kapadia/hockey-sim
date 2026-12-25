@@ -32,7 +32,7 @@ class GameStorageTest {
         try (Connection connection = Database.open(dir.resolve("schedule.sqlite"))) {
             new MigrationRunner().migrate(connection, Migrations.ALL);
             new MigrationRunner().migrate(connection, Migrations.ALL);
-            assertEquals(13, scalar(connection, "SELECT COUNT(*) FROM schema_migrations"));
+            assertEquals(14, scalar(connection, "SELECT COUNT(*) FROM schema_migrations"));
             assertEquals(1, scalar(connection, "SELECT COUNT(*) FROM pragma_table_info('skater_game_stats') WHERE name='individual_xg'"));
             new TeamRepositoryFixture(connection).addTeams();
             var repository = new SqliteScheduleRepository(connection);

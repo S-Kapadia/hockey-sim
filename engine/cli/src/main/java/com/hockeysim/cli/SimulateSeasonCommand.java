@@ -80,7 +80,7 @@ final class SimulateSeasonCommand {
                     results.addAll(batch);
                     if (!batch.isEmpty()) {
                         long started = System.nanoTime();
-                        dailyRosterOperations.afterGames(date);
+                        dailyRosterOperations.afterGames(date, batch);
                         dailyOperationNanos[0] += System.nanoTime() - started;
                     }
                 });
@@ -110,6 +110,7 @@ final class SimulateSeasonCommand {
                     runner.regularSimulationSeconds() + runner.playoffSimulationSeconds(), runner.persistenceSeconds(),
                     dailyOperationNanos[0] / 1_000_000_000.0, dailyOperationNanos[1] / 1_000_000_000.0,
                     otherAdvance, advanceSeconds[0]);
+                System.out.print(dailyRosterOperations.timingSummary());
             }
             int persistedGames = gameRepository.findSeason(league.startSeason()).size();
             if (untilDate == null && persistedGames != 1_344) {

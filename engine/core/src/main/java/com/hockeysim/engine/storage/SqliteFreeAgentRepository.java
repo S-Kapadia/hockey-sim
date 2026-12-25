@@ -77,6 +77,20 @@ public final class SqliteFreeAgentRepository implements FreeAgentRepository {
         } catch (SQLException e) { throw new StorageException("failed to find emergency signing", e); }
     }
 
+    @Override public java.util.Set<Long> findActiveEmergencySignings(int season) {
+        String sql = "SELECT e.player_id FROM emergency_signings e WHERE e.season=? AND NOT EXISTS "
+            + "(SELECT 1 FROM emergency_signing_returns r WHERE r.player_id=e.player_id "
+            + "AND r.season=e.season AND r.signed_date=e.signed_date) ORDER BY e.player_id";
+        java.util.Set<Long> result = new java.util.TreeSet<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, season);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) result.add(rows.getLong("player_id"));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to load active emergency signings", e); }
+        return java.util.Collections.unmodifiableSet(result);
+    }
+
     @Override public java.util.Map<Long, Integer> countEmergencySigningsByTeam(int season) {
         String sql = "SELECT team_id, COUNT(*) count FROM emergency_signings WHERE season=? GROUP BY team_id ORDER BY team_id";
         java.util.Map<Long, Integer> counts = new java.util.TreeMap<>();

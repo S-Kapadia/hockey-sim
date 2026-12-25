@@ -20,6 +20,7 @@ final class SeasonHealthCommand {
                 new SqliteGameRepository(connection), new SeasonStatsService(new SqliteSeasonStatsRepository(connection)),
                 new SqliteRosterSlotRepository(connection), new SqliteInjuredReserveRepository(connection),
                 new SqliteFreeAgentRepository(connection), new SqlitePlayoffRepository(connection),
+                new SqliteDailyRosterHistoryRepository(connection),
                 SeasonScheduleGenerator.seasonStart(league.startSeason(), params.seasonSchedule()),
                 SeasonScheduleGenerator.seasonStart(league.startSeason(), params.seasonSchedule())
                     .plusDays(params.seasonSchedule().regularSeasonEndOffsetDays()));

@@ -10,7 +10,7 @@ public final class SeasonHealthService {
     public SeasonHealthReport inspect(int season, TeamRepository teams, ScheduleRepository schedules,
             GameRepository games, SeasonStatsService statsService, RosterSlotRepository roster,
             InjuredReserveRepository ir, FreeAgentRepository freeAgents, PlayoffRepository playoffs,
-            LocalDate seasonStart, LocalDate regularEnd) {
+            DailyRosterHistoryRepository rosterHistory, LocalDate seasonStart, LocalDate regularEnd) {
         List<Long> teamIds = teams.findAllIds().stream().sorted().toList();
         List<ScheduleGameRecord> regularSchedule = schedules.findSeasonByPhase(season, "REGULAR_SEASON");
         List<ScheduleGameRecord> playoffSchedule = schedules.findSeasonByPhase(season, "PLAYOFF");
@@ -65,6 +65,16 @@ public final class SeasonHealthService {
             if (slot == null || slot.teamId() != record.teamId() || slot.status() != RosterStatus.RESERVE) rosterHealthy = false;
         }
         checks.add(check("roster_and_ir", rosterHealthy, "active_slots=" + activeRoster + ", active_ir=" + activeIr.size()));
+        List<RosterCountPeak> dailyRosterPeaks = rosterHistory.findPeaks(season);
+        int maxActiveRoster = dailyRosterPeaks.stream().mapToInt(RosterCountPeak::activeCount).max().orElse(0);
+        RosterCountPeak maxPeak = dailyRosterPeaks.stream().max(Comparator.comparingInt(RosterCountPeak::activeCount)
+            .thenComparingLong(peak -> -peak.teamId())).orElse(null);
+        boolean dailyRosterHealthy = dailyRosterPeaks.size() == teamIds.size()
+            && maxActiveRoster <= DailyRosterOperations.ACTIVE_ROSTER_LIMIT;
+        String dailyRosterDetails = dailyRosterPeaks.size() + "/" + teamIds.size() + " teams, max_active=" + maxActiveRoster
+            + (maxPeak == null ? "" : " team=" + maxPeak.teamId() + " date=" + maxPeak.date() + " at=" + maxPeak.operationPoint())
+            + ", limit=" + DailyRosterOperations.ACTIVE_ROSTER_LIMIT;
+        checks.add(check("active_roster_daily_limit", dailyRosterHealthy, dailyRosterDetails));
         checks.add(check("goalie_workload_rows", starts.size() == regularGames.size() * 2, starts.size() + " starts for " + regularGames.size() + " regular games"));
         checks.add(check("playoff_completion", series.size() == 15 && series.stream().allMatch(PlayoffSeriesRecord::complete)
             && playoffGames.size() == playoffSchedule.size(), "series=" + series.stream().filter(PlayoffSeriesRecord::complete).count() + "/" + series.size()
