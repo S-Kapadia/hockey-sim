@@ -2,6 +2,8 @@ package com.hockeysim.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.hockeysim.engine.calendar.Phase;
 import com.hockeysim.engine.params.ParamsVersion;
@@ -12,11 +14,16 @@ import com.hockeysim.engine.storage.MigrationRunner;
 import com.hockeysim.engine.storage.Migrations;
 import com.hockeysim.engine.storage.SqliteCalendarStateRepository;
 import com.hockeysim.engine.storage.SqliteLeagueRepository;
+import com.hockeysim.engine.storage.SqliteRosterSlotRepository;
+import com.hockeysim.engine.storage.GameRecord;
+import com.hockeysim.engine.storage.SqliteGameRepository;
+import com.hockeysim.engine.storage.RosterSlotRecord;
 import java.sql.Connection;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -81,6 +88,63 @@ class LeagueServiceTest {
         LeagueService service = new LeagueService(saves, Path.of(System.getProperty("paramsDir")));
 
         assertThrows(SaveIncompatibleException.class, () -> service.openForSimulation("Broken"));
+    }
+
+    @Test
+    void generatedLeagueProvidesScheduleRosterAndPlayerReadPages() throws Exception {
+        Path saves = temp.resolve("read-pages");
+        LeagueService service = new LeagueService(saves, Path.of(System.getProperty("paramsDir")));
+        var league = service.create("ReadPages", 123L);
+
+        var schedule = service.schedule(league.id(), league.season(), null, null, null);
+        assertFalse(schedule.games().isEmpty());
+        assertEquals("SCHEDULED", schedule.games().getFirst().status());
+        assertNotNull(schedule.games().getFirst().home().name());
+
+        long teamId = schedule.games().getFirst().home().teamId();
+        var roster = service.teamRoster(league.id(), teamId, league.season());
+        assertFalse(roster.players().isEmpty());
+        var player = roster.players().getFirst();
+        var profile = service.playerPage(league.id(), player.playerId(), league.season());
+        assertEquals(player.name(), profile.player().name());
+        assertFalse(profile.bio().nationality().isBlank());
+        assertNotNull(profile.archetypes());
+        assertNotNull(profile.seasonStats());
+        assertFalse(service.schedule(league.id(), league.season(), teamId, null, null).games().isEmpty());
+
+        var firstGame = schedule.games().getFirst();
+        try (Connection connection = Database.open(saves.resolve(league.id() + ".sqlite"))) {
+            new SqliteGameRepository(connection).saveGame(new GameRecord(firstGame.gameId(), firstGame.date(),
+                firstGame.home().teamId(), firstGame.away().teamId(), 1, 0, false, false, 0, 0));
+            try (var statement = connection.prepareStatement("""
+                    INSERT INTO goal_events (game_id, sequence, period, seconds_remaining, scoring_team_id,
+                        scorer_id, primary_assist_id, secondary_assist_id, strength, shot_type, shot_location,
+                        overtime, empty_net, game_winning, game_tying, go_ahead)
+                    VALUES (?, 1, 1, 945, ?, ?, ?, NULL, 'POWER_PLAY', 'WRIST', 'SLOT', 0, 0, 1, 0, 1)
+                    """)) {
+                List<RosterSlotRecord> homePlayers = new SqliteRosterSlotRepository(connection).findByTeam(firstGame.home().teamId());
+                long scorer = homePlayers.get(0).playerId();
+                long assist = homePlayers.get(1).playerId();
+                statement.setLong(1, firstGame.gameId());
+                statement.setLong(2, firstGame.home().teamId());
+                statement.setLong(3, scorer);
+                statement.setLong(4, assist);
+                statement.executeUpdate();
+                try (var star = connection.prepareStatement(
+                        "INSERT INTO game_three_stars (game_id, star, player_id, goalie, score) VALUES (?, 1, ?, 0, 2.5)")) {
+                    star.setLong(1, firstGame.gameId());
+                    star.setLong(2, scorer);
+                    star.executeUpdate();
+                }
+            }
+        }
+        var summary = service.gameSummary(league.id(), firstGame.gameId());
+        assertEquals(1, summary.homeScore());
+        assertEquals("1st", summary.scoring().getFirst().periodLabel());
+        assertEquals("4:15", summary.scoring().getFirst().time());
+        assertEquals("POWER_PLAY", summary.scoring().getFirst().strength());
+        assertEquals(1, summary.scoring().getFirst().assists().size());
+        assertEquals(1, summary.threeStars().getFirst().rank());
     }
 
     private static void assertTrueDirectoryContainsOnlySave(Path saves) {

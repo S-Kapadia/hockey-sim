@@ -4,20 +4,32 @@ import com.hockeysim.engine.League;
 import com.hockeysim.engine.generate.YearOneLeagueBuilder;
 import com.hockeysim.engine.model.LeagueConfig;
 import com.hockeysim.engine.ops.SeasonScheduleGenerator;
+import com.hockeysim.engine.ops.SeasonTeam;
 import com.hockeysim.engine.params.Params;
 import com.hockeysim.engine.params.ParamsLoader;
+import com.hockeysim.engine.sim.GoalEvent;
 import com.hockeysim.engine.storage.CalendarStateRecord;
-import com.hockeysim.engine.storage.CalendarStateRepository;
 import com.hockeysim.engine.storage.Database;
+import com.hockeysim.engine.storage.GameRecord;
+import com.hockeysim.engine.storage.PlayerProfileRecord;
+import com.hockeysim.engine.storage.PlayerSeasonStatsRecord;
+import com.hockeysim.engine.storage.PlayerGameStatsRepository;
+import com.hockeysim.engine.storage.RosterSlotRecord;
+import com.hockeysim.engine.storage.ScheduleGameRecord;
+import com.hockeysim.engine.storage.ScheduleRepository;
+import com.hockeysim.engine.storage.SqliteGameRepository;
 import com.hockeysim.engine.storage.LeagueRecord;
-import com.hockeysim.engine.storage.LeagueRepository;
 import com.hockeysim.engine.storage.SqliteCalendarStateRepository;
 import com.hockeysim.engine.storage.SqliteLeagueRepository;
-import com.hockeysim.engine.storage.SqliteGameRepository;
+import com.hockeysim.engine.storage.SqlitePlayerGameStatsRepository;
+import com.hockeysim.engine.storage.SqlitePlayerRepository;
+import com.hockeysim.engine.storage.SqliteRosterSlotRepository;
+import com.hockeysim.engine.storage.SqliteScheduleRepository;
 import com.hockeysim.engine.storage.SqliteTeamRepository;
 import com.hockeysim.engine.ops.StandingsService;
 import com.hockeysim.engine.ops.TeamStanding;
-import com.hockeysim.engine.storage.TeamRecord;
+import com.hockeysim.engine.storage.TeamDisplayRecord;
+import com.hockeysim.engine.storage.ThreeStarRecord;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,7 +39,11 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Year;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -116,6 +132,11 @@ public class LeagueService {
             try (Connection connection = Database.open(file)) {
                 League league = League.create(config, params.version(), connection, Clock.systemUTC());
                 YearOneLeagueBuilder.build(connection, params, season, league.rngStreams());
+                List<SeasonTeam> scheduleTeams = new SqliteTeamRepository(connection).findAllScheduleData().stream()
+                    .map(team -> new SeasonTeam(team.teamId(), team.conference(), team.division())).toList();
+                List<ScheduleGameRecord> schedule = new SeasonScheduleGenerator().generate(scheduleTeams,
+                    season, params.seasonSchedule(), league.rngStreams());
+                new SqliteScheduleRepository(connection).saveSeasonIfAbsent(season, schedule);
             }
             return open(name);
         } catch (IOException | SQLException e) {
@@ -132,15 +153,14 @@ public class LeagueService {
             LeagueRecord league = new SqliteLeagueRepository(connection).find().orElseThrow(() -> new LeagueNotFoundException(id));
             CalendarStateRecord calendar = new SqliteCalendarStateRepository(connection).find().orElseThrow(() -> new LeagueNotFoundException(id));
             SqliteTeamRepository teams = new SqliteTeamRepository(connection);
-            List<TeamRecord> teamRows = teams.findAll();
+            Map<Long, TeamDisplayRecord> teamRows = displayTeams(teams.findAllDisplayData());
             List<TeamStanding> standings = new StandingsService().compute(
                 teams.findAllIds(), new SqliteGameRepository(connection).findSeason(season));
             List<StandingRow> rows = new ArrayList<>();
             for (int i = 0; i < standings.size(); i++) {
                 TeamStanding standing = standings.get(i);
-                TeamRecord team = teamRows.stream().filter(row -> teams.findIdByAbbrev(row.abbrev()) == standing.teamId())
-                    .findFirst().orElseThrow();
-                rows.add(new StandingRow(i + 1, standing.teamId(), team.abbrev(), team.parodyName(), team.conference(),
+                TeamDisplayRecord team = teamRows.get(standing.teamId());
+                rows.add(new StandingRow(i + 1, standing.teamId(), team.abbreviation(), team.name(), team.conference(),
                     team.division(), standing.gamesPlayed(), standing.wins(), standing.losses(), standing.overtimeLosses(),
                     standing.points(), standing.goalsFor(), standing.goalsAgainst(), standing.regulationWins(),
                     standing.regulationPlusOvertimeWins(), standing.headToHeadPointsPercentage(),
@@ -151,6 +171,181 @@ public class LeagueService {
         } catch (SQLException e) {
             throw new LeagueNotFoundException(id);
         }
+    }
+
+    public ScheduleResponse schedule(String id, int season, Long teamId, LocalDate from, LocalDate to) {
+        if (from != null && to != null && from.isAfter(to)) throw new IllegalArgumentException("from must not be after to");
+        try (Connection connection = readOnly(resolve(id))) {
+            requireLeague(connection, id);
+            SqliteTeamRepository teams = new SqliteTeamRepository(connection);
+            Map<Long, TeamDisplayRecord> display = displayTeams(teams.findAllDisplayData());
+            if (teamId != null && !display.containsKey(teamId)) throw new ResourceNotFoundException("TEAM", teamId);
+            ScheduleRepository schedule = new SqliteScheduleRepository(connection);
+            Map<Long, GameRecord> results = new HashMap<>();
+            new SqliteGameRepository(connection).findAllSeasonResults(season).forEach(game -> results.put(game.id(), game));
+            List<ScheduleRow> games = schedule.findSeason(season).stream()
+                .filter(game -> teamId == null || game.homeTeamId() == teamId || game.awayTeamId() == teamId)
+                .filter(game -> from == null || !game.date().isBefore(from))
+                .filter(game -> to == null || !game.date().isAfter(to))
+                .map(game -> scheduleRow(game, results.get(game.id()), display))
+                .toList();
+            return new ScheduleResponse(season, List.copyOf(games));
+        } catch (SQLException e) {
+            throw new LeagueNotFoundException(id);
+        }
+    }
+
+    public GameSummaryResponse gameSummary(String id, long gameId) {
+        try (Connection connection = readOnly(resolve(id))) {
+            requireLeague(connection, id);
+            ScheduleRepository schedule = new SqliteScheduleRepository(connection);
+            ScheduleGameRecord scheduled = schedule.findGame(gameId)
+                .orElseThrow(() -> new ResourceNotFoundException("GAME", gameId));
+            SqliteGameRepository games = new SqliteGameRepository(connection);
+            GameRecord result = games.findGame(gameId).orElseThrow(() -> new GameNotCompleteException(gameId));
+            Map<Long, TeamDisplayRecord> teams = displayTeams(new SqliteTeamRepository(connection).findAllDisplayData());
+            SqlitePlayerRepository players = new SqlitePlayerRepository(connection);
+            PlayerGameStatsRepository playerStats = new SqlitePlayerGameStatsRepository(connection);
+            List<ScoringRow> scoring = games.findGoalEvents(gameId).stream().map(goal -> {
+                List<PlayerRef> assists = new ArrayList<>(2);
+                goal.primaryAssistId().ifPresent(playerId -> assists.add(playerRef(players, playerId, scheduled.season())));
+                goal.secondaryAssistId().ifPresent(playerId -> assists.add(playerRef(players, playerId, scheduled.season())));
+                return new ScoringRow(goal.period(), periodLabel(goal.period(), scheduled.phase()),
+                    periodTime(goal, scheduled.phase()), teamRef(teams, goal.scoringTeamId()),
+                    playerRef(players, goal.scorerId(), scheduled.season()), List.copyOf(assists), goal.strength().name());
+            }).toList();
+            List<ThreeStarRow> stars = games.findThreeStars(gameId).stream().map(star -> {
+                PlayerRef player = playerRef(players, star.playerId(), scheduled.season());
+                long starTeamId = playerStats.findTeamIdForGame(gameId, star.playerId()).orElse(0L);
+                return new ThreeStarRow(star.rank(), player.playerId(), player.name(), player.position(), star.goalie(),
+                    starTeamId == 0 ? null : teamRef(teams, starTeamId), star.score());
+            }).toList();
+            return new GameSummaryResponse(gameId, scheduled.date(), scheduled.phase(),
+                teamRef(teams, result.homeTeamId()), teamRef(teams, result.awayTeamId()), result.homeGoals(),
+                result.awayGoals(), result.wentToOvertime(), result.wentToShootout(), List.copyOf(scoring), List.copyOf(stars));
+        } catch (SQLException e) {
+            throw new LeagueNotFoundException(id);
+        }
+    }
+
+    public TeamRosterResponse teamRoster(String id, long teamId, int season) {
+        try (Connection connection = readOnly(resolve(id))) {
+            requireLeague(connection, id);
+            SqliteTeamRepository teams = new SqliteTeamRepository(connection);
+            TeamDisplayRecord team = teams.findDisplayData(teamId)
+                .orElseThrow(() -> new ResourceNotFoundException("TEAM", teamId));
+            SqlitePlayerRepository players = new SqlitePlayerRepository(connection);
+            List<RosterPlayerRow> roster = new SqliteRosterSlotRepository(connection).findByTeam(teamId).stream()
+                .map(slot -> rosterPlayer(players.findProfile(slot.playerId(), season)
+                    .orElseThrow(() -> new ResourceNotFoundException("PLAYER", slot.playerId())), slot))
+                .sorted(Comparator.comparingInt((RosterPlayerRow player) -> player.status().equals("ACTIVE") ? 0 : 1)
+                    .thenComparingInt(player -> positionSort(player.position()))
+                    .thenComparingInt(RosterPlayerRow::jerseyNumber).thenComparing(RosterPlayerRow::lastName)
+                    .thenComparing(RosterPlayerRow::firstName).thenComparingLong(RosterPlayerRow::playerId))
+                .toList();
+            return new TeamRosterResponse(teamRef(team), season, List.copyOf(roster));
+        } catch (SQLException e) {
+            throw new LeagueNotFoundException(id);
+        }
+    }
+
+    public PlayerPageResponse playerPage(String id, long playerId, Integer selectedSeason) {
+        try (Connection connection = readOnly(resolve(id))) {
+            LeagueRecord league = requireLeague(connection, id);
+            int season = selectedSeason == null ? league.startSeason() : selectedSeason;
+            SqlitePlayerRepository players = new SqlitePlayerRepository(connection);
+            PlayerProfileRecord profile = players.findProfile(playerId, season)
+                .orElseThrow(() -> new ResourceNotFoundException("PLAYER", playerId));
+            List<ArchetypeShare> archetypes = archetypes(profile);
+            Map<Long, TeamDisplayRecord> teams = displayTeams(new SqliteTeamRepository(connection).findAllDisplayData());
+            List<PlayerSeasonRow> stats = new SqlitePlayerGameStatsRepository(connection).findSeasonTotals(playerId).stream()
+                .map(row -> playerSeasonRow(row, teams.get(row.teamId())))
+                .toList();
+            return new PlayerPageResponse(playerRef(profile), new PlayerBio(profile.nationality(), profile.birthDate(),
+                profile.birthplaceCity(), profile.birthplaceRegion(), profile.heightCm(), profile.weightKg(),
+                profile.handedness(), profile.primaryPosition(), profile.secondaryPosition(), profile.jerseyNumber(),
+                profile.ovr()), archetypes, List.copyOf(stats));
+        } catch (SQLException e) {
+            throw new LeagueNotFoundException(id);
+        }
+    }
+
+    private static ScheduleRow scheduleRow(ScheduleGameRecord scheduled, GameRecord result,
+            Map<Long, TeamDisplayRecord> teams) {
+        return new ScheduleRow(scheduled.id(), scheduled.date(), scheduled.phase(), scheduled.startSlot(),
+            teamRef(teams, scheduled.homeTeamId()), teamRef(teams, scheduled.awayTeamId()),
+            result == null ? "SCHEDULED" : "FINAL", result == null ? null : result.homeGoals(),
+            result == null ? null : result.awayGoals(), result != null && result.wentToOvertime(),
+            result != null && result.wentToShootout());
+    }
+
+    private static PlayerSeasonRow playerSeasonRow(PlayerSeasonStatsRecord row, TeamDisplayRecord team) {
+        if (team == null) throw new IllegalStateException("player stats refer to an unknown team " + row.teamId());
+        double savePercentage = row.shotsAgainst() == 0 ? 0.0 : (double) row.saves() / row.shotsAgainst();
+        return new PlayerSeasonRow(row.season(), teamRef(team), "NHL", row.gamesPlayed(), row.goals(), row.assists(),
+            row.points(), row.plusMinus(), row.wins(), row.losses(), row.overtimeLosses(), row.saves(),
+            row.shotsAgainst(), savePercentage);
+    }
+
+    private static RosterPlayerRow rosterPlayer(PlayerProfileRecord profile, RosterSlotRecord slot) {
+        return new RosterPlayerRow(profile.playerId(), profile.firstName(), profile.lastName(),
+            profile.firstName() + " " + profile.lastName(), profile.primaryPosition(), profile.jerseyNumber(),
+            slot.status().name(), profile.ovr(), archetypes(profile), slot.capHitProxy());
+    }
+
+    private static List<ArchetypeShare> archetypes(PlayerProfileRecord profile) {
+        List<ArchetypeShare> result = new ArrayList<>(2);
+        if (profile.dominantArchetype() != null) result.add(new ArchetypeShare(profile.dominantArchetype(), profile.dominantWeight()));
+        if (profile.secondaryArchetype() != null && profile.secondaryWeight() > 0) {
+            result.add(new ArchetypeShare(profile.secondaryArchetype(), profile.secondaryWeight()));
+        }
+        return List.copyOf(result);
+    }
+
+    private static PlayerRef playerRef(SqlitePlayerRepository players, long playerId, int season) {
+        return playerRef(players.findProfile(playerId, season)
+            .orElseThrow(() -> new ResourceNotFoundException("PLAYER", playerId)));
+    }
+
+    private static PlayerRef playerRef(PlayerProfileRecord player) {
+        return new PlayerRef(player.playerId(), player.firstName() + " " + player.lastName(), player.primaryPosition());
+    }
+
+    private static String periodLabel(int period, String phase) {
+        if (period == 1) return "1st";
+        if (period == 2) return "2nd";
+        if (period == 3) return "3rd";
+        return phase.equals("PLAYOFF") ? "OT " + (period - 3) : "OT";
+    }
+
+    private static String periodTime(GoalEvent goal, String phase) {
+        int length = goal.period() <= 3 || phase.equals("PLAYOFF") ? 1200 : 300;
+        int elapsed = Math.max(0, length - goal.secondsRemaining());
+        return String.format(java.util.Locale.ROOT, "%d:%02d", elapsed / 60, elapsed % 60);
+    }
+
+    private static TeamRef teamRef(Map<Long, TeamDisplayRecord> teams, long teamId) {
+        TeamDisplayRecord team = teams.get(teamId);
+        if (team == null) throw new IllegalStateException("unknown team " + teamId);
+        return teamRef(team);
+    }
+
+    private static TeamRef teamRef(TeamDisplayRecord team) {
+        return new TeamRef(team.teamId(), team.abbreviation(), team.name());
+    }
+
+    private static int positionSort(String position) {
+        return switch (position) { case "C" -> 0; case "LW", "L" -> 1; case "RW", "R" -> 2; case "D" -> 3; case "G" -> 4; default -> 5; };
+    }
+
+    private static Map<Long, TeamDisplayRecord> displayTeams(List<TeamDisplayRecord> values) {
+        Map<Long, TeamDisplayRecord> result = new HashMap<>();
+        values.forEach(team -> result.put(team.teamId(), team));
+        return result;
+    }
+
+    private static LeagueRecord requireLeague(Connection connection, String id) {
+        return new SqliteLeagueRepository(connection).find().orElseThrow(() -> new LeagueNotFoundException(id));
     }
 
     private Path resolve(String id) {
@@ -200,4 +395,29 @@ public class LeagueService {
             int regulationWins, int regulationOvertimeWins, double headToHeadPointsPercentage,
             int l10Wins, int l10Losses, int l10OtLosses) {}
     public record StandingsResponse(int season, LocalDate currentDate, String phase, List<StandingRow> teams) {}
+    public record TeamRef(long teamId, String abbreviation, String name) {}
+    public record ScheduleRow(long gameId, LocalDate date, String phase, String startSlot,
+            TeamRef home, TeamRef away, String status, Integer homeScore, Integer awayScore,
+            boolean wentToOvertime, boolean wentToShootout) {}
+    public record ScheduleResponse(int season, List<ScheduleRow> games) {}
+    public record PlayerRef(long playerId, String name, String position) {}
+    public record ScoringRow(int period, String periodLabel, String time, TeamRef scoringTeam,
+            PlayerRef scorer, List<PlayerRef> assists, String strength) {}
+    public record ThreeStarRow(int rank, long playerId, String name, String position, boolean goalie,
+            TeamRef team, double score) {}
+    public record GameSummaryResponse(long gameId, LocalDate date, String phase, TeamRef home, TeamRef away,
+            int homeScore, int awayScore, boolean wentToOvertime, boolean wentToShootout,
+            List<ScoringRow> scoring, List<ThreeStarRow> threeStars) {}
+    public record ArchetypeShare(String name, double share) {}
+    public record RosterPlayerRow(long playerId, String firstName, String lastName, String name, String position,
+            int jerseyNumber, String status, Integer ovr, List<ArchetypeShare> archetypes, Double capHitProxy) {}
+    public record TeamRosterResponse(TeamRef team, int season, List<RosterPlayerRow> players) {}
+    public record PlayerBio(String nationality, LocalDate birthDate, String birthplaceCity, String birthplaceRegion,
+            int heightCm, int weightKg, String shoots, String position, String secondaryPosition, int jerseyNumber,
+            Integer ovr) {}
+    public record PlayerSeasonRow(int season, TeamRef team, String league, int games, int goals, int assists,
+            int points, int plusMinus, int wins, int losses, int overtimeLosses, int saves, int shotsAgainst,
+            double savePercentage) {}
+    public record PlayerPageResponse(PlayerRef player, PlayerBio bio, List<ArchetypeShare> archetypes,
+            List<PlayerSeasonRow> seasonStats) {}
 }

@@ -19,6 +19,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Optional;
 
 public final class SqlitePlayerRepository implements PlayerRepository {
     private static final String SNAPSHOT_POINT = "PRESEASON";
@@ -53,6 +54,39 @@ public final class SqlitePlayerRepository implements PlayerRepository {
             return playerId;
         } catch (SQLException e) {
             throw new StorageException("failed to save generated player", e);
+        }
+    }
+
+    @Override
+    public Optional<PlayerProfileRecord> findProfile(long playerId, int season) {
+        String sql = """
+            SELECT p.id, p.first_name, p.last_name, p.nationality, p.birth_date,
+                p.birthplace_city, p.birthplace_region, p.height_cm, p.weight_kg, p.handedness,
+                p.primary_position, p.secondary_position, p.preferred_jersey_number,
+                COALESCE(sr.ovr, gr.ovr) ovr, a.dominant, a.dominant_weight, a.secondary, a.secondary_weight
+            FROM players p
+            LEFT JOIN skater_ratings sr ON sr.player_id=p.id AND sr.season=? AND sr.snapshot_point='PRESEASON'
+            LEFT JOIN goalie_ratings gr ON gr.player_id=p.id AND gr.season=? AND gr.snapshot_point='PRESEASON'
+            LEFT JOIN player_archetypes a ON a.player_id=p.id AND a.season=? AND a.snapshot_point='PRESEASON'
+            WHERE p.id=?
+            """;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, season); statement.setInt(2, season); statement.setInt(3, season);
+            statement.setLong(4, playerId);
+            try (ResultSet row = statement.executeQuery()) {
+                if (!row.next()) return Optional.empty();
+                int rating = row.getInt("ovr");
+                Integer ovr = row.wasNull() ? null : rating;
+                return Optional.of(new PlayerProfileRecord(row.getLong("id"), row.getString("first_name"),
+                    row.getString("last_name"), row.getString("nationality"),
+                    java.time.LocalDate.parse(row.getString("birth_date")), row.getString("birthplace_city"),
+                    row.getString("birthplace_region"), row.getInt("height_cm"), row.getInt("weight_kg"),
+                    row.getString("handedness"), row.getString("primary_position"), row.getString("secondary_position"),
+                    row.getInt("preferred_jersey_number"), ovr, row.getString("dominant"),
+                    row.getDouble("dominant_weight"), row.getString("secondary"), row.getDouble("secondary_weight")));
+            }
+        } catch (SQLException e) {
+            throw new StorageException("failed to load player profile", e);
         }
     }
 

@@ -30,6 +30,101 @@ export type Standing = {
 }
 
 export type StandingsResponse = { season: number; currentDate: string; phase: string; teams: Standing[] }
+export type TeamRef = { teamId: number; abbreviation: string; name: string }
+export type ScheduleGame = {
+  gameId: number
+  date: string
+  phase: string
+  startSlot: string
+  home: TeamRef
+  away: TeamRef
+  status: 'SCHEDULED' | 'FINAL'
+  homeScore: number | null
+  awayScore: number | null
+  wentToOvertime: boolean
+  wentToShootout: boolean
+}
+export type ScheduleResponse = { season: number; games: ScheduleGame[] }
+export type PlayerRef = { playerId: number; name: string; position: string }
+export type ScoringRow = {
+  period: number
+  periodLabel: string
+  time: string
+  scoringTeam: TeamRef
+  scorer: PlayerRef
+  assists: PlayerRef[]
+  strength: string
+}
+export type ThreeStar = {
+  rank: number
+  playerId: number
+  name: string
+  position: string
+  goalie: boolean
+  team: TeamRef | null
+  score: number
+}
+export type GameSummary = {
+  gameId: number
+  date: string
+  phase: string
+  home: TeamRef
+  away: TeamRef
+  homeScore: number
+  awayScore: number
+  wentToOvertime: boolean
+  wentToShootout: boolean
+  scoring: ScoringRow[]
+  threeStars: ThreeStar[]
+}
+export type ArchetypeShare = { name: string; share: number }
+export type RosterPlayer = {
+  playerId: number
+  firstName: string
+  lastName: string
+  name: string
+  position: string
+  jerseyNumber: number
+  status: string
+  ovr: number | null
+  archetypes: ArchetypeShare[]
+  capHitProxy: number | null
+}
+export type TeamRoster = { team: TeamRef; season: number; players: RosterPlayer[] }
+export type PlayerSeasonStats = {
+  season: number
+  team: TeamRef
+  league: string
+  games: number
+  goals: number
+  assists: number
+  points: number
+  plusMinus: number
+  wins: number
+  losses: number
+  overtimeLosses: number
+  saves: number
+  shotsAgainst: number
+  savePercentage: number
+}
+export type PlayerPage = {
+  player: PlayerRef
+  bio: {
+    nationality: string
+    birthDate: string
+    birthplaceCity: string
+    birthplaceRegion: string
+    heightCm: number
+    weightKg: number
+    shoots: string
+    position: string
+    secondaryPosition: string | null
+    jerseyNumber: number
+    ovr: number | null
+  }
+  archetypes: ArchetypeShare[]
+  seasonStats: PlayerSeasonStats[]
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api/v1${path}`, {
@@ -49,5 +144,13 @@ export const openLeague = (id: string) =>
   request<League>(`/leagues/${encodeURIComponent(id)}/open`, { method: 'POST' })
 export const getStandings = (id: string, season: number) =>
   request<StandingsResponse>(`/leagues/${encodeURIComponent(id)}/standings?season=${season}`)
+export const getSchedule = (id: string, season: number) =>
+  request<ScheduleResponse>(`/leagues/${encodeURIComponent(id)}/schedule?season=${season}`)
+export const getGameSummary = (id: string, gameId: number) =>
+  request<GameSummary>(`/leagues/${encodeURIComponent(id)}/games/${gameId}`)
+export const getTeamRoster = (id: string, teamId: number, season: number) =>
+  request<TeamRoster>(`/leagues/${encodeURIComponent(id)}/teams/${teamId}/roster?season=${season}`)
+export const getPlayerPage = (id: string, playerId: number, season: number) =>
+  request<PlayerPage>(`/leagues/${encodeURIComponent(id)}/players/${playerId}?season=${season}`)
 export const createLeague = (name: string, seed: number) =>
   request<League>('/leagues', { method: 'POST', body: JSON.stringify({ name, seed }) })

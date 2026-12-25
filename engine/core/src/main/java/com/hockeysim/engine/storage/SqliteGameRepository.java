@@ -153,6 +153,50 @@ public final class SqliteGameRepository implements GameRepository {
     }
 
     @Override
+    public List<GoalEvent> findGoalEvents(long gameId) {
+        String sql = """
+            SELECT sequence, period, seconds_remaining, scoring_team_id, scorer_id,
+                primary_assist_id, secondary_assist_id, strength, shot_type, shot_location,
+                overtime, empty_net, game_winning, game_tying, go_ahead
+            FROM goal_events WHERE game_id=? ORDER BY sequence
+            """;
+        List<GoalEvent> goals = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, gameId);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    long primary = rows.getLong("primary_assist_id");
+                    java.util.OptionalLong primaryId = rows.wasNull() ? java.util.OptionalLong.empty() : java.util.OptionalLong.of(primary);
+                    long secondary = rows.getLong("secondary_assist_id");
+                    java.util.OptionalLong secondaryId = rows.wasNull() ? java.util.OptionalLong.empty() : java.util.OptionalLong.of(secondary);
+                    goals.add(new GoalEvent(gameId, rows.getInt("sequence"), rows.getInt("period"),
+                        rows.getInt("seconds_remaining"), rows.getLong("scoring_team_id"), rows.getLong("scorer_id"),
+                        primaryId, secondaryId, com.hockeysim.engine.sim.Strength.valueOf(rows.getString("strength")),
+                        rows.getString("shot_type"), rows.getString("shot_location"),
+                        rows.getInt("overtime") != 0, rows.getInt("empty_net") != 0,
+                        rows.getInt("game_winning") != 0, rows.getInt("game_tying") != 0,
+                        rows.getInt("go_ahead") != 0));
+                }
+            }
+        } catch (SQLException e) { throw new StorageException("failed to load game scoring summary", e); }
+        return List.copyOf(goals);
+    }
+
+    @Override
+    public List<ThreeStarRecord> findThreeStars(long gameId) {
+        String sql = "SELECT star, player_id, goalie, score FROM game_three_stars WHERE game_id=? ORDER BY star";
+        List<ThreeStarRecord> stars = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, gameId);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) stars.add(new ThreeStarRecord(rows.getInt("star"), rows.getLong("player_id"),
+                    rows.getInt("goalie") != 0, rows.getDouble("score")));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to load game three stars", e); }
+        return List.copyOf(stars);
+    }
+
+    @Override
     public List<GameRecord> findSeason(int season) {
         String sql = """
             SELECT g.id, g.game_date, g.home_team_id, g.away_team_id, g.home_goals, g.away_goals,
@@ -169,6 +213,24 @@ public final class SqliteGameRepository implements GameRepository {
         } catch (SQLException e) {
             throw new StorageException("failed to load season games", e);
         }
+        return List.copyOf(games);
+    }
+
+    @Override
+    public List<GameRecord> findAllSeasonResults(int season) {
+        String sql = """
+            SELECT g.id, g.game_date, g.home_team_id, g.away_team_id, g.home_goals, g.away_goals,
+                g.went_to_overtime, g.went_to_shootout, g.shootout_home_goals, g.shootout_away_goals
+            FROM games g JOIN schedule_games s ON s.id=g.id
+            WHERE s.season=? ORDER BY g.game_date, g.id
+            """;
+        List<GameRecord> games = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, season);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) games.add(readGame(rows));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to load season game results", e); }
         return List.copyOf(games);
     }
 

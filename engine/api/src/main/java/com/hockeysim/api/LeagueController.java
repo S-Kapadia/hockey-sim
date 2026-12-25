@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/v1/leagues")
@@ -35,6 +36,34 @@ public class LeagueController {
             @RequestParam(required = false) Integer season) {
         int selectedSeason = season == null ? leagues.open(leagueId).season() : season;
         return leagues.standings(leagueId, selectedSeason);
+    }
+
+    @GetMapping("/{leagueId}/schedule")
+    public LeagueService.ScheduleResponse schedule(@PathVariable String leagueId,
+            @RequestParam(required = false) Integer season,
+            @RequestParam(required = false) Long teamId,
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to) {
+        int selectedSeason = season == null ? leagues.open(leagueId).season() : season;
+        return leagues.schedule(leagueId, selectedSeason, teamId, from, to);
+    }
+
+    @GetMapping("/{leagueId}/games/{gameId}")
+    public LeagueService.GameSummaryResponse gameSummary(@PathVariable String leagueId, @PathVariable long gameId) {
+        return leagues.gameSummary(leagueId, gameId);
+    }
+
+    @GetMapping("/{leagueId}/teams/{teamId}/roster")
+    public LeagueService.TeamRosterResponse teamRoster(@PathVariable String leagueId, @PathVariable long teamId,
+            @RequestParam(required = false) Integer season) {
+        int selectedSeason = season == null ? leagues.open(leagueId).season() : season;
+        return leagues.teamRoster(leagueId, teamId, selectedSeason);
+    }
+
+    @GetMapping("/{leagueId}/players/{playerId}")
+    public LeagueService.PlayerPageResponse playerPage(@PathVariable String leagueId, @PathVariable long playerId,
+            @RequestParam(required = false) Integer season) {
+        return leagues.playerPage(leagueId, playerId, season);
     }
 
     public record LeagueList(java.util.List<LeagueService.LeagueSummary> leagues) {}

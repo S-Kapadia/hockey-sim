@@ -17,6 +17,55 @@ public final class SqlitePlayerGameStatsRepository implements PlayerGameStatsRep
     }
 
     @Override
+    public java.util.List<PlayerSeasonStatsRecord> findSeasonTotals(long playerId) {
+        String sql = """
+            SELECT q.season, s.team_id, COUNT(*) games_played, SUM(s.goals) goals,
+                SUM(s.primary_assists+s.secondary_assists) assists, SUM(s.goals+s.primary_assists+s.secondary_assists) points,
+                SUM(s.plus_minus) plus_minus, 0 wins, 0 losses, 0 overtime_losses, 0 saves, 0 shots_against
+            FROM skater_game_stats s JOIN schedule_games q ON q.id=s.game_id
+            WHERE s.player_id=? AND q.phase='REGULAR_SEASON'
+            GROUP BY q.season, s.team_id
+            UNION ALL
+            SELECT q.season, g.team_id, COUNT(*) games_played, 0 goals, 0 assists, 0 points, 0 plus_minus,
+                SUM(g.wins) wins, SUM(g.losses) losses, SUM(g.overtime_losses) overtime_losses,
+                SUM(g.saves) saves, SUM(g.shots_against) shots_against
+            FROM goalie_game_stats g JOIN schedule_games q ON q.id=g.game_id
+            WHERE g.player_id=? AND q.phase='REGULAR_SEASON'
+            GROUP BY q.season, g.team_id
+            ORDER BY season DESC, team_id
+            """;
+        java.util.List<PlayerSeasonStatsRecord> rows = new java.util.ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, playerId); statement.setLong(2, playerId);
+            try (var results = statement.executeQuery()) {
+                while (results.next()) rows.add(new PlayerSeasonStatsRecord(results.getInt("season"),
+                    results.getLong("team_id"), results.getInt("games_played"), results.getInt("goals"),
+                    results.getInt("assists"), results.getInt("points"), results.getInt("plus_minus"),
+                    results.getInt("wins"), results.getInt("losses"), results.getInt("overtime_losses"),
+                    results.getInt("saves"), results.getInt("shots_against")));
+            }
+        } catch (SQLException e) {
+            throw new StorageException("failed to load player season stats", e);
+        }
+        return java.util.List.copyOf(rows);
+    }
+
+    @Override
+    public java.util.Optional<Long> findTeamIdForGame(long gameId, long playerId) {
+        String sql = "SELECT team_id FROM skater_game_stats WHERE game_id=? AND player_id=? "
+            + "UNION ALL SELECT team_id FROM goalie_game_stats WHERE game_id=? AND player_id=? LIMIT 1";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, gameId); statement.setLong(2, playerId);
+            statement.setLong(3, gameId); statement.setLong(4, playerId);
+            try (var row = statement.executeQuery()) {
+                return row.next() ? java.util.Optional.of(row.getLong("team_id")) : java.util.Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new StorageException("failed to find player's team in game", e);
+        }
+    }
+
+    @Override
     public void saveSkaterStats(GameResult result) {
         String columns = "game_id, team_id, player_id, goals, primary_assists, secondary_assists, shots, missed_shots, "
             + "blocked_shots, plus_minus, total_toi_seconds, ev_toi_seconds, pp_toi_seconds, sh_toi_seconds, shifts, "

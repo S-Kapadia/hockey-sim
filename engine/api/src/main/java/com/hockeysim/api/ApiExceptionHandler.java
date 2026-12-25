@@ -24,6 +24,16 @@ public class ApiExceptionHandler {
         return error(HttpStatus.CONFLICT, "SAVE_INCOMPATIBLE", exception.getMessage());
     }
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    ResponseEntity<Map<String, Object>> resourceNotFound(ResourceNotFoundException exception) {
+        return error(HttpStatus.NOT_FOUND, exception.code(), exception.getMessage());
+    }
+
+    @ExceptionHandler(GameNotCompleteException.class)
+    ResponseEntity<Map<String, Object>> gameNotComplete(GameNotCompleteException exception) {
+        return error(HttpStatus.CONFLICT, "GAME_NOT_COMPLETE", exception.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<Map<String, Object>> internal(Exception exception) {
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "The request could not be completed.");

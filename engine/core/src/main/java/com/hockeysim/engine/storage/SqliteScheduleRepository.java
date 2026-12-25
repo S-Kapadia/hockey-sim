@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 public final class SqliteScheduleRepository implements ScheduleRepository {
     private final Connection connection;
@@ -88,6 +89,23 @@ public final class SqliteScheduleRepository implements ScheduleRepository {
     public List<ScheduleGameRecord> findSeason(int season) {
         return query("SELECT id, season, game_date, home_team_id, away_team_id, start_slot, phase, series_id, series_game_number FROM schedule_games "
             + "WHERE season = ? ORDER BY game_date, id", season, null);
+    }
+
+    @Override public Optional<ScheduleGameRecord> findGame(long gameId) {
+        String sql = "SELECT id, season, game_date, home_team_id, away_team_id, start_slot, phase, series_id, series_game_number "
+            + "FROM schedule_games WHERE id=?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, gameId);
+            try (ResultSet row = statement.executeQuery()) {
+                if (!row.next()) return Optional.empty();
+                long rawSeriesId = row.getLong("series_id");
+                Long seriesId = row.wasNull() ? null : rawSeriesId;
+                return Optional.of(new ScheduleGameRecord(row.getLong("id"), row.getInt("season"),
+                    LocalDate.parse(row.getString("game_date")), row.getLong("home_team_id"),
+                    row.getLong("away_team_id"), row.getString("start_slot"), row.getString("phase"),
+                    seriesId, row.getInt("series_game_number")));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to load scheduled game", e); }
     }
 
     @Override public List<ScheduleGameRecord> findSeasonByPhase(int season, String phase) {

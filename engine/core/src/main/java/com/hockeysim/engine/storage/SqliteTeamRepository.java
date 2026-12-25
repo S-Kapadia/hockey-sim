@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public final class SqliteTeamRepository implements TeamRepository {
     private final Connection connection;
@@ -82,5 +83,27 @@ public final class SqliteTeamRepository implements TeamRepository {
             while (rows.next()) ids.add(rows.getLong(1));
         } catch (SQLException e) { throw new StorageException("failed to load team ids", e); }
         return List.copyOf(ids);
+    }
+
+    @Override public List<TeamDisplayRecord> findAllDisplayData() {
+        List<TeamDisplayRecord> teams = new ArrayList<>();
+        String sql = "SELECT id, abbrev, parody_name, conference, division FROM teams ORDER BY abbrev, id";
+        try (PreparedStatement statement = connection.prepareStatement(sql); ResultSet rows = statement.executeQuery()) {
+            while (rows.next()) teams.add(new TeamDisplayRecord(rows.getLong("id"), rows.getString("abbrev"),
+                rows.getString("parody_name"), rows.getString("conference"), rows.getString("division")));
+        } catch (SQLException e) { throw new StorageException("failed to load team display data", e); }
+        return List.copyOf(teams);
+    }
+
+    @Override public Optional<TeamDisplayRecord> findDisplayData(long teamId) {
+        String sql = "SELECT id, abbrev, parody_name, conference, division FROM teams WHERE id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, teamId);
+            try (ResultSet row = statement.executeQuery()) {
+                if (!row.next()) return Optional.empty();
+                return Optional.of(new TeamDisplayRecord(row.getLong("id"), row.getString("abbrev"),
+                    row.getString("parody_name"), row.getString("conference"), row.getString("division")));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to load team display data", e); }
     }
 }
