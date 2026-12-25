@@ -66,3 +66,39 @@ The closeout run used seed `20260505`, the 500-skater/40-goalie template-mix FA 
 | Report build/output | 7.1s | 5.321s |
 
 The same observed end-to-end sample also measured schedule preparation at 11.157s and `League.advance` at 18.633s (game simulation 8.877s, persistence 2.047s, roster operations 2.377s, playoff simulation 1.327s, other 4.006s). This puts the measured CLI pipeline at about 37.9s, so the requested under-20s total is not met on this sample. Schedule generation and advance now dominate. A warmer run earlier in the same session measured schedule 6.800s and advance 8.529s; adding params/open at 1.537s and report at 10.154s gives 27.020s. The full CLI target remains unmet.
+
+## Five-run warm-JVM follow-up
+
+Five fresh saves (seeds `20260510`–`20260514`) were created and simulated in one
+JVM with the parallel runner, 22 workers, and AC power connected. Every run's
+daily active-roster history peaked at 23; none exceeded the limit. The JVM
+remained in the machine's Silent power scheme, and timings varied widely, so
+these are machine observations rather than a stable hardware baseline.
+
+| Stage | Median |
+|:---|---:|
+| Schedule preparation | 5.874s |
+| Game simulation | 17.281s |
+| Game persistence | 1.346s |
+| Roster operations | 1.070s |
+| Playoffs | 0.579s |
+| Other league advance work | 2.733s |
+| **League advance total** | **23.006s** |
+| Report build/output | 2.112s |
+| Params/open | 0.149s |
+
+The five advance totals were 50.781, 23.006, 19.531, 17.059, and 30.199
+seconds. Their spread reflects substantial run-to-run system variance. A prior
+powered five-run sample before the active-signing lookup change had a 7.051s
+advance median; the later sample above does not support claiming that as a
+repeatable result.
+
+Profiling found emergency returns queried `isEmergencySigning` for each roster
+slot. The runner now loads active emergency-signing IDs once and updates that
+set on sign/return. Median emergency-release work fell from 0.306s to 0.034s
+between the powered samples. The runner also caches IR membership and consumes
+same-day injury events from the completed game batch, avoiding daily IR and
+injury-result queries. In the final sample those query stages measured 0.000s
+per season; the one-time IR lookup was below 0.001s. Roster operations remain
+far below the 23.006s advance median, where game simulation dominated at
+17.281s. The CLI under-20s target remains a follow-up.
