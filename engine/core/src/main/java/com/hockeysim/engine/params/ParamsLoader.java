@@ -67,8 +67,8 @@ public final class ParamsLoader {
         // parodyNames loads after conferenceDivisions too -- validated against the
         // same realAbbrevs set, same reasoning as rivalries (decision 22).
         ParodyNamesParams parodyNames = ParodyNamesParams.fromToml(parseToml(parodyNamesFile), realAbbrevs);
-        RosterTemplatesParams rosterTemplates = RosterTemplatesParams.fromJson(parseJson(rosterTemplatesFile));
-        ProspectPoolsParams prospectPools = ProspectPoolsParams.fromJson(parseJson(prospectPoolsFile));
+        RosterTemplatesParams rosterTemplates = RosterTemplatesParams.lazy(rosterTemplatesFile);
+        ProspectPoolsParams prospectPools = ProspectPoolsParams.lazy(prospectPoolsFile);
         RealPlayerNamesParams realPlayerNames = RealPlayerNamesParams.lazy(realPlayerNamesFile);
         GamePlayParams gamePlay = GamePlayParams.fromToml(parseToml(gamePlayFile));
         SaveZoneMixParams saveZoneMix = SaveZoneMixParams.fromToml(parseToml(saveZoneMixFile));

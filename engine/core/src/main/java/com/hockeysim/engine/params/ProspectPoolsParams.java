@@ -4,8 +4,27 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Path;
+import java.util.function.Supplier;
 
-public record ProspectPoolsParams(Map<String, List<ProspectSlot>> teams) {
+public final class ProspectPoolsParams {
+    private final Map<String, List<ProspectSlot>> teams;
+    private final Supplier<ProspectPoolsParams> loader;
+    private volatile ProspectPoolsParams cached;
+    public ProspectPoolsParams(Map<String, List<ProspectSlot>> teams) { this.teams = teams; this.loader = null; }
+    private ProspectPoolsParams(Supplier<ProspectPoolsParams> loader) { this.teams = null; this.loader = loader; }
+    public Map<String, List<ProspectSlot>> teams() {
+        if (loader == null) return teams;
+        ProspectPoolsParams value = cached;
+        if (value == null) synchronized (this) { if (cached == null) cached = loader.get(); value = cached; }
+        return value.teams;
+    }
+    public static ProspectPoolsParams lazy(Path file) {
+        return new ProspectPoolsParams(() -> {
+            try { return fromJson(new com.fasterxml.jackson.databind.ObjectMapper().readTree(file.toFile())); }
+            catch (java.io.IOException e) { throw new ParamsException("failed to read " + file + ": " + e.getMessage(), e); }
+        });
+    }
 
     public record ProspectSlot(
             String playerId, String firstName, String lastName, String position, String birthCountry,

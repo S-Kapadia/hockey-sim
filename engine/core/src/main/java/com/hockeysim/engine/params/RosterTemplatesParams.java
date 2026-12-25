@@ -4,8 +4,27 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Path;
+import java.util.function.Supplier;
 
-public record RosterTemplatesParams(Map<String, List<RosterSlot>> teams) {
+public final class RosterTemplatesParams {
+    private final Map<String, List<RosterSlot>> teams;
+    private final Supplier<RosterTemplatesParams> loader;
+    private volatile RosterTemplatesParams cached;
+    public RosterTemplatesParams(Map<String, List<RosterSlot>> teams) { this.teams = teams; this.loader = null; }
+    private RosterTemplatesParams(Supplier<RosterTemplatesParams> loader) { this.teams = null; this.loader = loader; }
+    public Map<String, List<RosterSlot>> teams() {
+        if (loader == null) return teams;
+        RosterTemplatesParams value = cached;
+        if (value == null) synchronized (this) { if (cached == null) cached = loader.get(); value = cached; }
+        return value.teams;
+    }
+    public static RosterTemplatesParams lazy(Path file) {
+        return new RosterTemplatesParams(() -> {
+            try { return fromJson(new com.fasterxml.jackson.databind.ObjectMapper().readTree(file.toFile())); }
+            catch (java.io.IOException e) { throw new ParamsException("failed to read " + file + ": " + e.getMessage(), e); }
+        });
+    }
 
     public record RosterSlot(
             String playerId, String name, String position, int age,
