@@ -45,6 +45,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const getLeagues = () => request<{ leagues: League[] }>('/leagues')
 export const getLeague = (id: string) => request<League>(`/leagues/${encodeURIComponent(id)}`)
+export const openLeague = (id: string) =>
+  request<League>(`/leagues/${encodeURIComponent(id)}/open`, { method: 'POST' })
 export const getStandings = (id: string, season: number) =>
   request<StandingsResponse>(`/leagues/${encodeURIComponent(id)}/standings?season=${season}`)
 export const createLeague = (name: string, seed: number) =>

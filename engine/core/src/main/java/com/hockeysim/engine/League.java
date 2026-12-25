@@ -70,7 +70,7 @@ public final class League {
     }
 
     public static League open(Connection connection, DayAdvanceHandler dayAdvanceHandler) {
-        migrate(connection);
+        migrateIfNeeded(connection);
 
         LeagueRepository leagueRepository = new SqliteLeagueRepository(connection);
         CalendarStateRepository calendarStateRepository = new SqliteCalendarStateRepository(connection);
@@ -149,6 +149,15 @@ public final class League {
             // catch one exception type, not StorageException here and a
             // different one for migration.
             throw new StorageException("failed to run migrations", e);
+        }
+    }
+
+    private static void migrateIfNeeded(Connection connection) {
+        try {
+            MigrationRunner runner = new MigrationRunner();
+            if (!runner.isCurrent(connection, Migrations.ALL)) migrate(connection);
+        } catch (SQLException e) {
+            throw new StorageException("failed to inspect schema before opening league", e);
         }
     }
 

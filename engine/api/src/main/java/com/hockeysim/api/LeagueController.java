@@ -25,6 +25,11 @@ public class LeagueController {
     @GetMapping("/{leagueId}")
     public LeagueService.LeagueSummary open(@PathVariable String leagueId) { return leagues.open(leagueId); }
 
+    @PostMapping("/{leagueId}/open")
+    public LeagueService.LeagueSummary openForSimulation(@PathVariable String leagueId) {
+        return leagues.openForSimulation(leagueId);
+    }
+
     @GetMapping("/{leagueId}/standings")
     public LeagueService.StandingsResponse standings(@PathVariable String leagueId,
             @RequestParam(required = false) Integer season) {

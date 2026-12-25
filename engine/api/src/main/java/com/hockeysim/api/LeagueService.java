@@ -86,6 +86,23 @@ public class LeagueService {
         }
     }
 
+    public LeagueSummary openForSimulation(String id) {
+        Path file = resolve(id);
+        if (!Files.isRegularFile(file)) throw new LeagueNotFoundException(id);
+        try (Connection connection = Database.open(file)) {
+            League.open(connection);
+            LeagueRecord league = new SqliteLeagueRepository(connection).find()
+                .orElseThrow(() -> new IllegalStateException("save has no league record"));
+            CalendarStateRecord calendar = new SqliteCalendarStateRepository(connection).find()
+                .orElseThrow(() -> new IllegalStateException("save has no calendar state"));
+            return summary(id, league, calendar);
+        } catch (Exception exception) {
+            throw new SaveIncompatibleException(
+                "This save could not be opened or upgraded to the current schema. Its data was not changed beyond any completed migration steps.",
+                exception);
+        }
+    }
+
     public LeagueSummary create(String name, long seed) {
         validateId(name);
         Path file = resolve(name);

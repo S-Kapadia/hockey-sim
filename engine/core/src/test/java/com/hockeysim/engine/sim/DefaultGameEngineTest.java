@@ -286,7 +286,7 @@ class DefaultGameEngineTest {
 
     @Test @Tag("calibration") void reportsOneThousandGameCalibrationUsingSeed42RostersAndRatings() throws Exception {
         var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
-        Path database = Path.of(System.getProperty("repoRoot"), "data", "leagues", "seed42.sqlite");
+        Path database = Path.of(System.getProperty("repoRoot"), "data", "reports", "saves", "seed42.sqlite");
         String report = RosterCalibrationHarness.report(database, params);
         System.out.print(report);
         assertTrue(report.contains("Centering means across sampled attempts"));

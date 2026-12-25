@@ -4,6 +4,7 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
@@ -16,6 +17,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(LeagueNotFoundException.class)
     ResponseEntity<Map<String, Object>> notFound(LeagueNotFoundException exception) {
         return error(HttpStatus.NOT_FOUND, "LEAGUE_NOT_FOUND", exception.getMessage());
+    }
+
+    @ExceptionHandler(SaveIncompatibleException.class)
+    ResponseEntity<Map<String, Object>> incompatible(SaveIncompatibleException exception) {
+        return error(HttpStatus.CONFLICT, "SAVE_INCOMPATIBLE", exception.getMessage());
     }
 
     @ExceptionHandler(Exception.class)

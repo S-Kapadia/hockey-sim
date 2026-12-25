@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table'
-import { createLeague, getLeague, getLeagues, getStandings, type League, type Standing } from './api'
+import { createLeague, getLeagues, getStandings, openLeague, type League, type Standing } from './api'
 
 export default function App() {
   const [selectedId, setSelectedId] = useState('')
@@ -12,7 +12,7 @@ export default function App() {
   const leaguesQuery = useQuery({ queryKey: ['leagues'], queryFn: getLeagues })
   const selectedQuery = useQuery({
     queryKey: ['league', selectedId],
-    queryFn: () => getLeague(selectedId),
+    queryFn: () => openLeague(selectedId),
     enabled: Boolean(selectedId),
   })
   const standingsQuery = useQuery({

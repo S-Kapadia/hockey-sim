@@ -1,6 +1,8 @@
 package com.hockeysim.engine.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
@@ -56,6 +58,32 @@ class MigrationRunnerTest {
             runner.migrate(connection, Migrations.ALL);
 
             assertEquals(Set.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14), appliedVersions(connection));
+        }
+    }
+
+    @Test
+    void upgradesAnOlderSaveFromItsRecordedVersion(@TempDir Path tempDir) throws SQLException {
+        try (Connection connection = Database.open(tempDir.resolve("old.sqlite"))) {
+            MigrationRunner runner = new MigrationRunner();
+            runner.migrate(connection, Migrations.ALL.subList(0, 6));
+
+            assertEquals(6, runner.schemaVersion(connection));
+            assertFalse(runner.isCurrent(connection, Migrations.ALL));
+            runner.migrate(connection, Migrations.ALL);
+
+            assertEquals(14, runner.schemaVersion(connection));
+            assertTrue(runner.isCurrent(connection, Migrations.ALL));
+        }
+    }
+
+    @Test
+    void rejectsSavesWithNewerSchemaVersions(@TempDir Path tempDir) throws SQLException {
+        try (Connection connection = Database.open(tempDir.resolve("future.sqlite"));
+                Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY)");
+            statement.execute("INSERT INTO schema_migrations (version) VALUES (99)");
+
+            assertThrows(SQLException.class, () -> new MigrationRunner().migrate(connection, Migrations.ALL));
         }
     }
 
