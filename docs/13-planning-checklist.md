@@ -22,7 +22,7 @@ Everything to plan before building, with status.
 | 11. Data | Sources and enablers listed. E5 calibration targets set; other work open |
 | 12. App | Stack, DBs, pages settled. Design direction open |
 
-Current position: E2 (game simulation) done; E3 (league advancement and schedule) next. D3 calibration items are listed under the E2 report in `docs/PROGRESS.md`.
+Current position: E3 (league advancement and schedule) complete; D3 calibration items are listed under the E3 report in `docs/PROGRESS.md`.
 
 ---
 
@@ -35,8 +35,8 @@ Current position: E2 (game simulation) done; E3 (league advancement and schedule
 - [x] [E] Time model: real calendar with weekdays and start slots, no time zones (14)
 - [x] [E] Phase state machine and daily loop (14)
 - [x] [E] Batching: all games on a date in one batch (14)
-- [ ] [E3] Wire scheduled game simulation into `League.advance` date transitions; E2's `simulate season` CLI entry point is standalone
-- [ ] [E3] Replace the placeholder schedule and add schedule-aware back-to-back handling; goalie back-to-back/fatigue calibration follows in D3
+- [x] [E3] Wire scheduled game simulation into `League.advance` date transitions
+- [x] [E3] Replace the placeholder schedule and add schedule-aware back-to-back handling; goalie back-to-back/fatigue calibration follows in D3
 - [x] [E] Save/load: one SQLite file per league + seed (12)
 - [x] [E] Schema design: table groups, snapshots, stored composites, wide ratings, stat components, game log retention, generated players as UDFA, deaths, league and team history, news feed, notable performances, power rankings, earnings (00)
 - [ ] [E] Exact SQL, indexes, migrations (at build time) -> E0
@@ -118,7 +118,7 @@ Current position: E2 (game simulation) done; E3 (league advancement and schedule
 - [x] [P] Score-state rates and empty-net timing -> E2; tune residual score/home-ice effects in D3
 - [x] [P] On-ice players per goal (plus/minus) -> E2 (03b)
 - [x] [P] 3v3 OT, shootout, playoff OT -> E2, rates from D2c (03b)
-- [ ] [P] Goalie starts, back-to-backs, fatigue -> E3 implementation, tuned in D3
+- [x] [P] Goalie starts and back-to-backs -> E3; goalie fatigue effect -> D3
 - [ ] [F] Goalie save-zone probabilities remain authored in `params/authored/save_zone_mix.toml` until shot-to-net-zone labels are available (03b, 11)
 - [ ] [P] Clutch, consistency, chemistry, coach system, morale effect sizes -> D3
 - [ ] [F] Calibration targets -> D2, used in D3
@@ -177,11 +177,11 @@ Current position: E2 (game simulation) done; E3 (league advancement and schedule
 - [x] [D] Trades frozen until game 20 in season 1, then real calendar (07)
 - [x] [D] Olympics every 4 years, February break (07)
 - [x] [D] Captains, rivalries, jersey numbers, retired numbers (07)
-- [ ] [V] 84-game split, tiebreakers, playoff seeding -> E3
+- [x] [V] 84-game split, tiebreakers, playoff seeding -> E3
 - [x] [D] All-Star rosters as an honour, no game (10)
-- [ ] [P] Calendar dates, deadline date, trade volume targets -> E3, trade volume tuned in D3 (E6)
+- [x] [P] Calendar dates and deadline date -> E3; trade volume tuned in D3 (E6)
 - [ ] [P] Olympic format and eligibility -> E7
-- [ ] [P] Captain, rivalry, retired number formulas -> E3
+- [x] [P] Captain, rivalry, retired number formulas -> E3
 
 ## 8. Coaches
 - [x] [D] Ratings, effects, tracked stats, carousel (08)
@@ -218,6 +218,8 @@ Current position: E2 (game simulation) done; E3 (league advancement and schedule
 - [x] [P] E5 tier stability, late-round conversion and draft success targets (11)
 - [ ] [P] Remaining calibration metrics, tolerances, tuned parameters -> D3
 - [ ] [P] Tune the schedule daily game-count spread from the current 3–11 range toward realistic 1–16 game nights, retaining weekday shares and team rest constraints -> D3
+- [ ] [P] Fit injury duration and event rate from Reality data; E3 authored duration bands are placeholders -> D3
+- [ ] [P] Fit the goalie fatigue effect against workload and save outcomes -> D3
 
 ## 12. App
 - [x] [D] Pages and sim controls (12)

@@ -32,19 +32,40 @@ Constraints:
 
 Approach: heuristic generator first (fill weeks with target daily game counts, repair constraint violations). It improves over time. Optional MIP version later (same type of model as the FIFA scheduling project).
 
-### E2 temporary schedule and goalie rest
+### Implemented schedule, standings, and playoffs (E3)
 
-E2 currently uses `PlaceholderSchedule`: 84 deterministic rounds of 16 games
-(1,344 total), with rounds placed two days apart. It is a runner fixture, not the
-league schedule: it does not solve date density, trips, breaks, or
-schedule-aware back-to-backs. E3 replaces it and wires scheduled games into
-`League.advance`.
+`SeasonScheduleGenerator` creates the deterministic 84-game, 1,344-row schedule
+from the matchup matrix and authored date constraints. `SeasonScheduleValidator`
+checks matchup totals, home/away balance, rest, blocked dates, weekday targets,
+and trip lengths. Schedule rows persist by season; reopening verifies the
+existing schedule against the deterministic generated schedule. The league
+runner processes each date's games in stable game-ID order and checkpoints the
+calendar after the date batch.
 
-The E2 goalie-start rule is also temporary. Each goalie independently has the
-configured 25% backup-start chance (`goalie_backup_start_probability=0.25`);
-the engine does not receive prior game dates and therefore does not yet adjust
-for the second night of a back-to-back. E3 supplies schedule/rest context, after
-which the goalie-rest rule can use actual back-to-backs.
+Standings are recomputed from persisted results and use W-L-OTL, points, L10,
+and this tiebreak order: points; fewer games played; regulation wins;
+regulation-plus-overtime wins; total wins; head-to-head points with the extra
+home game excluded for odd series; goal differential; goals for; stable final
+key. Playoffs use divisional/wild-card seeding, best-of-seven series, a
+2-2-1-1-1 home pattern, and continuous sudden-death overtime without shootouts.
+
+`GoalieStartPolicy` uses prior persisted starts on resume, an 80% backup choice
+for the second game of a back-to-back, a 3-start workload trigger, and an 18%
+random rest chance. The fatigue logit remains provisional for D3 fitting.
+
+### Injuries and emergency signings (E3)
+
+Injury duration bands are authored placeholders: 50% 1–6 days, 35% 7–21,
+12% 22–60, and 3% 61–180. Injuries lasting at least 7 days place the player on
+IR. When a team cannot dress 2 goalies, 6 defensemen, and 12 forwards, it
+promotes healthy reserves, then signs an eligible FA of the needed position to
+a one-year league-minimum placeholder deal. When the injured IR player returns,
+the emergency signee is removed from that team's roster and returned to the FA
+pool; the signing and return are both recorded. E3 applies no cap or waiver
+effects.
+
+The injury placeholder is explicitly uncalibrated. D3 owns fitting both injury
+rate and duration from Reality data; E4 owns the injury model integration.
 
 Playoff scheduling: series games every other day or so, with occasional back-to-backs, dates generated per round. Series are best-of-7 with a 2-2-1-1-1 home pattern. Playoff games use continuous 20-minute 5v5 sudden-death overtime periods; no shootout.
 

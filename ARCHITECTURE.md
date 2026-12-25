@@ -121,6 +121,8 @@ read-only counterpart: it refuses to touch a missing file, otherwise opens the
 save and prints the `league` and `calendar_state` rows via `League.open`'s
 underlying repositories.
 
+E3 roster operations return emergency signees to the FA pool and persist the return when an injured IR player becomes eligible to play. The generated FA pool follows the roster-template F/D mix.
+
 The calendar's `ROLLOVER` phase length is computed dynamically, not fixed like
 the other 11 phases. The 11 fixed-length phases' day-counts don't sum to exactly
 a calendar year, so a fixed `ROLLOVER` length would drift the start-of-season
