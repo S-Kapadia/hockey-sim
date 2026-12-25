@@ -199,6 +199,37 @@ public final class SqliteGameRepository implements GameRepository {
         } catch (SQLException e) { throw new StorageException("failed to aggregate season report totals", e); }
     }
 
+    public String seasonResultDigest(int season) {
+        List<String> tables = List.of("games", "goal_events", "rebound_events", "injury_events",
+            "team_game_stats", "skater_game_stats", "goalie_game_stats", "game_three_stars");
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            for (String table : tables) {
+                String gameColumn = table.equals("games") ? "id" : "game_id";
+                String sql = "SELECT * FROM \"" + table + "\" WHERE \"" + gameColumn
+                    + "\" IN (SELECT id FROM schedule_games WHERE season=? AND phase='REGULAR_SEASON') ORDER BY rowid";
+                digest.update(table.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                    statement.setInt(1, season);
+                    try (ResultSet rows = statement.executeQuery()) {
+                        int columns = rows.getMetaData().getColumnCount();
+                        while (rows.next()) {
+                            for (int column = 1; column <= columns; column++) {
+                                String value = rows.getString(column);
+                                digest.update(value == null ? (byte) 0 : (byte) 1);
+                                if (value != null) digest.update(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                                digest.update((byte) 0);
+                            }
+                        }
+                    }
+                }
+            }
+            return java.util.HexFormat.of().formatHex(digest.digest());
+        } catch (java.security.NoSuchAlgorithmException | SQLException e) {
+            throw new StorageException("failed to digest persisted season results", e);
+        }
+    }
+
     @Override public List<GameRecord> findSeasonByPhase(int season, String phase) {
         String sql = "SELECT g.id, g.game_date, g.home_team_id, g.away_team_id, g.home_goals, g.away_goals, "
             + "g.went_to_overtime, g.went_to_shootout, g.shootout_home_goals, g.shootout_away_goals "

@@ -19,6 +19,9 @@ import com.hockeysim.engine.rng.RngStreams;
 import com.hockeysim.engine.sim.DefaultGameEngine;
 import com.hockeysim.engine.storage.*;
 import java.nio.file.Path;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -114,11 +117,23 @@ final class SimulateSeasonCommand {
                     + " regular-season games; expected 1,344 after League.advance");
             }
             long reportStarted = System.nanoTime();
-            if (!results.isEmpty()) printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly,
-                gameRepository, new SqliteGameRepository(connection).aggregateSeasonReport(league.startSeason()),
-                league.startSeason());
-            printRosterOperationsReport(league.startSeason(), teams.findAllIds(), gameRepository,
-                new SqliteInjuredReserveRepository(connection), new SqliteFreeAgentRepository(connection));
+            PrintStream reportOutput = System.out;
+            ByteArrayOutputStream reportBuffer = new ByteArrayOutputStream();
+            try (PrintStream buffered = new PrintStream(reportBuffer, false, StandardCharsets.UTF_8)) {
+                System.setOut(buffered);
+                try {
+                    if (!results.isEmpty()) printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly,
+                        gameRepository, new SqliteGameRepository(connection).aggregateSeasonReport(league.startSeason()),
+                        league.startSeason());
+                    printRosterOperationsReport(league.startSeason(), teams.findAllIds(), gameRepository,
+                        new SqliteInjuredReserveRepository(connection), new SqliteFreeAgentRepository(connection));
+                } finally {
+                    System.setOut(reportOutput);
+                    buffered.flush();
+                    reportOutput.print(reportBuffer.toString(StandardCharsets.UTF_8));
+                    reportOutput.flush();
+                }
+            }
             double reportSeconds = (System.nanoTime() - reportStarted) / 1_000_000_000.0;
             long reconciliationStarted = System.nanoTime();
             var seasonStats = new SeasonStatsService(new SqliteSeasonStatsRepository(connection)).reconcile(league.startSeason());
@@ -183,14 +198,22 @@ final class SimulateSeasonCommand {
         metric(params, "PP opportunities/team/game", (double) ppOps / (2 * games.size()), "pp_opportunities_per_team_per_game");
         metric(params, "OT rate", (double) ot / games.size(), "ot_rate");
         metric(params, "shootout rate", (double) so / games.size(), "shootout_rate");
+        long sectionStarted = System.nanoTime();
         printRegulationScoreDistribution(games);
+        printReportSectionTime("regulation_distribution", sectionStarted);
         metric(params, "empty-net goals/game", (double) en / games.size(), "empty_net_goals_per_game/all");
         Map<Long, String> positions = new HashMap<>(); players.forEach(p -> positions.put(p.playerId(), p.position()));
         Set<Long> topPair = new HashSet<>();
         for (long teamId : teamIds) topPair.addAll(controllers.get(teamId).chooseLines(new TeamView(teamId)).defensePairs().get(0));
+        sectionStarted = System.nanoTime();
         printIceTime(games, positions, topPair, params, players);
+        printReportSectionTime("ice_time", sectionStarted);
+        sectionStarted = System.nanoTime();
         printEvenStrengthRankShares(games, positions);
+        printReportSectionTime("ev_rank_shares", sectionStarted);
+        sectionStarted = System.nanoTime();
         printDangerShares(games, params);
+        printReportSectionTime("danger_shares", sectionStarted);
         long otEvGoals = games.stream().flatMap(g -> g.goals().stream()).filter(com.hockeysim.engine.sim.GoalEvent::overtime)
             .filter(g -> g.strength() == com.hockeysim.engine.sim.Strength.EVEN_STRENGTH).count();
         long otDecisions = games.stream().filter(g -> g.goals().stream().anyMatch(com.hockeysim.engine.sim.GoalEvent::overtime)).count();
@@ -200,7 +223,7 @@ final class SimulateSeasonCommand {
             target(params, "three_v_three_overtime/goals_per_5_minutes"),
             ot == 0 ? 0 : (double) otDecisions / ot,
             target(params, "three_v_three_overtime/scoring_rate_per_overtime"));
-        System.out.println("Season result SHA-256: " + digest(games));
+        System.out.println("Season result SHA-256: " + ((SqliteGameRepository) gameRepository).seasonResultDigest(season));
         long standingsStarted = System.nanoTime();
         Map<Long, long[]> standings = new TreeMap<>();
         teamIds.forEach(id -> standings.put(id, new long[3]));
@@ -213,7 +236,9 @@ final class SimulateSeasonCommand {
         System.out.printf("Standings points range %d-%d%n", sorted.get(sorted.size()-1).getValue()[0], sorted.get(0).getValue()[0]);
         System.out.println("Standings (teamId points W L): " + sorted.stream().map(e -> e.getKey()+" "+e.getValue()[0]+" "+e.getValue()[1]+"/"+e.getValue()[2]).toList());
         System.out.printf(Locale.ROOT, "E3 timing standings=%.3fs%n", (System.nanoTime() - standingsStarted) / 1_000_000_000.0);
+        sectionStarted = System.nanoTime();
         printLeaders(games, players, params);
+        printReportSectionTime("leaders", sectionStarted);
         System.out.println("Top 32 goalie starts (player, team, starts, back-to-back starts, SV%):");
         for (var goalie : gameRepository.findTopGoalieSeasonLeaders(season, 32)) {
             System.out.printf(Locale.ROOT, "%d | %d | %d | %d | %.4f%n", goalie.playerId(), goalie.teamId(),
@@ -235,6 +260,11 @@ final class SimulateSeasonCommand {
             System.out.println("Calibration smoke gate: FAIL " + String.join("; ", failures));
             throw new IllegalStateException("calibration smoke gate failed");
         }
+    }
+
+    private static void printReportSectionTime(String stage, long started) {
+        System.out.printf(Locale.ROOT, "E3 timing report_%s=%.3fs%n", stage,
+            (System.nanoTime() - started) / 1_000_000_000.0);
     }
 
     private static void printRegulationScoreDistribution(List<com.hockeysim.engine.sim.GameResult> games) {
@@ -418,44 +448,6 @@ final class SimulateSeasonCommand {
     private static double target(Params params, String key) {
         var entry = params.baseRates().calibrationTargets().get(key);
         return entry == null ? Double.NaN : entry.central();
-    }
-    private static String digest(List<com.hockeysim.engine.sim.GameResult> games) {
-        try {
-            var md = java.security.MessageDigest.getInstance("SHA-256");
-            for (var g : games.stream().sorted(Comparator.comparingLong(com.hockeysim.engine.sim.GameResult::gameId)).toList()) {
-                String line = canonical(g) + "\n";
-                md.update(line.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            }
-            return java.util.HexFormat.of().formatHex(md.digest());
-        } catch (java.security.NoSuchAlgorithmException | ReflectiveOperationException e) { throw new IllegalStateException(e); }
-    }
-    private static String canonical(Object value) throws ReflectiveOperationException {
-        if (value == null) return "null";
-        if (value instanceof Map<?, ?> map) {
-            List<String> entries = new ArrayList<>();
-            for (var entry : map.entrySet()) entries.add(canonical(entry.getKey()) + "=" + canonical(entry.getValue()));
-            entries.sort(String::compareTo);
-            return "{" + String.join(",", entries) + "}";
-        }
-        if (value instanceof java.util.Set<?> set) {
-            List<String> entries = new ArrayList<>();
-            for (Object item : set) entries.add(canonical(item));
-            entries.sort(String::compareTo);
-            return "[" + String.join(",", entries) + "]";
-        }
-        if (value instanceof Iterable<?> values) {
-            List<String> entries = new ArrayList<>();
-            for (Object item : values) entries.add(canonical(item));
-            return "[" + String.join(",", entries) + "]";
-        }
-        if (value.getClass().isRecord()) {
-            List<String> fields = new ArrayList<>();
-            for (var component : value.getClass().getRecordComponents()) {
-                fields.add(component.getName() + "=" + canonical(component.getAccessor().invoke(value)));
-            }
-            return value.getClass().getSimpleName() + "(" + String.join(",", fields) + ")";
-        }
-        return value.getClass().getSimpleName() + ":" + value;
     }
     private static void printLeaders(List<com.hockeysim.engine.sim.GameResult> games,
             List<CalibrationRosterPlayer> roster, Params params) {
