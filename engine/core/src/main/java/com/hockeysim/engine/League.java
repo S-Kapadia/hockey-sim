@@ -93,6 +93,33 @@ public final class League {
         return new League(calendar, eventBus, calendarStateRepository, rngStreams, dayAdvanceHandler);
     }
 
+    public static League open(Connection connection, ParamsVersion expectedParams, DayAdvanceHandler dayAdvanceHandler) {
+        try {
+            MigrationRunner migrations = new MigrationRunner();
+            if (!migrations.isCurrent(connection, Migrations.ALL)) migrate(connection);
+            LeagueRecord existing = new SqliteLeagueRepository(connection).find()
+                .orElseThrow(() -> new IllegalStateException("no league found in this save"));
+            if (!existing.paramsVersion().equals(expectedParams)) migrate(connection);
+        } catch (SQLException e) {
+            throw new StorageException("failed to inspect schema before opening league", e);
+        }
+        return openWithoutMigration(connection, dayAdvanceHandler);
+    }
+
+    private static League openWithoutMigration(Connection connection, DayAdvanceHandler dayAdvanceHandler) {
+        LeagueRepository leagueRepository = new SqliteLeagueRepository(connection);
+        CalendarStateRepository calendarStateRepository = new SqliteCalendarStateRepository(connection);
+        LeagueRecord leagueRecord = leagueRepository.find()
+            .orElseThrow(() -> new IllegalStateException("no league found in this save"));
+        CalendarStateRecord calendarStateRecord = calendarStateRepository.find()
+            .orElseThrow(() -> new IllegalStateException("no calendar state found in this save"));
+        EventBus eventBus = new InMemoryEventBus();
+        LeagueCalendar calendar = LeagueCalendar.resume(calendarStateRecord.currentDate(), calendarStateRecord.phase(),
+            calendarStateRecord.seasonYear(), calendarStateRecord.daysRemainingInPhase(),
+            MonthDay.from(leagueRecord.startDate()), eventBus);
+        return new League(calendar, eventBus, calendarStateRepository, new RngStreams(leagueRecord.seed()), dayAdvanceHandler);
+    }
+
     public void advance(AdvanceTarget target) {
         calendar.advance(target, state -> {
             dayAdvanceHandler.onDay(state, eventBus::publish);

@@ -81,7 +81,7 @@ final class SimulateSeasonCommand {
                         dailyOperationNanos[0] += System.nanoTime() - started;
                     }
                 });
-                League activeLeague = League.open(connection, new RegularSeasonDayAdvanceHandler(runner, date -> {
+                League activeLeague = League.open(connection, params.version(), new RegularSeasonDayAdvanceHandler(runner, date -> {
                     LocalDate regularEnd = com.hockeysim.engine.ops.SeasonScheduleGenerator
                         .seasonStart(league.startSeason(), params.seasonSchedule())
                         .plusDays(params.seasonSchedule().regularSeasonEndOffsetDays());
@@ -115,7 +115,8 @@ final class SimulateSeasonCommand {
             }
             long reportStarted = System.nanoTime();
             if (!results.isEmpty()) printReport(results, params, teams.findAllIds(), allPlayers, controllers, reportOnly,
-                gameRepository, league.startSeason());
+                gameRepository, new SqliteGameRepository(connection).aggregateSeasonReport(league.startSeason()),
+                league.startSeason());
             printRosterOperationsReport(league.startSeason(), teams.findAllIds(), gameRepository,
                 new SqliteInjuredReserveRepository(connection), new SqliteFreeAgentRepository(connection));
             double reportSeconds = (System.nanoTime() - reportStarted) / 1_000_000_000.0;
@@ -144,33 +145,34 @@ final class SimulateSeasonCommand {
         games.findInjuries(season).stream().filter(injury -> injury.durationDays() >= 7)
             .forEach(injury -> irPlacementCounts.merge(injury.teamId(), 1L, Long::sum));
         Map<Long, Integer> emergencyCounts = freeAgents.countEmergencySigningsByTeam(season);
+        Map<Long, Integer> peakRosterSizes = freeAgents.peakRosterSizesByTeam(season);
         System.out.printf("Injuries %d; IR placements %d; active IR %d; emergency signings %d%n",
             injuryCounts.values().stream().mapToLong(Long::longValue).sum(),
             irPlacementCounts.values().stream().mapToLong(Long::longValue).sum(),
             irCounts.values().stream().mapToLong(Long::longValue).sum(),
             emergencyCounts.values().stream().mapToInt(Integer::intValue).sum());
         for (long teamId : teamIds.stream().sorted().toList()) {
-            System.out.printf("Roster operations team %d: injuries=%d IR_placements=%d active_IR=%d emergency_signings=%d%n", teamId,
+            System.out.printf("Roster operations team %d: injuries=%d IR_placements=%d active_IR=%d emergency_signings=%d peak_roster=%d%n", teamId,
                 injuryCounts.getOrDefault(teamId, 0L), irPlacementCounts.getOrDefault(teamId, 0L),
                 irCounts.getOrDefault(teamId, 0L),
-                emergencyCounts.getOrDefault(teamId, 0));
+                emergencyCounts.getOrDefault(teamId, 0), peakRosterSizes.getOrDefault(teamId, 0));
         }
     }
 
     private static void printReport(List<com.hockeysim.engine.sim.GameResult> games, Params params, List<Long> teamIds,
             List<CalibrationRosterPlayer> players, Map<Long, TeamController> controllers, boolean reportOnly,
-            GameRepository gameRepository, int season) {
-        int goals = games.stream().mapToInt(g -> g.goals().size()).sum();
-        int shots = games.stream().mapToInt(g -> g.summary().homeShots() + g.summary().awayShots()).sum();
-        int ppOps = games.stream().mapToInt(g -> g.summary().powerPlayOpportunities()).sum();
-        int ppGoals = games.stream().mapToInt(g -> g.summary().powerPlayGoals()).sum();
-        int ot = (int) games.stream().filter(com.hockeysim.engine.sim.GameResult::wentToOvertime).count();
-        int so = (int) games.stream().filter(com.hockeysim.engine.sim.GameResult::wentToShootout).count();
-        int en = games.stream().mapToInt(g -> g.summary().emptyNetGoals()).sum();
-        int rebounds = games.stream().mapToInt(g -> g.summary().rebounds().size()).sum();
+            GameRepository gameRepository, SeasonReportTotals totals, int season) {
+        int goals = Math.toIntExact(totals.goals());
+        int shots = Math.toIntExact(totals.shots());
+        int ppOps = Math.toIntExact(totals.powerPlayOpportunities());
+        int ppGoals = Math.toIntExact(totals.powerPlayGoals());
+        int ot = Math.toIntExact(totals.overtimeGames());
+        int so = Math.toIntExact(totals.shootoutGames());
+        int en = Math.toIntExact(totals.emptyNetGoals());
+        int rebounds = Math.toIntExact(totals.rebounds());
         System.out.printf(Locale.ROOT, "Rebound events %d (%.3f per game)%n", rebounds, (double) rebounds / games.size());
-        int goalieShots = games.stream().flatMap(g -> g.goalieStats().stream()).mapToInt(com.hockeysim.engine.sim.GoalieGameStats::shotsAgainst).sum();
-        int goalieSaves = games.stream().flatMap(g -> g.goalieStats().stream()).mapToInt(com.hockeysim.engine.sim.GoalieGameStats::saves).sum();
+        int goalieShots = Math.toIntExact(totals.goalieShots());
+        int goalieSaves = Math.toIntExact(totals.goalieSaves());
         double pp = ppOps == 0 ? 0 : (double) ppGoals / ppOps;
         double pk = ppOps == 0 ? 0 : 1 - pp;
         metric(params, "goals/game (both teams, shootout winners excluded)", (double) goals / games.size(), "goals_per_game_both_teams_regulation_ot");

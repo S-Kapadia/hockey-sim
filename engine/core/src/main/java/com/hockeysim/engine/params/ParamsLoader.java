@@ -12,6 +12,7 @@ import org.tomlj.Toml;
 import org.tomlj.TomlParseResult;
 
 public final class ParamsLoader {
+    private static final ObjectMapper JSON = new ObjectMapper();
     private ParamsLoader() {}
 
     public static Params load(Path paramsDir) {
@@ -54,7 +55,7 @@ public final class ParamsLoader {
         ArchetypeSharesParams archetypeShares = ArchetypeSharesParams.fromToml(parseToml(archetypeSharesFile));
         TendencyTiltsParams tendencyTilts = TendencyTiltsParams.fromToml(parseToml(tendencyTiltsFile));
         DraftAgeTargetsParams draftAgeTargets = DraftAgeTargetsParams.fromToml(parseToml(draftAgeTargetsFile));
-        DemographicsParams demographics = DemographicsParams.fromJson(parseJson(demographicsFile));
+        DemographicsParams demographics = DemographicsParams.lazy(demographicsFile);
         // conferenceDivisions loads before rivalries -- rivalries validates its
         // team abbreviations against this file's 32 real abbreviations (decision 22).
         ConferenceDivisionsParams conferenceDivisions =
@@ -68,7 +69,7 @@ public final class ParamsLoader {
         ParodyNamesParams parodyNames = ParodyNamesParams.fromToml(parseToml(parodyNamesFile), realAbbrevs);
         RosterTemplatesParams rosterTemplates = RosterTemplatesParams.fromJson(parseJson(rosterTemplatesFile));
         ProspectPoolsParams prospectPools = ProspectPoolsParams.fromJson(parseJson(prospectPoolsFile));
-        RealPlayerNamesParams realPlayerNames = RealPlayerNamesParams.fromJson(parseJson(realPlayerNamesFile));
+        RealPlayerNamesParams realPlayerNames = RealPlayerNamesParams.lazy(realPlayerNamesFile);
         GamePlayParams gamePlay = GamePlayParams.fromToml(parseToml(gamePlayFile));
         SaveZoneMixParams saveZoneMix = SaveZoneMixParams.fromToml(parseToml(saveZoneMixFile));
         SeasonScheduleParams seasonSchedule = SeasonScheduleParams.fromToml(parseToml(seasonScheduleFile));
@@ -105,7 +106,7 @@ public final class ParamsLoader {
 
     private static JsonNode parseJson(Path file) {
         try {
-            return new ObjectMapper().readTree(file.toFile());
+            return JSON.readTree(file.toFile());
         } catch (IOException e) {
             throw new ParamsException("failed to read " + file + ": " + e.getMessage(), e);
         }

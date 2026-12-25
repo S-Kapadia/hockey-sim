@@ -12,6 +12,17 @@ import java.util.Set;
 
 public final class MigrationRunner {
 
+    public boolean isCurrent(Connection connection, List<Migration> migrations) throws SQLException {
+        int expected = migrations.stream().mapToInt(Migration::version).max().orElse(0);
+        try (Statement statement = connection.createStatement();
+                ResultSet resultSet = statement.executeQuery("SELECT MAX(version) FROM schema_migrations")) {
+            return resultSet.next() && resultSet.getInt(1) == expected && !resultSet.wasNull();
+        } catch (SQLException e) {
+            if (e.getMessage() != null && e.getMessage().contains("no such table: schema_migrations")) return false;
+            throw e;
+        }
+    }
+
     public void migrate(Connection connection, List<Migration> migrations) throws SQLException {
         try (Statement statement = connection.createStatement()) {
             statement.execute("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY)");

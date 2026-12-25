@@ -172,6 +172,33 @@ public final class SqliteGameRepository implements GameRepository {
         return List.copyOf(games);
     }
 
+    public SeasonReportTotals aggregateSeasonReport(int season) {
+        String sql = """
+            SELECT
+              (SELECT COUNT(*) FROM games g JOIN schedule_games q ON q.id=g.id WHERE q.season=? AND q.phase='REGULAR_SEASON') games,
+              (SELECT COALESCE(SUM(g.home_goals+g.away_goals),0) FROM games g JOIN schedule_games q ON q.id=g.id WHERE q.season=? AND q.phase='REGULAR_SEASON') goals,
+              (SELECT COALESCE(SUM(t.shots),0) FROM team_game_stats t JOIN schedule_games q ON q.id=t.game_id WHERE q.season=? AND q.phase='REGULAR_SEASON') shots,
+              (SELECT COALESCE(SUM(t.power_play_opportunities),0) FROM team_game_stats t JOIN schedule_games q ON q.id=t.game_id WHERE q.season=? AND q.phase='REGULAR_SEASON') pp_ops,
+              (SELECT COALESCE(SUM(t.power_play_goals),0) FROM team_game_stats t JOIN schedule_games q ON q.id=t.game_id WHERE q.season=? AND q.phase='REGULAR_SEASON') pp_goals,
+              (SELECT COUNT(*) FROM games g JOIN schedule_games q ON q.id=g.id WHERE q.season=? AND q.phase='REGULAR_SEASON' AND g.went_to_overtime=1) ot_games,
+              (SELECT COUNT(*) FROM games g JOIN schedule_games q ON q.id=g.id WHERE q.season=? AND q.phase='REGULAR_SEASON' AND g.went_to_shootout=1) so_games,
+              (SELECT COALESCE(SUM(s.empty_net_goals),0) FROM skater_game_stats s JOIN schedule_games q ON q.id=s.game_id WHERE q.season=? AND q.phase='REGULAR_SEASON') en_goals,
+              (SELECT COUNT(*) FROM rebound_events r JOIN schedule_games q ON q.id=r.game_id WHERE q.season=? AND q.phase='REGULAR_SEASON') rebounds,
+              (SELECT COALESCE(SUM(s.shots_against),0) FROM goalie_game_stats s JOIN schedule_games q ON q.id=s.game_id WHERE q.season=? AND q.phase='REGULAR_SEASON') goalie_shots,
+              (SELECT COALESCE(SUM(s.saves),0) FROM goalie_game_stats s JOIN schedule_games q ON q.id=s.game_id WHERE q.season=? AND q.phase='REGULAR_SEASON') goalie_saves
+            """;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            for (int i = 1; i <= 11; i++) statement.setInt(i, season);
+            try (ResultSet row = statement.executeQuery()) {
+                row.next();
+                return new SeasonReportTotals(row.getLong("games"), row.getLong("goals"), row.getLong("shots"),
+                    row.getLong("pp_ops"), row.getLong("pp_goals"), row.getLong("ot_games"),
+                    row.getLong("so_games"), row.getLong("en_goals"), row.getLong("rebounds"),
+                    row.getLong("goalie_shots"), row.getLong("goalie_saves"));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to aggregate season report totals", e); }
+    }
+
     @Override public List<GameRecord> findSeasonByPhase(int season, String phase) {
         String sql = "SELECT g.id, g.game_date, g.home_team_id, g.away_team_id, g.home_goals, g.away_goals, "
             + "g.went_to_overtime, g.went_to_shootout, g.shootout_home_goals, g.shootout_away_goals "

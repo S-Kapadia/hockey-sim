@@ -1,13 +1,31 @@
 package com.hockeysim.engine.params;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.nio.file.Path;
+import java.util.function.Supplier;
 
 /** Full names from every player biography in the fitted Reality DB export. */
-public record RealPlayerNamesParams(Set<String> fullNamesLowercase) {
+public final class RealPlayerNamesParams {
+    private final Supplier<Set<String>> loader;
+    private volatile Set<String> cached;
+    public RealPlayerNamesParams(Set<String> names) { this.cached = names; this.loader = () -> names; }
+    private RealPlayerNamesParams(Supplier<Set<String>> loader) { this.loader = loader; }
+    public static RealPlayerNamesParams lazy(Path file) {
+        return new RealPlayerNamesParams(() -> {
+            try { return fromJson(new ObjectMapper().readTree(file.toFile())).fullNamesLowercase(); }
+            catch (java.io.IOException e) { throw new ParamsException("failed to read " + file + ": " + e.getMessage(), e); }
+        });
+    }
+    public Set<String> fullNamesLowercase() {
+        Set<String> value = cached;
+        if (value == null) synchronized (this) { if (cached == null) cached = loader.get(); value = cached; }
+        return value;
+    }
     public static RealPlayerNamesParams fromJson(JsonNode root) {
         JsonNode names = root.get("full_names");
         if (names == null || !names.isArray()) {

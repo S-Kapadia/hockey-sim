@@ -4,15 +4,59 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Path;
+import java.util.function.Supplier;
 
-public record DemographicsParams(
-        Map<String, Double> nationalityShare,
-        Map<String, Double> heightCmByPosition,
-        Map<String, Double> weightKgByPosition,
-        Map<Integer, Double> birthMonthShare,
-        Map<String, Double> shootsLeftShareByPosition,
-        double goalieCatchesRightShare,
-        Map<String, CountryNames> namesAndBirthplacesByCountry) {
+public final class DemographicsParams {
+    private final Map<String, Double> nationalityShare;
+    private final Map<String, Double> heightCmByPosition;
+    private final Map<String, Double> weightKgByPosition;
+    private final Map<Integer, Double> birthMonthShare;
+    private final Map<String, Double> shootsLeftShareByPosition;
+    private final double goalieCatchesRightShare;
+    private final Map<String, CountryNames> namesAndBirthplacesByCountry;
+    private final Supplier<DemographicsParams> loader;
+    private volatile DemographicsParams cached;
+
+    public DemographicsParams(Map<String, Double> nationalityShare, Map<String, Double> heightCmByPosition,
+            Map<String, Double> weightKgByPosition, Map<Integer, Double> birthMonthShare,
+            Map<String, Double> shootsLeftShareByPosition, double goalieCatchesRightShare,
+            Map<String, CountryNames> namesAndBirthplacesByCountry) {
+        this.nationalityShare = nationalityShare; this.heightCmByPosition = heightCmByPosition;
+        this.weightKgByPosition = weightKgByPosition; this.birthMonthShare = birthMonthShare;
+        this.shootsLeftShareByPosition = shootsLeftShareByPosition;
+        this.goalieCatchesRightShare = goalieCatchesRightShare;
+        this.namesAndBirthplacesByCountry = namesAndBirthplacesByCountry;
+        this.loader = null;
+    }
+
+    private DemographicsParams(Supplier<DemographicsParams> loader) {
+        this.nationalityShare = null; this.heightCmByPosition = null; this.weightKgByPosition = null;
+        this.birthMonthShare = null; this.shootsLeftShareByPosition = null; this.goalieCatchesRightShare = 0;
+        this.namesAndBirthplacesByCountry = null; this.loader = loader;
+    }
+
+    public static DemographicsParams lazy(Path file) {
+        return new DemographicsParams(() -> {
+            try { return fromJson(new com.fasterxml.jackson.databind.ObjectMapper().readTree(file.toFile())); }
+            catch (java.io.IOException e) { throw new ParamsException("failed to read " + file + ": " + e.getMessage(), e); }
+        });
+    }
+
+    private DemographicsParams value() {
+        if (loader == null) return this;
+        DemographicsParams value = cached;
+        if (value == null) synchronized (this) { if (cached == null) cached = loader.get(); value = cached; }
+        return value;
+    }
+
+    public Map<String, Double> nationalityShare() { return value().nationalityShare; }
+    public Map<String, Double> heightCmByPosition() { return value().heightCmByPosition; }
+    public Map<String, Double> weightKgByPosition() { return value().weightKgByPosition; }
+    public Map<Integer, Double> birthMonthShare() { return value().birthMonthShare; }
+    public Map<String, Double> shootsLeftShareByPosition() { return value().shootsLeftShareByPosition; }
+    public double goalieCatchesRightShare() { return value().goalieCatchesRightShare; }
+    public Map<String, CountryNames> namesAndBirthplacesByCountry() { return value().namesAndBirthplacesByCountry; }
 
     public record WeightedName(String name, int count) {}
 
