@@ -81,3 +81,13 @@ footer span { color: #6fc0a7; margin: 0 5px; }
 .archetype-track { height: 5px; background: #26343d; border-radius: 2px; overflow: hidden; }
 .archetype-track i { display: block; height: 100%; background: #63ad96; }
 @media (max-width: 900px) { .player-hero { align-items: start; flex-direction: column; } .player-bio-grid { width: 100%; } }
+.sim-controls { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 10px 0 13px; padding: 13px 16px; border: 1px solid #2a3944; background: #141f27e8; }
+.sim-status { display: grid; gap: 4px; min-width: 180px; }
+.sim-status .eyebrow { margin-bottom: 1px; }
+.sim-status strong { color: #dce8e8; font-size: 12px; }
+.sim-status span { color: #81919a; font-size: 10px; }
+.sim-status .error-message { color: #e5a79c; }
+.sim-actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: end; }
+.sim-actions button { min-height: 32px; padding: 0 12px; font-size: 10px; }
+.sim-actions button:disabled { opacity: .43; cursor: not-allowed; }
+@media (max-width: 900px) { .sim-controls { align-items: start; flex-direction: column; } .sim-actions { justify-content: start; } }

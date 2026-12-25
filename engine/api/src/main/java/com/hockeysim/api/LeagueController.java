@@ -13,7 +13,11 @@ import java.time.LocalDate;
 @RequestMapping("/api/v1/leagues")
 public class LeagueController {
     private final LeagueService leagues;
-    public LeagueController(LeagueService leagues) { this.leagues = leagues; }
+    private final SimulationCoordinator simulations;
+    public LeagueController(LeagueService leagues, SimulationCoordinator simulations) {
+        this.leagues = leagues;
+        this.simulations = simulations;
+    }
 
     @GetMapping
     public LeagueList list() { return new LeagueList(leagues.list()); }
@@ -66,6 +70,26 @@ public class LeagueController {
         return leagues.playerPage(leagueId, playerId, season);
     }
 
+    @PostMapping("/{leagueId}/simulation")
+    public SimulationCoordinator.Progress startSimulation(@PathVariable String leagueId,
+            @RequestBody StartSimulationRequest request) {
+        if (request == null) throw new IllegalArgumentException("operation is required");
+        if (request.operation() == null) throw new IllegalArgumentException("operation is required");
+        SimulationCoordinator.Operation operation;
+        try {
+            operation = SimulationCoordinator.Operation.valueOf(request.operation());
+        } catch (IllegalArgumentException exception) {
+            throw new IllegalArgumentException("operation must be DAY, WEEK, REGULAR_SEASON, or PLAYOFFS", exception);
+        }
+        return simulations.start(leagueId, operation);
+    }
+
+    @GetMapping("/{leagueId}/simulation")
+    public SimulationCoordinator.Progress simulationProgress(@PathVariable String leagueId) {
+        return simulations.progress(leagueId);
+    }
+
     public record LeagueList(java.util.List<LeagueService.LeagueSummary> leagues) {}
     public record CreateLeagueRequest(String name, long seed) {}
+    public record StartSimulationRequest(String operation) {}
 }

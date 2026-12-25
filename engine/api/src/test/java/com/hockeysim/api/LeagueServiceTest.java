@@ -24,6 +24,7 @@ import java.time.LocalDate;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -150,6 +151,27 @@ class LeagueServiceTest {
         assertEquals("POWER_PLAY", summary.scoring().getFirst().strength());
         assertEquals(1, summary.scoring().getFirst().assists().size());
         assertEquals(1, summary.threeStars().getFirst().rank());
+    }
+
+    @Test
+    void simulationRunsInBackgroundAndRejectsASecondOwnerForTheSameLeague() throws Exception {
+        Path saves = temp.resolve("simulations");
+        LeagueService service = new LeagueService(saves, Path.of(System.getProperty("paramsDir")));
+        var league = service.create("SimTest", 8L);
+        try (SimulationCoordinator simulations = new SimulationCoordinator(service)) {
+            assertEquals("RUNNING", simulations.start(league.id(), SimulationCoordinator.Operation.DAY).state());
+            assertThrows(SimulationConflictException.class,
+                () -> simulations.start(league.id(), SimulationCoordinator.Operation.DAY));
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
+            SimulationCoordinator.Progress progress;
+            do {
+                progress = simulations.progress(league.id());
+                if (!progress.state().equals("RUNNING")) break;
+                Thread.sleep(50);
+            } while (System.nanoTime() < deadline);
+            assertEquals("SUCCEEDED", progress.state());
+            assertEquals(1, progress.completedDays());
+        }
     }
 
 }

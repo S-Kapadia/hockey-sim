@@ -44,6 +44,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Semaphore;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -53,6 +55,7 @@ public class LeagueService {
     private static final Pattern SAFE_ID = Pattern.compile("[A-Za-z0-9_-]+");
     private final Path savesDirectory;
     private final Path paramsDirectory;
+    private final Map<String, Semaphore> simulationOwners = new ConcurrentHashMap<>();
 
     public LeagueService(
             @Value("${hockeysim.saves-directory}") Path savesDirectory,
@@ -103,6 +106,15 @@ public class LeagueService {
     }
 
     public LeagueSummary openForSimulation(String id) {
+        acquireSimulationOwner(id);
+        try {
+            return openForSimulationOwned(id);
+        } finally {
+            releaseSimulationOwner(id);
+        }
+    }
+
+    LeagueSummary openForSimulationOwned(String id) {
         Path file = resolve(id);
         if (!Files.isRegularFile(file)) throw new LeagueNotFoundException(id);
         try (Connection connection = Database.open(file)) {
@@ -116,6 +128,33 @@ public class LeagueService {
             throw new SaveIncompatibleException(
                 "This save could not be opened or upgraded to the current schema. Its data was not changed beyond any completed migration steps.",
                 exception);
+        }
+    }
+
+    void acquireSimulationOwner(String id) {
+        if (!tryAcquireSimulationOwner(id)) throw new SimulationConflictException("A simulation is already running for this league.");
+    }
+
+    boolean tryAcquireSimulationOwner(String id) {
+        Path file = resolve(id);
+        if (!Files.isRegularFile(file)) throw new LeagueNotFoundException(id);
+        return simulationOwners.computeIfAbsent(id, ignored -> new Semaphore(1)).tryAcquire();
+    }
+
+    void releaseSimulationOwner(String id) {
+        Semaphore owner = simulationOwners.get(id);
+        if (owner != null) owner.release();
+    }
+
+    Path savePathForSimulationOwner(String id) { return resolve(id); }
+    Path paramsDirectory() { return paramsDirectory; }
+
+    boolean isSeasonComplete(String id, int season) {
+        try (Connection connection = readOnly(resolve(id))) {
+            var series = new com.hockeysim.engine.storage.SqlitePlayoffRepository(connection).findSeason(season);
+            return series.size() == 15 && series.stream().allMatch(com.hockeysim.engine.storage.PlayoffSeriesRecord::complete);
+        } catch (SQLException e) {
+            throw new LeagueNotFoundException(id);
         }
     }
 

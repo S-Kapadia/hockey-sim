@@ -1,14 +1,22 @@
 import type { GameSummary, PlayerPage, ScheduleGame, Standing, TeamRoster } from './api'
+import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table'
 
 export function StandingsTable({ rows, onTeam }: { rows: Standing[]; onTeam: (teamId: number) => void }) {
+  const columns: ColumnDef<Standing>[] = [
+    { accessorKey: 'rank', header: '#' },
+    { id: 'team', header: 'Team', cell: ({ row }) => <TeamLink team={row.original} onClick={() => onTeam(row.original.teamId)} /> },
+    { accessorKey: 'gp', header: 'GP' }, { accessorKey: 'wins', header: 'W' },
+    { accessorKey: 'losses', header: 'L' }, { accessorKey: 'otLosses', header: 'OTL' },
+    { accessorKey: 'points', header: 'Pts' }, { accessorKey: 'goalsFor', header: 'GF' },
+    { accessorKey: 'goalsAgainst', header: 'GA' },
+    { id: 'lastTen', header: 'L10', accessorFn: (team) => `${team.l10Wins}-${team.l10Losses}-${team.l10OtLosses}` },
+  ]
+  const table = useReactTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() })
   return <div className="table-wrap"><table>
-    <thead><tr><th>#</th><th>Team</th><th>GP</th><th>W</th><th>L</th><th>OTL</th><th>Pts</th><th>GF</th><th>GA</th><th>L10</th></tr></thead>
-    <tbody>{rows.map((team) => <tr key={team.teamId}>
-      <td>{team.rank}</td>
-      <td><TeamLink team={team} onClick={() => onTeam(team.teamId)} /></td>
-      <td>{team.gp}</td><td>{team.wins}</td><td>{team.losses}</td><td>{team.otLosses}</td><td>{team.points}</td>
-      <td>{team.goalsFor}</td><td>{team.goalsAgainst}</td><td>{team.l10Wins}-{team.l10Losses}-{team.l10OtLosses}</td>
-    </tr>)}</tbody>
+    <thead>{table.getHeaderGroups().map((group) => <tr key={group.id}>{group.headers.map((header) =>
+      <th key={header.id}>{header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}</th>)}</tr>)}</thead>
+    <tbody>{table.getRowModel().rows.map((row) => <tr key={row.id}>{row.getVisibleCells().map((cell) =>
+      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}</tr>)}</tbody>
   </table></div>
 }
 

@@ -1,6 +1,6 @@
-import { useMemo, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createLeague, getGameSummary, getLeagues, getPlayerPage, getSchedule, getStandings, getTeamRoster, openLeague, type League } from './api'
+import { createLeague, getGameSummary, getLeagues, getPlayerPage, getSchedule, getSimulationProgress, getStandings, getTeamRoster, openLeague, startSimulation, type League, type SimulationOperation } from './api'
 import { GameSummaryPanel, PlayerProfilePanel, ScheduleTable, StandingsTable, TeamRosterPanel } from './pages'
 
 type Page = { kind: 'standings' } | { kind: 'schedule' } | { kind: 'game'; gameId: number }
@@ -33,6 +33,12 @@ export default function App() {
   const playerQuery = useQuery({ queryKey: ['player', selectedId, page.kind === 'player' ? page.playerId : null, season],
     queryFn: () => getPlayerPage(selectedId, (page as Extract<Page, { kind: 'player' }>).playerId, season!),
     enabled: page.kind === 'player' && Boolean(selectedId && season) })
+  const simulationQuery = useQuery({ queryKey: ['simulation', selectedId], queryFn: () => getSimulationProgress(selectedId),
+    enabled: Boolean(selectedId), refetchInterval: (query) => query.state.data?.state === 'RUNNING' ? 1000 : false })
+  const simulation = useMutation({
+    mutationFn: (operation: SimulationOperation) => startSimulation(selectedId, operation),
+    onSuccess: (progress) => cache.setQueryData(['simulation', selectedId], progress),
+  })
   const create = useMutation({
     mutationFn: () => createLeague(name.trim(), Number(seed)),
     onSuccess: async (league) => {
@@ -45,6 +51,18 @@ export default function App() {
     onError: (error) => setFormError(error.message),
   })
   const selected: League | undefined = selectedQuery.data
+  const priorSimState = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    const state = simulationQuery.data?.state
+    if (state && priorSimState.current === 'RUNNING' && state !== 'RUNNING') {
+      void cache.invalidateQueries({ queryKey: ['league-open', selectedId] })
+      void cache.invalidateQueries({ queryKey: ['standings', selectedId] })
+      void cache.invalidateQueries({ queryKey: ['schedule', selectedId] })
+      void cache.invalidateQueries({ queryKey: ['team-roster', selectedId] })
+      void cache.invalidateQueries({ queryKey: ['player', selectedId] })
+    }
+    priorSimState.current = state
+  }, [cache, selectedId, simulationQuery.data?.state])
   const pageTitle = useMemo(() => {
     if (page.kind === 'standings') return 'Standings'
     if (page.kind === 'schedule') return 'Schedule & results'
@@ -89,6 +107,22 @@ export default function App() {
         </section>
 
         {selectedId && <>
+          <section className="sim-controls" aria-label="Simulation controls">
+            <div className="sim-status">
+              <p className="eyebrow">SIMULATION</p>
+              <strong>{simulationQuery.data?.seasonComplete ? 'Season complete' : simulationQuery.data?.state === 'RUNNING' ? 'Simulation running' : simulationQuery.data?.state === 'FAILED' ? 'Simulation stopped' : 'Ready to simulate'}</strong>
+              <span>{simulationQuery.data?.currentDate ?? selected?.currentDate} · {simulationQuery.data?.phase?.replaceAll('_', ' ') ?? selected?.phase.replaceAll('_', ' ')}</span>
+              {simulationQuery.data?.state === 'RUNNING' && <span>{simulationQuery.data.completedDays} days processed</span>}
+              {simulationQuery.data?.state === 'FAILED' && simulationQuery.data.message && <span className="error-message">{simulationQuery.data.message}</span>}
+              {simulation.error && <span className="error-message" role="alert">{simulation.error.message}</span>}
+            </div>
+            <div className="sim-actions">
+              <button disabled={simulation.isPending || simulationQuery.isLoading || simulationQuery.data?.state === 'RUNNING' || simulationQuery.data?.seasonComplete || !selected} onClick={() => simulation.mutate('DAY')}>Sim day</button>
+              <button disabled={simulation.isPending || simulationQuery.isLoading || simulationQuery.data?.state === 'RUNNING' || simulationQuery.data?.seasonComplete || !selected} onClick={() => simulation.mutate('WEEK')}>Sim week</button>
+              <button disabled={simulation.isPending || simulationQuery.isLoading || simulationQuery.data?.state === 'RUNNING' || simulationQuery.data?.seasonComplete || !selected || selected?.phase === 'PLAYOFFS'} onClick={() => simulation.mutate('REGULAR_SEASON')}>To regular-season end</button>
+              <button disabled={simulation.isPending || simulationQuery.isLoading || simulationQuery.data?.state === 'RUNNING' || simulationQuery.data?.seasonComplete || !selected} onClick={() => simulation.mutate('PLAYOFFS')}>Through playoffs</button>
+            </div>
+          </section>
           <nav className="page-nav" aria-label="League pages">
             {page.kind === 'team' || page.kind === 'player' || page.kind === 'game'
               ? <button className="nav-button" onClick={() => setPage({ kind: 'standings' })}>← Standings</button>

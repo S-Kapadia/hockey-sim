@@ -325,8 +325,8 @@ subcommands to read back the generated league.
 | Module | Stack | Status | Notes |
 |---|---|---|---|
 | `engine/core` + `engine/cli` | Java 21, Gradle | Done, E0 + E1 + E2 | See above |
-| `api/` | Spring Boot | Not started | Depends on `engine/core`; single JVM process also serves the built frontend |
-| `web/` | Vite + React + TypeScript | Not started | Frontend |
+| `engine/api/` | Spring Boot 4, Gradle | Done, A1 | Same-JVM engine API; safe local save discovery/open; read-only viewer APIs; per-league background sim owner with progress polling; serves Vite assets in the boot jar |
+| `web/` | Vite + React + TypeScript | Done, A1 | League picker/create, standings, schedule/results, game summaries, roster/player pages, sim controls; Vitest components and Playwright single-process smoke |
 | `params/` | JSON/TOML | Fitted and E2 tuned | `authored/` has league, roster-generation and save-zone settings; `fitted/` has D2c base rates and D2d player/roster inputs; `tuned/gameplay.toml` holds the E2 final offsets and deployment/high-end values. Calibration automation remains D3 work. |
 
 ## Build ownership and extension seams

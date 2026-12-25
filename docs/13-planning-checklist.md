@@ -226,4 +226,4 @@ Current position: E3 (league advancement and schedule) complete; D3 calibration 
 - [x] [E] Spring Boot serves the built frontend, one local process (12)
 - [x] [D] Visual design: Hockey GM style, dark mode (12)
 - [ ] [P] Exact stat tables, charts, filters -> A2
-- [ ] [E] API endpoints, long-sim UX, multi-league UI -> A1, A2
+- [x] [E] A1 API endpoints, background sim progress, and multi-league viewer -> A1; exact stat tables, charts, and filters remain A2

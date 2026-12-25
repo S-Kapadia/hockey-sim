@@ -126,6 +126,17 @@ export type PlayerPage = {
   seasonStats: PlayerSeasonStats[]
 }
 
+export type SimulationOperation = 'DAY' | 'WEEK' | 'REGULAR_SEASON' | 'PLAYOFFS'
+export type SimulationProgress = {
+  state: 'IDLE' | 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'COMPLETE'
+  operation: SimulationOperation | null
+  currentDate: string
+  phase: string
+  completedDays: number
+  message: string | null
+  seasonComplete: boolean
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api/v1${path}`, {
     ...init,
@@ -154,5 +165,11 @@ export const getTeamRoster = (id: string, teamId: number, season: number) =>
   request<TeamRoster>(`/leagues/${encodeURIComponent(id)}/teams/${teamId}/roster?season=${season}`)
 export const getPlayerPage = (id: string, playerId: number, season: number) =>
   request<PlayerPage>(`/leagues/${encodeURIComponent(id)}/players/${playerId}?season=${season}`)
+export const getSimulationProgress = (id: string) =>
+  request<SimulationProgress>(`/leagues/${encodeURIComponent(id)}/simulation`)
+export const startSimulation = (id: string, operation: SimulationOperation) =>
+  request<SimulationProgress>(`/leagues/${encodeURIComponent(id)}/simulation`, {
+    method: 'POST', body: JSON.stringify({ operation }),
+  })
 export const createLeague = (name: string, seed: number) =>
   request<League>('/leagues', { method: 'POST', body: JSON.stringify({ name, seed }) })

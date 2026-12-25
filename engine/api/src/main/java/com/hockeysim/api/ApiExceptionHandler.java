@@ -33,6 +33,11 @@ public class ApiExceptionHandler {
         return error(HttpStatus.CONFLICT, "GAME_NOT_COMPLETE", exception.getMessage());
     }
 
+    @ExceptionHandler(SimulationConflictException.class)
+    ResponseEntity<Map<String, Object>> simulationConflict(SimulationConflictException exception) {
+        return error(HttpStatus.CONFLICT, "SIMULATION_CONFLICT", exception.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<Map<String, Object>> internal(Exception exception) {
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "The request could not be completed.");

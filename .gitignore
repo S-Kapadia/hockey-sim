@@ -1,5 +1,7 @@
 # Data cache and generated artifacts
 data/
+web/playwright-report/
+web/test-results/
 
 # League save files
 *.sqlite
