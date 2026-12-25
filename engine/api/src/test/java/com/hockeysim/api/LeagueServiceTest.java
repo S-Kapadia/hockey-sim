@@ -31,12 +31,13 @@ class LeagueServiceTest {
     @TempDir Path temp;
 
     @Test
-    void createsListsOpensAndComputesStandingsForGeneratedLeague() {
+    void createsListsOpensAndComputesStandingsForGeneratedLeague() throws Exception {
         Path saves = temp.resolve("saves");
         Path params = Path.of(System.getProperty("paramsDir")).toAbsolutePath();
         LeagueService service = new LeagueService(saves, params);
 
         var created = service.create("Test_League-1", 42L);
+        Files.writeString(saves.resolve("Broken.sqlite"), "not a sqlite database");
 
         assertEquals("Test_League-1", created.id());
         assertEquals("Test_League-1", service.open(created.id()).name());
@@ -46,7 +47,11 @@ class LeagueServiceTest {
         assertEquals(1, standings.teams().getFirst().rank());
         assertEquals(0, standings.teams().getFirst().gp());
         assertEquals(0, standings.teams().getFirst().l10Wins());
-        assertTrueDirectoryContainsOnlySave(saves);
+        try (var files = Files.list(saves)) {
+            assertEquals(List.of("Broken.sqlite", "Test_League-1.sqlite"),
+                files.filter(path -> path.getFileName().toString().endsWith(".sqlite"))
+                    .map(path -> path.getFileName().toString()).sorted().toList());
+        }
     }
 
     @Test
@@ -147,11 +152,4 @@ class LeagueServiceTest {
         assertEquals(1, summary.threeStars().getFirst().rank());
     }
 
-    private static void assertTrueDirectoryContainsOnlySave(Path saves) {
-        try (var files = Files.list(saves)) {
-            assertEquals("Test_League-1.sqlite", files.findFirst().orElseThrow().getFileName().toString());
-        } catch (java.io.IOException e) {
-            throw new AssertionError(e);
-        }
-    }
 }

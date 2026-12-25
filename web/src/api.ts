@@ -133,7 +133,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   })
   if (!response.ok) {
     const payload = await response.json().catch(() => null)
-    throw new Error(payload?.error?.message ?? `Request failed (${response.status})`)
+    const code = payload?.error?.code ?? `HTTP_${response.status}`
+    const message = payload?.error?.message ?? 'The server rejected the request.'
+    throw new Error(`${code}: ${message}`)
   }
   return response.json() as Promise<T>
 }

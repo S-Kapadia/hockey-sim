@@ -80,8 +80,8 @@ public class LeagueService {
                         var league = new SqliteLeagueRepository(connection).find();
                         var calendar = new SqliteCalendarStateRepository(connection).find();
                         if (league.isPresent() && calendar.isPresent()) result.add(summary(id, league.get(), calendar.get()));
-                    } catch (SQLException ignored) {
-                        // Incomplete or inaccessible files are not valid saves and are omitted.
+                    } catch (SQLException | RuntimeException ignored) {
+                        // A malformed, old, or inaccessible save must not prevent listing healthy saves.
                     }
                 }
             }
