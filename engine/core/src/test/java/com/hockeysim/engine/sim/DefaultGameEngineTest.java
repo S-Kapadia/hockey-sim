@@ -132,6 +132,11 @@ class DefaultGameEngineTest {
                 assertFalse(result.wentToShootout());
                 assertEquals(5, result.summary().overtimeSkatersPerSide());
                 assertTrue(result.summary().overtimeSeconds() > 0);
+                assertEquals(0, result.goalieStats().stream()
+                    .mapToInt(goalie -> goalie.components().overtimeLosses()).sum(),
+                    "playoff overtime loser is recorded as a loss");
+                assertEquals(1, result.goalieStats().stream()
+                    .mapToInt(goalie -> goalie.components().losses()).sum());
             }
         }
         assertTrue(overtimeSeen, "fixed seed sample should exercise a playoff OT");
@@ -177,6 +182,60 @@ class DefaultGameEngineTest {
             if (result.wentToShootout()) assertEquals(0, overtimeGoals);
             else if (result.wentToOvertime()) assertEquals(1, overtimeGoals);
         }
+    }
+
+    @Test void specialTeamsGoalStrengthAndShootoutScoresReconcile() {
+        var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
+        var engine = new DefaultGameEngine(params, new RngStreams(912340));
+        long powerPlayGoals = 0;
+        long teamPowerPlayGoals = 0;
+        long playerPowerPlayGoals = 0;
+        long playerPowerPlayAssists = 0;
+        long eventPowerPlayAssists = 0;
+        long shortHandedGoals = 0;
+        long playerShortHandedGoals = 0;
+        long playerShortHandedAssists = 0;
+        long eventShortHandedAssists = 0;
+        long shootouts = 0;
+        for (int id = 1; id <= 400; id++) {
+            var result = engine.simulate(new GameInput(id, 2026, LocalDate.of(2026, 10, 1).plusDays(id),
+                new TeamView(1), new TeamView(2), GameMode.REGULAR_SEASON), controller(10), controller(100));
+            powerPlayGoals += result.goals().stream().filter(g -> g.strength() == Strength.POWER_PLAY).count();
+            shortHandedGoals += result.goals().stream().filter(g -> g.strength() == Strength.SHORT_HANDED).count();
+            eventPowerPlayAssists += result.goals().stream().filter(g -> g.strength() == Strength.POWER_PLAY)
+                .mapToLong(g -> (g.primaryAssistId().isPresent() ? 1 : 0) + (g.secondaryAssistId().isPresent() ? 1 : 0)).sum();
+            eventShortHandedAssists += result.goals().stream().filter(g -> g.strength() == Strength.SHORT_HANDED)
+                .mapToLong(g -> (g.primaryAssistId().isPresent() ? 1 : 0) + (g.secondaryAssistId().isPresent() ? 1 : 0)).sum();
+            teamPowerPlayGoals += result.teamStats().stream().mapToLong(TeamGameStats::powerPlayGoals).sum();
+            playerPowerPlayGoals += result.skaterStats().stream().mapToLong(s -> s.components().powerPlayGoals()).sum();
+            playerPowerPlayAssists += result.skaterStats().stream().mapToLong(s -> s.components().powerPlayAssists()).sum();
+            playerShortHandedGoals += result.skaterStats().stream().mapToLong(s -> s.components().shortHandedGoals()).sum();
+            playerShortHandedAssists += result.skaterStats().stream().mapToLong(s -> s.components().shortHandedAssists()).sum();
+            if (result.wentToShootout()) {
+                shootouts++;
+                assertNotEquals(result.summary().shootoutHomeGoals(), result.summary().shootoutAwayGoals(),
+                    "shootout tally includes all sudden-death rounds and has a winner");
+                assertEquals(result.goals().size() + 1, result.homeGoals() + result.awayGoals(),
+                    "shootout final score adds exactly one deciding goal to goal events");
+                assertEquals(result.homeGoals() > result.awayGoals(),
+                    result.summary().shootoutHomeGoals() > result.summary().shootoutAwayGoals());
+            } else {
+                assertEquals(result.goals().size(), result.homeGoals() + result.awayGoals());
+            }
+        }
+        assertTrue(powerPlayGoals > 0 && shortHandedGoals > 0 && shootouts > 0);
+        assertEquals(teamPowerPlayGoals, powerPlayGoals);
+        assertEquals(teamPowerPlayGoals, playerPowerPlayGoals);
+        assertEquals(eventPowerPlayAssists, playerPowerPlayAssists);
+        assertEquals(shortHandedGoals, playerShortHandedGoals);
+        assertEquals(eventShortHandedAssists, playerShortHandedAssists);
+    }
+
+    @Test void goalStrengthUsesManpowerBeforePowerPlayExpires() {
+        assertEquals(Strength.POWER_PLAY, DefaultGameEngine.goalStrength(true, false, false));
+        assertEquals(Strength.SHORT_HANDED, DefaultGameEngine.goalStrength(false, true, false));
+        assertEquals(Strength.EMPTY_NET, DefaultGameEngine.goalStrength(false, false, true));
+        assertEquals(Strength.EVEN_STRENGTH, DefaultGameEngine.goalStrength(false, false, false));
     }
 
     @Test void completedGameWiringRecordsPullsEmptyNetPlusMinusInjuriesAndAssists() {

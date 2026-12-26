@@ -176,24 +176,35 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             }
             if (score[0] == score[1] && input.mode() == GameMode.REGULAR_SEASON) {
                 so = true;
+                int tiedScoreBeforeShootout = score[0];
                 int[] shoot = shootout(game, h, a, score, homeGoalieId, awayGoalieId, goalies);
                 shootoutHomeGoals = shoot[0]; shootoutAwayGoals = shoot[1];
                 if (score[0] == score[1]) { // sudden death is bounded only by a keyed eventual decision
                     int round = 0;
-                    while (score[0] == score[1]) {
-                        var r = game.stream(Subsystem.GAME_SHOOTOUT, "sudden:" + round++);
-                        int side = round % 2 == 1 ? 0 : 1;
-                        long goalie = side == 0 ? awayGoalieId : homeGoalieId;
-                        goalies.get(goalie)[5]++;
-                        if (r.nextDouble() < .33) score[side]++;
-                        else goalies.get(goalie)[6]++;
+                    while (shootoutHomeGoals == shootoutAwayGoals) {
+                        for (int side = 0; side < 2; side++) {
+                            var r = game.stream(Subsystem.GAME_SHOOTOUT, "sudden:" + round + ":" + side);
+                            long goalie = side == 0 ? awayGoalieId : homeGoalieId;
+                            goalies.get(goalie)[5]++;
+                            if (r.nextDouble() < .33) {
+                                if (side == 0) shootoutHomeGoals++; else shootoutAwayGoals++;
+                                score[side]++;
+                            } else goalies.get(goalie)[6]++;
+                        }
+                        round++;
                     }
                 }
-                if (score[0] > score[1]) score[0] = score[1] + 1; else score[1] = score[0] + 1;
+                if (shootoutHomeGoals > shootoutAwayGoals) {
+                    score[0] = tiedScoreBeforeShootout + 1;
+                    score[1] = tiedScoreBeforeShootout;
+                } else {
+                    score[0] = tiedScoreBeforeShootout;
+                    score[1] = tiedScoreBeforeShootout + 1;
+                }
                 // Record shootout goals separately from regulation/OT goal events.
                 plays.add(new ScoringPlay(5, 0, score[0] > score[1] ? input.home().teamId() : input.away().teamId(),
                     score[0] > score[1] ? h.startingGoalieId() : a.startingGoalieId(), OptionalLong.empty(), OptionalLong.empty(),
-                    Strength.EVEN_STRENGTH, "Shootout " + shoot[0] + "-" + shoot[1]));
+                    Strength.EVEN_STRENGTH, "Shootout " + shootoutHomeGoals + "-" + shootoutAwayGoals));
             }
         }
         Comparator<GoalEvent> eventOrder = Comparator.comparingInt(GoalEvent::period)
@@ -213,8 +224,11 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         List<TeamGameStats> teamStats = List.of(teamStat(input, homeShift, input.home().teamId(), score[0], score[1], attempts[0], shots[0], ppOps[0], ppGoals[0], ppOps[1], ppGoals[1], skater, events),
             teamStat(input, awayShift, input.away().teamId(), score[1], score[0], attempts[1], shots[1], ppOps[1], ppGoals[1], ppOps[0], ppGoals[0], skater, events));
         boolean homeWin = score[0] > score[1];
-        int homeWins = homeWin ? 1 : 0, homeLosses = !homeWin && !ot ? 1 : 0, homeOtLosses = !homeWin && ot ? 1 : 0;
-        int awayWins = !homeWin ? 1 : 0, awayLosses = homeWin && !ot ? 1 : 0, awayOtLosses = homeWin && ot ? 1 : 0;
+        boolean regularSeason = input.mode() == GameMode.REGULAR_SEASON;
+        int homeWins = homeWin ? 1 : 0, homeLosses = !homeWin && (!ot || !regularSeason) ? 1 : 0,
+            homeOtLosses = !homeWin && ot && regularSeason ? 1 : 0;
+        int awayWins = !homeWin ? 1 : 0, awayLosses = homeWin && (!ot || !regularSeason) ? 1 : 0,
+            awayOtLosses = homeWin && ot && regularSeason ? 1 : 0;
         List<GoalieGameStats> goalieStats = List.of(new GoalieGameStats(input.gameId(), input.home().teamId(), homeGoalieId, true,
                 (int) goalies.get(homeGoalieId)[0], (int) goalies.get(homeGoalieId)[1], (int) goalies.get(homeGoalieId)[2],
                 (int) goalies.get(homeGoalieId)[3], goalies.get(homeGoalieId)[4], (int) goalies.get(homeGoalieId)[7], goalies.get(homeGoalieId)[3] == 0 ? 1 : 0,
@@ -536,19 +550,20 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 int eventRemaining = remaining - game.stream(Subsystem.GAME_GOALS,
                     "time:seg:"+period+":"+remaining+":"+side+":"+i).nextInt(1, dt);
                 score[side]++; scorerStats[3]++;
-                if (ppRemaining[side] > 0) ppGoals[side]++;
-                if (ppRemaining[side] > 0) penaltyBoxes[1-side].onPowerPlayGoal();
+                boolean powerPlayGoal = ppRemaining[side] > 0;
+                boolean shortHandedGoal = ppRemaining[1-side] > 0;
+                if (powerPlayGoal) ppGoals[side]++;
+                if (powerPlayGoal) penaltyBoxes[1-side].onPowerPlayGoal();
                 ppRemaining[side] = penaltyBoxes[1-side].shortHandedSeconds();
                 List<AssistCandidate> assistCandidates = players.stream().filter(id -> id != scorer)
                 .map(id -> new AssistCandidate(id, 1.0 / Math.max(1, players.size()), ratings.playmakingRating(id), 0,
                         own.assignment.defensePairs().stream().anyMatch(pair -> pair.contains(id)))).toList();
-                GoalAssists credited = assistModel.choose(assistCandidates, scorer, 1, ppRemaining[side] > 0,
+                GoalAssists credited = assistModel.choose(assistCandidates, scorer, 1, powerPlayGoal,
                     game.stream(Subsystem.GAME_ASSISTS, "seg:"+period+":"+remaining+":"+side+":"+i));
                 credited.primary().ifPresent(id -> stats.get(id)[8]++);
                 credited.secondary().ifPresent(id -> stats.get(id)[9]++);
                 long team = side == 0 ? input.home().teamId() : input.away().teamId();
-                Strength strength = shootingAtEmptyNet ? Strength.EMPTY_NET : ppRemaining[side] > 0 ? Strength.POWER_PLAY
-                    : ppRemaining[1-side] > 0 ? Strength.SHORT_HANDED : Strength.EVEN_STRENGTH;
+                Strength strength = goalStrength(powerPlayGoal, shortHandedGoal, shootingAtEmptyNet);
                 List<Long> defending = defenders;
                 if (fiveOnFive) {
                     players.forEach(id -> own.extra.get(id).goalsFor++);
@@ -648,6 +663,12 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         if (strength == Strength.POWER_PLAY) return;
         scoringTeamOnIce.forEach(id -> stats.get(id)[6]++);
         defendingTeamOnIce.forEach(id -> stats.get(id)[6]--);
+    }
+
+    static Strength goalStrength(boolean powerPlay, boolean shortHanded, boolean emptyNet) {
+        if (powerPlay) return Strength.POWER_PLAY;
+        if (shortHanded) return Strength.SHORT_HANDED;
+        return emptyNet ? Strength.EMPTY_NET : Strength.EVEN_STRENGTH;
     }
     private void refreshDeployments(GameInput input, TeamShiftState own, TeamShiftState opponent, int[] ownScore,
             int secondsRemaining, boolean refreshForwards, boolean refreshDefense, boolean stoppage) {
