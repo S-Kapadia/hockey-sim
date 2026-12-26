@@ -224,11 +224,12 @@ final class SimulateSeasonCommand {
         long eventGoalTotal = games.stream().mapToLong(game -> game.goals().size()).sum();
         long teamGoalTotal = games.stream().flatMap(game -> game.teamStats().stream())
             .mapToLong(com.hockeysim.engine.sim.TeamGameStats::goalsFor).sum();
+        long finalScoreGoalTotal = games.stream().mapToLong(game -> game.homeGoals() + game.awayGoals()).sum();
         long shootoutDecisions = games.stream().filter(com.hockeysim.engine.sim.GameResult::wentToShootout).count();
         System.out.printf("Strength goals PP event/team/player=%d/%d/%d; EV=%d; SH event/player=%d/%d; empty-net=%d%n",
             eventPpGoals, teamPpGoals, playerPpGoals, eventEvenGoals, eventShGoals, playerShGoals, eventEmptyNetGoals);
-        System.out.printf("All goal lines: event goals=%d; team goals=%d; team goals minus SO decisions=%d%n",
-            eventGoalTotal, teamGoalTotal, teamGoalTotal - shootoutDecisions);
+        System.out.printf("All goal lines: event goals=%d; team-stat goals=%d; final-score goals minus SO decisions=%d%n",
+            eventGoalTotal, teamGoalTotal, finalScoreGoalTotal - shootoutDecisions);
         System.out.printf("Special-teams assists PP=%d SH=%d%n", playerPpAssists, playerShAssists);
         long plusMinusSum = games.stream().flatMap(game -> game.skaterStats().stream())
             .mapToLong(com.hockeysim.engine.sim.SkaterGameStats::plusMinus).sum();
