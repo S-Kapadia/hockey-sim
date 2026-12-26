@@ -43,6 +43,13 @@ public final class SqliteFreeAgentRepository implements FreeAgentRepository {
     }
 
     @Override public void signEmergency(int season, long teamId, long playerId, LocalDate date) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT team_id FROM roster_slots WHERE player_id=? LIMIT 1")) {
+            statement.setLong(1, playerId);
+            try (ResultSet row = statement.executeQuery()) {
+                if (row.next()) throw new StorageException("cannot sign an already-rostered player: " + playerId, null);
+            }
+        } catch (SQLException e) { throw new StorageException("failed to verify free agent roster status", e); }
         assignNextFreeJerseyNumber(teamId, playerId);
         try (PreparedStatement insert = connection.prepareStatement("""
                 INSERT INTO emergency_signings (player_id, team_id, season, signed_date, term_years, deal_type)
@@ -89,10 +96,10 @@ public final class SqliteFreeAgentRepository implements FreeAgentRepository {
         if (signedDate == null) return;
         try (PreparedStatement insert = connection.prepareStatement("INSERT INTO emergency_signing_returns (player_id, team_id, season, signed_date, returned_date) VALUES (?, ?, ?, ?, ?)");
              PreparedStatement remove = connection.prepareStatement("DELETE FROM roster_slots WHERE team_id=? AND player_id=?");
-             PreparedStatement add = connection.prepareStatement("INSERT OR IGNORE INTO free_agent_pool (player_id) VALUES (?)")) {
+             PreparedStatement add = connection.prepareStatement("INSERT OR IGNORE INTO free_agent_pool (player_id) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM roster_slots WHERE player_id=?)")) {
             insert.setLong(1, playerId); insert.setLong(2, teamId); insert.setInt(3, season); insert.setString(4, signedDate); insert.setString(5, date.toString()); insert.executeUpdate();
             remove.setLong(1, teamId); remove.setLong(2, playerId); remove.executeUpdate();
-            add.setLong(1, playerId); add.executeUpdate();
+            add.setLong(1, playerId); add.setLong(2, playerId); add.executeUpdate();
         } catch (SQLException e) { throw new StorageException("failed to return emergency free agent", e); }
     }
 

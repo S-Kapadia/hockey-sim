@@ -142,13 +142,13 @@ public final class DailyRosterOperations {
             injuredReserve.remove(ir.playerId());
             injuredByPlayer.remove(ir.playerId());
         }
-        for (long playerId : activeEmergencySignings.stream().sorted().toList()) {
-            long teamId = slotsByTeam.entrySet().stream()
-                .filter(entry -> entry.getValue().stream().anyMatch(slot -> slot.playerId() == playerId))
-                .map(Map.Entry::getKey).findFirst().orElseThrow(() ->
-                    new IllegalStateException("active emergency signing has no roster slot: " + playerId));
-            releaseEmergencySigning(teamId, date, slotsByTeam.get(teamId), playerId);
+        for (long playerId : freeAgents.findActiveEmergencySignings(season).stream().sorted().toList()) {
+            long teamId = teamIds.stream().filter(id -> freeAgents.isEmergencySigning(season, id, playerId))
+                .findFirst().orElseThrow(() -> new IllegalStateException("active emergency signing has no team: " + playerId));
+            releaseEmergencySigning(teamId, date, slotsByTeam.computeIfAbsent(teamId, ignored -> new ArrayList<>()), playerId);
         }
+        slotsByTeam.clear();
+        slotsByTeam.putAll(slotsByTeam(rosterSlots.findAll()));
         for (long teamId : teamIds) enforceActiveRosterLimit(teamId,
             slotsByTeam.getOrDefault(teamId, new ArrayList<>()), playersByTeam.getOrDefault(teamId, List.of()));
         recordActiveCounts(date, "SEASON_END");
@@ -258,15 +258,18 @@ public final class DailyRosterOperations {
     }
 
     private void releaseEmergencySigning(long teamId, LocalDate date, List<RosterSlotRecord> slots, long playerId) {
-        if (!activeEmergencySignings.contains(playerId)) return;
+        if (!freeAgents.isEmergencySigning(season, teamId, playerId)) return;
         freeAgents.releaseEmergency(season, teamId, playerId, date);
         activeEmergencySignings.remove(playerId);
         slots.removeIf(slot -> slot.playerId() == playerId);
         playersByTeam.getOrDefault(teamId, List.of()).removeIf(player -> player.playerId() == playerId);
         CalibrationRosterPlayer player = playerRatingsById.get(playerId);
-        eligibleFreeAgents.add(new FreeAgentRecord(playerId, player.position(), player.ovr()));
-        eligibleFreeAgents.sort(Comparator.comparingInt(FreeAgentRecord::ovr).reversed()
-            .thenComparingLong(FreeAgentRecord::playerId));
+        boolean stillRostered = rosterSlots.findAll().stream().anyMatch(slot -> slot.playerId() == playerId);
+        if (player != null && !stillRostered) {
+            eligibleFreeAgents.add(new FreeAgentRecord(playerId, player.position(), player.ovr()));
+            eligibleFreeAgents.sort(Comparator.comparingInt(FreeAgentRecord::ovr).reversed()
+                .thenComparingLong(FreeAgentRecord::playerId));
+        }
     }
 
     private static boolean sameCoverageGroup(String first, String second) {
@@ -346,10 +349,20 @@ public final class DailyRosterOperations {
             String need = goalies < 2 ? "G" : defense < 6 ? "D" : forwards < 12 ? "F" : null;
             if (need == null) return;
             String required = need;
-            FreeAgentRecord candidate = eligibleFreeAgents.stream().filter(p -> required.equals("G")
-                ? p.position().equals("G") : required.equals("D") ? p.position().equals("D")
-                : !p.position().equals("G") && !p.position().equals("D")).findFirst()
-                .orElseThrow(() -> new IllegalStateException("no eligible free agent available for team " + teamId + " position " + need));
+            FreeAgentRecord candidate;
+            while (true) {
+                FreeAgentRecord option = eligibleFreeAgents.stream().filter(p -> required.equals("G")
+                    ? p.position().equals("G") : required.equals("D") ? p.position().equals("D")
+                    : !p.position().equals("G") && !p.position().equals("D")).findFirst()
+                    .orElseThrow(() -> new IllegalStateException("no eligible free agent available for team " + teamId + " position " + need));
+                boolean alreadyRostered = rosterSlots.findAll().stream()
+                    .anyMatch(slot -> slot.playerId() == option.playerId());
+                if (!alreadyRostered) {
+                    candidate = option;
+                    break;
+                }
+                eligibleFreeAgents.remove(option);
+            }
             if (slots.stream().filter(slot -> slot.status() == RosterStatus.ACTIVE).count() >= ACTIVE_ROSTER_LIMIT
                     && !demoteSurplusForNeed(teamId, slots, players, need)) {
                 throw new IllegalStateException("no active roster slot can be freed for team " + teamId + " position " + need);

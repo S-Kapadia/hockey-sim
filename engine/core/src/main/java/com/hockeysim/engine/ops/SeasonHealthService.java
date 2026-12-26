@@ -78,9 +78,13 @@ public final class SeasonHealthService {
         int activeRoster = 0;
         Map<Long, RosterSlotRecord> slotsByPlayer = new HashMap<>();
         Map<Long, Integer> activeByTeam = new TreeMap<>();
+        Map<Long, Set<Long>> activeTeamsByPlayer = new TreeMap<>();
         for (RosterSlotRecord slot : roster.findAll()) {
             slotsByPlayer.put(slot.playerId(), slot);
-            if (slot.status() == RosterStatus.ACTIVE) activeByTeam.merge(slot.teamId(), 1, Integer::sum);
+            if (slot.status() == RosterStatus.ACTIVE) {
+                activeByTeam.merge(slot.teamId(), 1, Integer::sum);
+                activeTeamsByPlayer.computeIfAbsent(slot.playerId(), ignored -> new TreeSet<>()).add(slot.teamId());
+            }
         }
         activeRoster = activeByTeam.values().stream().mapToInt(Integer::intValue).sum();
         if (teamIds.stream().anyMatch(teamId -> activeByTeam.getOrDefault(teamId, 0) > 23)) rosterHealthy = false;
@@ -89,6 +93,12 @@ public final class SeasonHealthService {
             if (slot == null || slot.teamId() != record.teamId() || slot.status() != RosterStatus.RESERVE) rosterHealthy = false;
         }
         checks.add(check("roster_and_ir", rosterHealthy, "active_slots=" + activeRoster + ", active_ir=" + activeIr.size()));
+        Map<Long, Set<Long>> duplicateActivePlayers = new TreeMap<>();
+        activeTeamsByPlayer.forEach((playerId, playerTeams) -> {
+            if (playerTeams.size() > 1) duplicateActivePlayers.put(playerId, playerTeams);
+        });
+        checks.add(check("active_players_have_one_team", duplicateActivePlayers.isEmpty(),
+            duplicateActivePlayers.isEmpty() ? "no duplicate active players" : duplicateActivePlayers.toString()));
         List<RosterCountPeak> dailyRosterPeaks = rosterHistory.findPeaks(season);
         List<RosterCountPeak> dailyRosterSnapshots = rosterHistory.findAll(season);
         int maxActiveRoster = dailyRosterPeaks.stream().mapToInt(RosterCountPeak::activeCount).max().orElse(0);

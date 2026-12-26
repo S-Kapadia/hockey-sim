@@ -207,6 +207,8 @@ class DefaultGameEngineTest {
             eventShortHandedAssists += result.goals().stream().filter(g -> g.strength() == Strength.SHORT_HANDED)
                 .mapToLong(g -> (g.primaryAssistId().isPresent() ? 1 : 0) + (g.secondaryAssistId().isPresent() ? 1 : 0)).sum();
             teamPowerPlayGoals += result.teamStats().stream().mapToLong(TeamGameStats::powerPlayGoals).sum();
+            assertEquals(result.goals().size(), result.teamStats().stream().mapToLong(TeamGameStats::goalsFor).sum(),
+                "team goals reconcile to goal events, excluding the shootout decision goal");
             playerPowerPlayGoals += result.skaterStats().stream().mapToLong(s -> s.components().powerPlayGoals()).sum();
             playerPowerPlayAssists += result.skaterStats().stream().mapToLong(s -> s.components().powerPlayAssists()).sum();
             playerShortHandedGoals += result.skaterStats().stream().mapToLong(s -> s.components().shortHandedGoals()).sum();

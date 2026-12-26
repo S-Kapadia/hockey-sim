@@ -2,6 +2,7 @@ package com.hockeysim.engine.ops;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.hockeysim.engine.model.RosterStatus;
@@ -43,11 +44,11 @@ class DailyRosterOperationsTest {
             seedPlayer(connection, 2001, "D");
             ratings.add(rosterPlayer(2001, 1, "D", 55));
             var freeAgents = new SqliteFreeAgentRepository(connection);
+            assertThrows(StorageException.class, () -> freeAgents.signEmergency(2026, 2, 100,
+                LocalDate.of(2026, 6, 1)), "an already-rostered player cannot be signed by a second team");
             freeAgents.add(2001);
             LocalDate end = LocalDate.of(2027, 7, 1);
-            freeAgents.signEmergency(2026, 1, 2001, end.minusDays(1));
             new SqliteInjuredReserveRepository(connection).place(100, 1, end.plusDays(30));
-            assertEquals(1, scalar(connection, "SELECT preferred_jersey_number FROM players WHERE id=2001"));
 
             int id = 3000;
             for (int index = 0; index < 8; index++, id++) {
@@ -64,6 +65,8 @@ class DailyRosterOperationsTest {
             }
 
             DailyRosterOperations operations = new DailyRosterOperations(connection, 2026, List.of(1L, 2L), ratings);
+            freeAgents.signEmergency(2026, 1, 2001, end.minusDays(1));
+            assertEquals(1, scalar(connection, "SELECT preferred_jersey_number FROM players WHERE id=2001"));
             operations.finishSeason(end);
 
             assertTrue(new SqliteInjuredReserveRepository(connection).findAll().isEmpty());

@@ -27,6 +27,9 @@ class SeasonHealthServiceTest {
                         secondary_position_familiarity, preferred_jersey_number, is_udfa)
                     VALUES (100, 'Test', 'Scorer', 'CAN', '2000-01-01', 'Toronto', 'ON', 180, 80, 'L', 'C', 0, 1, 1)
                     """)) { player.executeUpdate(); }
+            var roster = new SqliteRosterSlotRepository(connection);
+            roster.assign(1, 100, com.hockeysim.engine.model.RosterStatus.ACTIVE, null);
+            roster.assign(2, 100, com.hockeysim.engine.model.RosterStatus.ACTIVE, null);
             LocalDate date = LocalDate.of(2026, 10, 1);
             var schedules = new SqliteScheduleRepository(connection);
             schedules.saveAll(List.of(new ScheduleGameRecord(1, 2026, date, 1, 2, "evening"),
@@ -55,6 +58,8 @@ class SeasonHealthServiceTest {
             assertFalse(report.checks().stream().filter(check -> check.name().equals("special_teams_goal_reconciliation"))
                 .findFirst().orElseThrow().passed());
             assertFalse(report.checks().stream().filter(check -> check.name().equals("shootout_final_score_reconciliation"))
+                .findFirst().orElseThrow().passed());
+            assertFalse(report.checks().stream().filter(check -> check.name().equals("active_players_have_one_team"))
                 .findFirst().orElseThrow().passed());
         }
     }

@@ -894,7 +894,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
     private static TeamGameStats teamStat(GameInput input, TeamShiftState shift, long teamId, int goalsFor,
             int goalsAgainst, int attempts, int shots, int ppOps, int ppGoals, int pkOps, int pkGoalsAgainst,
             Map<Long, int[]> stats, List<GoalEvent> events) {
-        int actualGoalsFor = shift.stats.keySet().stream().mapToInt(id -> stats.get(id)[3]).sum();
+        int actualGoalsFor = (int) events.stream().filter(e -> e.scoringTeamId() == teamId).count();
         int actualGoalsAgainst = (int) events.stream().filter(e -> e.scoringTeamId() != teamId).count();
         int hits = shift.stats.keySet().stream().mapToInt(id -> stats.get(id)[7]).sum();
         int blocks = shift.stats.keySet().stream().mapToInt(id -> stats.get(id)[10]).sum();
