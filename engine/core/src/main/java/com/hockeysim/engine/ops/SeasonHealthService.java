@@ -20,6 +20,10 @@ public final class SeasonHealthService {
         SeasonStatsReport stats = statsService.reconcile(season);
         List<GoalieStartRecord> starts = games.findGoalieStarts(season, seasonStart, regularEnd.plusDays(1));
         List<InjuryRecord> injuries = games.findInjuries(season);
+        List<String> warnings = games.findShortLineups(season).stream()
+            .map(lineup -> "short lineup: team " + lineup.teamId() + " on " + lineup.date() + " dressed "
+                + lineup.skaters() + " skaters and " + lineup.goalies() + " goalies")
+            .toList();
         List<InjuredReserveRecord> activeIr = ir.findAll();
         Map<Long, Integer> emergency = freeAgents.countEmergencySigningsByTeam(season);
         Map<Long, Integer> irPlacementsByTeam = new TreeMap<>();
@@ -162,7 +166,7 @@ public final class SeasonHealthService {
             regularGames.size(), playoffGames.size(),
             (int) series.stream().filter(PlayoffSeriesRecord::complete).count(), series.size(), injuries.size(),
             injuries.stream().filter(injury -> injury.durationDays() >= 7).toList().size(), activeIr.size(),
-            emergencyCount, goalieStarts, irPlacementsByTeam, activeIrByTeam, topGoalies);
+            emergencyCount, goalieStarts, irPlacementsByTeam, activeIrByTeam, topGoalies, warnings);
     }
     private static SeasonHealthReport.Check check(String name, boolean passed, String details) {
         return new SeasonHealthReport.Check(name, passed, details);

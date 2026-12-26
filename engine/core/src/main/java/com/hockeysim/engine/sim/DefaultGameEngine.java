@@ -681,7 +681,8 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             && own.shiftClocks.get(id) != null && own.shiftClocks.get(id).secondsRemaining() == 0);
         if (own.penaltyKillActive && (expiredForward || expiredDefense)) own.pkUnitIndex = 1 - own.pkUnitIndex;
         if (own.powerPlayActive && (expiredForward || expiredDefense)) {
-            int nextUnit = weightedAvailableIndex(own.assignment.forwardLines().subList(0, 2),
+            int ppLineCount = Math.min(2, own.assignment.forwardLines().size());
+            int nextUnit = weightedAvailableIndex(own.assignment.forwardLines().subList(0, ppLineCount),
                 new double[]{0.12404, 0.06343}, own.ppForwardRotationCredits, own.unavailable,
                 own.powerPlayForwardLineIndex);
             own.powerPlayForwardLineIndex = nextUnit;

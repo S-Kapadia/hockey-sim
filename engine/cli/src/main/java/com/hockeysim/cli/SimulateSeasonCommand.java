@@ -191,6 +191,7 @@ final class SimulateSeasonCommand {
         var thinDepth = dailyRosterOperations.minimumHealthyDepthByTeam().stream()
             .filter(depth -> depth.healthyForwards() < 13 || depth.healthyDefense() < 7).toList();
         System.out.println("Teams below 13 healthy forwards or 7 D at some point: " + thinDepth);
+        System.out.println("Short lineup warnings (do not fail health): " + games.findShortLineups(season));
     }
 
     private static void printReport(List<com.hockeysim.engine.sim.GameResult> games, Params params, List<Long> teamIds,

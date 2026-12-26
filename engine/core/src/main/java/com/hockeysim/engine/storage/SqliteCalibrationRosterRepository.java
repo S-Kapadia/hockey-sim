@@ -23,7 +23,8 @@ public final class SqliteCalibrationRosterRepository implements CalibrationRoste
 
     private List<CalibrationRosterPlayer> query(String filter, Long teamId) {
         String sql = """
-            SELECT p.id player_id, COALESCE(rs.team_id, 0) team_id, p.primary_position position, p.first_name, p.last_name,
+            SELECT p.id player_id, COALESCE(rs.team_id, 0) team_id, p.primary_position position,
+                p.secondary_position, p.secondary_position_familiarity, p.first_name, p.last_name,
                 COALESCE(t.abbrev, 'FA') team_abbrev, pa.dominant, pa.secondary,
                 CASE WHEN p.primary_position='G' THEN COALESCE(gr.ovr, 30) ELSE COALESCE(sr.ovr, 25) END ovr,
                 COALESCE(sr.shot_generation, 70) shot_generation,
@@ -60,7 +61,8 @@ public final class SqliteCalibrationRosterRepository implements CalibrationRoste
                         rows.getDouble("faceoffs"), rows.getString("first_name"), rows.getString("last_name"),
                         rows.getString("team_abbrev"), tier, archetype, rows.getDouble("glove_high"),
                         rows.getDouble("glove_low"), rows.getDouble("blocker_high"), rows.getDouble("blocker_low"),
-                        rows.getDouble("five_hole")));
+                        rows.getDouble("five_hole"), rows.getString("secondary_position"),
+                        rows.getDouble("secondary_position_familiarity")));
                 }
             }
         } catch (SQLException e) { throw new StorageException("failed to load calibration rosters", e); }

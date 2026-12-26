@@ -11,7 +11,7 @@ public record SeasonHealthReport(int season, List<Check> checks, List<TeamStandi
         int regularGames, int playoffGames, int completedSeries, int totalSeries, int injuries,
         int irPlacements, int activeIr, int emergencySignings, int goalieStarts,
         java.util.Map<Long, Integer> irPlacementsByTeam, java.util.Map<Long, Integer> activeIrByTeam,
-        List<GoalieSeasonLeaderRecord> topGoalies) {
+        List<GoalieSeasonLeaderRecord> topGoalies, List<String> warnings) {
     public SeasonHealthReport {
         checks = List.copyOf(checks);
         standings = List.copyOf(standings);
@@ -21,6 +21,7 @@ public record SeasonHealthReport(int season, List<Check> checks, List<TeamStandi
         irPlacementsByTeam = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(irPlacementsByTeam));
         activeIrByTeam = java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(activeIrByTeam));
         topGoalies = List.copyOf(topGoalies);
+        warnings = List.copyOf(warnings);
     }
     public boolean healthy() { return checks.stream().allMatch(Check::passed); }
     public record Check(String name, boolean passed, String details) {}
@@ -33,6 +34,11 @@ public record SeasonHealthReport(int season, List<Check> checks, List<TeamStandi
             Check check = checks.get(i);
             out.append("{\"name\":\"").append(escape(check.name())).append("\",\"passed\":")
                 .append(check.passed()).append(",\"details\":\"").append(escape(check.details())).append("\"}");
+        }
+        out.append("],\"warnings\":[");
+        for (int i = 0; i < warnings.size(); i++) {
+            if (i > 0) out.append(',');
+            out.append('\"').append(escape(warnings.get(i))).append('\"');
         }
         out.append("],\"counts\":{\"regular_games\":").append(regularGames)
             .append(",\"playoff_games\":").append(playoffGames).append(",\"series_completed\":")

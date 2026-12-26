@@ -7,8 +7,8 @@ import java.util.Set;
 public record LineAssignment(List<List<Long>> forwardLines, List<List<Long>> defensePairs,
         long startingGoalieId, long backupGoalieId) {
     public LineAssignment {
-        forwardLines = copyUnits(forwardLines, 3, 6, "forward line");
-        defensePairs = copyUnits(defensePairs, 2, 2, "defense pair");
+        forwardLines = copyUnits(forwardLines, 1, 6, "forward line");
+        defensePairs = copyUnits(defensePairs, 1, 2, "defense pair");
         if (startingGoalieId <= 0 || backupGoalieId <= 0 || startingGoalieId == backupGoalieId) {
             throw new IllegalArgumentException("line assignment requires distinct positive goalie IDs");
         }

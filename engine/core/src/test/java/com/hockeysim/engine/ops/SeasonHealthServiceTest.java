@@ -61,6 +61,9 @@ class SeasonHealthServiceTest {
                 .findFirst().orElseThrow().passed());
             assertFalse(report.checks().stream().filter(check -> check.name().equals("active_players_have_one_team"))
                 .findFirst().orElseThrow().passed());
+            assertTrue(report.warnings().stream().anyMatch(warning -> warning.contains("short lineup: team 1")));
+            assertTrue(report.toJson().contains("\"warnings\":[\"short lineup:"));
+            assertTrue(report.checks().stream().noneMatch(check -> check.name().equals("short_lineup")));
         }
     }
 

@@ -107,6 +107,22 @@ class CreateLeagueCrossProcessDeterminismTest {
     }
 
     @Test
+    void seed20260102Team11CanPlayOnMayEighth(@TempDir Path tempDir) throws Exception {
+        // This seed used to abort before the 2027-05-08 games while dressing team 11.
+        Path save = tempDir.resolve("seed-20260102.sqlite");
+        runCreateLeague(save, 20260102L);
+        runSeason(save, false);
+
+        Class.forName("org.sqlite.JDBC");
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + save.toAbsolutePath())) {
+            assertEquals(1_344, scalar(connection, "SELECT COUNT(*) FROM games g JOIN schedule_games s ON s.id=g.id "
+                + "WHERE s.season=2026 AND s.phase='REGULAR_SEASON'"));
+            assertEquals(84, scalar(connection, "SELECT COUNT(*) FROM schedule_games WHERE season=2026 "
+                + "AND phase='REGULAR_SEASON' AND (home_team_id=11 OR away_team_id=11)"));
+        }
+    }
+
+    @Test
     void sameSeedProducesIdenticalLeaguesAcrossSeparateJvmProcesses(@TempDir Path tempDir) throws Exception {
         Path outA = tempDir.resolve("a.sqlite");
         Path outB = tempDir.resolve("b.sqlite");

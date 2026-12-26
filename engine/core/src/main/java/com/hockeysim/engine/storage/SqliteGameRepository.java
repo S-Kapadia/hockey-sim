@@ -304,6 +304,42 @@ public final class SqliteGameRepository implements GameRepository {
         return List.copyOf(records);
     }
 
+    @Override public List<ShortLineupRecord> findShortLineups(int season) {
+        String sql = """
+            WITH sides AS (
+              SELECT g.id game_id, g.game_date, g.home_team_id team_id, q.season
+              FROM games g JOIN schedule_games q ON q.id=g.id
+              UNION ALL
+              SELECT g.id game_id, g.game_date, g.away_team_id team_id, q.season
+              FROM games g JOIN schedule_games q ON q.id=g.id
+            ), skaters AS (
+              SELECT game_id, team_id, COUNT(DISTINCT player_id) skater_count
+              FROM skater_game_stats GROUP BY game_id, team_id
+            ), goalies AS (
+              SELECT game_id, team_id, COUNT(DISTINCT player_id) goalie_count
+              FROM goalie_game_stats GROUP BY game_id, team_id
+            )
+            SELECT sides.game_id, sides.game_date, sides.team_id,
+              COALESCE(skaters.skater_count, 0) skater_count,
+              COALESCE(goalies.goalie_count, 0) goalie_count
+            FROM sides
+            LEFT JOIN skaters ON skaters.game_id=sides.game_id AND skaters.team_id=sides.team_id
+            LEFT JOIN goalies ON goalies.game_id=sides.game_id AND goalies.team_id=sides.team_id
+            WHERE sides.season=? AND (COALESCE(skaters.skater_count, 0)<18 OR COALESCE(goalies.goalie_count, 0)<2)
+            ORDER BY sides.game_date, sides.game_id, sides.team_id
+            """;
+        List<ShortLineupRecord> records = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, season);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) records.add(new ShortLineupRecord(rows.getLong("game_id"),
+                    LocalDate.parse(rows.getString("game_date")), rows.getLong("team_id"),
+                    rows.getInt("skater_count"), rows.getInt("goalie_count")));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to load short lineups", e); }
+        return List.copyOf(records);
+    }
+
     @Override
     public List<GoalieStartRecord> findGoalieStarts(int season, LocalDate fromInclusive, LocalDate toExclusive) {
         if (fromInclusive == null || toExclusive == null || toExclusive.isBefore(fromInclusive)) {

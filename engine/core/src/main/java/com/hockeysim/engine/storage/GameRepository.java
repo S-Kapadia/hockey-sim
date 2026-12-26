@@ -18,6 +18,7 @@ public interface GameRepository {
     List<GameRecord> findSeason(int season);
     List<GameRecord> findAllSeasonResults(int season);
     List<GameRecord> findSeasonByPhase(int season, String phase);
+    default List<ShortLineupRecord> findShortLineups(int season) { return List.of(); }
     List<GoalieStartRecord> findGoalieStarts(int season, LocalDate fromInclusive, LocalDate toExclusive);
     List<GoalieSeasonLeaderRecord> findTopGoalieSeasonLeaders(int season, int limit);
     void saveInjuryEvents(GameResult result);

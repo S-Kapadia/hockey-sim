@@ -86,6 +86,7 @@ public final class DailyRosterOperations {
             List<CalibrationRosterPlayer> players = playersByTeam.getOrDefault(teamId, List.of());
             enforceActiveRosterLimit(teamId, slots, players);
             promoteReservePlayers(teamId, slots, players, unavailablePlayers);
+            ensureMinimumDressableRoster(date, teamId, unavailablePlayers, slotsByTeam, playersByTeam, eligibleFreeAgents);
             Set<Long> activeIds = slots.stream()
                 .filter(slot -> slot.status() == RosterStatus.ACTIVE).map(RosterSlotRecord::playerId)
                 .collect(java.util.stream.Collectors.toSet());
@@ -98,10 +99,7 @@ public final class DailyRosterOperations {
             minimumHealthyDepthByTeam.put(teamId, new RosterDepthMinimum(teamId,
                 priorMinimum == null ? healthyForwards : Math.min(priorMinimum.healthyForwards(), healthyForwards),
                 priorMinimum == null ? healthyDefense : Math.min(priorMinimum.healthyDefense(), healthyDefense)));
-            try { controllers.put(teamId, new RosterTeamController(teamId, dressable)); }
-            catch (IllegalArgumentException e) {
-                throw new IllegalStateException("saved roster cannot dress team " + teamId + " on " + date, e);
-            }
+            controllers.put(teamId, new RosterTeamController(teamId, dressable));
         }
         rosterAdjustmentNanos += System.nanoTime() - started;
         started = System.nanoTime();
@@ -311,7 +309,7 @@ public final class DailyRosterOperations {
             if (candidate.isEmpty()) return;
             long activeCount = slots.stream().filter(slot -> slot.status() == RosterStatus.ACTIVE).count();
             if (activeCount >= ACTIVE_ROSTER_LIMIT
-                    && !demoteSurplusForNeed(teamId, slots, players, needed)) return;
+                    && !demoteSurplusForNeed(teamId, slots, players, needed, unavailable)) return;
             rosterSlots.assign(teamId, candidate.get().playerId(), RosterStatus.ACTIVE, null);
             replaceSlot(slots, teamId, candidate.get().playerId(), RosterStatus.ACTIVE);
         }
@@ -351,10 +349,11 @@ public final class DailyRosterOperations {
             String required = need;
             FreeAgentRecord candidate;
             while (true) {
-                FreeAgentRecord option = eligibleFreeAgents.stream().filter(p -> required.equals("G")
+                Optional<FreeAgentRecord> maybeOption = eligibleFreeAgents.stream().filter(p -> required.equals("G")
                     ? p.position().equals("G") : required.equals("D") ? p.position().equals("D")
-                    : !p.position().equals("G") && !p.position().equals("D")).findFirst()
-                    .orElseThrow(() -> new IllegalStateException("no eligible free agent available for team " + teamId + " position " + need));
+                    : !p.position().equals("G") && !p.position().equals("D")).findFirst();
+                if (maybeOption.isEmpty()) return;
+                FreeAgentRecord option = maybeOption.get();
                 boolean alreadyRostered = rosterSlots.findAll().stream()
                     .anyMatch(slot -> slot.playerId() == option.playerId());
                 if (!alreadyRostered) {
@@ -364,8 +363,8 @@ public final class DailyRosterOperations {
                 eligibleFreeAgents.remove(option);
             }
             if (slots.stream().filter(slot -> slot.status() == RosterStatus.ACTIVE).count() >= ACTIVE_ROSTER_LIMIT
-                    && !demoteSurplusForNeed(teamId, slots, players, need)) {
-                throw new IllegalStateException("no active roster slot can be freed for team " + teamId + " position " + need);
+                    && !demoteSurplusForNeed(teamId, slots, players, need, unavailable)) {
+                return;
             }
             freeAgents.signEmergency(season, teamId, candidate.playerId(), date);
             activeEmergencySignings.add(candidate.playerId());
@@ -377,23 +376,37 @@ public final class DailyRosterOperations {
     }
 
     private boolean demoteSurplusForNeed(long teamId, List<RosterSlotRecord> slots,
-            List<CalibrationRosterPlayer> players, String needed) {
+            List<CalibrationRosterPlayer> players, String needed, Set<Long> unavailable) {
         Set<Long> activeIds = slots.stream().filter(slot -> slot.status() == RosterStatus.ACTIVE)
             .map(RosterSlotRecord::playerId).collect(java.util.stream.Collectors.toSet());
         List<CalibrationRosterPlayer> active = players.stream()
             .filter(player -> activeIds.contains(player.playerId())).toList();
-        long defense = active.stream().filter(player -> player.position().equals("D")).count();
-        long forwards = active.stream().filter(player -> !player.position().equals("G") && !player.position().equals("D")).count();
-        List<CalibrationRosterPlayer> surplus = active.stream().filter(player -> !player.position().equals("G"))
-            .filter(player -> needed.equals("F") ? player.position().equals("D") && defense > 6
-                : needed.equals("D") ? !player.position().equals("D") && forwards > 12 : true)
-            .sorted(Comparator.comparingInt(CalibrationRosterPlayer::ovr)
-                .thenComparingLong(CalibrationRosterPlayer::playerId)).toList();
+        long goalies = active.stream().filter(player -> player.position().equals("G")
+            && !unavailable.contains(player.playerId())).count();
+        long defense = active.stream().filter(player -> player.position().equals("D")
+            && !unavailable.contains(player.playerId())).count();
+        long forwards = active.stream().filter(player -> isForward(player.position())
+            && !unavailable.contains(player.playerId())).count();
+        List<CalibrationRosterPlayer> surplus = active.stream()
+            .filter(player -> unavailable.contains(player.playerId()) || switch (player.position()) {
+                case "G" -> goalies > 2;
+                case "D" -> needed.equals("F") ? defense > 6 : needed.equals("D") ? false : defense > 6;
+                default -> needed.equals("D") ? forwards > 12 : needed.equals("F") ? false : forwards > 12;
+            })
+            .filter(player -> !player.position().equals("G") || unavailable.contains(player.playerId()) || goalies > 2)
+            .sorted(Comparator.comparing((CalibrationRosterPlayer player) -> !unavailable.contains(player.playerId()))
+                .thenComparingInt(CalibrationRosterPlayer::ovr)
+                .thenComparingLong(CalibrationRosterPlayer::playerId))
+            .toList();
         if (surplus.isEmpty()) return false;
         CalibrationRosterPlayer demotion = surplus.get(0);
         rosterSlots.assign(teamId, demotion.playerId(), RosterStatus.RESERVE, null);
         replaceSlot(slots, teamId, demotion.playerId(), RosterStatus.RESERVE);
         return true;
+    }
+
+    private static boolean isForward(String position) {
+        return !position.equals("G") && !position.equals("D");
     }
 
     private CalibrationRosterPlayer freeAgentPlayer(FreeAgentRecord player, long teamId) {
@@ -407,7 +420,8 @@ public final class DailyRosterOperations {
             source.shotGeneration(), source.wristShotAccuracy(), source.defensiveRating(), source.goalieZoneAverage(),
             source.playmakingRating(), source.faceoffRating(), source.firstName(), source.lastName(),
             source.teamAbbrev(), source.tier(), source.archetype(), source.gloveHigh(), source.gloveLow(),
-            source.blockerHigh(), source.blockerLow(), source.fiveHole());
+            source.blockerHigh(), source.blockerLow(), source.fiveHole(), source.secondaryPosition(),
+            source.secondaryPositionFamiliarity());
     }
 
     private static Map<Long, List<RosterSlotRecord>> slotsByTeam(List<RosterSlotRecord> slots) {
