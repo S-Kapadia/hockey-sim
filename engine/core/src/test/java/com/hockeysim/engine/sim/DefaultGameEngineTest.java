@@ -240,6 +240,21 @@ class DefaultGameEngineTest {
         assertEquals(Strength.EVEN_STRENGTH, DefaultGameEngine.goalStrength(false, false, false));
     }
 
+    @Test void plusMinusExcludesPowerPlayGoals() {
+        Map<Long, int[]> stats = new java.util.TreeMap<>();
+        for (long playerId = 1; playerId <= 10; playerId++) stats.put(playerId, new int[17]);
+        List<Long> scoring = List.of(1L, 2L, 3L, 4L, 5L);
+        List<Long> defending = List.of(6L, 7L, 8L, 9L, 10L);
+        DefaultGameEngine.applyPlusMinus(scoring, defending, Strength.POWER_PLAY, stats);
+        assertEquals(0, stats.values().stream().mapToInt(row -> row[6]).sum());
+        assertTrue(stats.values().stream().allMatch(row -> row[6] == 0));
+
+        DefaultGameEngine.applyPlusMinus(scoring, defending, Strength.EVEN_STRENGTH, stats);
+        assertEquals(0, stats.values().stream().mapToInt(row -> row[6]).sum());
+        assertTrue(scoring.stream().allMatch(id -> stats.get(id)[6] == 1));
+        assertTrue(defending.stream().allMatch(id -> stats.get(id)[6] == -1));
+    }
+
     @Test void completedGameWiringRecordsPullsEmptyNetPlusMinusInjuriesAndAssists() {
         var params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
         boolean sawPull = false, sawEmptyNetGoal = false, sawInjury = false, sawAssist = false;
