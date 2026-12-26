@@ -65,6 +65,7 @@ public final class D2cScoringAttributionModel {
         String metric = primary ? "d_share_of_primary_assists" : "d_share_of_secondary_assists";
         double dShare = FittedRateResolver.resolve(metric, "all", dShares, Map.of(), minimumSample,
             defaultDShare, warning);
+        dShare = adjustDShare(dShare, params.dAssistShareFactor());
         if (!primary && powerPlay && dShare > 0) {
             double odds = dShare / (1 - dShare) * params.powerPlayDSecondaryAssistOddsMultiplier();
             dShare = odds / (1 + odds);
@@ -92,5 +93,11 @@ public final class D2cScoringAttributionModel {
             if (roll < 0) return group.get(i);
         }
         return group.get(group.size() - 1);
+    }
+
+    static double adjustDShare(double fittedShare, double factor) {
+        if (fittedShare <= 0 || fittedShare >= 1 || factor == 1) return fittedShare;
+        double odds = fittedShare / (1 - fittedShare) * factor;
+        return odds / (1 + odds);
     }
 }

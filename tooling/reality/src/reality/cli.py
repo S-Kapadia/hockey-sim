@@ -147,6 +147,7 @@ def scoring_targets(clean_root: str = CLEAN_ROOT_OPT, db_path: str = DB_PATH_OPT
         typer.echo(f"{label} assists/84: {targets[f'{position}_assists_per_84']}")
     typer.echo(f"Forward 50-goal scorers/season: {targets['forward_50_goal_scorers']}")
     typer.echo(f"Assists per goal: {targets['assists_per_goal']}")
+    typer.echo(f"Plus/minus leaders/84: {targets['plus_minus_leaders_per_84']}")
 
 
 if __name__ == "__main__":

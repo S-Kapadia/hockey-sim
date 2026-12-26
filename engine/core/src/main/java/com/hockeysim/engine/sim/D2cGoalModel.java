@@ -35,7 +35,7 @@ public final class D2cGoalModel implements GoalModel {
         double logOdds = Math.log(safeBase / (1 - safeBase))
             + shooterEffectScale * params.goalShooterCoefficient()
                 * (context.shooterRating() - context.averageShooter()) / 10.0
-            + shooterEffectScale * params.goalShooterCoefficient() * shooterHighEnd * shooterHighEnd
+            + shooterEffectScale * params.goalShooterHighEndCoefficient() * shooterHighEnd * shooterHighEnd
             - params.goalieCoefficient() * (context.goalieZoneRating() - context.averageGoalie()) / 10.0
             - params.goalDefenceCoefficient() * (context.defence() - context.averageDefence()) / 10.0
             + params.goalLogitBias()

@@ -71,6 +71,12 @@ high-end values are `power_play_top_pair_share=0.82`,
 fit or implementation residuals while player effects remain centered; D3 may
 retune them against Reality guardrails.
 
+The D3 scoring-concentration calibration changed only the gameplay tunables:
+`shooter_high_end_scale=0.00`, `goal_shooter_high_end_coefficient=0.14`,
+`assist_playmaking_weight=1.10`, and `d_assist_share_factor=1.02`. The D factor
+scales the fitted defender assist-share odds. Two-seed results and Reality
+comparisons are recorded in the D3 calibration report.
+
 ## 2. Shot attempt rate (per team, per segment)
 ```
 rate = base_rate(state, score)                                    [M]
@@ -296,10 +302,11 @@ blocker-high, blocker-low, and five-hole. Each share is at least 10%. Check
 zone save percentages against overall within about two points, and test that a
 weak glove rating increases goals on glove-zone shots.
 
-Assists use `assist_playmaking_weight=0.45` as a dimensionless exponent
+Assists use `assist_playmaking_weight` as a dimensionless exponent
 multiplier on playmaking rating differences in 10-point units. Secondary
 assists apply a `0.65` factor; D candidates apply `1.5`, and their high-end
 curve is doubled. Pair chemistry also multiplies weight. A 10-point primary
-assist advantage for an F contributes `exp(0.45)` before the high-end and
-chemistry terms. Goal scoring uses its fixed `goal_shooter_coefficient=0.16`
-convex term above rating 80; it does not use `shooter_high_end_scale`.
+assist advantage for an F contributes `exp(assist_playmaking_weight)` before
+the high-end and chemistry terms. Goal scoring uses `goal_shooter_coefficient`
+in its linear term and `goal_shooter_high_end_coefficient` in the convex term
+above rating 80; it does not use `shooter_high_end_scale`.

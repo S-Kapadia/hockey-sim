@@ -67,6 +67,18 @@ class GoalModelsTest {
     }
 
     @Test
+    void goalShooterHighEndCoefficientControlsOnlyTheAboveEightyConvexTerm() {
+        var model = new D2cGoalModel(params.baseRates(), params.gamePlay(), Map.of(), ignored -> {});
+        var context = new GoalProbabilityContext("5v5/WRIST", DangerTier.MEDIUM,
+            90, 70, 70, 80, 70, 70, 0, 100);
+        double base = params.baseRates().goalRatePerTier().get("5v5/WRIST/medium").central();
+        double logOdds = Math.log(base / (1 - base)) + params.gamePlay().goalLogitBias()
+            + params.gamePlay().goalShooterCoefficient()
+            + params.gamePlay().goalShooterHighEndCoefficient();
+        assertEquals(1.0 / (1.0 + Math.exp(-logOdds)), model.probability(context), 1e-9);
+    }
+
+    @Test
     void authoredSaveZonesAreModerateAndWeakGloveIncreasesGoalsOnGloveShots() {
         for (String type : java.util.List.of("WRIST", "SNAP", "SLAP", "BACK", "TIP")) {
             for (DangerTier tier : DangerTier.values()) {
