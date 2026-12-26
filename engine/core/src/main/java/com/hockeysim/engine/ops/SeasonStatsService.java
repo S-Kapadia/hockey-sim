@@ -16,4 +16,8 @@ public final class SeasonStatsService {
             totals.skaterGoals() == normalGoals && totals.goalEvents() == normalGoals,
             totals.goalieWins() + totals.goalieLosses() + totals.goalieOvertimeLosses() == totals.games() * 2);
     }
+
+    public com.hockeysim.engine.storage.ScoringAuditTotals scoringAudit(int season) {
+        return repository.scoringAudit(season);
+    }
 }

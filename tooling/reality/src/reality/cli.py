@@ -18,6 +18,7 @@ for _stream in (sys.stdout, sys.stderr):
 from . import config
 from . import db as db_mod
 from . import validate as validate_mod
+from .scoring_targets import calculate_scoring_targets
 from .build.awards import build_award_votes
 from .build.boxscore import build_boxscores
 from .build.drafts import build_draft_picks
@@ -132,6 +133,20 @@ def run_all(raw_root: str = RAW_ROOT_OPT, clean_root: str = CLEAN_ROOT_OPT, db_p
     build(raw_root=raw_root, clean_root=clean_root)
     db_cmd(clean_root=clean_root, db_path=db_path)
     validate(clean_root=clean_root, db_path=db_path, json_out=None)
+
+
+@app.command(name="scoring-targets")
+def scoring_targets(clean_root: str = CLEAN_ROOT_OPT, db_path: str = DB_PATH_OPT) -> None:
+    """D3 report-only F/D production targets, normalized to 84 regular-season games."""
+    con = db_mod.connect(Path(db_path), Path(clean_root))
+    targets = calculate_scoring_targets(con)
+    con.close()
+    typer.echo(f"Regular seasons: {', '.join(targets['seasons'])}")
+    for position, label in (("forward", "Forwards"), ("defense", "Defense")):
+        typer.echo(f"{label} goals/84: {targets[f'{position}_goals_per_84']}")
+        typer.echo(f"{label} assists/84: {targets[f'{position}_assists_per_84']}")
+    typer.echo(f"Forward 50-goal scorers/season: {targets['forward_50_goal_scorers']}")
+    typer.echo(f"Assists per goal: {targets['assists_per_goal']}")
 
 
 if __name__ == "__main__":

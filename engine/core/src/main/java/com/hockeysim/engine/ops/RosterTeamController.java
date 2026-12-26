@@ -20,9 +20,12 @@ public final class RosterTeamController implements TeamController {
         List<CalibrationRosterPlayer> goalies = roster.stream().filter(p -> p.position().equals("G"))
             .sorted(Comparator.comparingDouble(CalibrationRosterPlayer::goalieZoneAverage).reversed().thenComparing(stableId)).toList();
         List<CalibrationRosterPlayer> defense = roster.stream().filter(p -> p.position().equals("D"))
-            .sorted(Comparator.comparingInt(CalibrationRosterPlayer::defensiveRating).reversed().thenComparing(stableId)).toList();
+            .sorted(Comparator.comparingInt(CalibrationRosterPlayer::ovr).reversed()
+                .thenComparing(Comparator.comparingInt(CalibrationRosterPlayer::defensiveRating).reversed())
+                .thenComparing(stableId)).toList();
         List<CalibrationRosterPlayer> forwards = roster.stream().filter(p -> !p.position().equals("G") && !p.position().equals("D"))
-            .sorted(Comparator.comparingInt(CalibrationRosterPlayer::shotGeneration).reversed()
+            .sorted(Comparator.comparingInt(CalibrationRosterPlayer::ovr).reversed()
+                .thenComparing(Comparator.comparingInt(CalibrationRosterPlayer::shotGeneration).reversed())
                 .thenComparing(Comparator.comparingInt(CalibrationRosterPlayer::wristShotAccuracy).reversed())
                 .thenComparing(stableId)).toList();
         if (forwards.size() < 12 || defense.size() < 6 || goalies.size() < 2) {

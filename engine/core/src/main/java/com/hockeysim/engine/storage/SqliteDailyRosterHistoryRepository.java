@@ -40,4 +40,18 @@ public final class SqliteDailyRosterHistoryRepository implements DailyRosterHist
         } catch (SQLException e) { throw new StorageException("failed to find peak daily active rosters", e); }
         return List.copyOf(peaks);
     }
+
+    @Override public List<RosterCountPeak> findAll(int season) {
+        String sql = "SELECT team_id, active_count, game_date, operation_point FROM daily_roster_counts "
+            + "WHERE season=? ORDER BY game_date, operation_point, team_id";
+        List<RosterCountPeak> snapshots = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, season);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) snapshots.add(new RosterCountPeak(rows.getLong("team_id"), rows.getInt("active_count"),
+                    LocalDate.parse(rows.getString("game_date")), rows.getString("operation_point")));
+            }
+        } catch (SQLException e) { throw new StorageException("failed to find daily active roster snapshots", e); }
+        return List.copyOf(snapshots);
+    }
 }

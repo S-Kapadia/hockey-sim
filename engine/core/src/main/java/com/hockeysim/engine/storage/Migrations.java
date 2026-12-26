@@ -365,6 +365,14 @@ public final class Migrations {
         new Migration(14, "daily_active_roster_history", List.of(
             "CREATE TABLE daily_roster_counts (season INTEGER NOT NULL, game_date TEXT NOT NULL, operation_point TEXT NOT NULL CHECK (operation_point IN ('PRE_GAME', 'POST_GAME')), team_id INTEGER NOT NULL REFERENCES teams(id), active_count INTEGER NOT NULL CHECK (active_count >= 0), PRIMARY KEY (season, game_date, operation_point, team_id))",
             "CREATE INDEX daily_roster_counts_by_team ON daily_roster_counts (season, team_id, game_date)"
+        )),
+        new Migration(15, "season_end_roster_history", List.of(
+            "DROP INDEX daily_roster_counts_by_team",
+            "ALTER TABLE daily_roster_counts RENAME TO daily_roster_counts_v14",
+            "CREATE TABLE daily_roster_counts (season INTEGER NOT NULL, game_date TEXT NOT NULL, operation_point TEXT NOT NULL CHECK (operation_point IN ('PRE_GAME', 'POST_GAME', 'SEASON_END')), team_id INTEGER NOT NULL REFERENCES teams(id), active_count INTEGER NOT NULL CHECK (active_count >= 0), PRIMARY KEY (season, game_date, operation_point, team_id))",
+            "INSERT INTO daily_roster_counts SELECT season, game_date, operation_point, team_id, active_count FROM daily_roster_counts_v14",
+            "DROP TABLE daily_roster_counts_v14",
+            "CREATE INDEX daily_roster_counts_by_team ON daily_roster_counts (season, team_id, game_date)"
         ))
     );
 }

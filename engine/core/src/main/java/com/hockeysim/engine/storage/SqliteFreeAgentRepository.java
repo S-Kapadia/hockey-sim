@@ -43,6 +43,7 @@ public final class SqliteFreeAgentRepository implements FreeAgentRepository {
     }
 
     @Override public void signEmergency(int season, long teamId, long playerId, LocalDate date) {
+        assignNextFreeJerseyNumber(teamId, playerId);
         try (PreparedStatement insert = connection.prepareStatement("""
                 INSERT INTO emergency_signings (player_id, team_id, season, signed_date, term_years, deal_type)
                 VALUES (?, ?, ?, ?, 1, 'LEAGUE_MINIMUM')
@@ -52,6 +53,31 @@ public final class SqliteFreeAgentRepository implements FreeAgentRepository {
             remove.setLong(1, playerId); remove.executeUpdate();
             new SqliteRosterSlotRepository(connection).assign(teamId, playerId, RosterStatus.ACTIVE, null);
         } catch (SQLException e) { throw new StorageException("failed to sign emergency free agent", e); }
+    }
+
+    private void assignNextFreeJerseyNumber(long teamId, long playerId) {
+        String sql = "SELECT p.id, p.preferred_jersey_number FROM players p WHERE p.id=? OR p.id IN "
+            + "(SELECT player_id FROM roster_slots WHERE team_id=? AND roster_status='ACTIVE') ORDER BY p.id";
+        java.util.Set<Integer> claimed = new java.util.HashSet<>();
+        int incoming = -1;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, playerId); statement.setLong(2, teamId);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    if (rows.getLong("id") == playerId) incoming = rows.getInt("preferred_jersey_number");
+                    else claimed.add(rows.getInt("preferred_jersey_number"));
+                }
+            }
+        } catch (SQLException e) { throw new StorageException("failed to read team jersey numbers", e); }
+        if (incoming < 0) throw new StorageException("signed free agent has no player row", null);
+        if (!claimed.contains(incoming)) return;
+        int nextFree = 1;
+        while (claimed.contains(nextFree) && nextFree <= 99) nextFree++;
+        if (nextFree > 99) throw new StorageException("team has no free jersey number for signing", null);
+        try (PreparedStatement statement = connection.prepareStatement(
+                "UPDATE players SET preferred_jersey_number=? WHERE id=?")) {
+            statement.setInt(1, nextFree); statement.setLong(2, playerId); statement.executeUpdate();
+        } catch (SQLException e) { throw new StorageException("failed to assign a free jersey number", e); }
     }
 
     @Override public void releaseEmergency(int season, long teamId, long playerId, LocalDate date) {

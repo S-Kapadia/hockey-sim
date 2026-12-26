@@ -60,6 +60,24 @@ class SqliteRosterSlotRepositoryTest {
         }
     }
 
+    @Test
+    void reportsOnlyDuplicateNumbersOnTheActiveRoster(@TempDir Path tempDir) throws SQLException {
+        try (Connection connection = Database.open(tempDir.resolve("jersey_conflicts.sqlite"))) {
+            new MigrationRunner().migrate(connection, Migrations.ALL);
+            long teamId = insertTeam(connection, "EDM");
+            long first = insertPlayer(connection, "First", "Player");
+            long second = insertPlayer(connection, "Second", "Player");
+            RosterSlotRepository repository = new SqliteRosterSlotRepository(connection);
+            repository.assign(teamId, first, RosterStatus.ACTIVE, null);
+            repository.assign(teamId, second, RosterStatus.RESERVE, null);
+            assertEquals(List.of(), repository.findActiveJerseyConflicts());
+
+            repository.assign(teamId, second, RosterStatus.ACTIVE, null);
+
+            assertEquals(List.of(new JerseyConflict(teamId, 97, 2)), repository.findActiveJerseyConflicts());
+        }
+    }
+
     private long insertTeam(Connection connection, String abbrev) throws SQLException {
         try (Statement statement = connection.createStatement()) {
             statement.executeUpdate(

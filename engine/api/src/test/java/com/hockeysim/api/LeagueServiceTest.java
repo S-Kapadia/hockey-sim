@@ -78,7 +78,7 @@ class LeagueServiceTest {
 
         assertEquals("Legacy", service.openForSimulation("Legacy").name());
         try (Connection connection = Database.open(oldSave)) {
-            assertEquals(14, new MigrationRunner().schemaVersion(connection));
+            assertEquals(15, new MigrationRunner().schemaVersion(connection));
         }
     }
 

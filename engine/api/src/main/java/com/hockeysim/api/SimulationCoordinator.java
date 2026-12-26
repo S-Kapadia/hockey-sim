@@ -145,13 +145,13 @@ public final class SimulationCoordinator implements AutoCloseable {
                     state.updateAndGet(previous -> new Progress("RUNNING", operation, calendarDay.date(),
                         calendarDay.phase().name(), previous.completedDays() + 1, "Simulating " + calendarDay.phase().name().toLowerCase().replace('_', ' ') + ".", false));
                 });
-                runOperation(league, operation, record.startSeason(), regularEnd, playoffRecords, state);
+                runOperation(league, operation, record.startSeason(), regularEnd, playoffRecords, daily, state);
             }
         }
     }
 
     private void runOperation(League league, Operation operation, int season, LocalDate regularEnd,
-            PlayoffRepository playoffs, AtomicReference<Progress> state) {
+            PlayoffRepository playoffs, DailyRosterOperations daily, AtomicReference<Progress> state) {
         switch (operation) {
             case DAY -> advanceDays(league, 1, season, playoffs, state);
             case WEEK -> advanceDays(league, 7, season, playoffs, state);
@@ -167,6 +167,7 @@ public final class SimulationCoordinator implements AutoCloseable {
             }
         }
         boolean complete = isComplete(playoffs, season);
+        if (complete) daily.finishSeason(league.calendar().currentDate());
         state.updateAndGet(previous -> new Progress(complete ? "COMPLETE" : "SUCCEEDED", operation,
             league.calendar().currentDate(), league.calendar().currentPhase().name(), previous.completedDays(),
             complete ? "Season complete." : "Simulation finished.", complete));

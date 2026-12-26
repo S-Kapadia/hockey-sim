@@ -121,7 +121,8 @@ Current position: E3 (league advancement and schedule) complete; D3 calibration 
 - [x] [P] Goalie starts and back-to-backs -> E3; goalie fatigue effect -> D3
 - [ ] [F] Goalie save-zone probabilities remain authored in `params/authored/save_zone_mix.toml` until shot-to-net-zone labels are available (03b, 11)
 - [ ] [P] Clutch, consistency, chemistry, coach system, morale effect sizes -> D3
-- [ ] [F] Calibration targets -> D2, used in D3
+- [ ] [F] Calibration targets -> D2, used in D3; include 84-game F/D goals and assists leader ranks, 50-goal scorers, and position-specific assists/goal (report-only until D3)
+- [ ] [P] Recheck thin bottom roster tiers and healthy depth from E1 generation in D3/E5; record the results before considering any composition changes
 
 ## 4. Development and lifecycle
 - [x] [D] Development formula structure, per rating group toward group ceilings (04)

@@ -65,8 +65,8 @@ final class SimulateSeasonCommand {
             DailyRosterOperations dailyRosterOperations = new DailyRosterOperations(connection, league.startSeason(),
                 teams.findAllIds(), allPlayerRatings);
             long[] dailyOperationNanos = {0L, 0L};
-            PlayoffSeriesService playoffs = new PlayoffSeriesService(teams, schedules, gameRepository,
-                new SqlitePlayoffRepository(connection));
+            SqlitePlayoffRepository playoffRepository = new SqlitePlayoffRepository(connection);
+            PlayoffSeriesService playoffs = new PlayoffSeriesService(teams, schedules, gameRepository, playoffRepository);
             double[] advanceSeconds = {0};
             try (var runner = new RegularSeasonRunner(schedules, engine, controllers::get,
                     resultWriter, event -> {},
@@ -101,6 +101,11 @@ final class SimulateSeasonCommand {
                 if (target.isAfter(playoffEnd)) throw new IllegalArgumentException("until-date is after playoff window");
                 long advanceStarted = System.nanoTime();
                 activeLeague.advance(new AdvanceTarget.UntilDate(target));
+                List<PlayoffSeriesRecord> completedSeries = playoffRepository.findSeason(league.startSeason());
+                if (untilDate == null && completedSeries.size() == 15
+                        && completedSeries.stream().allMatch(PlayoffSeriesRecord::complete)) {
+                    dailyRosterOperations.finishSeason(target);
+                }
                 advanceSeconds[0] = (System.nanoTime() - advanceStarted) / 1_000_000_000.0;
                 double otherAdvance = Math.max(0, advanceSeconds[0] - runner.regularSimulationSeconds()
                     - runner.playoffSimulationSeconds() - runner.persistenceSeconds()
@@ -127,7 +132,8 @@ final class SimulateSeasonCommand {
                         gameRepository, new SqliteGameRepository(connection).aggregateSeasonReport(league.startSeason()),
                         league.startSeason());
                     printRosterOperationsReport(league.startSeason(), teams.findAllIds(), gameRepository,
-                        new SqliteInjuredReserveRepository(connection), new SqliteFreeAgentRepository(connection));
+                        new SqliteInjuredReserveRepository(connection), new SqliteFreeAgentRepository(connection),
+                        new SqliteRosterSlotRepository(connection), dailyRosterOperations);
                 } finally {
                     System.setOut(reportOutput);
                     buffered.flush();
@@ -152,7 +158,8 @@ final class SimulateSeasonCommand {
     }
 
     private static void printRosterOperationsReport(int season, List<Long> teamIds, GameRepository games,
-            InjuredReserveRepository injuredReserve, FreeAgentRepository freeAgents) {
+            InjuredReserveRepository injuredReserve, FreeAgentRepository freeAgents, RosterSlotRepository roster,
+            DailyRosterOperations dailyRosterOperations) {
         Map<Long, Long> injuryCounts = new TreeMap<>();
         games.findInjuries(season).forEach(injury -> injuryCounts.merge(injury.teamId(), 1L, Long::sum));
         Map<Long, Long> irCounts = new TreeMap<>();
@@ -173,6 +180,17 @@ final class SimulateSeasonCommand {
                 irCounts.getOrDefault(teamId, 0L),
                 emergencyCounts.getOrDefault(teamId, 0), peakRosterSizes.getOrDefault(teamId, 0));
         }
+        Map<Long, Long> activeCounts = new TreeMap<>();
+        roster.findAll().stream().filter(slot -> slot.status() == com.hockeysim.engine.model.RosterStatus.ACTIVE)
+            .forEach(slot -> activeCounts.merge(slot.teamId(), 1L, Long::sum));
+        System.out.println("End-of-season active roster sizes: " + teamIds.stream().sorted()
+            .map(teamId -> teamId + "=" + activeCounts.getOrDefault(teamId, 0L)).toList());
+        System.out.println("End-of-season active emergency signings=" + freeAgents.findActiveEmergencySignings(season).size()
+            + ", active IR=" + injuredReserve.findAll().size());
+        System.out.println("Active jersey conflicts: " + roster.findActiveJerseyConflicts());
+        var thinDepth = dailyRosterOperations.minimumHealthyDepthByTeam().stream()
+            .filter(depth -> depth.healthyForwards() < 13 || depth.healthyDefense() < 7).toList();
+        System.out.println("Teams below 13 healthy forwards or 7 D at some point: " + thinDepth);
     }
 
     private static void printReport(List<com.hockeysim.engine.sim.GameResult> games, Params params, List<Long> teamIds,
@@ -185,6 +203,61 @@ final class SimulateSeasonCommand {
         int ot = Math.toIntExact(totals.overtimeGames());
         int so = Math.toIntExact(totals.shootoutGames());
         int en = Math.toIntExact(totals.emptyNetGoals());
+        long eventPpGoals = games.stream().flatMap(game -> game.goals().stream())
+            .filter(goal -> goal.strength() == com.hockeysim.engine.sim.Strength.POWER_PLAY).count();
+        long eventShGoals = games.stream().flatMap(game -> game.goals().stream())
+            .filter(goal -> goal.strength() == com.hockeysim.engine.sim.Strength.SHORT_HANDED).count();
+        long eventEvenGoals = games.stream().flatMap(game -> game.goals().stream())
+            .filter(goal -> goal.strength() == com.hockeysim.engine.sim.Strength.EVEN_STRENGTH).count();
+        long eventEmptyNetGoals = games.stream().flatMap(game -> game.goals().stream())
+            .filter(goal -> goal.strength() == com.hockeysim.engine.sim.Strength.EMPTY_NET).count();
+        long teamPpGoals = games.stream().flatMap(game -> game.teamStats().stream())
+            .mapToLong(com.hockeysim.engine.sim.TeamGameStats::powerPlayGoals).sum();
+        long playerPpGoals = games.stream().flatMap(game -> game.skaterStats().stream())
+            .mapToLong(stat -> stat.components().powerPlayGoals()).sum();
+        long playerPpAssists = games.stream().flatMap(game -> game.skaterStats().stream())
+            .mapToLong(stat -> stat.components().powerPlayAssists()).sum();
+        long playerShGoals = games.stream().flatMap(game -> game.skaterStats().stream())
+            .mapToLong(stat -> stat.components().shortHandedGoals()).sum();
+        long playerShAssists = games.stream().flatMap(game -> game.skaterStats().stream())
+            .mapToLong(stat -> stat.components().shortHandedAssists()).sum();
+        long eventGoalTotal = games.stream().mapToLong(game -> game.goals().size()).sum();
+        long teamGoalTotal = games.stream().flatMap(game -> game.teamStats().stream())
+            .mapToLong(com.hockeysim.engine.sim.TeamGameStats::goalsFor).sum();
+        long shootoutDecisions = games.stream().filter(com.hockeysim.engine.sim.GameResult::wentToShootout).count();
+        System.out.printf("Strength goals PP event/team/player=%d/%d/%d; EV=%d; SH event/player=%d/%d; empty-net=%d%n",
+            eventPpGoals, teamPpGoals, playerPpGoals, eventEvenGoals, eventShGoals, playerShGoals, eventEmptyNetGoals);
+        System.out.printf("All goal lines: event goals=%d; team goals=%d; team goals minus SO decisions=%d%n",
+            eventGoalTotal, teamGoalTotal, teamGoalTotal - shootoutDecisions);
+        System.out.printf("Special-teams assists PP=%d SH=%d%n", playerPpAssists, playerShAssists);
+        long plusMinusSum = games.stream().flatMap(game -> game.skaterStats().stream())
+            .mapToLong(com.hockeysim.engine.sim.SkaterGameStats::plusMinus).sum();
+        Map<Long, Long> plusMinusByPlayer = new TreeMap<>();
+        games.stream().flatMap(game -> game.skaterStats().stream()).forEach(stat ->
+            plusMinusByPlayer.merge(stat.playerId(), (long) stat.plusMinus(), Long::sum));
+        Map<Long, CalibrationRosterPlayer> playerById = new HashMap<>();
+        players.forEach(player -> playerById.put(player.playerId(), player));
+        System.out.println("Plus/minus sum=" + plusMinusSum + "; leaders=" + plusMinusByPlayer.entrySet().stream()
+            .sorted(Map.Entry.<Long, Long>comparingByValue().reversed().thenComparing(Map.Entry::getKey))
+            .limit(10).map(entry -> {
+                CalibrationRosterPlayer player = playerById.get(entry.getKey());
+                String name = player == null ? Long.toString(entry.getKey()) : player.firstName() + " " + player.lastName();
+                return name + " (" + entry.getKey() + ")=" + entry.getValue();
+            }).toList());
+        long shootoutMismatches = games.stream().filter(game -> game.homeGoals() + game.awayGoals()
+            != game.goals().size() + (game.wentToShootout() ? 1 : 0)).count();
+        long tiedShootoutTallies = games.stream().filter(game -> game.wentToShootout()
+            && game.summary().shootoutHomeGoals() == game.summary().shootoutAwayGoals()).count();
+        System.out.printf("Shootout reconciliation: games=%d final-score mismatches=%d tied tallies=%d%n",
+            games.stream().filter(com.hockeysim.engine.sim.GameResult::wentToShootout).count(),
+            shootoutMismatches, tiedShootoutTallies);
+        Map<Long, Integer> ovrByPlayer = new HashMap<>(); players.forEach(player -> ovrByPlayer.put(player.playerId(), player.ovr()));
+        long lowOvrSkaterGames = games.stream().flatMap(game -> game.skaterStats().stream())
+            .filter(stat -> stat.totalToiSeconds() > 0 && ovrByPlayer.getOrDefault(stat.playerId(), 100) < 45).count();
+        System.out.println("Skater-games played by OVR < 45: " + lowOvrSkaterGames);
+        LocalDate regularEnd = SeasonScheduleGenerator.seasonStart(season, params.seasonSchedule())
+            .plusDays(params.seasonSchedule().regularSeasonEndOffsetDays());
+        printProductionTargets(games.stream().filter(game -> !game.date().isAfter(regularEnd)).toList(), players);
         int rebounds = Math.toIntExact(totals.rebounds());
         System.out.printf(Locale.ROOT, "Rebound events %d (%.3f per game)%n", rebounds, (double) rebounds / games.size());
         int goalieShots = Math.toIntExact(totals.goalieShots());
@@ -541,6 +614,47 @@ final class SimulateSeasonCommand {
         System.out.println("Top 5 goalies by SV% (min 25 GP): " + goalies.entrySet().stream().filter(e -> e.getValue()[0] >= 25 && e.getValue()[2] > 0)
             .sorted(Comparator.<Map.Entry<Long,int[]>>comparingDouble(e -> (double)e.getValue()[1]/e.getValue()[2]).reversed().thenComparingLong(Map.Entry::getKey))
             .limit(5).map(e -> e.getKey()+" GP="+e.getValue()[0]+" SV%="+String.format(Locale.ROOT,"%.4f",(double)e.getValue()[1]/e.getValue()[2])).toList());
+    }
+
+    private static void printProductionTargets(List<com.hockeysim.engine.sim.GameResult> regularGames,
+            List<CalibrationRosterPlayer> roster) {
+        Map<Long, long[]> production = new HashMap<>();
+        for (var game : regularGames) {
+            for (var stat : game.skaterStats()) {
+                long[] totals = production.computeIfAbsent(stat.playerId(), ignored -> new long[2]);
+                totals[0] += stat.goals();
+                totals[1] += stat.primaryAssists() + stat.secondaryAssists();
+            }
+        }
+        Map<Long, CalibrationRosterPlayer> bio = new HashMap<>();
+        roster.forEach(player -> bio.put(player.playerId(), player));
+        List<Long> forwards = production.keySet().stream()
+            .filter(id -> bio.containsKey(id) && !bio.get(id).position().equals("D")).toList();
+        Comparator<Long> byGoals = Comparator.<Long>comparingLong(id -> production.get(id)[0]).reversed()
+            .thenComparingLong(Long::longValue);
+        Comparator<Long> byAssists = Comparator.<Long>comparingLong(id -> production.get(id)[1]).reversed()
+            .thenComparingLong(Long::longValue);
+        System.out.println("Regular-season forward goals ranks 1/5/10/25/50: "
+            + rankedProduction(forwards, byGoals, production, 0));
+        System.out.println("Regular-season forward assists ranks 1/5/10/25/50: "
+            + rankedProduction(forwards, byAssists, production, 1));
+        long fiftyGoalForwards = forwards.stream().filter(id -> production.get(id)[0] >= 50).count();
+        long forwardGoals = forwards.stream().mapToLong(id -> production.get(id)[0]).sum();
+        long forwardAssists = forwards.stream().mapToLong(id -> production.get(id)[1]).sum();
+        List<Long> defensemen = production.keySet().stream()
+            .filter(id -> bio.containsKey(id) && bio.get(id).position().equals("D")).toList();
+        long defenseGoals = defensemen.stream().mapToLong(id -> production.get(id)[0]).sum();
+        long defenseAssists = defensemen.stream().mapToLong(id -> production.get(id)[1]).sum();
+        System.out.printf(Locale.ROOT, "Regular-season 50-goal forwards=%d; assists/goals F=%.3f D=%.3f%n",
+            fiftyGoalForwards, forwardGoals == 0 ? 0 : (double) forwardAssists / forwardGoals,
+            defenseGoals == 0 ? 0 : (double) defenseAssists / defenseGoals);
+    }
+
+    private static List<Long> rankedProduction(List<Long> playerIds, Comparator<Long> comparator,
+            Map<Long, long[]> production, int statIndex) {
+        List<Long> sorted = playerIds.stream().sorted(comparator).toList();
+        return List.of(1, 5, 10, 25, 50).stream()
+            .map(rank -> sorted.size() >= rank ? production.get(sorted.get(rank - 1))[statIndex] : 0L).toList();
     }
 
     private static void printSkaterLeaders(String category, List<Leader> leaders, Map<Long, CalibrationRosterPlayer> bio) {

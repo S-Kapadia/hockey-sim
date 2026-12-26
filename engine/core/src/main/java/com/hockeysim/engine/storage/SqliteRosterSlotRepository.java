@@ -71,4 +71,17 @@ public final class SqliteRosterSlotRepository implements RosterSlotRepository {
         } catch (SQLException e) { throw new StorageException("failed to load all roster slots", e); }
         return List.copyOf(slots);
     }
+
+    @Override public List<JerseyConflict> findActiveJerseyConflicts() {
+        String sql = "SELECT r.team_id, p.preferred_jersey_number, COUNT(*) active_players "
+            + "FROM roster_slots r JOIN players p ON p.id=r.player_id "
+            + "WHERE r.roster_status='ACTIVE' GROUP BY r.team_id, p.preferred_jersey_number "
+            + "HAVING COUNT(*)>1 ORDER BY r.team_id, p.preferred_jersey_number";
+        List<JerseyConflict> conflicts = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql); ResultSet rows = statement.executeQuery()) {
+            while (rows.next()) conflicts.add(new JerseyConflict(rows.getLong("team_id"),
+                rows.getInt("preferred_jersey_number"), rows.getInt("active_players")));
+        } catch (SQLException e) { throw new StorageException("failed to check active jersey numbers", e); }
+        return List.copyOf(conflicts);
+    }
 }

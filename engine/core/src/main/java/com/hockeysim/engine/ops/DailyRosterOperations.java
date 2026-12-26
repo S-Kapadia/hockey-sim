@@ -24,6 +24,7 @@ public final class DailyRosterOperations {
     private final List<InjuryRecord> seasonInjuries;
     private final Map<Long, List<RosterSlotRecord>> slotsByTeam;
     private final Map<Long, List<CalibrationRosterPlayer>> playersByTeam;
+    private final Map<Long, RosterDepthMinimum> minimumHealthyDepthByTeam = new TreeMap<>();
     private final Map<Long, CalibrationRosterPlayer> playerRatingsById;
     private final List<FreeAgentRecord> eligibleFreeAgents;
     private final Map<Long, InjuredReserveRecord> injuredByPlayer = new TreeMap<>();
@@ -90,6 +91,13 @@ public final class DailyRosterOperations {
                 .collect(java.util.stream.Collectors.toSet());
             List<CalibrationRosterPlayer> dressable = players.stream()
                 .filter(player -> activeIds.contains(player.playerId()) && !unavailablePlayers.contains(player.playerId())).toList();
+            int healthyForwards = (int) dressable.stream()
+                .filter(player -> !player.position().equals("G") && !player.position().equals("D")).count();
+            int healthyDefense = (int) dressable.stream().filter(player -> player.position().equals("D")).count();
+            RosterDepthMinimum priorMinimum = minimumHealthyDepthByTeam.get(teamId);
+            minimumHealthyDepthByTeam.put(teamId, new RosterDepthMinimum(teamId,
+                priorMinimum == null ? healthyForwards : Math.min(priorMinimum.healthyForwards(), healthyForwards),
+                priorMinimum == null ? healthyDefense : Math.min(priorMinimum.healthyDefense(), healthyDefense)));
             try { controllers.put(teamId, new RosterTeamController(teamId, dressable)); }
             catch (IllegalArgumentException e) {
                 throw new IllegalStateException("saved roster cannot dress team " + teamId + " on " + date, e);
@@ -100,6 +108,11 @@ public final class DailyRosterOperations {
         recordActiveCounts(date, "PRE_GAME");
         rosterSnapshotNanos += System.nanoTime() - started;
         return Map.copyOf(controllers);
+    }
+
+    public List<RosterDepthMinimum> minimumHealthyDepthByTeam() {
+        return teamIds.stream().map(teamId -> minimumHealthyDepthByTeam.getOrDefault(teamId,
+            new RosterDepthMinimum(teamId, 0, 0))).toList();
     }
 
     public void afterGames(LocalDate date) {
@@ -114,6 +127,31 @@ public final class DailyRosterOperations {
             .map(injury -> new InjuryRecord(result.gameId(), date, injury.teamId(), injury.playerId(), injury.durationDays())))
             .sorted(Comparator.comparingLong(InjuryRecord::gameId).thenComparingLong(InjuryRecord::playerId)).toList();
         applyAfterGames(date, today);
+    }
+
+    /** Finalizes emergency contracts, returns IR players, and records the final active rosters. */
+    public void finishSeason(LocalDate date) {
+        for (InjuredReserveRecord ir : injuredByPlayer.values().stream()
+                .sorted(Comparator.comparingLong(InjuredReserveRecord::teamId)
+                    .thenComparingLong(InjuredReserveRecord::playerId)).toList()) {
+            List<RosterSlotRecord> slots = slotsByTeam.computeIfAbsent(ir.teamId(), ignored -> new ArrayList<>());
+            CalibrationRosterPlayer returning = playerRatingsById.get(ir.playerId());
+            if (returning != null) releaseOneEmergencySigning(ir.teamId(), date, slots, returning.position());
+            rosterSlots.assign(ir.teamId(), ir.playerId(), RosterStatus.ACTIVE, null);
+            replaceSlot(slots, ir.teamId(), ir.playerId(), RosterStatus.ACTIVE);
+            injuredReserve.remove(ir.playerId());
+            injuredByPlayer.remove(ir.playerId());
+        }
+        for (long playerId : activeEmergencySignings.stream().sorted().toList()) {
+            long teamId = slotsByTeam.entrySet().stream()
+                .filter(entry -> entry.getValue().stream().anyMatch(slot -> slot.playerId() == playerId))
+                .map(Map.Entry::getKey).findFirst().orElseThrow(() ->
+                    new IllegalStateException("active emergency signing has no roster slot: " + playerId));
+            releaseEmergencySigning(teamId, date, slotsByTeam.get(teamId), playerId);
+        }
+        for (long teamId : teamIds) enforceActiveRosterLimit(teamId,
+            slotsByTeam.getOrDefault(teamId, new ArrayList<>()), playersByTeam.getOrDefault(teamId, List.of()));
+        recordActiveCounts(date, "SEASON_END");
     }
 
     private void applyAfterGames(LocalDate date, List<InjuryRecord> today) {
@@ -215,7 +253,12 @@ public final class DailyRosterOperations {
             emergencyReleaseNanos += System.nanoTime() - started;
             return;
         }
-        long playerId = emergencyId.get();
+        releaseEmergencySigning(teamId, date, slots, emergencyId.get());
+        emergencyReleaseNanos += System.nanoTime() - started;
+    }
+
+    private void releaseEmergencySigning(long teamId, LocalDate date, List<RosterSlotRecord> slots, long playerId) {
+        if (!activeEmergencySignings.contains(playerId)) return;
         freeAgents.releaseEmergency(season, teamId, playerId, date);
         activeEmergencySignings.remove(playerId);
         slots.removeIf(slot -> slot.playerId() == playerId);
@@ -224,7 +267,6 @@ public final class DailyRosterOperations {
         eligibleFreeAgents.add(new FreeAgentRecord(playerId, player.position(), player.ovr()));
         eligibleFreeAgents.sort(Comparator.comparingInt(FreeAgentRecord::ovr).reversed()
             .thenComparingLong(FreeAgentRecord::playerId));
-        emergencyReleaseNanos += System.nanoTime() - started;
     }
 
     private static boolean sameCoverageGroup(String first, String second) {
