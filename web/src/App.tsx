@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createLeague, getGameSummary, getLeagues, getPlayerPage, getSchedule, getSimulationProgress, getStandings, getTeamRoster, openLeague, startSimulation, type League, type SimulationOperation } from './api'
+import { createLeague, getGameSummary, getLeagues, getPlayerPage, getSchedule, getSeasonStats, getSimulationProgress, getStandings, getTeamRoster, openLeague, startSimulation, type League, type SimulationOperation } from './api'
 import { GameSummaryPanel, PlayerProfilePanel, ScheduleTable, StandingsTable, TeamRosterPanel } from './pages'
+import { StatsPage } from './StatsPage'
 
-type Page = { kind: 'standings' } | { kind: 'schedule' } | { kind: 'game'; gameId: number }
+type Page = { kind: 'standings' } | { kind: 'schedule' } | { kind: 'stats' } | { kind: 'game'; gameId: number }
   | { kind: 'team'; teamId: number } | { kind: 'player'; playerId: number }
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
     queryFn: () => getStandings(selectedId, season!), enabled: page.kind === 'standings' && Boolean(selectedId && season) })
   const scheduleQuery = useQuery({ queryKey: ['schedule', selectedId, season],
     queryFn: () => getSchedule(selectedId, season!), enabled: page.kind === 'schedule' && Boolean(selectedId && season) })
+  const statsQuery = useQuery({ queryKey: ['stats', selectedId, season], queryFn: () => getSeasonStats(selectedId, season!), enabled: page.kind === 'stats' && Boolean(selectedId && season) })
   const gameQuery = useQuery({ queryKey: ['game', selectedId, page.kind === 'game' ? page.gameId : null],
     queryFn: () => getGameSummary(selectedId, (page as Extract<Page, { kind: 'game' }>).gameId),
     enabled: page.kind === 'game' && Boolean(selectedId) })
@@ -66,6 +68,7 @@ export default function App() {
   const pageTitle = useMemo(() => {
     if (page.kind === 'standings') return 'Standings'
     if (page.kind === 'schedule') return 'Schedule & results'
+    if (page.kind === 'stats') return 'Season statistics'
     if (page.kind === 'game') return 'Game summary'
     if (page.kind === 'team') return 'Team roster'
     return 'Player profile'
@@ -127,7 +130,8 @@ export default function App() {
             {page.kind === 'team' || page.kind === 'player' || page.kind === 'game'
               ? <button className="nav-button" onClick={() => setPage({ kind: 'standings' })}>← Standings</button>
               : <><button className={`nav-button ${page.kind === 'standings' ? 'active' : ''}`} onClick={() => setPage({ kind: 'standings' })}>Standings</button>
-                <button className={`nav-button ${page.kind === 'schedule' ? 'active' : ''}`} onClick={() => setPage({ kind: 'schedule' })}>Schedule</button></>}
+                <button className={`nav-button ${page.kind === 'schedule' ? 'active' : ''}`} onClick={() => setPage({ kind: 'schedule' })}>Schedule</button>
+                <button className={`nav-button ${page.kind === 'stats' ? 'active' : ''}`} onClick={() => setPage({ kind: 'stats' })}>Stats</button></>}
             <span className="table-note">{pageTitle.toUpperCase()}</span>
           </nav>
           {selectedQuery.isLoading && <section className="standings-panel"><p className="state-message">Opening save…</p></section>}
@@ -145,6 +149,7 @@ export default function App() {
             {scheduleQuery.isError && <p className="state-message error-message" role="alert">{scheduleQuery.error.message}</p>}
             {scheduleQuery.data && <ScheduleTable games={scheduleQuery.data.games} onTeam={(teamId) => setPage({ kind: 'team', teamId })} onGame={(gameId) => setPage({ kind: 'game', gameId })} />}
           </section>}
+          {selected && page.kind === 'stats' && <>{statsQuery.isLoading && <section className="standings-panel"><p className="state-message">Loading season stats…</p></section>}{statsQuery.isError && <section className="standings-panel"><p className="state-message error-message">{statsQuery.error.message}</p></section>}{statsQuery.data && <StatsPage stats={statsQuery.data} onPlayer={playerId => setPage({kind:'player',playerId})} onTeam={teamId => setPage({kind:'team',teamId})} />}</>}
           {selected && page.kind === 'game' && <DetailState loading={gameQuery.isLoading} error={gameQuery.error?.message}>
             {gameQuery.data && <GameSummaryPanel game={gameQuery.data} onTeam={(teamId) => setPage({ kind: 'team', teamId })} onPlayer={(playerId) => setPage({ kind: 'player', playerId })} />}
           </DetailState>}

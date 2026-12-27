@@ -64,6 +64,13 @@ public class LeagueController {
         return leagues.teamRoster(leagueId, teamId, selectedSeason);
     }
 
+    @GetMapping("/{leagueId}/stats")
+    public LeagueService.SeasonStatsResponse seasonStats(@PathVariable String leagueId,
+            @RequestParam(required = false) Integer season) {
+        int selectedSeason = season == null ? leagues.open(leagueId).season() : season;
+        return leagues.seasonStats(leagueId, selectedSeason);
+    }
+
     @GetMapping("/{leagueId}/players/{playerId}")
     public LeagueService.PlayerPageResponse playerPage(@PathVariable String leagueId, @PathVariable long playerId,
             @RequestParam(required = false) Integer season) {

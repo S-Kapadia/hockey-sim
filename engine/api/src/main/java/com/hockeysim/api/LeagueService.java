@@ -256,7 +256,7 @@ public class LeagueService {
             List<ThreeStarRow> stars = games.findThreeStars(gameId).stream().map(star -> {
                 PlayerRef player = playerRef(players, star.playerId(), scheduled.season());
                 long starTeamId = playerStats.findTeamIdForGame(gameId, star.playerId()).orElse(0L);
-                return new ThreeStarRow(star.rank(), player.playerId(), player.name(), player.position(), star.goalie(),
+                return new ThreeStarRow(star.rank(), player.playerId(), player.name(), player.position(), player.nationality(), star.goalie(),
                     starTeamId == 0 ? null : teamRef(teams, starTeamId), star.score());
             }).toList();
             return new GameSummaryResponse(gameId, scheduled.date(), scheduled.phase(),
@@ -286,6 +286,24 @@ public class LeagueService {
         } catch (SQLException e) {
             throw new LeagueNotFoundException(id);
         }
+    }
+
+    public SeasonStatsResponse seasonStats(String id, int season) {
+        try (Connection connection = readOnly(resolve(id))) {
+            requireLeague(connection, id);
+            PlayerGameStatsRepository stats = new SqlitePlayerGameStatsRepository(connection);
+            var skaters = stats.findSkaterSeason(season).stream().map(s -> new SkaterStatsRow(s.playerId(), s.name(),
+                s.nationality(), s.position(), s.teamId(), s.teamAbbreviation(), s.gamesPlayed(), s.goals(), s.assists(),
+                s.points(), s.plusMinus(), s.penaltyMinutes(), s.shots(), s.shootingPercentage(), s.toiPerGameMinutes(),
+                s.powerPlayPoints(), s.shortHandedPoints(), s.hits(), s.blocks())).toList();
+            var goalies = stats.findGoalieSeason(season).stream().map(g -> new GoalieStatsRow(g.playerId(), g.name(),
+                g.nationality(), g.teamId(), g.teamAbbreviation(), g.gamesPlayed(), g.starts(), g.wins(), g.losses(),
+                g.overtimeLosses(), g.savePercentage(), g.goalsAgainstAverage(), g.shutouts())).toList();
+            var teams = stats.findTeamSeason(season).stream().map(t -> new TeamStatsRow(t.teamId(), t.abbreviation(),
+                t.name(), t.gamesPlayed(), t.points(), t.goalsFor(), t.goalsAgainst(), t.powerPlayPercentage(),
+                t.penaltyKillPercentage(), t.shotsForPerGame(), t.shotsAgainstPerGame())).toList();
+            return new SeasonStatsResponse(season, List.copyOf(skaters), List.copyOf(goalies), List.copyOf(teams));
+        } catch (SQLException e) { throw new LeagueNotFoundException(id); }
     }
 
     public PlayerPageResponse playerPage(String id, long playerId, Integer selectedSeason) {
@@ -328,7 +346,7 @@ public class LeagueService {
 
     private static RosterPlayerRow rosterPlayer(PlayerProfileRecord profile, RosterSlotRecord slot) {
         return new RosterPlayerRow(profile.playerId(), profile.firstName(), profile.lastName(),
-            profile.firstName() + " " + profile.lastName(), profile.primaryPosition(), profile.jerseyNumber(),
+            profile.firstName() + " " + profile.lastName(), profile.nationality(), profile.primaryPosition(), profile.jerseyNumber(),
             slot.status().name(), profile.ovr(), archetypes(profile), slot.capHitProxy());
     }
 
@@ -347,7 +365,7 @@ public class LeagueService {
     }
 
     private static PlayerRef playerRef(PlayerProfileRecord player) {
-        return new PlayerRef(player.playerId(), player.firstName() + " " + player.lastName(), player.primaryPosition());
+        return new PlayerRef(player.playerId(), player.firstName() + " " + player.lastName(), player.primaryPosition(), player.nationality());
     }
 
     private static String periodLabel(int period, String phase) {
@@ -439,18 +457,27 @@ public class LeagueService {
             TeamRef home, TeamRef away, String status, Integer homeScore, Integer awayScore,
             boolean wentToOvertime, boolean wentToShootout) {}
     public record ScheduleResponse(int season, List<ScheduleRow> games) {}
-    public record PlayerRef(long playerId, String name, String position) {}
+    public record PlayerRef(long playerId, String name, String position, String nationality) {}
     public record ScoringRow(int period, String periodLabel, String time, TeamRef scoringTeam,
             PlayerRef scorer, List<PlayerRef> assists, String strength) {}
-    public record ThreeStarRow(int rank, long playerId, String name, String position, boolean goalie,
+    public record ThreeStarRow(int rank, long playerId, String name, String position, String nationality, boolean goalie,
             TeamRef team, double score) {}
     public record GameSummaryResponse(long gameId, LocalDate date, String phase, TeamRef home, TeamRef away,
             int homeScore, int awayScore, boolean wentToOvertime, boolean wentToShootout,
             List<ScoringRow> scoring, List<ThreeStarRow> threeStars) {}
     public record ArchetypeShare(String name, double share) {}
-    public record RosterPlayerRow(long playerId, String firstName, String lastName, String name, String position,
+    public record RosterPlayerRow(long playerId, String firstName, String lastName, String name, String nationality, String position,
             int jerseyNumber, String status, Integer ovr, List<ArchetypeShare> archetypes, Double capHitProxy) {}
     public record TeamRosterResponse(TeamRef team, int season, List<RosterPlayerRow> players) {}
+    public record SeasonStatsResponse(int season, List<SkaterStatsRow> skaters, List<GoalieStatsRow> goalies, List<TeamStatsRow> teams) {}
+    public record SkaterStatsRow(long playerId, String name, String nationality, String position, long teamId,
+            String team, int gp, int goals, int assists, int points, int plusMinus, int pim, int shots,
+            double shootingPercentage, double toiPerGameMinutes, int ppPoints, int shPoints, int hits, int blocks) {}
+    public record GoalieStatsRow(long playerId, String name, String nationality, long teamId, String team, int gp,
+            int starts, int wins, int losses, int overtimeLosses, double savePercentage, double gaa, int shutouts) {}
+    public record TeamStatsRow(long teamId, String abbreviation, String name, int gp, int points, int goalsFor,
+            int goalsAgainst, double powerPlayPercentage, double penaltyKillPercentage,
+            double shotsForPerGame, double shotsAgainstPerGame) {}
     public record PlayerBio(String nationality, LocalDate birthDate, String birthplaceCity, String birthplaceRegion,
             int heightCm, int weightKg, String shoots, String position, String secondaryPosition, int jerseyNumber,
             Integer ovr) {}

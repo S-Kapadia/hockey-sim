@@ -45,7 +45,7 @@ export type ScheduleGame = {
   wentToShootout: boolean
 }
 export type ScheduleResponse = { season: number; games: ScheduleGame[] }
-export type PlayerRef = { playerId: number; name: string; position: string }
+export type PlayerRef = { playerId: number; name: string; position: string; nationality: string }
 export type ScoringRow = {
   period: number
   periodLabel: string
@@ -59,6 +59,7 @@ export type ThreeStar = {
   rank: number
   playerId: number
   name: string
+  nationality: string
   position: string
   goalie: boolean
   team: TeamRef | null
@@ -83,6 +84,7 @@ export type RosterPlayer = {
   firstName: string
   lastName: string
   name: string
+  nationality: string
   position: string
   jerseyNumber: number
   status: string
@@ -91,6 +93,10 @@ export type RosterPlayer = {
   capHitProxy: number | null
 }
 export type TeamRoster = { team: TeamRef; season: number; players: RosterPlayer[] }
+export type SkaterStats = { playerId: number; name: string; nationality: string; position: string; teamId: number; team: string; gp: number; goals: number; assists: number; points: number; plusMinus: number; pim: number; shots: number; shootingPercentage: number; toiPerGameMinutes: number; ppPoints: number; shPoints: number; hits: number; blocks: number }
+export type GoalieStats = { playerId: number; name: string; nationality: string; teamId: number; team: string; gp: number; starts: number; wins: number; losses: number; overtimeLosses: number; savePercentage: number; gaa: number; shutouts: number }
+export type TeamStats = { teamId: number; abbreviation: string; name: string; gp: number; points: number; goalsFor: number; goalsAgainst: number; powerPlayPercentage: number; penaltyKillPercentage: number; shotsForPerGame: number; shotsAgainstPerGame: number }
+export type SeasonStats = { season: number; skaters: SkaterStats[]; goalies: GoalieStats[]; teams: TeamStats[] }
 export type PlayerSeasonStats = {
   season: number
   team: TeamRef
@@ -163,6 +169,7 @@ export const getGameSummary = (id: string, gameId: number) =>
   request<GameSummary>(`/leagues/${encodeURIComponent(id)}/games/${gameId}`)
 export const getTeamRoster = (id: string, teamId: number, season: number) =>
   request<TeamRoster>(`/leagues/${encodeURIComponent(id)}/teams/${teamId}/roster?season=${season}`)
+export const getSeasonStats = (id: string, season: number) => request<SeasonStats>(`/leagues/${encodeURIComponent(id)}/stats?season=${season}`)
 export const getPlayerPage = (id: string, playerId: number, season: number) =>
   request<PlayerPage>(`/leagues/${encodeURIComponent(id)}/players/${playerId}?season=${season}`)
 export const getSimulationProgress = (id: string) =>
