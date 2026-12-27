@@ -1,5 +1,6 @@
 import type { GameSummary, PlayerPage, ScheduleGame, Standing, TeamRoster } from './api'
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table'
+import { CountryFlag } from './CountryFlag'
 
 export function StandingsTable({ rows, onTeam }: { rows: Standing[]; onTeam: (teamId: number) => void }) {
   const columns: ColumnDef<Standing>[] = [
@@ -50,14 +51,14 @@ export function GameSummaryPanel({ game, onPlayer, onTeam }: {
       {game.scoring.length ? <div className="table-wrap"><table><thead><tr><th>Period</th><th>Time</th><th>Team</th><th>Scorer</th><th>Assists</th><th>Strength</th></tr></thead>
         <tbody>{game.scoring.map((goal, index) => <tr key={`${goal.period}-${goal.time}-${index}`}>
           <td>{goal.periodLabel}</td><td>{goal.time}</td><td>{goal.scoringTeam.abbreviation}</td>
-          <td><button className="text-button" onClick={() => onPlayer(goal.scorer.playerId)}>{goal.scorer.name}</button></td>
-          <td>{goal.assists.length ? goal.assists.map((assist, i) => <span key={assist.playerId}>{i > 0 ? ', ' : ''}<button className="text-button" onClick={() => onPlayer(assist.playerId)}>{assist.name}</button></span>) : '—'}</td>
+          <td><button className="text-button player-cell" onClick={() => onPlayer(goal.scorer.playerId)}><CountryFlag nationality={goal.scorer.nationality}/>{goal.scorer.name}</button></td>
+          <td>{goal.assists.length ? goal.assists.map((assist, i) => <span key={assist.playerId}>{i > 0 ? ', ' : ''}<button className="text-button player-cell" onClick={() => onPlayer(assist.playerId)}><CountryFlag nationality={assist.nationality}/>{assist.name}</button></span>) : '—'}</td>
           <td>{strengthLabel(goal.strength)}</td>
         </tr>)}</tbody></table></div> : <p className="state-message">No scoring events recorded.</p>}
     </section>
     <section className="detail-panel"><div className="panel-title"><div><p className="eyebrow">GAME HONOURS</p><h2>Three Stars</h2></div></div>
       {game.threeStars.length ? <ol className="stars-list">{game.threeStars.map((star) => <li key={star.rank}>
-        <span className="star-rank">{star.rank}</span><div><button className="text-button" onClick={() => onPlayer(star.playerId)}>{star.name}</button>
+        <span className="star-rank">{star.rank}</span><div><button className="text-button player-cell" onClick={() => onPlayer(star.playerId)}><CountryFlag nationality={star.nationality}/>{star.name}</button>
           <span className="star-meta">{star.position}{star.goalie ? ' · G' : ''}{star.team ? ` · ${star.team.abbreviation}` : ''}</span></div>
       </li>)}</ol> : <p className="state-message">Three Stars are not available.</p>}
     </section>
@@ -69,7 +70,7 @@ export function TeamRosterPanel({ roster, onPlayer }: { roster: TeamRoster; onPl
     <div className="panel-title"><div><p className="eyebrow">{roster.team.abbreviation} / {roster.season}</p><h2>Team roster</h2></div><span className="table-note">{roster.players.length} PLAYERS</span></div>
     <div className="table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Pos</th><th>Status</th><th>OVR</th><th>Archetype</th></tr></thead>
       <tbody>{roster.players.map((player) => <tr key={player.playerId}><td>{player.jerseyNumber}</td>
-        <td><button className="text-button" onClick={() => onPlayer(player.playerId)}>{player.name}</button></td>
+        <td><button className="text-button player-cell" onClick={() => onPlayer(player.playerId)}><CountryFlag nationality={player.nationality}/>{player.name}</button></td>
         <td>{player.position}</td><td>{player.status}</td><td>{player.ovr ?? '—'}</td>
         <td>{player.archetypes.map((entry) => entry.name).join(' / ') || '—'}</td></tr>)}</tbody></table></div>
   </section>
@@ -78,7 +79,7 @@ export function TeamRosterPanel({ roster, onPlayer }: { roster: TeamRoster; onPl
 export function PlayerProfilePanel({ page }: { page: PlayerPage }) {
   const { player, bio } = page
   return <div className="detail-stack">
-    <section className="player-hero"><div><p className="eyebrow">PLAYER PROFILE · #{bio.jerseyNumber}</p><h2>{player.name}</h2><p className="subhead">{player.position}{bio.secondaryPosition ? ` / ${bio.secondaryPosition}` : ''} · {bio.ovr == null ? 'OVR —' : `OVR ${bio.ovr}`}</p></div>
+    <section className="player-hero"><div><p className="eyebrow">PLAYER PROFILE · #{bio.jerseyNumber}</p><h2 className="player-cell"><CountryFlag nationality={player.nationality}/>{player.name}</h2><p className="subhead">{player.position}{bio.secondaryPosition ? ` / ${bio.secondaryPosition}` : ''} · {bio.ovr == null ? 'OVR —' : `OVR ${bio.ovr}`}</p></div>
       <div className="player-bio-grid"><span>{bio.nationality}</span><span>{bio.birthplaceCity}{bio.birthplaceRegion ? `, ${bio.birthplaceRegion}` : ''}</span><span>{bio.heightCm} cm · {bio.weightKg} kg</span><span>Shoots {bio.shoots}</span></div>
     </section>
     <section className="detail-panel"><div className="panel-title"><div><p className="eyebrow">PLAYER STYLE</p><h2>Archetype mix</h2></div></div>

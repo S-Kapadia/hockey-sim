@@ -27,9 +27,9 @@ describe('read page components', () => {
       away: { teamId: 2, abbreviation: 'AWY', name: 'Away' },
       homeScore: 2, awayScore: 1, wentToOvertime: false, wentToShootout: false,
       scoring: [{ period: 1, periodLabel: '1st', time: '4:15', scoringTeam: { teamId: 1, abbreviation: 'HOM', name: 'Home' },
-        scorer: { playerId: 11, name: 'Ada Skater', position: 'C' },
-        assists: [{ playerId: 12, name: 'Sam Helper', position: 'D' }], strength: 'POWER_PLAY' }],
-      threeStars: [{ rank: 1, playerId: 11, name: 'Ada Skater', position: 'C', goalie: false,
+        scorer: { playerId: 11, name: 'Ada Skater', position: 'C', nationality: 'CAN' },
+        assists: [{ playerId: 12, name: 'Sam Helper', position: 'D', nationality: 'USA' }], strength: 'POWER_PLAY' }],
+      threeStars: [{ rank: 1, playerId: 11, name: 'Ada Skater', position: 'C', nationality: 'CAN', goalie: false,
         team: { teamId: 1, abbreviation: 'HOM', name: 'Home' }, score: 2.5 }],
     }} onPlayer={onPlayer} onTeam={onTeam} />)
 
