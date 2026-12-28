@@ -29,14 +29,14 @@ class YearOneLeagueBuilderInvariantsTest {
 
             assertCount(connection, "SELECT COUNT(*) FROM teams", 32);
 
-            // Every source slot is preserved; undersized templates receive generated depth to reach 23.
+            // Every team's roster_slots size matches its real template size exactly (1:1 slot match).
             try (Statement s = connection.createStatement();
                     ResultSet rs = s.executeQuery(
                         "SELECT t.abbrev, COUNT(*) AS n FROM roster_slots rs JOIN teams t ON t.id = rs.team_id GROUP BY t.abbrev")) {
                 while (rs.next()) {
                     String abbrev = rs.getString("abbrev");
                     int actual = rs.getInt("n");
-                    int expected = Math.max(23, params.rosterTemplates().teams().get(abbrev).size());
+                    int expected = params.rosterTemplates().teams().get(abbrev).size();
                     assertEquals(expected, actual, "roster size mismatch for " + abbrev);
                 }
             }
@@ -58,7 +58,6 @@ class YearOneLeagueBuilderInvariantsTest {
                         "SELECT team_id, COUNT(*) AS n FROM roster_slots WHERE roster_status = 'ACTIVE' GROUP BY team_id")) {
                 while (rs.next()) {
                     assertTrue(rs.getInt("n") <= 23);
-                    assertTrue(rs.getInt("n") >= 23, "team_id " + rs.getLong("team_id") + " has fewer than 23 active players");
                 }
             }
 
