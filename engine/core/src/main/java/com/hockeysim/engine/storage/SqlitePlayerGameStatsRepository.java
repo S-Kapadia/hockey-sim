@@ -20,7 +20,7 @@ public final class SqlitePlayerGameStatsRepository implements PlayerGameStatsRep
     public java.util.List<SkaterSeasonStatsRecord> findSkaterSeason(int season) {
         String sql = """
             SELECT s.player_id, p.first_name || ' ' || p.last_name name, p.nationality, p.primary_position,
-                s.team_id, t.abbreviation, COUNT(*) gp, SUM(s.goals) goals,
+                s.team_id, t.abbrev abbreviation, COUNT(*) gp, SUM(s.goals) goals,
                 SUM(s.primary_assists+s.secondary_assists) assists,
                 SUM(s.goals+s.primary_assists+s.secondary_assists) points, SUM(s.plus_minus) plus_minus,
                 SUM(s.penalty_minutes) pim, SUM(s.shots) shots,
@@ -49,7 +49,7 @@ public final class SqlitePlayerGameStatsRepository implements PlayerGameStatsRep
     @Override
     public java.util.List<GoalieSeasonStatsRecord> findGoalieSeason(int season) {
         String sql = """
-            SELECT g.player_id, p.first_name || ' ' || p.last_name name, p.nationality, g.team_id, t.abbreviation,
+            SELECT g.player_id, p.first_name || ' ' || p.last_name name, p.nationality, g.team_id, t.abbrev abbreviation,
                 COUNT(*) gp, SUM(g.started) starts, SUM(g.wins) wins, SUM(g.losses) losses,
                 SUM(g.overtime_losses) otl, SUM(g.saves) saves, SUM(g.shots_against) shots_against,
                 SUM(g.goals_against) goals_against, SUM(g.toi_seconds) toi, SUM(g.shutouts) shutouts
@@ -76,7 +76,7 @@ public final class SqlitePlayerGameStatsRepository implements PlayerGameStatsRep
     @Override
     public java.util.List<TeamSeasonStatsRecord> findTeamSeason(int season) {
         String sql = """
-            SELECT t.id team_id, t.abbreviation, t.name, COUNT(*) gp,
+            SELECT t.id team_id, t.abbrev abbreviation, t.parody_name name, COUNT(*) gp,
                 SUM(CASE WHEN (g.home_team_id=t.id AND (g.home_goals>g.away_goals OR g.shootout_home_goals>g.shootout_away_goals))
                     OR (g.away_team_id=t.id AND (g.away_goals>g.home_goals OR g.shootout_away_goals>g.shootout_home_goals)) THEN 2
                     WHEN g.went_to_overtime=1 OR g.went_to_shootout=1 THEN 1 ELSE 0 END) points,
@@ -90,7 +90,7 @@ public final class SqlitePlayerGameStatsRepository implements PlayerGameStatsRep
                 FROM team_game_stats s JOIN team_game_stats o ON o.game_id=s.game_id AND o.team_id<>s.team_id
             ) x ON x.team_id=t.id JOIN games g ON g.id=x.game_id JOIN schedule_games q ON q.id=g.id
             WHERE q.season=? AND q.phase='REGULAR_SEASON' GROUP BY t.id
-            ORDER BY points DESC, gf DESC, t.abbreviation
+            ORDER BY points DESC, gf DESC, t.abbrev
             """;
         java.util.List<TeamSeasonStatsRecord> rows = new java.util.ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(sql)) {

@@ -48,6 +48,10 @@ class LeagueServiceTest {
         assertEquals(1, standings.teams().getFirst().rank());
         assertEquals(0, standings.teams().getFirst().gp());
         assertEquals(0, standings.teams().getFirst().l10Wins());
+        var freshStats = service.seasonStats(created.id(), created.season());
+        assertEquals(0, freshStats.skaters().size());
+        assertEquals(0, freshStats.goalies().size());
+        assertEquals(0, freshStats.teams().size());
         try (var files = Files.list(saves)) {
             assertEquals(List.of("Broken.sqlite", "Test_League-1.sqlite"),
                 files.filter(path -> path.getFileName().toString().endsWith(".sqlite"))

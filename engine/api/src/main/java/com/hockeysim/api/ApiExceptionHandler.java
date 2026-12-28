@@ -1,6 +1,7 @@
 package com.hockeysim.api;
 
 import java.util.Map;
+import com.hockeysim.engine.storage.StorageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -36,6 +37,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(SimulationConflictException.class)
     ResponseEntity<Map<String, Object>> simulationConflict(SimulationConflictException exception) {
         return error(HttpStatus.CONFLICT, "SIMULATION_CONFLICT", exception.getMessage());
+    }
+
+    @ExceptionHandler(StorageException.class)
+    ResponseEntity<Map<String, Object>> storage(StorageException exception) {
+        String detail = exception.getMessage() == null ? "The save could not load its statistics." : exception.getMessage();
+        Throwable cause = exception.getCause();
+        if (cause != null && cause.getMessage() != null && !cause.getMessage().isBlank()) {
+            detail += ": " + cause.getMessage();
+        }
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, "STORAGE_ERROR", detail);
     }
 
     @ExceptionHandler(Exception.class)
