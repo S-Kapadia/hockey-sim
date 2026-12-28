@@ -178,4 +178,29 @@ class LeagueServiceTest {
         }
     }
 
+    @Test
+    void seasonStatsAndPlayerStatsLoadFromAFullSeasonSave() throws Exception {
+        Path saves = temp.resolve("full-season-stats");
+        LeagueService service = new LeagueService(saves, Path.of(System.getProperty("paramsDir")));
+        var league = service.create("FullSeasonStats", 42L);
+        try (SimulationCoordinator simulations = new SimulationCoordinator(service)) {
+            assertEquals("RUNNING", simulations.start(league.id(), SimulationCoordinator.Operation.REGULAR_SEASON).state());
+            long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(5);
+            SimulationCoordinator.Progress progress;
+            do {
+                progress = simulations.progress(league.id());
+                if (!progress.state().equals("RUNNING")) break;
+                Thread.sleep(100);
+            } while (System.nanoTime() < deadline);
+            assertEquals("SUCCEEDED", progress.state(), progress.message());
+        }
+
+        var seasonStats = service.seasonStats(league.id(), league.season());
+        assertFalse(seasonStats.skaters().isEmpty());
+        assertFalse(seasonStats.goalies().isEmpty());
+        assertEquals(32, seasonStats.teams().size());
+        var playerStats = service.playerPage(league.id(), seasonStats.skaters().getFirst().playerId(), league.season());
+        assertFalse(playerStats.seasonStats().isEmpty());
+    }
+
 }
