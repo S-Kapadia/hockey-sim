@@ -12,6 +12,7 @@ button, input, select { font: inherit; }
 .season-label { display: flex; align-items: center; gap: 10px; color: #84939d; font-size: 10px; }
 .season-label i { width: 4px; height: 4px; background: #75c9ad; border-radius: 50%; }
 .country-flag { width: 20px; height: 14px; flex: 0 0 20px; border-radius: 2px; box-shadow: 0 0 0 1px #ffffff25; vertical-align: middle; }
+.country-flag.fi { width: 20px; height: 14px; }
 .country-flag-unknown { display: inline-grid; place-items: center; color: #d2dce0; background: #52636d; font-size: 10px; font-weight: 700; }
 .player-cell { display: inline-flex; align-items: center; gap: 7px; }
 .stats-page { padding-bottom: 25px; }
