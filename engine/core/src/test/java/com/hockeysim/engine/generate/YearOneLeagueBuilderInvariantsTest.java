@@ -7,9 +7,17 @@ import com.hockeysim.engine.params.Params;
 import com.hockeysim.engine.params.ParamsLoader;
 import com.hockeysim.engine.rng.RngStreams;
 import com.hockeysim.engine.storage.Database;
+import com.hockeysim.engine.storage.CalibrationRosterPlayer;
+import com.hockeysim.engine.storage.RosterSlotRecord;
+import com.hockeysim.engine.storage.SqliteCalibrationRosterRepository;
+import com.hockeysim.engine.storage.SqliteRosterSlotRepository;
+import com.hockeysim.engine.storage.SqliteTeamRepository;
 import com.hockeysim.engine.storage.MigrationRunner;
 import com.hockeysim.engine.storage.Migrations;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
@@ -17,6 +25,59 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class YearOneLeagueBuilderInvariantsTest {
+
+    @Test
+    void generatedDepthPlayersReloadWithRatingsAndActiveLineEligibility(@TempDir Path tempDir) throws Exception {
+        Params params = ParamsLoader.load(Path.of(System.getProperty("paramsDir")));
+        Path file = tempDir.resolve("undersized-rosters.sqlite");
+        Map<String, List<CalibrationRosterPlayer>> beforeRatings = new LinkedHashMap<>();
+        Map<String, List<RosterSlotRecord>> beforeSlots = new LinkedHashMap<>();
+
+        try (Connection connection = Database.open(file)) {
+            new MigrationRunner().migrate(connection, Migrations.ALL);
+            YearOneLeagueBuilder.build(connection, params, 2026, new RngStreams(777L));
+            SqliteTeamRepository teams = new SqliteTeamRepository(connection);
+            var roster = new SqliteCalibrationRosterRepository(connection);
+            var slots = new SqliteRosterSlotRepository(connection);
+            for (var entry : params.rosterTemplates().teams().entrySet()) {
+                if (entry.getValue().size() >= 23) continue;
+                String abbrev = entry.getKey();
+                long teamId = teams.findIdByAbbrev(abbrev);
+                List<CalibrationRosterPlayer> players = roster.findByTeam(teamId);
+                List<RosterSlotRecord> teamSlots = slots.findByTeam(teamId);
+                assertEquals(23, players.size(), abbrev + " should have one generated depth player");
+                assertEquals(23, teamSlots.size(), abbrev + " should persist all 23 roster slots");
+                assertEquals(23, teamSlots.stream().filter(slot -> slot.status().name().equals("ACTIVE")).count(),
+                    abbrev + " depth player must be ACTIVE and line eligible");
+                assertTrue(players.stream().filter(player -> !player.position().equals("G")).count() >= 20,
+                    abbrev + " must reload a full skater pool for line assignment");
+                assertEquals(0, missingActiveRatings(connection, teamId),
+                    abbrev + " active roster players must have persisted position-appropriate ratings");
+                beforeRatings.put(abbrev, players);
+                beforeSlots.put(abbrev, teamSlots);
+            }
+            assertTrue(!beforeRatings.isEmpty(), "fixture should include undersized source rosters");
+        }
+
+        try (Connection reopened = Database.open(file)) {
+            SqliteTeamRepository teams = new SqliteTeamRepository(reopened);
+            var roster = new SqliteCalibrationRosterRepository(reopened);
+            var slots = new SqliteRosterSlotRepository(reopened);
+            for (String abbrev : beforeRatings.keySet()) {
+                long teamId = teams.findIdByAbbrev(abbrev);
+                List<CalibrationRosterPlayer> afterRatings = roster.findByTeam(teamId);
+                List<RosterSlotRecord> afterSlots = slots.findByTeam(teamId);
+                assertEquals(beforeRatings.get(abbrev), afterRatings,
+                    abbrev + " ratings and position eligibility must survive process-style reopen");
+                assertEquals(beforeSlots.get(abbrev), afterSlots,
+                    abbrev + " roster status must survive process-style reopen");
+                assertEquals(23, afterSlots.stream().filter(slot -> slot.status().name().equals("ACTIVE")).count(),
+                    abbrev + " must reload all active line-eligible players");
+                assertEquals(0, missingActiveRatings(reopened, teamId),
+                    abbrev + " must reload every active player rating");
+            }
+        }
+    }
 
     @Test
     void everyInvariantHolds(@TempDir Path tempDir) throws Exception {
@@ -152,6 +213,19 @@ class YearOneLeagueBuilderInvariantsTest {
         try (Statement s = connection.createStatement(); ResultSet rs = s.executeQuery(sql)) {
             rs.next();
             assertEquals(expected, rs.getInt(1));
+        }
+    }
+
+    private long missingActiveRatings(Connection connection, long teamId) throws Exception {
+        String sql = "SELECT COUNT(*) FROM roster_slots rs JOIN players p ON p.id=rs.player_id "
+            + "WHERE rs.team_id=" + teamId + " AND rs.roster_status='ACTIVE' AND ("
+            + "(p.primary_position='G' AND NOT EXISTS (SELECT 1 FROM goalie_ratings gr "
+            + "WHERE gr.player_id=p.id AND gr.season=2026 AND gr.snapshot_point='PRESEASON')) OR "
+            + "(p.primary_position!='G' AND NOT EXISTS (SELECT 1 FROM skater_ratings sr "
+            + "WHERE sr.player_id=p.id AND sr.season=2026 AND sr.snapshot_point='PRESEASON')))";
+        try (Statement statement = connection.createStatement(); ResultSet rows = statement.executeQuery(sql)) {
+            rows.next();
+            return rows.getLong(1);
         }
     }
 }
