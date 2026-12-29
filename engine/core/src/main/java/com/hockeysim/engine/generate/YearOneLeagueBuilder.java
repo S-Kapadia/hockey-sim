@@ -82,12 +82,29 @@ public final class YearOneLeagueBuilder {
             long teamId = teamRepository.findIdByAbbrev(abbrev);
 
             RandomGenerator rosterRng = rngStreams.stream(Subsystem.PLAYER_GENERATION, startSeason, "team:" + abbrev);
-            List<RosterTemplatesParams.RosterSlot> slots = params.rosterTemplates().teams().get(abbrev);
+            List<RosterTemplatesParams.RosterSlot> slots = new java.util.ArrayList<>(params.rosterTemplates().teams().get(abbrev));
             List<GeneratedPlayer> rosterPlayers = new java.util.ArrayList<>();
             for (var slot : slots) {
                 GeneratedPlayer player = SlotMatcher.matchRosterSlot(
                     slot, startSeason, rosterRng, params, excludedFullNamesLowercase);
                 claimGeneratedName(player, excludedFullNamesLowercase);
+                rosterPlayers.add(player);
+            }
+            // A small number of source rosters contain only 22 players. Add
+            // one deterministic depth skater so the initial active roster is
+            // complete without changing source players or their RNG draws.
+            RandomGenerator depthRng = rngStreams.stream(Subsystem.PLAYER_GENERATION, startSeason, "depth:" + abbrev);
+            while (rosterPlayers.size() < 23) {
+                long goalies = rosterPlayers.stream().filter(p -> p.identity().primaryPosition() == Position.G).count();
+                long defensemen = rosterPlayers.stream().filter(p -> p.identity().primaryPosition() == Position.D).count();
+                String position = goalies < 2 ? "G" : defensemen < 7 ? "D" : "C";
+                var depthSlot = new RosterTemplatesParams.RosterSlot(null, "Generated depth", position, 23,
+                    position.equals("G") ? "AHL and junior depth" : "AHL and junior", 0.0, null, null, false,
+                    null, 0.0, null, 0.0, null);
+                GeneratedPlayer player = SlotMatcher.matchRosterSlot(
+                    depthSlot, startSeason, depthRng, params, excludedFullNamesLowercase);
+                claimGeneratedName(player, excludedFullNamesLowercase);
+                slots.add(depthSlot);
                 rosterPlayers.add(player);
             }
             rosterPlayers = resolveJerseyNumberConflicts(rosterPlayers, rosterRng, params.jerseyNumbers());
