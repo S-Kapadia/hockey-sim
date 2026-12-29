@@ -22,4 +22,15 @@ class ThreeStarSelectorTest {
         assertEquals(2.25, stars.get(0).score(), 1e-9);
         assertEquals(true, stars.get(0).goalie());
     }
+
+    @Test
+    void onePlayerCannotReceiveMultipleStarsFromDuplicateGameStatRows() {
+        var skaters = List.of(
+            new SkaterGameStats(1, 1, 9, 2, 1, 0, 3, 0, 0, 2, 900, 900, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+            new SkaterGameStats(1, 2, 9, 1, 1, 0, 2, 0, 0, 1, 700, 700, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+            new SkaterGameStats(1, 1, 10, 1, 1, 0, 2, 0, 0, 1, 800, 800, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+        var stars = new ThreeStarSelector().select(1, skaters, List.of());
+        assertEquals(2, stars.size());
+        assertEquals(List.of(9L, 10L), stars.stream().map(ThreeStar::playerId).toList());
+    }
 }

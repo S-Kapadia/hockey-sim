@@ -40,6 +40,7 @@ public final class D2cGoalModel implements GoalModel {
             - params.goalDefenceCoefficient() * (context.defence() - context.averageDefence()) / 10.0
             + params.goalLogitBias()
             + (context.stateAndTypeKey().startsWith("5v4/") ? params.powerPlayGoalLogitBias() : 0)
+            + (context.homeShooter() ? params.homeIceGoalLogitBias() : 0)
             + context.goalieForm();
         return 1.0 / (1.0 + Math.exp(-logOdds));
     }

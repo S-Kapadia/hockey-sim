@@ -67,6 +67,16 @@ class GoalModelsTest {
     }
 
     @Test
+    void homeIceGoalLogitBiasOnlyBenefitsTheHomeShooter() {
+        var model = new D2cGoalModel(params.baseRates(), params.gamePlay(), Map.of(), ignored -> {});
+        var away = new GoalProbabilityContext("5v5/WRIST", DangerTier.MEDIUM,
+            70, 70, 70, 70, 70, 70, 0, false, 100);
+        var home = new GoalProbabilityContext("5v5/WRIST", DangerTier.MEDIUM,
+            70, 70, 70, 70, 70, 70, 0, true, 100);
+        assertTrue(model.probability(home) > model.probability(away));
+    }
+
+    @Test
     void goalShooterHighEndCoefficientControlsOnlyTheAboveEightyConvexTerm() {
         var model = new D2cGoalModel(params.baseRates(), params.gamePlay(), Map.of(), ignored -> {});
         var context = new GoalProbabilityContext("5v5/WRIST", DangerTier.MEDIUM,

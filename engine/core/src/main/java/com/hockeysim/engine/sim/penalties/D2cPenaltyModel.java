@@ -54,6 +54,12 @@ public final class D2cPenaltyModel implements com.hockeysim.engine.sim.PenaltyMo
         return Math.max(0, Math.min(1, 1 - Math.exp(-rate * context.segmentSeconds() / 3600.0)));
     }
 
+    public boolean fightOccurs(int segmentSeconds, RandomGenerator random) {
+        double perGame = FittedRateResolver.resolve("fights_per_game", "all", rates.fightsPerGame(),
+            Map.of(), 1, params.defaultFightsPerGame(), warning);
+        return random.nextDouble() < 1 - Math.exp(-perGame * segmentSeconds / 3600.0);
+    }
+
     private PenaltyOutcome outcome(String type) {
         return switch (type) {
             case "MAJ" -> PenaltyOutcome.MAJOR;

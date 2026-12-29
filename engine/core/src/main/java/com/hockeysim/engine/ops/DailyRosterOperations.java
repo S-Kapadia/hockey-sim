@@ -201,6 +201,22 @@ public final class DailyRosterOperations {
             if (date.isBefore(ir.eligibleReturnDate())) continue;
             List<RosterSlotRecord> existingSlots = slotsByTeam.getOrDefault(ir.teamId(), List.of());
             CalibrationRosterPlayer returning = playerRatingsById.get(ir.playerId());
+            for (long otherTeamId : teamIds) {
+                if (otherTeamId == ir.teamId()) continue;
+                List<RosterSlotRecord> otherSlots = slotsByTeam.getOrDefault(otherTeamId, List.of());
+                if (otherSlots.stream().anyMatch(slot -> slot.playerId() == ir.playerId()
+                        && slot.status() == RosterStatus.ACTIVE)
+                        && activeEmergencySignings.contains(ir.playerId())) {
+                    releaseEmergencySigning(otherTeamId, date, otherSlots, ir.playerId());
+                }
+            }
+            if (returning != null) {
+                List<CalibrationRosterPlayer> teamPlayers = playersByTeam.computeIfAbsent(ir.teamId(), ignored -> new ArrayList<>());
+                if (teamPlayers.stream().noneMatch(player -> player.playerId() == ir.playerId())) {
+                    teamPlayers.add(withTeamId(returning, ir.teamId()));
+                    teamPlayers.sort(Comparator.comparingLong(CalibrationRosterPlayer::playerId));
+                }
+            }
             if (returning != null) releaseOneEmergencySigning(ir.teamId(), date, existingSlots, returning.position());
             rosterSlots.assign(ir.teamId(), ir.playerId(), RosterStatus.ACTIVE, null);
             injuredReserve.remove(ir.playerId());

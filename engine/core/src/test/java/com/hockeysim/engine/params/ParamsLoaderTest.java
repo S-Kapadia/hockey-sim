@@ -46,7 +46,9 @@ class ParamsLoaderTest {
         assertTrue(params.demographics().nationalityShare().containsKey("CAN"));
         assertEquals(32, params.rivalries().rivalries().size());
         assertEquals(6.0, params.sizeSpread().heightCmSd());
-        assertEquals(0.14, params.gamePlay().alpha());
+        assertEquals(0.060, params.gamePlay().attemptOffenceCoefficient());
+        assertEquals(0.040, params.gamePlay().attemptDefenceCoefficient());
+        assertEquals(0.25, params.gamePlay().matchupStrength());
         assertEquals(0.10, params.gamePlay().blockedTilt());
         assertEquals(0.12, params.gamePlay().shootoutGoalieCoefficient());
         assertEquals(0.34, params.gamePlay().defaultDefenderAttemptShare());

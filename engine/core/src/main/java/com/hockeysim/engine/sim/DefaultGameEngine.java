@@ -85,6 +85,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             params.gamePlay().defaultDefenderAttemptShare(), params.gamePlay().shooterHighEndScale(), warning);
         D2cScoringAttributionModel assistModel = new D2cScoringAttributionModel(params.baseRates(), params.gamePlay(), warning);
         int[] score = {0, 0}, attempts = {0, 0}, shots = {0, 0};
+        int[] fights = {0};
         PenaltyBox[] penaltyBoxes = {new PenaltyBox(), new PenaltyBox()};
         int[] ppOps = {0, 0}, ppGoals = {0, 0};
         int[] emptyNetGoals = {0};
@@ -106,10 +107,14 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         Map<Long,GoalieExtra> goalieExtra = new TreeMap<>();
         goalieExtra.put(homeGoalieId, new GoalieExtra()); goalieExtra.put(awayGoalieId, new GoalieExtra());
         double homePace = TeamGamePaceSampler.sample(params.gamePlay().teamGamePaceSigma(),
-            game.stream(Subsystem.GAME_ATTEMPTS, "team-game-pace:" + input.home().teamId()));
+            game.stream(Subsystem.GAME_ATTEMPTS, "team-game-pace:" + input.home().teamId()))
+            * (1 + params.gamePlay().homeIceShotVolumeBias());
         double awayPace = TeamGamePaceSampler.sample(params.gamePlay().teamGamePaceSigma(),
-            game.stream(Subsystem.GAME_ATTEMPTS, "team-game-pace:" + input.away().teamId()));
+            game.stream(Subsystem.GAME_ATTEMPTS, "team-game-pace:" + input.away().teamId()))
+            * (1 - params.gamePlay().homeIceShotVolumeBias());
         Map<String,long[]> shiftLengthTotals = new TreeMap<>();
+        Map<String,long[]> fiveOnFiveUnitStats = new TreeMap<>();
+        Map<String,Long> fiveOnFiveForwardMatchupSeconds = new TreeMap<>();
         TeamShiftState homeShift = new TeamShiftState(input.home(), h, homeGoalieId, true, skater, skaterExtra, homePace, shiftLengthTotals);
         TeamShiftState awayShift = new TeamShiftState(input.away(), a, awayGoalieId, false, skater, skaterExtra, awayPace, shiftLengthTotals);
         refreshDeployments(input, awayShift, homeShift, new int[]{score[1], score[0]}, 1200, true, true, false);
@@ -127,7 +132,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 Math.min(homeShift.secondsToBoundary(), awayShift.secondsToBoundary()))));
             guardGameProgress(++loopIterations, dt, period, remaining, homeShift, awayShift, penaltyBoxes);
             boolean stoppage = segment(input, game, volume, outcome, danger, goalsModel, reboundModel, shooter, assistModel, faceoffs, faceoffsPerGame, homeShift, awayShift, score, attempts, shots,
-                skater, goalies, goalieExtra, events, reboundEvents, plays, tierShots, tierShotsByPosition, injuryEvents, period, remaining, dt, false, penaltyBoxes, ppOps, ppGoals, emptyNetGoals, goaliePulls);
+                skater, goalies, goalieExtra, events, reboundEvents, plays, tierShots, tierShotsByPosition, injuryEvents, period, remaining, dt, false, penaltyBoxes, ppOps, ppGoals, emptyNetGoals, goaliePulls, fights, fiveOnFiveUnitStats, fiveOnFiveForwardMatchupSeconds);
             boolean[] he = homeShift.advance(dt), ae = awayShift.advance(dt);
             refreshDeployments(input, homeShift, awayShift, score, remaining - dt, stoppage || he[0], stoppage || he[1], stoppage);
             refreshDeployments(input, awayShift, homeShift, new int[]{score[1], score[0]}, remaining - dt, stoppage || ae[0], stoppage || ae[1], stoppage);
@@ -149,7 +154,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                         int dt = Math.min(45, Math.min(remaining, Math.min(homeShift.secondsToBoundary(), awayShift.secondsToBoundary())));
                         guardGameProgress(++loopIterations, dt, otPeriod, remaining, homeShift, awayShift, penaltyBoxes);
                         boolean stoppage = segment(input, game, volume, outcome, danger, goalsModel, reboundModel, shooter, assistModel, faceoffs, faceoffsPerGame, homeShift, awayShift, score, attempts, shots,
-                            skater, goalies, goalieExtra, events, reboundEvents, plays, tierShots, tierShotsByPosition, injuryEvents, otPeriod, remaining, dt, false, penaltyBoxes, ppOps, ppGoals, emptyNetGoals, goaliePulls);
+                            skater, goalies, goalieExtra, events, reboundEvents, plays, tierShots, tierShotsByPosition, injuryEvents, otPeriod, remaining, dt, false, penaltyBoxes, ppOps, ppGoals, emptyNetGoals, goaliePulls, fights, fiveOnFiveUnitStats, fiveOnFiveForwardMatchupSeconds);
                         boolean[] he = homeShift.advance(dt), ae = awayShift.advance(dt);
                         refreshDeployments(input, homeShift, awayShift, score, remaining-dt, stoppage || he[0], stoppage || he[1], stoppage);
                         refreshDeployments(input, awayShift, homeShift, new int[]{score[1],score[0]}, remaining-dt, stoppage || ae[0], stoppage || ae[1], stoppage);
@@ -166,7 +171,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                     int dt = Math.min(45, Math.min(remaining, Math.min(homeShift.secondsToBoundary(), awayShift.secondsToBoundary())));
                     guardGameProgress(++loopIterations, dt, 4, remaining, homeShift, awayShift, penaltyBoxes);
                     boolean stoppage = segment(input, game, volume, outcome, danger, goalsModel, reboundModel, shooter, assistModel, faceoffs, faceoffsPerGame, homeShift, awayShift, score, attempts, shots,
-                        skater, goalies, goalieExtra, events, reboundEvents, plays, tierShots, tierShotsByPosition, injuryEvents, 4, remaining, dt, true, penaltyBoxes, ppOps, ppGoals, emptyNetGoals, goaliePulls);
+                        skater, goalies, goalieExtra, events, reboundEvents, plays, tierShots, tierShotsByPosition, injuryEvents, 4, remaining, dt, true, penaltyBoxes, ppOps, ppGoals, emptyNetGoals, goaliePulls, fights, fiveOnFiveUnitStats, fiveOnFiveForwardMatchupSeconds);
                     boolean[] he = homeShift.advance(dt), ae = awayShift.advance(dt);
                     refreshDeployments(input, homeShift, awayShift, score, remaining-dt, stoppage || he[0], stoppage || he[1], stoppage);
                     refreshDeployments(input, awayShift, homeShift, new int[]{score[1],score[0]}, remaining-dt, stoppage || ae[0], stoppage || ae[1], stoppage);
@@ -247,7 +252,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         GameSummary summary = new GameSummary(plays, threeStars, shootoutHomeGoals, shootoutAwayGoals, tierShots, attempts[0], attempts[1], shots[0], shots[1],
             overtimeSeconds, input.mode() == GameMode.PLAYOFF && ot ? 5 : input.mode() == GameMode.REGULAR_SEASON && ot ? 3 : 0,
             ppOps[0] + ppOps[1], ppGoals[0] + ppGoals[1], emptyNetGoals[0], goaliePulls[0], injuryEvents, reboundEvents,
-            tierShotsByPosition, shiftLengths);
+            tierShotsByPosition, shiftLengths, fights[0], onIceUnitStats(fiveOnFiveUnitStats), fiveOnFiveForwardMatchupSeconds);
         return new GameResult(input.gameId(), input.date(), input.home().teamId(), input.away().teamId(), score[0], score[1], ot, so,
             summary, events, stats, goalieStats, teamStats);
     }
@@ -316,6 +321,30 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         if (forwards || defense) refreshDeployments(input, own, opponent, score, remaining, forwards, defense, false);
     }
 
+    private static void addFiveOnFiveUnitTime(TeamShiftState team, Map<String,long[]> totals, int seconds) {
+        addUnitTime(totals, "F" + (team.decision.forwardLineIndex() + 1), seconds);
+        addUnitTime(totals, "D" + (team.decision.defensePairIndex() + 1), seconds);
+    }
+
+    private static void addUnitTime(Map<String,long[]> totals, String unit, int seconds) {
+        totals.computeIfAbsent(unit, ignored -> new long[3])[0] += seconds;
+    }
+
+    private static void recordFiveOnFiveUnitShot(TeamShiftState attacking, TeamShiftState defending,
+            Map<String,long[]> totals) {
+        totals.computeIfAbsent("F" + (attacking.decision.forwardLineIndex() + 1), ignored -> new long[3])[1]++;
+        totals.computeIfAbsent("D" + (attacking.decision.defensePairIndex() + 1), ignored -> new long[3])[1]++;
+        totals.computeIfAbsent("F" + (defending.decision.forwardLineIndex() + 1), ignored -> new long[3])[2]++;
+        totals.computeIfAbsent("D" + (defending.decision.defensePairIndex() + 1), ignored -> new long[3])[2]++;
+    }
+
+    private static Map<String,GameSummary.OnIceUnitStat> onIceUnitStats(Map<String,long[]> totals) {
+        Map<String,GameSummary.OnIceUnitStat> result = new TreeMap<>();
+        totals.forEach((unit, values) -> result.put(unit, new GameSummary.OnIceUnitStat(values[0],
+            Math.toIntExact(values[1]), Math.toIntExact(values[2]))));
+        return Map.copyOf(result);
+    }
+
     private boolean segment(GameInput input, GameRandom game, D2cAttemptVolumeModel volume, AdjustedAttemptOutcomeModel outcome,
             D2cDangerTierModel danger, D2cGoalModel goalModel, D2cReboundModel reboundModel, WeightedShooterSelector shooter,
             D2cScoringAttributionModel assistModel, D2cFaceoffModel faceoffModel, double faceoffsPerGame, TeamShiftState home,
@@ -324,7 +353,8 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             List<ScoringPlay> plays, EnumMap<DangerTier,Integer> tierShots, Map<String, Integer> tierShotsByPosition,
             List<InjuryEvent> injuryEvents,
             int period, int remaining, int dt, boolean overtime,
-            PenaltyBox[] penaltyBoxes, int[] ppOps, int[] ppGoals, int[] emptyNetGoals, int[] goaliePulls) {
+            PenaltyBox[] penaltyBoxes, int[] ppOps, int[] ppGoals, int[] emptyNetGoals, int[] goaliePulls, int[] fights,
+            Map<String,long[]> fiveOnFiveUnitStats, Map<String,Long> fiveOnFiveForwardMatchupSeconds) {
         boolean stoppage = false;
         D2cPenaltyModel penaltyModel = new D2cPenaltyModel(params.baseRates(), params.gamePlay(), Map.of(), warning);
         OtherEventModel otherEvents = new OtherEventModel(params.baseRates(), params.gamePlay(), Map.of(), warning);
@@ -332,6 +362,11 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         GoaliePullPolicy pullPolicy = new GoaliePullPolicy(params.gamePlay());
         EmptyNetModel emptyNetModel = new EmptyNetModel(params.baseRates(), params.gamePlay(), warning);
         int[] ppRemaining = {penaltyBoxes[1].shortHandedSeconds(), penaltyBoxes[0].shortHandedSeconds()};
+        if (penaltyModel.fightOccurs(dt, game.stream(Subsystem.GAME_PENALTIES,
+                "fight:" + period + ":" + remaining))) {
+            recordFight(home.players(), away.players(), stats, fights, game.stream(Subsystem.GAME_PENALTIES,
+                "fight-attribution:" + period + ":" + remaining));
+        }
         penaltyBoxes[0].advance(dt); penaltyBoxes[1].advance(dt);
         ppRemaining[0] = penaltyBoxes[1].shortHandedSeconds(); ppRemaining[1] = penaltyBoxes[0].shortHandedSeconds();
         int faceoffCount = PoissonSampler.sample(faceoffsPerGame * dt / 3600.0,
@@ -345,16 +380,24 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
         }
         for (int side=0; side<2; side++) {
             if (overtime && score[0] != score[1]) break;
-            var penalty = penaltyModel.sample(new PenaltyContext("5v5/all", dt, 70, 70, 70, 0, 1),
+            TeamShiftState penalizedTeam = side == 0 ? home : away;
+            TeamShiftState drawingTeam = side == 0 ? away : home;
+            double discipline = averageRating(penalizedTeam.players(), ratings::disciplineRating);
+            double physical = averageRating(penalizedTeam.players(), ratings::physicalRating);
+            double agitators = drawingTeam.players().stream().filter(id -> ratings.archetype(id).toLowerCase(Locale.ROOT)
+                .contains("agitator")).count() / (double)Math.max(1, drawingTeam.players().size());
+            var penalty = penaltyModel.sample(new PenaltyContext("5v5/all", dt, discipline, physical, 70, agitators, 1),
                 game.stream(Subsystem.GAME_PENALTIES, "seg:"+period+":"+remaining+":"+side));
             boolean penalized = penalty == PenaltyOutcome.MINOR || penalty == PenaltyOutcome.DOUBLE_MINOR
                 || penalty == PenaltyOutcome.MAJOR || penalty == PenaltyOutcome.COINCIDENTAL_MINORS;
             if (penalized) {
-                TeamShiftState penalizedTeam = side == 0 ? home : away;
-                TeamShiftState drawingTeam = side == 0 ? away : home;
                 if (!penalizedTeam.players().isEmpty()) {
-                    long offender = keyedPlayer(penalizedTeam.players(), game.stream(Subsystem.GAME_PENALTIES,
-                        "offender:"+period+":"+remaining+":"+side));
+                    double meanPhysical = averageRating(penalizedTeam.players(), ratings::physicalRating);
+                    double meanDiscipline = averageRating(penalizedTeam.players(), ratings::disciplineRating);
+                    long offender = weightedPlayer(penalizedTeam.players(), game.stream(Subsystem.GAME_PENALTIES,
+                        "offender:"+period+":"+remaining+":"+side), id -> Math.exp(
+                            params.gamePlay().penaltyPhysicalCoefficient() * (ratings.physicalRating(id)-meanPhysical)/10.0
+                            + params.gamePlay().penaltyDisciplineCoefficient() * (ratings.disciplineRating(id)-meanDiscipline)/10.0));
                     stats.get(offender)[16] += penalty == PenaltyOutcome.MAJOR ? 5
                         : penalty == PenaltyOutcome.DOUBLE_MINOR ? 4 : 2;
                     stats.get(offender)[17]++;
@@ -369,7 +412,6 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 penaltyBoxes[0].addCoincidentalMinor(); penaltyBoxes[1].addCoincidentalMinor();
                 stoppage = true;
             } else if (penalized) {
-                TeamShiftState drawingTeam = side == 0 ? away : home;
                 boolean existingPenalty = penaltyBoxes[side].isShortHanded();
                 penaltyBoxes[side].add(penalty == PenaltyOutcome.MAJOR ? new PenaltyBox.Penalty(300, false, false)
                     : penalty == PenaltyOutcome.DOUBLE_MINOR ? new PenaltyBox.Penalty(240, true, true)
@@ -410,11 +452,6 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 ppRemaining[side], ppRemaining[1-side], penaltyBoxes[side].manDownCount(),
                 penaltyBoxes[1-side].manDownCount());
             String scoreState = score[side] > score[1-side] ? "leading" : score[side] < score[1-side] ? "trailing" : "tied";
-            int count = shootingAtEmptyNet
-                ? emptyNetModel.sampleAttempts(dt, 1, own.paceMultiplier, game.stream(Subsystem.GAME_ATTEMPTS, "en:"+period+":"+remaining+":"+side))
-                : PoissonSampler.sample(volume.expectedAttempts(new AttemptRateContext(state + "/" + scoreState, 70, 70, 70, dt, 1))
-                        * own.paceMultiplier * (state.equals("3v3") ? params.gamePlay().overtimeAttemptMultiplier() : 1.0),
-                    game.stream(Subsystem.GAME_ATTEMPTS, "segment:" + period + ":" + remaining + ":team:" + side));
             List<Long> players = new ArrayList<>((state.equals("5v4") || state.equals("5v3")) && !pulled[side]
                 ? ppPlayers(own.assignment, own.unavailable, own.powerPlayDefensePairIndex, own.powerPlayForwardLineIndex)
                 : state.equals("4v5") || state.equals("3v5") ? pkPlayers(own) : own.players());
@@ -435,14 +472,34 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             trimSkaters(defenders, defendingSkaters, defendingTeam.assignment);
             if (pulled[1-side]) defendingTeam.assignment.forwardLines().stream().flatMap(Collection::stream).sorted()
                 .filter(id -> !defenders.contains(id) && !defendingTeam.unavailable.contains(id)).findFirst().ifPresent(defenders::add);
+            if (state.equals("5v5")) {
+                addFiveOnFiveUnitTime(own, fiveOnFiveUnitStats, dt);
+                String matchup = "F" + (own.decision.forwardLineIndex() + 1) + "_vs_F"
+                    + (defendingTeam.decision.forwardLineIndex() + 1);
+                fiveOnFiveForwardMatchupSeconds.merge(matchup, (long)dt, Long::sum);
+            }
+            OnIceAttemptRatings unitRatings = OnIceAttemptRatings.from(players, defenders, ratings);
+            int count = shootingAtEmptyNet
+                ? emptyNetModel.sampleAttempts(dt, 1, own.paceMultiplier, game.stream(Subsystem.GAME_ATTEMPTS, "en:"+period+":"+remaining+":"+side))
+                : PoissonSampler.sample(volume.expectedAttempts(new AttemptRateContext(state + "/" + scoreState,
+                        unitRatings.offence(), unitRatings.defence(), ratings.offenceReference(),
+                        ratings.onIceDefenceReference(), dt, 1))
+                        * own.paceMultiplier * (state.equals("3v3") ? params.gamePlay().overtimeAttemptMultiplier() : 1.0),
+                    game.stream(Subsystem.GAME_ATTEMPTS, "segment:" + period + ":" + remaining + ":team:" + side));
             for (String eventName : List.of("hit", "takeaway", "giveaway", "blocked-shot")) {
                 int eventCount = otherEvents.sampleCount(eventName, dt, 1,
                     game.stream(Subsystem.GAME_OTHER_EVENTS, "seg:"+period+":"+remaining+":"+side+":"+eventName));
                 for (int eventIndex=0; eventIndex<eventCount && !players.isEmpty(); eventIndex++) {
                     List<Long> candidates = eventName.equals("blocked-shot") ? defenders : players;
                     if (candidates.isEmpty()) continue;
-                    long creditedPlayer = candidates.get(game.stream(Subsystem.GAME_OTHER_EVENTS,
-                        "attrib:"+period+":"+remaining+":"+side+":"+eventName+":"+eventIndex).nextInt(candidates.size()));
+                    var attributionRng = game.stream(Subsystem.GAME_OTHER_EVENTS,
+                        "attrib:"+period+":"+remaining+":"+side+":"+eventName+":"+eventIndex);
+                    long creditedPlayer;
+                    if (eventName.equals("hit")) {
+                        double meanPhysical = averageRating(candidates, ratings::physicalRating);
+                        creditedPlayer = weightedPlayer(candidates, attributionRng, id -> Math.exp(
+                            params.gamePlay().hitPhysicalCoefficient() * (ratings.physicalRating(id)-meanPhysical)/10.0));
+                    } else creditedPlayer = candidates.get(attributionRng.nextInt(candidates.size()));
                     int slot = switch (eventName) { case "hit" -> 7; case "blocked-shot" -> 10;
                         case "takeaway" -> 11; default -> 12; };
                     stats.get(creditedPlayer)[slot]++;
@@ -506,6 +563,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 if (fiveOnFive) {
                     players.forEach(id -> own.extra.get(id).shotsFor++);
                     defenders.forEach(id -> defendingTeam.extra.get(id).shotsAgainst++);
+                    recordFiveOnFiveUnitShot(own, defendingTeam, fiveOnFiveUnitStats);
                 }
                 if (ppRemaining[side] > 0 && !shootingAtEmptyNet) own.ppShots++;
                 if (ppRemaining[1-side] > 0 && !shootingAtEmptyNet) defendingTeam.pkShotsAgainst++;
@@ -513,7 +571,7 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
                 if (!shootingAtEmptyNet) p = goalModel.probability(new GoalProbabilityContext(state + "/" + position + "/" + shotType, tier,
                     ratings.shooterRating(scorer), goalieRating, defenceRating, ratings.shooterReference(),
                     ratings.goalieReference(), ratings.defenceReference(), goalieWasStartedYesterday(defendingGoalieId,
-                        input, params.seasonSchedule().backToBackGoalieFatigueLogitShift()), 1));
+                        input, params.seasonSchedule().backToBackGoalieFatigueLogitShift()), side == 0, 1));
                 if (!pulled[1-side]) {
                     goalies.get(defendingGoalieId)[1]++;
                     goalies.get(defendingGoalieId)[4] += p;
@@ -640,6 +698,44 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
     private static long keyedPlayer(List<Long> players, java.util.random.RandomGenerator random) {
         return players.stream().sorted().toList().get(random.nextInt(players.size()));
     }
+    private static double averageRating(List<Long> players, java.util.function.ToDoubleFunction<Long> rating) {
+        return players.stream().mapToDouble(rating).average().orElse(70.0);
+    }
+    private static long weightedPlayer(List<Long> players, java.util.random.RandomGenerator random,
+            java.util.function.ToDoubleFunction<Long> weightFunction) {
+        List<Long> ordered = players.stream().sorted().toList();
+        double total = 0;
+        double[] weights = new double[ordered.size()];
+        for (int i = 0; i < ordered.size(); i++) {
+            weights[i] = Math.max(0, weightFunction.applyAsDouble(ordered.get(i)));
+            total += weights[i];
+        }
+        if (!(total > 0) || !Double.isFinite(total)) return ordered.get(random.nextInt(ordered.size()));
+        double roll = random.nextDouble() * total;
+        for (int i = 0; i < ordered.size(); i++) {
+            roll -= weights[i];
+            if (roll < 0) return ordered.get(i);
+        }
+        return ordered.get(ordered.size() - 1);
+    }
+    private void recordFight(List<Long> homePlayers, List<Long> awayPlayers, Map<Long, int[]> stats,
+            int[] fights, java.util.random.RandomGenerator random) {
+        if (homePlayers.isEmpty() || awayPlayers.isEmpty()) return;
+        long homeFighter = fightCandidate(homePlayers, random);
+        long awayFighter = fightCandidate(awayPlayers, random);
+        for (long fighter : List.of(homeFighter, awayFighter)) {
+            stats.get(fighter)[16] += 5;
+            stats.get(fighter)[17]++;
+        }
+        fights[0]++;
+    }
+    private long fightCandidate(List<Long> players, java.util.random.RandomGenerator random) {
+        double physical = averageRating(players, ratings::physicalRating);
+        double discipline = averageRating(players, ratings::disciplineRating);
+        return weightedPlayer(players, random, id -> Math.exp(
+            params.gamePlay().penaltyPhysicalCoefficient() * (ratings.physicalRating(id)-physical)/10.0
+            + params.gamePlay().penaltyDisciplineCoefficient() * (ratings.disciplineRating(id)-discipline)/10.0));
+    }
     private int[] shootout(GameRandom game, LineAssignment home, LineAssignment away, int[] score,
             long homeGoalieId, long awayGoalieId, Map<Long,double[]> goalieStats) {
         int[] goals = {0,0};
@@ -689,8 +785,9 @@ public final class DefaultGameEngine implements GameEngine, SegmentLoop {
             own.powerPlayDefensePairIndex = Math.min(nextUnit, own.assignment.defensePairs().size() - 1);
         }
         int ownDiff = ownScore[0] - ownScore[1];
-        var selected = new ScoreDrivenLineDeployment().deploy(new DeploymentContext(own.view, opponent.view,
-            own.assignment, opponent.decision == null ? 0 : opponent.decision.forwardLineIndex(), ownDiff,
+        var selected = new ScoreDrivenLineDeployment(params.gamePlay().matchupStrength()).deploy(new DeploymentContext(own.view, opponent.view,
+            own.assignment, opponent.decision == null ? 0 : opponent.decision.forwardLineIndex(),
+            opponent.decision == null ? 0 : opponent.decision.defensePairIndex(), ownDiff,
             Math.max(0, secondsRemaining), 5, 5, own.unavailable, own.home && stoppage));
         int fIndex = refreshForwards ? (initial ? selected.forwardLineIndex()
             : stoppage && !expiredForward && own.assignment.forwardLines().get(own.decision.forwardLineIndex()).stream().noneMatch(own.unavailable::contains)

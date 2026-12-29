@@ -25,8 +25,10 @@ public final class D2cAttemptVolumeModel implements AttemptVolumeModel {
         double base = FittedRateResolver.resolve("shot_attempts_per_60", context.stateKey(),
             rates.shotAttemptsPer60(), parentByState, context.minimumSample(),
             params.defaultShotAttemptsPer60(), warning);
-        double attackEffect = Math.exp(params.alpha() * (context.attack() - context.average()) / 10.0);
-        double defenceEffect = Math.exp(-params.alpha() * (context.defence() - context.average()) / 10.0);
+        double attackEffect = Math.exp(params.attemptOffenceCoefficient()
+            * (context.attack() - context.averageAttack()) / 10.0);
+        double defenceEffect = Math.exp(-params.attemptDefenceCoefficient()
+            * (context.defence() - context.averageDefence()) / 10.0);
         return params.attemptVolumeMultiplier() * base * context.segmentSeconds() / 3600.0 * attackEffect * defenceEffect;
     }
 }

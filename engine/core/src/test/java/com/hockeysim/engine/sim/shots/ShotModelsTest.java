@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.hockeysim.engine.params.ParamsLoader;
 import com.hockeysim.engine.sim.AttemptRateContext;
 import com.hockeysim.engine.sim.D2cAttemptVolumeModel;
+import com.hockeysim.engine.sim.GameRatingProvider;
+import com.hockeysim.engine.sim.OnIceAttemptRatings;
 import com.hockeysim.engine.params.BaseRatesParams;
 import com.hockeysim.engine.params.GamePlayParams;
 import java.nio.file.Path;
@@ -20,10 +22,45 @@ class ShotModelsTest {
     @Test
     void attemptVolumeAppliesStateBaseRateAndCenteredAttackDefenseEffects() {
         var model = new D2cAttemptVolumeModel(params.baseRates, params.gameplay, Map.of(), ignored -> {});
-        double expected = model.expectedAttempts(new AttemptRateContext("5v5/tied", 70, 70, 70, 45, 100));
+        double expected = model.expectedAttempts(new AttemptRateContext("5v5/tied", 70, 70, 70, 70, 45, 100));
         assertEquals(58.08 * params.gameplay.attemptVolumeMultiplier() * 45 / 3600, expected, 0.01);
-        double elevated = model.expectedAttempts(new AttemptRateContext("5v5/tied", 80, 70, 70, 45, 100));
-        assertTrue(elevated > expected);
+        double elevated = model.expectedAttempts(new AttemptRateContext("5v5/tied", 80, 70, 70, 70, 45, 100));
+        assertEquals(Math.exp(params.gameplay.attemptOffenceCoefficient()), elevated / expected, 1e-9);
+        double belowAverageDefence = model.expectedAttempts(new AttemptRateContext("5v5/tied", 70, 60, 70, 70, 45, 100));
+        double aboveAverageDefence = model.expectedAttempts(new AttemptRateContext("5v5/tied", 70, 80, 70, 70, 45, 100));
+        assertEquals(Math.exp(params.gameplay.attemptDefenceCoefficient()), belowAverageDefence / expected, 1e-9);
+        assertEquals(Math.exp(-params.gameplay.attemptDefenceCoefficient()), aboveAverageDefence / expected, 1e-9);
+    }
+
+    @Test
+    void deployedFiveSkaterUnitRatingsDriveTheExpectedAttemptMultipliers() {
+        GameRatingProvider ratings = new GameRatingProvider() {
+            public double shotGeneration(long id) { return id <= 5 ? 80 : 70; }
+            public double transitionRating(long id) { return id <= 5 ? 80 : 70; }
+            public double playmakingRating(long id) { return id <= 5 ? 80 : 70; }
+            public double defensiveRating(long id) { return id >= 11 ? 60 : 70; }
+            public double shotBlockingRating(long id) { return id >= 11 ? 60 : 70; }
+            public double shooterRating(long id) { return 70; }
+            public double goalieZoneRating(long id, DangerTier tier) { return 70; }
+            public double shotGenerationReference() { return 70; }
+            public double shooterReference() { return 70; }
+            public double goalieReference() { return 70; }
+            public double defenceReference() { return 70; }
+        };
+        var model = new D2cAttemptVolumeModel(params.baseRates, params.gameplay, Map.of(), ignored -> {});
+        var averageUnit = List.of(6L, 7L, 8L, 9L, 10L);
+        var elevatedOffence = OnIceAttemptRatings.from(List.of(1L, 2L, 3L, 4L, 5L), averageUnit, ratings);
+        var weakDefence = OnIceAttemptRatings.from(averageUnit, List.of(11L, 12L, 13L, 14L, 15L), ratings);
+        double baseline = model.expectedAttempts(new AttemptRateContext("5v5/tied", 70, 70,
+            70, 70, 45, 100));
+        double offenceAdvantage = model.expectedAttempts(new AttemptRateContext("5v5/tied", elevatedOffence.offence(),
+            elevatedOffence.defence(), 70, 70, 45, 100));
+        double defenceAdvantage = model.expectedAttempts(new AttemptRateContext("5v5/tied", weakDefence.offence(),
+            weakDefence.defence(), 70, 70, 45, 100));
+        assertEquals(80, elevatedOffence.offence(), 1e-9);
+        assertEquals(Math.exp(params.gameplay.attemptOffenceCoefficient()), offenceAdvantage / baseline, 1e-9);
+        assertEquals(60, weakDefence.defence(), 1e-9);
+        assertEquals(Math.exp(params.gameplay.attemptDefenceCoefficient()), defenceAdvantage / baseline, 1e-9);
     }
 
     @Test

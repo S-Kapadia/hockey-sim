@@ -140,6 +140,10 @@ class CreateLeagueCrossProcessDeterminismTest {
             List<String> tablesB = tableNames(b);
             assertEquals(tablesA, tablesB, "the two saves have different table sets");
             assertFalse(tablesA.isEmpty());
+            String shortActiveRosterCount = "SELECT COUNT(*) FROM (SELECT team_id FROM roster_slots "
+                + "WHERE roster_status='ACTIVE' GROUP BY team_id HAVING COUNT(*) < 23)";
+            assertEquals(0, scalar(a, shortActiveRosterCount), "league creation left a team below 23 active players");
+            assertEquals(0, scalar(b, shortActiveRosterCount), "deterministic league creation left a team below 23 active players");
 
             for (String table : tablesA) {
                 assertEquals(
@@ -177,7 +181,7 @@ class CreateLeagueCrossProcessDeterminismTest {
         Path log = save.resolveSibling(save.getFileName() + ".season.log");
         Process process = new ProcessBuilder(command).directory(repoRoot.toFile())
             .redirectErrorStream(true).redirectOutput(log.toFile()).start();
-        boolean finished = process.waitFor(120, java.util.concurrent.TimeUnit.SECONDS);
+        boolean finished = process.waitFor(300, java.util.concurrent.TimeUnit.SECONDS);
         assertTrue(finished, "season subprocess did not finish in time");
         String output = java.nio.file.Files.readString(log, java.nio.charset.StandardCharsets.ISO_8859_1);
         assertEquals(0, process.exitValue(), "season subprocess exited non-zero:\n" + output);

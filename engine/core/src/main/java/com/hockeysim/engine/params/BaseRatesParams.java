@@ -222,7 +222,8 @@ public record BaseRatesParams(
             if (value < 0 || (share && value > 1)) {
                 throw new ParamsException(context + ": '" + path + "'.central is out of range: " + value);
             }
-            long n = requireLong(node, "n", context + "/" + path);
+            long n = node.has("n") ? requireLong(node, "n", context + "/" + path)
+                : requireLong(node, "n_seasons", context + "/" + path);
             if (n <= 0) throw new ParamsException(context + ": '" + path + "'.n must be positive, got " + n);
             JsonNode rangeNode = node.get("range");
             Optional<Range> range = rangeNode == null || rangeNode.isNull()

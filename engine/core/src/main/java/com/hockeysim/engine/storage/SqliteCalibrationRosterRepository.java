@@ -31,6 +31,10 @@ public final class SqliteCalibrationRosterRepository implements CalibrationRoste
                 COALESCE(sr.wrist_shot_accuracy, 70) wrist_accuracy,
                 COALESCE(sr.playmaking, 70) playmaking, COALESCE(sr.faceoffs, 70) faceoffs,
                 COALESCE(sr.shot_suppression, 70) defensive_rating,
+                COALESCE(sr.transition, 70) transition_rating,
+                COALESCE(sr.shot_blocking_composite, 70) shot_blocking_rating,
+                (COALESCE(sr.strength,70)+COALESCE(sr.body_checking,70)+COALESCE(sr.fighting,70))/3.0 physical_rating,
+                COALESCE(sr.poise,70) discipline_rating,
                 (COALESCE(gr.glove_high,70)+COALESCE(gr.glove_low,70)+COALESCE(gr.blocker_high,70)
                  +COALESCE(gr.blocker_low,70)+COALESCE(gr.five_hole,70))/5.0 goalie_zone_average,
                 COALESCE(gr.glove_high,70) glove_high, COALESCE(gr.glove_low,70) glove_low,
@@ -62,7 +66,9 @@ public final class SqliteCalibrationRosterRepository implements CalibrationRoste
                         rows.getString("team_abbrev"), tier, archetype, rows.getDouble("glove_high"),
                         rows.getDouble("glove_low"), rows.getDouble("blocker_high"), rows.getDouble("blocker_low"),
                         rows.getDouble("five_hole"), rows.getString("secondary_position"),
-                        rows.getDouble("secondary_position_familiarity")));
+                        rows.getDouble("secondary_position_familiarity"), rows.getDouble("physical_rating"),
+                        rows.getDouble("discipline_rating"), rows.getDouble("transition_rating"),
+                        rows.getDouble("shot_blocking_rating")));
                 }
             }
         } catch (SQLException e) { throw new StorageException("failed to load calibration rosters", e); }

@@ -63,6 +63,14 @@ class DeploymentTest {
     }
 
     @Test
+    void matchupStrengthCanPutTheHomeLineAgainstTheOpponentRank() {
+        var deployer = new ScoreDrivenLineDeployment(0.5);
+        var matchup = deployer.deploy(new DeploymentContext(new TeamView(1), new TeamView(2), lines, 1, 0,
+            240, 5, 5, Set.of(), true));
+        assertEquals(1, matchup.forwardLineIndex());
+    }
+
+    @Test
     void partialUnitsRemainAvailableWhenEveryLineHasAnInjury() {
         var deployer = new ScoreDrivenLineDeployment();
         var decision = deployer.deploy(new DeploymentContext(new TeamView(1), new TeamView(2), lines, 0, 0,

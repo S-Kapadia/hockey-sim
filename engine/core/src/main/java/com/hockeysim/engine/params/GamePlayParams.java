@@ -8,7 +8,9 @@ import org.tomlj.TomlParseResult;
 import org.tomlj.TomlTable;
 
 public record GamePlayParams(
-        double alpha,
+        double attemptOffenceCoefficient,
+        double attemptDefenceCoefficient,
+        double matchupStrength,
         double attemptVolumeMultiplier,
         double teamGamePaceSigma,
         double shooterRatingReference,
@@ -67,7 +69,10 @@ public record GamePlayParams(
         double defaultDSecondaryAssistShare,
         double powerPlayDSecondaryAssistOddsMultiplier,
         Map<String, Double> defaultPenaltyTypeMix,
-        double powerPlayTopPairShare) {
+        double powerPlayTopPairShare,
+        double homeIceShotVolumeBias,
+        double homeIceGoalLogitBias,
+        double hitPhysicalCoefficient) {
 
     public GamePlayParams {
         defaultGoalRatesByDangerTier = List.copyOf(defaultGoalRatesByDangerTier);
@@ -76,7 +81,9 @@ public record GamePlayParams(
 
     public static GamePlayParams fromToml(TomlParseResult toml) {
         return new GamePlayParams(
-            require(toml, "alpha", 0, 5),
+            require(toml, "attempt_offence_coefficient", 0, 5),
+            require(toml, "attempt_defence_coefficient", 0, 5),
+            require(toml, "matchup_strength", 0, 5),
             require(toml, "attempt_volume_multiplier", 0.1, 3),
             require(toml, "team_game_pace_sigma", 0, 1),
             require(toml, "shooter_rating_reference", 0, 100),
@@ -135,7 +142,10 @@ public record GamePlayParams(
             require(toml, "default_d_secondary_assist_share", 0, 1),
             require(toml, "power_play_d_secondary_assist_odds_multiplier", 1, 5),
             requirePenaltyTypeMix(toml),
-            require(toml, "power_play_top_pair_share", 0, 1));
+            require(toml, "power_play_top_pair_share", 0, 1),
+            require(toml, "home_ice_shot_volume_bias", -0.5, 0.5),
+            require(toml, "home_ice_goal_logit_bias", -2, 2),
+            require(toml, "hit_physical_coefficient", 0, 5));
     }
 
     private static int requireInt(TomlParseResult toml, String key, int min, int max) {

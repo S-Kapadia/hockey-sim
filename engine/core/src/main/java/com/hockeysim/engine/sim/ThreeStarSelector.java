@@ -20,8 +20,9 @@ public final class ThreeStarSelector {
             if (g.teamId() == winningTeamId) score += .1;
             candidates.add(new ThreeStar(1, g.playerId(), true, score));
         }
+        java.util.Set<Long> selectedPlayers = new java.util.HashSet<>();
         List<ThreeStar> ranked = candidates.stream().sorted(Comparator.comparingDouble(ThreeStar::score).reversed()
-            .thenComparingLong(ThreeStar::playerId)).limit(3).toList();
+            .thenComparingLong(ThreeStar::playerId)).filter(star -> selectedPlayers.add(star.playerId())).limit(3).toList();
         List<ThreeStar> result = new ArrayList<>(ranked.size());
         for (int i = 0; i < ranked.size(); i++) {
             ThreeStar star = ranked.get(i);
