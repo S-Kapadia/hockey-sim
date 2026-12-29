@@ -14,9 +14,20 @@ tasks.withType<JavaCompile> {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform { excludeTags("slow") }
     systemProperty("testClasspath", sourceSets.main.get().runtimeClasspath.asPath)
     systemProperty("repoRoot", rootProject.projectDir.parentFile.absolutePath)
+}
+
+tasks.register<Test>("slowTest") {
+    description = "Runs full-season and cross-process season integration tests."
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("slow") }
+    systemProperty("testClasspath", sourceSets.main.get().runtimeClasspath.asPath)
+    systemProperty("repoRoot", rootProject.projectDir.parentFile.absolutePath)
+    shouldRunAfter(tasks.test)
 }
 
 application {

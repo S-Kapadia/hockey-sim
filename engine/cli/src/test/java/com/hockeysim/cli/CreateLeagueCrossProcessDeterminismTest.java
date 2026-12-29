@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -30,6 +31,7 @@ import org.junit.jupiter.api.io.TempDir;
 class CreateLeagueCrossProcessDeterminismTest {
 
     @Test
+    @Tag("slow")
     void thirdIndependentSeedCompletesFullSeasonWithoutRosterShortfall(@TempDir Path tempDir) throws Exception {
         Path save = tempDir.resolve("third-seed.sqlite");
         runCreateLeague(save, 20260505L);
@@ -46,6 +48,7 @@ class CreateLeagueCrossProcessDeterminismTest {
     }
 
     @Test
+    @Tag("slow")
     void goalieHistoryRebuildsAfterMidseasonSaveAndResumeAcrossProcesses(@TempDir Path tempDir) throws Exception {
         Path uninterrupted = tempDir.resolve("uninterrupted.sqlite");
         Path resumed = tempDir.resolve("resumed.sqlite");
@@ -83,6 +86,7 @@ class CreateLeagueCrossProcessDeterminismTest {
     }
 
     @Test
+    @Tag("slow")
     void sequentialAndParallelFullSeasonsMatchAcrossSeparateJvmProcesses(@TempDir Path tempDir) throws Exception {
         Path parallelSave = tempDir.resolve("parallel.sqlite");
         Path sequentialSave = tempDir.resolve("sequential.sqlite");
@@ -107,6 +111,7 @@ class CreateLeagueCrossProcessDeterminismTest {
     }
 
     @Test
+    @Tag("slow")
     void seed20260102Team11CanPlayOnMayEighth(@TempDir Path tempDir) throws Exception {
         // This seed used to abort before the 2027-05-08 games while dressing team 11.
         Path save = tempDir.resolve("seed-20260102.sqlite");
