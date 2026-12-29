@@ -18,6 +18,9 @@ jobs:
       - name: Run engine and API checks without Node
         working-directory: engine
         run: ./gradlew build :api:check --no-daemon
+      - name: Run full-season engine integration tests
+        working-directory: engine
+        run: ./gradlew slowTest --no-daemon
 
   frontend:
     runs-on: ubuntu-latest
