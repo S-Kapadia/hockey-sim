@@ -105,6 +105,38 @@ def test_production_concentration_normalizes_player_totals_to_84_games():
     assert season["players_100_plus_per_84_games"] == 50
 
 
+def test_full_season_check_targets_cover_physical_and_home_ice_metrics():
+    from fits.base_rates import full_season_check_targets
+
+    con = duckdb.connect(":memory:")
+    season = SEASONS[0]
+    con.execute("CREATE TABLE games (game_id BIGINT, season VARCHAR, game_type BIGINT, home_team_id BIGINT, away_team_id BIGINT, home_score BIGINT, away_score BIGINT)")
+    con.execute("CREATE TABLE events (game_id BIGINT, event_owner_team_id BIGINT, type_desc_key VARCHAR, period_type VARCHAR)")
+    con.execute("""CREATE TABLE player_game_stats (
+        season VARCHAR, game_id BIGINT, team_id BIGINT, player_id BIGINT, position VARCHAR,
+        goals BIGINT, assists BIGINT, points BIGINT, sog BIGINT, hits BIGINT, pim BIGINT)""")
+    for game_id in range(1, 43):
+        con.execute("INSERT INTO games VALUES (?, ?, 2, 1, 2, ?, ?)", [game_id, season, 2 if game_id <= 30 else 1, 1 if game_id <= 30 else 2])
+        con.executemany("INSERT INTO events VALUES (?, ?, ?, 'REG')", [
+            (game_id, 1, "shot-on-goal"), (game_id, 1, "shot-on-goal"),
+            (game_id, 2, "shot-on-goal"), (game_id, 1, "goal"), (game_id, 2, "goal")])
+        con.executemany("INSERT INTO player_game_stats VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+            (season, game_id, player_id % 2 + 1, player_id, "C" if player_id <= 50 else "D",
+             1 if player_id == 1 and game_id <= 21 else 0, 1 if player_id == 2 and game_id <= 21 else 0,
+             2 if player_id == 1 and game_id <= 21 else 0, 2, player_id, player_id // 2)
+            for player_id in range(1, 56)])
+
+    result = full_season_check_targets(con, {"fights_per_game_league_wide": {"all": {"central": 0.2}}}, {})
+
+    assert result["forward_shots_by_rank"]["rank_targets"]["1"]["central"] == 168.0
+    assert result["forward_assists_by_rank"]["rank_targets"]["1"]["central"] == 42.0
+    assert result["hits_by_rank"]["rank_targets"]["1"]["central"] == 4620.0
+    assert result["fights_per_game"]["central"] == 0.2
+    assert result["home_ice"]["home_win_percentage"]["central"] == round(30 / 42, 5)
+    assert result["home_ice"]["home_shot_share"]["central"] == round(3 / 5, 5)
+    assert result["home_ice"]["home_goal_share"]["central"] == 0.5
+
+
 def test_production_fit_excludes_playoff_game_rows():
     from fits.base_rates import production_concentration_targets
 

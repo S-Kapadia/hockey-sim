@@ -972,6 +972,7 @@ def calibration_targets(con, penalty_data: dict, ot_data: dict, empty_net_data: 
     }
     production_concentration = production_concentration_targets(con)
     position_targets = skater_position_targets(con)
+    final_check_targets = full_season_check_targets(con, penalty_data, ot_data)
 
     return {
         "goals_per_game_both_teams_regulation_ot": {"central": round(goals / game_total, 5) if game_total else None,
@@ -994,6 +995,7 @@ def calibration_targets(con, penalty_data: dict, ot_data: dict, empty_net_data: 
         "three_v_three_overtime": three_v_three_ot,
         "production_concentration": production_concentration,
         "position_and_star_targets": position_targets,
+        "full_season_check": final_check_targets,
     }
 
 
@@ -1025,6 +1027,7 @@ def production_concentration_targets(con) -> dict:
         )
         SELECT season,
             MAX(CASE WHEN rank=1 THEN points_per_84 END) AS p1,
+            MAX(CASE WHEN rank=5 THEN points_per_84 END) AS p5,
             MAX(CASE WHEN rank=10 THEN points_per_84 END) AS p10,
             MAX(CASE WHEN rank=25 THEN points_per_84 END) AS p25,
             MAX(CASE WHEN rank=50 THEN points_per_84 END) AS p50,
@@ -1033,19 +1036,131 @@ def production_concentration_targets(con) -> dict:
     """).fetchall()
     per_season = [{
         "season": row[0],
-        "points_per_84_games": {"1st": round(row[1], 2), "10th": round(row[2], 2),
-            "25th": round(row[3], 2), "50th": round(row[4], 2)},
-        "players_100_plus_per_84_games": int(row[5]),
+        "points_per_84_games": {"1st": round(row[1], 2), "5th": round(row[2], 2), "10th": round(row[3], 2),
+            "25th": round(row[4], 2), "50th": round(row[5], 2)},
+        "players_100_plus_per_84_games": int(row[6]),
     } for row in rows]
     return {
         "method": "player season points / player games * 84; minimum GP is ceil(40 * season regular games / 82); rank and 100-point count within each season",
         "league_mean_points_per_84_games": {
             label: round(sum(row[index] for row in rows) / len(rows), 2)
-            for label, index in (("1st", 1), ("10th", 2), ("25th", 3), ("50th", 4))
+            for label, index in (("1st", 1), ("5th", 2), ("10th", 3), ("25th", 4), ("50th", 5))
         } if rows else {},
-        "league_mean_players_100_plus_per_84_games": round(sum(row[5] for row in rows) / len(rows), 2) if rows else None,
+        "league_mean_players_100_plus_per_84_games": round(sum(row[6] for row in rows) / len(rows), 2) if rows else None,
         "n_seasons": len(rows),
         "per_season": per_season,
+    }
+
+
+def full_season_check_targets(con, penalty_data: dict, ot_data: dict) -> dict:
+    """Targets requested for paired 84-game season calibration checks."""
+    qualified = con.execute(f"""
+        WITH season_game_counts AS (
+            SELECT season, COUNT(DISTINCT game_id)*2.0/COUNT(DISTINCT team_id) AS team_games
+            FROM player_game_stats WHERE season IN {SEASONS_SQL} GROUP BY season
+        ), totals AS (
+            SELECT p.season, p.player_id, p.position, COUNT(DISTINCT p.game_id) gp,
+                SUM(p.goals) goals, SUM(p.assists) assists, SUM(p.points) points, SUM(p.sog) shots,
+                SUM(p.hits) hits, SUM(p.pim) pim, CEIL(40.0*g.team_games/82.0) min_gp
+            FROM player_game_stats p JOIN season_game_counts g USING (season)
+            WHERE p.season IN {SEASONS_SQL} AND p.position NOT IN ('G')
+            GROUP BY p.season,p.player_id,p.position,g.team_games
+            HAVING COUNT(DISTINCT p.game_id) >= CEIL(40.0*g.team_games/82.0)
+        ) SELECT season,player_id,position,gp,goals*84.0/gp goals84,assists*84.0/gp assists84,
+            points*84.0/gp points84,shots*84.0/gp shots84,hits*84.0/gp hits84,pim*84.0/gp pim84,shots,goals
+          FROM totals
+    """).fetchall()
+
+    def ranks(position_test: str, metric_index: int, labels=(1, 5, 10, 25, 50)) -> dict:
+        by_season = defaultdict(list)
+        for row in qualified:
+            if position_test == "F" and row[2] == "D": continue
+            if position_test == "D" and row[2] != "D": continue
+            by_season[row[0]].append(row[metric_index])
+        values = {str(rank): [] for rank in labels}
+        per_season = []
+        for season, sample in sorted(by_season.items()):
+            sample.sort(reverse=True)
+            row = {"season": season}
+            for rank in labels:
+                value = sample[rank-1] if len(sample) >= rank else None
+                if value is not None: values[str(rank)].append(value)
+                row[str(rank)] = round(value, 2) if value is not None else None
+            per_season.append(row)
+        return {"rank_targets": {str(rank): {"central": round(sum(values[str(rank)])/len(values[str(rank)]), 2)
+                    if values[str(rank)] else None, "n_seasons": len(values[str(rank)])} for rank in labels},
+                "per_season": per_season}
+
+    forward_goals = ranks("F", 4)
+    forward_assists = ranks("F", 5)
+    forward_shots = ranks("F", 7, (1, 10, 50))
+    hit_targets = ranks("ALL", 8, (1, 10, 50))
+    pim_targets = ranks("ALL", 9, (1, 10, 50))
+
+    shooting = con.execute(f"""
+        WITH players AS (
+            SELECT season,player_id,SUM(goals) goals,SUM(sog) shots
+            FROM player_game_stats WHERE season IN {SEASONS_SQL} AND position NOT IN ('D','G')
+            GROUP BY season,player_id HAVING SUM(sog)>=150
+        ) SELECT season,MAX(goals*1.0/shots),QUANTILE_CONT(goals*1.0/shots,0.9),
+            MEDIAN(goals*1.0/shots),COUNT(*) FROM players GROUP BY season ORDER BY season
+    """).fetchall()
+    shooting_targets = {}
+    for label, index in (("maximum",1),("p90",2),("median",3)):
+        season_values = [r[index] for r in shooting if r[index] is not None]
+        shooting_targets[label] = {"central": round(sum(season_values)/len(season_values),5) if season_values else None,
+            "n_seasons": len(season_values)}
+    shooting_targets["minimum_shots"] = 150
+    shooting_targets["per_season"] = [{"season":r[0],"maximum":round(r[1],5),"p90":round(r[2],5),
+        "median":round(r[3],5),"players":r[4]} for r in shooting]
+
+    positional = con.execute(f"""
+        SELECT CASE WHEN position='D' THEN 'D' ELSE 'F' END,
+            SUM(assists),SUM(goals) FROM player_game_stats
+        WHERE season IN {SEASONS_SQL} AND position NOT IN ('G') GROUP BY 1
+    """).fetchall()
+    assists_per_goal = {position: {"central": round(assists/goals,5) if goals else None,
+        "n": goals, "assists": assists,"goals":goals} for position,assists,goals in positional}
+
+    fifty_goal_rows = con.execute(f"""
+        SELECT season,COUNT(*) FROM (
+            SELECT season,player_id,SUM(goals) goals FROM player_game_stats
+            WHERE season IN {SEASONS_SQL} AND position NOT IN ('D','G')
+            GROUP BY season,player_id HAVING SUM(goals)>=50
+        ) GROUP BY season ORDER BY season
+    """).fetchall()
+    fifty_counts = [r[1] for r in fifty_goal_rows]
+
+    home_rows = con.execute(f"""
+        SELECT COUNT(DISTINCT CASE WHEN g.home_score>g.away_score THEN g.game_id END),COUNT(DISTINCT g.game_id),
+            SUM(CASE WHEN e.event_owner_team_id=g.home_team_id AND e.type_desc_key IN ('shot-on-goal','goal') THEN 1 ELSE 0 END),
+            SUM(CASE WHEN e.event_owner_team_id=g.away_team_id AND e.type_desc_key IN ('shot-on-goal','goal') THEN 1 ELSE 0 END),
+            SUM(CASE WHEN e.event_owner_team_id=g.home_team_id AND e.type_desc_key='goal' AND e.period_type!='SO' THEN 1 ELSE 0 END),
+            SUM(CASE WHEN e.event_owner_team_id=g.away_team_id AND e.type_desc_key='goal' AND e.period_type!='SO' THEN 1 ELSE 0 END)
+        FROM games g LEFT JOIN events e ON e.game_id=g.game_id
+        WHERE g.game_type=2 AND g.season IN {HOME_ICE_SQL}
+    """).fetchone()
+    home_wins,games,home_shots,away_shots,home_goals,away_goals = [v or 0 for v in home_rows]
+    home_ice = {
+        "home_win_percentage": {"central": round(home_wins/games,5) if games else None,"n":games},
+        "home_shot_share": {"central": round(home_shots/(home_shots+away_shots),5) if home_shots+away_shots else None,
+            "n":home_shots+away_shots},
+        "home_goal_share": {"central": round(home_goals/(home_goals+away_goals),5) if home_goals+away_goals else None,
+            "n":home_goals+away_goals},
+        "seasons": config.HOME_ICE_SEASONS,
+    }
+    return {
+        "forward_goals_by_rank": forward_goals,
+        "forward_assists_by_rank": forward_assists,
+        "forward_shots_by_rank": forward_shots,
+        "forward_shooting_percentage_150_plus_shots": shooting_targets,
+        "fifty_goal_forwards_per_season": {"central": round(sum(fifty_counts)/len(fifty_counts),2) if fifty_counts else None,
+            "n_seasons":len(fifty_counts),"per_season":[{"season":s,"count":n} for s,n in fifty_goal_rows]},
+        "assists_per_goal_by_position": assists_per_goal,
+        "hits_by_rank": hit_targets,
+        "penalty_minutes_by_rank": pim_targets,
+        "fights_per_game": penalty_data["fights_per_game_league_wide"].get("all"),
+        "home_ice": home_ice,
     }
 
 
