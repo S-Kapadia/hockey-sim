@@ -65,6 +65,45 @@ two-seed mean remains inside it.
 
 ## Star gates
 
+### Current retained settings at the requested +/-15% band
+
+This table is the current WIP configuration (`goal_shooter_high_end_coefficient`
+0.02, `shooter_high_end_scale` 0.44), not the highest-scoring rejected grid
+candidate. Point and forward production ranks are normalized to 84 games.
+
+| Metric | Reality target | Seed 42 | Seed 123456 | Mean | Mean delta | +/-15% |
+|---|---:|---:|---:|---:|---:|:---:|
+| Points rank 1 | 142.14 | 121 | 115 | 118.00 | -17.0% | Fail |
+| Points rank 5 | 114.48 | 105 | 110 | 107.50 | -6.1% | Pass |
+| Points rank 10 | 103.32 | 101 | 104 | 102.50 | -0.8% | Pass |
+| Points rank 25 | 88.33 | 88 | 92 | 90.00 | +1.9% | Pass |
+| Points rank 50 | 76.43 | 72 | 79 | 75.50 | -1.2% | Pass |
+| Players at 100+ points | 12.29 | 13 | 14 | 13.50 | +9.8% | Pass |
+| Forward goals rank 1 | 64.28 | 68.00 | 67.64 | 67.82 | +5.5% | Pass |
+| Forward goals rank 5 | 49.48 | 53.27 | 61.46 | 57.37 | +15.9% | Fail |
+| Forward goals rank 10 | 44.60 | 49.00 | 52.00 | 50.50 | +13.2% | Pass |
+| Forward goals rank 25 | 37.94 | 39.90 | 39.93 | 39.92 | +5.2% | Pass |
+| Forward goals rank 50 | 32.21 | 32.00 | 32.92 | 32.46 | +0.8% | Pass |
+| Forward assists rank 1 | 95.46 | 79.20 | 86.00 | 82.60 | -13.5% | Pass |
+| Forward assists rank 5 | 74.37 | 64.77 | 71.17 | 67.97 | -8.6% | Pass |
+| Forward assists rank 10 | 65.25 | 60.44 | 66.00 | 63.22 | -3.1% | Pass |
+| Forward assists rank 25 | 52.93 | 51.00 | 55.62 | 53.31 | +0.7% | Pass |
+| Forward assists rank 50 | 43.88 | 43.00 | 43.68 | 43.34 | -1.2% | Pass |
+| Forward shots rank 1 | 386.97 | 445.00 | 376.00 | 410.50 | +6.1% | Pass |
+| Forward shots rank 10 | 302.76 | 299.12 | 295.00 | 297.06 | -1.9% | Pass |
+| Forward shots rank 50 | 231.99 | 210.51 | 219.45 | 214.98 | -7.3% | Pass |
+| 50-goal forwards | 3.20 | 8 | 13 | 10.50 | +228.1% | Fail |
+| Highest-OVR forward point rank | Top 3 | 16 | 9 | 12.5 | — | Fail |
+| Top-1 points/60 | 4.757 | 5.189 | 6.061 | 5.625 | +18.2% | Fail |
+| Top-5 mean points/60 | 4.309 | 4.154 | 4.645 | 4.400 | +2.1% | Pass |
+| Top defenseman points | 91.83 | 74 | 84 | 79.00 | -14.0% | Pass |
+
+The current settings fail the requested band at points rank 1, forward goals
+rank 5, 50-goal forwards, highest-OVR forward rank, and top-1 points/60. Keep
+these misses in the D3 backlog; the star step does not pass its stopping rule.
+The star sweep's best candidate remains rejected because its two-seed results
+also miss several gates and move the line and PP means outside their bands.
+
 The star sweep evaluated nine pairs of `goal_shooter_high_end_coefficient` and
 `shooter_high_end_scale`, then reran the top three on both seeds. No candidate
 passed all star gates and preserved the prior line/PP gates. The best star-score
